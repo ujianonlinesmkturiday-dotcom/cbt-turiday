@@ -1490,7 +1490,7 @@ function kickSesiUjian(nis, token, sumber) {
     let useRow = 0;
     for (let i = useRows.length - 1; i >= 1; i--) {
       if (String(useRows[i][0] || '').trim() === cleanNis && String(useRows[i][1] || '').trim().toUpperCase() === cleanToken) {
-        if (String(useRows[i][3] || '').trim().toUpperCase() === 'PROSES') { useRow = i + 1; break; }
+        if (['PROSES','TIMEOUT'].includes(String(useRows[i][3] || '').trim().toUpperCase())) { useRow = i + 1; break; }
         if (String(useRows[i][3] || '').trim().toUpperCase() === 'KICKED') return { status: 'success', message: 'Sesi siswa sudah diakhiri sebelumnya.' };
       }
     }
@@ -4341,6 +4341,10 @@ function autoResetSesiBedaHari() {
           finalStatus = 'SELESAI';
         } else if (tokenData.status === 'TIMEOUT') {
           finalStatus = 'TIMEOUT';
+        } else if (tokenData.status === 'KICKED') {
+          finalStatus = 'BELUM';
+          finalWaktuMulai = null;
+          finalMapel = '';
         }
       }
       
@@ -5581,7 +5585,7 @@ function getDataMonitoringPengawas(username, kelasFilter = 'SEMUA', bypassRoomSc
       const status = String(dataPenggunaan[i][3] || '').trim().toUpperCase();
       const mapel = String(dataPenggunaan[i][4] || '').trim();
       const waktuMulai = dataPenggunaan[i][2];
-      tokenMap[nis] = { status, waktuMulai, mapel };
+      tokenMap[nis] = { status, waktuMulai, mapel, token: String(dataPenggunaan[i][1] || '').trim() };
     }
     
     // Filter siswa berdasarkan ruang pengawas
@@ -5644,6 +5648,10 @@ function getDataMonitoringPengawas(username, kelasFilter = 'SEMUA', bypassRoomSc
         finalStatus = 'SELESAI';
       } else if (t.status === 'TIMEOUT') {
         finalStatus = 'TIMEOUT';
+      } else if (t.status === 'KICKED') {
+        finalStatus = 'BELUM';
+        finalWaktuMulai = null;
+        finalMapel = '';
       }
     } else if (statusAkun === 'SEDANG UJIAN' || statusAkun === 'PROSES') {
       // 4) Fallback: baris token hilang tapi kolom F masih SEDANG UJIAN
@@ -5677,7 +5685,8 @@ function getDataMonitoringPengawas(username, kelasFilter = 'SEMUA', bypassRoomSc
         mapel: finalMapel,
         isLocked: isLocked,
         waktuMulai: waktuMulaiISO,
-        isOnline: isOnline
+        isOnline: isOnline,
+        token: tokenMap[nisRaw] ? tokenMap[nisRaw].token || '-' : '-'
       });
     }
     
