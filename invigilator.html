@@ -1129,7 +1129,7 @@ function renderTable(data) {
       badgeStatus = '⏰ Timeout';
       statusClass = 'status-locked';
     } else {
-      badgeStatus = '⏳ Belum Mulai';
+      badgeStatus = '⏳ Belum mengerjakan';
       statusClass = 'status-belum';
     }
     badgeStatus = `<span class="status-badge ${statusClass}">${badgeStatus}</span>`;
@@ -1152,7 +1152,7 @@ function renderTable(data) {
         <div class="flex justify-end gap-1">
           ${isLocked
             ? `<button onclick="aksiBukaKunci('${nis}')" class="bg-orange-50 text-orange-600 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-orange-100 transition border border-orange-200" title="Buka Kunci">🔓 Buka</button>`
-            : `${(statusUjian === 'SEDANG UJIAN' || statusUjian === 'PROSES' || statusUjian === 'OFFLINE') ? `<button onclick="kickSesiPengawas('${nis}')" class="bg-amber-50 text-amber-700 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-amber-100 transition border border-amber-200" title="Akhiri sesi setelah jadwal token">⏏ Kick</button>` : ''}<button onclick="kunciSiswaPgw('${nis}')" class="bg-red-50 text-red-600 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-100 transition border border-red-200" title="Kunci Siswa">🔒 Kunci</button>`}
+            : `${(statusUjian === 'SEDANG UJIAN' || statusUjian === 'PROSES' || statusUjian === 'OFFLINE' || statusUjian === 'TIMEOUT') ? `<button onclick="kickSesiPengawas('${nis}')" class="bg-amber-50 text-amber-700 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-amber-100 transition border border-amber-200" title="Akhiri sesi setelah jadwal token">⏏ Kick</button>` : ''}<button onclick="kunciSiswaPgw('${nis}')" class="bg-red-50 text-red-600 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-100 transition border border-red-200" title="Kunci Siswa">🔒 Kunci</button>`}
         </div>
       </td>
     </tr>`;
