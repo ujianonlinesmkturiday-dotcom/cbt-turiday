@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<base href="/">
+<base href="/">
+<script>
+/* Compatibility bridge for legacy Google Apps Script UI calls. */
+(function () {
+  'use strict';
+  const API = '/api/gas';
+  const SESSION_KEY = 'cbt_api_session';
+  function fail(err, handler) {
+    const error = err instanceof Error ? err : new Error((err && err.message) || 'Permintaan gagal.');
+    if (typeof handler === 'function') handler({ message: error.message, stack: error.stack || '' });
+    else console.error('[CBT API]', error);
+  }
+  function createRunner(success, failure, userObject) {
+    return new Proxy({}, {
+      get(_target, property) {
+        if (property === 'withSuccessHandler') return function (fn) { return createRunner(fn, failure, userObject); };
+        if (property === 'withFailureHandler') return function (fn) { return createRunner(success, fn, userObject); };
+        if (property === 'withUserObject') return function (obj) { return createRunner(success, failure, obj); };
+        if (property === 'then') return undefined;
+        if (typeof property !== 'string') return undefined;
+        return function (...args) { invoke(property, args, success, failure, userObject); };
+      }
+    });
+  }
+  async function invoke(functionName, args, success, failure, userObject) {
+    const isLogin = functionName === 'cekLoginServer';
+    const sessionToken = sessionStorage.getItem(SESSION_KEY) || '';
+    try {
+      const response = await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ action: isLogin ? 'login' : 'rpc', functionName, args, sessionToken })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.ok) {
+        if (data.code === 'AUTH_EXPIRED') {
+          sessionStorage.removeItem(SESSION_KEY);
+          if (!isLogin && !location.pathname.endsWith('/login.html')) {
+            location.replace('/login.html?expired=1');
+          }
+        }
+        throw new Error(data.message || ('HTTP ' + response.status));
+      }
+      if (isLogin && data.sessionToken) sessionStorage.setItem(SESSION_KEY, data.sessionToken);
+      if (typeof success === 'function') success(data.result, userObject);
+    } catch (err) { fail(err, failure); }
+  }
+  window.google = window.google || {};
+  window.google.script = window.google.script || {};
+  window.google.script.run = createRunner(null, null, null);
+  window.google.script.url = window.google.script.url || {};
+  window.google.script.url.getLocation = function (callback) {
+    if (typeof callback !== 'function') return;
+    const parameter = {};
+    new URLSearchParams(location.search).forEach((value, key) => { parameter[key] = value; });
+    callback({ parameter, hash: location.hash, queryString: location.search.replace(/^\?/, '') });
+  };
+})();
+
+</script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Login - SMK Turiday</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+  // ✅ Kompensasi zoom: layar sentuh kecil tapi layout dilaporkan lebar (iframe GAS / mode desktop)
+  (function(){try{
+    var c = matchMedia('(pointer: coarse)').matches;
+    var sw = screen.width || window.innerWidth;
+    if (c && sw < 700 && window.innerWidth > sw * 1.4) {
+      document.documentElement.style.setProperty('--z', (window.innerWidth / sw).toFixed(3));
+    }
+  }catch(e){}})();
+  </script>
+  <style>
+    /* ============================================ */
+    /* TOMBOL KEMBALI KE PORTAL - SMOOTH VERSION    */
+    /* ============================================ */
+    .btn-back-portal {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.625rem 1.25rem;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      color: #64748b;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-back-portal .arrow-icon { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .btn-back-portal:hover {
+      background: #eff6ff;
+      border-color: #667eea;
+      color: #667eea;
+      transform: translateX(-4px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+    }
+    .btn-back-portal:hover .arrow-icon { transform: translateX(-4px); }
+    .btn-back-portal:active {
+      transform: translateX(-2px) scale(0.98);
+      background: #dbeafe;
+      border-color: #4f6ef7;
+      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+    }
+    .btn-back-portal::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(102, 126, 234, 0.15) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .btn-back-portal:hover::after { opacity: 1; }
+
+    /* ============================================ */
+    /* ANIMASI HALAMAN                              */
+    /* ============================================ */
+    body.fade-out { animation: smoothFadeOut 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    @keyframes smoothFadeOut {
+      0%   { opacity: 1; transform: scale(1);    filter: blur(0px); }
+      50%  { opacity: 0.5; transform: scale(1.02); filter: blur(2px); }
+      100% { opacity: 0; transform: scale(1.05); filter: blur(8px); }
+    }
+    body.fade-in { animation: smoothFadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    @keyframes smoothFadeIn {
+      0%   { opacity: 0; transform: scale(0.98); filter: blur(4px); }
+      100% { opacity: 1; transform: scale(1);    filter: blur(0px); }
+    }
+    .login-card { animation: cardSlideUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    @keyframes cardSlideUp {
+      0%   { opacity: 0; transform: translateY(30px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+
+    /* ============================================ */
+    /* ALERT INLINE DI CARD (PENGGANTI POPUP)       */
+    /* ============================================ */
+    .alert-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.625rem;
+      padding: 0.75rem 1rem;
+      border-radius: 14px;
+      font-size: 0.875rem;
+      line-height: 1.45;
+      margin-bottom: 1rem;
+      animation: alertIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .alert-box.hidden { display: none; }
+    @keyframes alertIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .alert-error {
+      background: #fef2f2;
+      border: 1.5px solid #fecaca;
+      border-left: 5px solid #ef4444;
+      color: #b91c1c;
+    }
+    .alert-success {
+      background: #f0fdf4;
+      border: 1.5px solid #bbf7d0;
+      border-left: 5px solid #10b981;
+      color: #15803d;
+    }
+    .alert-box .alert-icon { flex-shrink: 0; width: 20px; height: 20px; margin-top: 1px; }
+    .alert-box .alert-close {
+      margin-left: auto;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: inherit;
+      opacity: 0.6;
+      font-size: 1.15rem;
+      line-height: 1;
+      padding: 2px 6px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .alert-box .alert-close:hover { opacity: 1; background: rgba(0,0,0,0.06); }
+
+    /* ============================================ */
+    /* BASE STYLE                                   */
+    /* ============================================ */
+    * { font-family: 'Inter', sans-serif; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { zoom: var(--z, 1); height: 100%; }
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100%;               /* ✅ ikut tinggi wadah sebenarnya, bukan 100vh yang bisa raksasa */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      padding-top: calc(1rem + env(safe-area-inset-top));
+      padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+    }
+    input, select, textarea { font-size: 16px !important; }
+    .login-card {
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+      width: 100%;
+      max-width: 440px;
+      padding: 1.5rem;
+      margin: 0 auto;
+      transition: box-shadow 0.4s ease;
+    }
+    .input-field {
+      width: 100%;
+      padding: 1rem 1.25rem;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      font-size: 1rem;
+      font-weight: 500;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+    .input-field:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+      background: white;
+    }
+    .input-field:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-login {
+      width: 100%;
+      padding: 1rem;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      font-weight: 700;
+      font-size: 1rem;
+      border-radius: 16px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 52px;
+    }
+    .btn-login:active { transform: scale(0.98); }
+    .btn-login:disabled { opacity: 0.7; cursor: not-allowed; transform: none !important; }
+    .toggle-password {
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 0.5rem;
+      color: #94a3b8;
+      cursor: pointer;
+      min-width: 44px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      background: transparent;
+      border: none;
+    }
+    .toggle-password:hover { color: #64748b; background: #e2e8f0; }
+    @media (max-width: 480px) {
+      .login-card { padding: 1.25rem; border-radius: 20px; }
+      .input-field { padding: 0.875rem 1rem; font-size: 1rem; }
+      .btn-login { padding: 0.875rem; font-size: 1rem; }
+      .text-title { font-size: 1.25rem; }
+      .text-subtitle { font-size: 0.875rem; }
+    }
+
+    /* ============================================ */
+    /* ERROR SHAKE — INPUT USERNAME / PASSWORD      */
+    /* ============================================ */
+    .input-field.input-error {
+      border-color: #ef4444 !important;
+      background: #fef2f2 !important;
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.15) !important;
+    }
+
+    /* ============================================ */
+    /* TEXT STATES SWAP — transitions.dev style     */
+    /* ============================================ */
+    .btn-text-swap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.625rem;              /* ✅ JARAK spinner ↔ teks */
+      overflow: hidden;
+      min-height: 1.4em;
+    }
+
+    .btn-text-swap .swap-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      will-change: transform, opacity, filter;
+      transition: none;
+    }
+
+    /* Animasi keluar — slide UP + fade + blur */
+    @keyframes textSwapOut {
+      0%   { transform: translateY(0)    scale(1);    opacity: 1; filter: blur(0);   }
+      100% { transform: translateY(-120%) scale(0.92); opacity: 0; filter: blur(4px); }
+    }
+
+    /* Animasi masuk — slide UP dari bawah + fade in + unblur */
+    @keyframes textSwapIn {
+      0%   { transform: translateY(120%) scale(0.92); opacity: 0; filter: blur(4px); }
+      100% { transform: translateY(0)    scale(1);    opacity: 1; filter: blur(0);   }
+    }
+
+    .swap-exit  { animation: textSwapOut 280ms cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    .swap-enter { animation: textSwapIn  380ms cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards; }
+
+    /* Spinner fade in */
+    @keyframes spinnerFadeIn {
+      from { opacity: 0; transform: scale(0.6) rotate(-90deg); }
+      to   { opacity: 1; transform: scale(1)   rotate(0);      }
+    }
+    .swap-spinner-in { animation: spinnerFadeIn 300ms cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards; }
+  </style>
+</head>
+<body>
+
+  <div class="login-card" id="loginCard">
+    <!-- Logo & Header -->
+    <div class="text-center mb-5">
+      
+        <div class="mx-auto mb-3 flex items-center justify-center" style="width:64px;height:64px">
+        <img data-school-logo data-school-logo-fallback="loginLogoFallback" alt="Logo sekolah" style="display:none;width:64px;height:64px;object-fit:contain;border-radius:12px">
+        <div id="loginLogoFallback" class="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center text-white text-xl sm:text-2xl font-bold">CBT</div>
+      </div>
+      
+      <h1 class="text-title text-xl font-black text-slate-800" id="pageTitle">Login</h1>
+      <p class="text-subtitle text-slate-500 mt-1.5">Masukkan kredensial Anda</p>
+    </div>
+
+    <!-- ✅ ALERT ERROR INLINE (PENGGANTI POPUP) -->
+    <div id="alertError" class="alert-box alert-error hidden" role="alert">
+      <svg class="alert-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path>
+      </svg>
+      <div class="flex-1 min-w-0">
+        <p class="font-bold" id="alertErrorTitle">Login Gagal</p>
+        <p id="alertErrorMsg" class="text-xs mt-0.5 opacity-90">Username atau password salah!</p>
+      </div>
+      <button type="button" class="alert-close" onclick="hideErrorBox()" aria-label="Tutup">&times;</button>
+    </div>
+
+    <!-- ✅ ALERT SUKSES INLINE -->
+    <div id="alertSuccess" class="alert-box alert-success hidden" role="status">
+      <svg class="alert-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+      </svg>
+      <div class="flex-1 min-w-0" id="alertSuccessMsg"></div>
+    </div>
+
+    <!-- Login Form -->
+    <form onsubmit="event.preventDefault(); prosesLogin();" class="space-y-4">
+      <div>
+        <label class="block text-sm font-bold text-slate-700 mb-2">Username / NIS</label>
+        <input type="text" id="username" class="input-field" placeholder="Masukkan username" required autocomplete="username">
+      </div>
+
+      <div>
+        <label class="block text-sm font-bold text-slate-700 mb-2">Password</label>
+        <div class="relative">
+          <input type="password" id="password" class="input-field pr-12" placeholder="Masukkan password" required autocomplete="current-password">
+          <button type="button" onclick="togglePassword()" class="toggle-password" aria-label="Toggle password visibility">
+            <svg id="eyeOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+            </svg>
+            <svg id="eyeClosed" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" id="btnLogin" class="btn-login">
+        <span class="btn-text-swap">
+          <svg id="btnSpinner" class="hidden animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span id="btnLoginText" class="swap-text swap-enter">Masuk Sekarang</span>
+        </span>
+      </button>
+    </form>
+
+    <!-- Back to Portal -->
+    <div class="mt-6 text-center">
+      <button onclick="kembaliKePortal()" class="btn-back-portal" type="button">
+        <svg class="arrow-icon w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+        </svg>
+        <span>Kembali ke Portal</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const APP_CONFIG = {
+      version: "Vercel migration",
+      idleTime: 600000
+    };
+    const scriptUrl = "/portal.html";
+    let currentRole = 'siswa';
+
+    google.script.url.getLocation(function(location) {
+      var roleParam = location.parameter.role;
+      if (roleParam && ['admin', 'guru', 'pengawas', 'siswa'].includes(roleParam)) {
+        currentRole = roleParam;
+        const titles = { 'admin': 'Login Administrator', 'guru': 'Login Guru', 'pengawas': 'Login Pengawas', 'siswa': 'Login Siswa' };
+        document.getElementById('pageTitle').innerText = titles[currentRole];
+      }
+    });
+
+    function togglePassword() {
+      const pwd = document.getElementById('password');
+      pwd.type = pwd.type === 'password' ? 'text' : 'password';
+      const eyeOpen = document.getElementById('eyeOpen');
+      const eyeClosed = document.getElementById('eyeClosed');
+      if (pwd.type === 'text') {
+        eyeOpen.classList.add('hidden');
+        eyeClosed.classList.remove('hidden');
+      } else {
+        eyeOpen.classList.remove('hidden');
+        eyeClosed.classList.add('hidden');
+      }
+    }
+
+    // ============================================
+    // ERROR STATE SHAKE — TARGET: INPUT FIELD
+    // ============================================
+    function shakeInput(el) {
+      if (!el) return;
+      // Animasi getar via Web Animations API (anti konflik CSS)
+      if (typeof el.animate === 'function') {
+        el.animate([
+          { transform: 'translateX(0)' },
+          { transform: 'translateX(-10px)' },
+          { transform: 'translateX(10px)' },
+          { transform: 'translateX(-7px)' },
+          { transform: 'translateX(7px)' },
+          { transform: 'translateX(-4px)' },
+          { transform: 'translateX(4px)' },
+          { transform: 'translateX(-2px)' },
+          { transform: 'translateX(0)' }
+        ], {
+          duration: 500,
+          easing: 'cubic-bezier(0.36, 0.07, 0.19, 0.97)'
+        });
+      }
+      // Flash merah pada field
+      el.classList.add('input-error');
+      setTimeout(() => el.classList.remove('input-error'), 900);
+    }
+
+    function triggerErrorShake(target) {
+      const userInput = document.getElementById('username');
+      const passInput = document.getElementById('password');
+      if (target === 'username') {
+        shakeInput(userInput);
+        userInput.focus();
+      } else if (target === 'password') {
+        shakeInput(passInput);
+        passInput.focus();
+      } else { // 'both' → salah password / username tidak ditemukan
+        shakeInput(userInput);
+        shakeInput(passInput);
+        passInput.focus();
+      }
+    }
+
+    /* ============================================ */
+    /* ALERT INLINE (TANPA POPUP)                   */
+    /* ============================================ */
+    function showErrorBox(title, message) {
+      document.getElementById('alertSuccess').classList.add('hidden');
+      document.getElementById('alertErrorTitle').innerText = title;
+      document.getElementById('alertErrorMsg').innerText = message;
+      const box = document.getElementById('alertError');
+      box.classList.remove('hidden');
+      // restart animasi masuk alert
+      box.style.animation = 'none';
+      void box.offsetWidth;
+      box.style.animation = '';
+    }
+
+    function hideErrorBox() {
+      document.getElementById('alertError').classList.add('hidden');
+    }
+
+    function showSuccessBox(html) {
+      hideErrorBox();
+      document.getElementById('alertSuccessMsg').innerHTML = html;
+      document.getElementById('alertSuccess').classList.remove('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
+
+    // ============================================
+    // TEXT STATES SWAP — ANIMASI PERGANTIAN TEKS
+    // ============================================
+    function setLoginLoading(isLoading, successText) {
+      const btn     = document.getElementById('btnLogin');
+      const textEl  = document.getElementById('btnLoginText');
+      const spinner = document.getElementById('btnSpinner');
+      
+      btn.disabled = isLoading;
+      
+      // Tentukan teks target
+      let newText = 'Masuk Sekarang';
+      let showSpinner = false;
+      if (isLoading) {
+        newText = 'Memverifikasi...';
+        showSpinner = true;
+      } else if (successText) {
+        newText = successText;
+      }
+      
+      // Skip animasi jika teks sama
+      if (textEl.innerText === newText && spinner.classList.contains('hidden') === !showSpinner) {
+        return;
+      }
+      
+      // 1. Animasi keluar teks lama
+      textEl.classList.remove('swap-enter');
+      textEl.classList.add('swap-exit');
+      
+      // 2. Spinner fade out jika akan disembunyikan
+      if (!showSpinner) {
+        spinner.classList.add('hidden');
+      }
+      
+      // 3. Setelah teks lama hilang (280ms), ganti & animasi masuk
+      setTimeout(() => {
+        textEl.innerText = newText;
+        textEl.classList.remove('swap-exit');
+        // Force reflow agar animasi masuk bisa jalan
+        void textEl.offsetWidth;
+        textEl.classList.add('swap-enter');
+        
+        // Tampilkan spinner dengan animasi fade-in
+        if (showSpinner) {
+          spinner.classList.remove('hidden');
+          spinner.classList.remove('swap-spinner-in');
+          void spinner.offsetWidth;
+          spinner.classList.add('swap-spinner-in');
+        }
+      }, 280);
+    }
+   // ============================================
+  // PROSES LOGIN — INLINE ERROR + SHAKE INPUT + TEXT SWAP
+  // ============================================
+  function prosesLogin() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value.trim();
+    const role = currentRole;
+
+    // ❌ VALIDASI KOSONG → shake HANYA field yang kosong
+    if (!username && !password) {
+      showErrorBox('Peringatan', 'Username dan Password wajib diisi!');
+      triggerErrorShake('both');
+      return;
+    }
+    if (!username) {
+      showErrorBox('Peringatan', 'Username wajib diisi!');
+      triggerErrorShake('username');
+      return;
+    }
+    if (!password) {
+      showErrorBox('Peringatan', 'Password wajib diisi!');
+      triggerErrorShake('password');
+      return;
+    }
+
+    // ✅ Semua terisi → bersihkan error & mulai loading (text swap: "Masuk Sekarang" → "Memverifikasi...")
+    hideErrorBox();
+    setLoginLoading(true);
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res.status === 'success') {
+          // 1. Simpan data sesi
+          sessionStorage.setItem('cbt_nis', res.nis || res.username);
+          sessionStorage.setItem('cbt_username', res.username || res.nis || '');
+          sessionStorage.setItem('cbt_user', res.username || res.nis || '');
+          sessionStorage.setItem('cbt_nama', res.nama);
+          sessionStorage.setItem('cbt_role', res.role);
+
+          // 2. Kunci form agar tidak bisa double-submit
+          document.getElementById('username').disabled = true;
+          document.getElementById('password').disabled = true;
+
+          // 3. ✅ TEXT SWAP: "Memverifikasi..." → "✅ Berhasil!" + kotak hijau inline
+          setLoginLoading(false, '✅ Berhasil!');
+          showSuccessBox(
+            'Selamat datang, <strong>' + escapeHtml(res.nama) + '</strong><br>' +
+            '<span style="font-size:0.8em;opacity:0.8">Mengalihkan ke dashboard...</span>'
+          );
+
+          // 4. Matikan tombol setelah swap selesai, lalu redirect
+          setTimeout(() => {
+            document.getElementById('btnLogin').disabled = true;
+          }, 700);
+          setTimeout(() => {
+            const targetRoutes = { Dashboardadmin: '/admin.html', Dashboardguru: '/teacher.html', Dashboardpengawas: '/invigilator.html', DashboardSiswa: '/student.html' };
+            const targetUrl = targetRoutes[res.targetPage] || '/login.html';
+            if (window.self !== window.top) {
+              window.location.replace(targetUrl);
+            } else {
+              window.location.href = targetUrl;
+            }
+          }, 1200); // tunggu animasi swap selesai dulu
+        } else {
+          // ❌ SALAH PASSWORD / USERNAME TIDAK ADA
+          // Text swap balik ke "Masuk Sekarang" + shake kedua field + pesan inline
+          setLoginLoading(false);
+          showErrorBox('Login Gagal', res.message || 'Periksa kembali username & password Anda.');
+          triggerErrorShake('both');
+        }
+      })
+      .withFailureHandler(function(err) {
+        // ⚠️ ERROR JARINGAN / SERVER: swap balik + pesan inline, TANPA shake (bukan kesalahan user)
+        setLoginLoading(false);
+        showErrorBox('Gangguan Sistem', 'Terjadi kesalahan jaringan. Silakan coba lagi.');
+        console.error('Login Error:', err);
+      })
+      .cekLoginServer(username, password, role);
+  }
+
+    /**
+     * Global Error Boundary — tanpa popup, pakai alert inline
+     */
+    window.onerror = function(message, source, lineno, colno, error) {
+      console.error('Global Error Captured:', message);
+      try { showErrorBox('System Error', 'Terjadi kesalahan teknis. Silakan refresh halaman.'); } catch(e) {}
+      return true;
+    };
+
+    // Fungsi kembali ke portal dengan animasi smooth
+    function kembaliKePortal() {
+      document.body.classList.add('fade-out');
+      setTimeout(() => {
+        try {
+          window.top.location.href = scriptUrl;
+        } catch(e) {
+          window.location.href = scriptUrl;
+        }
+      }, 600);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+    document.body.classList.add('fade-in');
+    setTimeout(() => document.body.classList.remove('fade-in'), 500);
+
+    // ✅ FIX: Setelah animasi cardSlideUp selesai (600ms),
+    // paksa matikan animasinya via inline style.
+    // Ini mencegah cardSlideUp ter-trigger ulang saat error shake.
+    const card = document.getElementById('loginCard');
+    if (card) {
+      setTimeout(() => {
+        card.style.animation = 'none';
+      }, 700); // 700ms > durasi cardSlideUp (600ms)
+    }
+
+    // Shake saat user tekan Enter di form kosong
+    const form = document.querySelector('form');
+    if (form) {
+      form.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+          const username = document.getElementById('username').value.trim();
+          const password = document.getElementById('password').value.trim();
+          if (!username || !password) {
+            e.preventDefault();
+            triggerErrorShake();
+          }
+        }
+      });
+    }
+  });
+  </script>
+<script src="/assets/branding.js"></script>\n</body>
+</html>

@@ -1,0 +1,7682 @@
+// =========================================================
+// 🗄️ ARSIP: INISIALISASI KOLOM (JALANKAN SEKALI SAJA)
+// =========================================================
+function initArsipColumns() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+
+  // --- Sheet Soal: tambah kolom V (Tahun_Ajaran) & W (Status_Arsip) ---
+  const sheetSoal = ss.getSheetByName('Soal');
+  if (sheetSoal) {
+    if (sheetSoal.getLastColumn() < 23) {
+      sheetSoal.getRange(1, 22).setValue('Tahun_Ajaran');   // Kolom V
+      sheetSoal.getRange(1, 23).setValue('Status_Arsip');   // Kolom W
+    }
+    const lastRow = sheetSoal.getLastRow();
+    if (lastRow > 1) {
+      const range = sheetSoal.getRange(2, 22, lastRow - 1, 2);
+      const vals = range.getValues();
+      let changed = false;
+      for (let i = 0; i < vals.length; i++) {
+        if (!vals[i][0] || String(vals[i][0]).trim() === '') {
+          vals[i][0] = '';          // Tahun ajaran kosong
+          vals[i][1] = 'ARSIP';    // Data lama → ARSIP
+          changed = true;
+        }
+        if (!vals[i][1] || String(vals[i][1]).trim() === '') {
+          vals[i][1] = 'ARSIP';
+          changed = true;
+        }
+      }
+      if (changed) range.setValues(vals);
+    }
+    Logger.log('✅ Sheet Soal: kolom arsip siap');
+  }
+
+  // --- Sheet Jawaban: tambah kolom H (Tahun_Ajaran) & I (Status_Arsip) ---
+  const sheetJwb = ss.getSheetByName('Jawaban');
+  if (sheetJwb) {
+    if (sheetJwb.getLastColumn() < 9) {
+      sheetJwb.getRange(1, 8).setValue('Tahun_Ajaran');    // Kolom H
+      sheetJwb.getRange(1, 9).setValue('Status_Arsip');    // Kolom I
+    }
+    const lastRow = sheetJwb.getLastRow();
+    if (lastRow > 1) {
+      const range = sheetJwb.getRange(2, 8, lastRow - 1, 2);
+      const vals = range.getValues();
+      let changed = false;
+      for (let i = 0; i < vals.length; i++) {
+        if (!vals[i][0] || String(vals[i][0]).trim() === '') {
+          vals[i][0] = '';
+          vals[i][1] = 'ARSIP';
+          changed = true;
+        }
+        if (!vals[i][1] || String(vals[i][1]).trim() === '') {
+          vals[i][1] = 'ARSIP';
+          changed = true;
+        }
+      }
+      if (changed) range.setValues(vals);
+    }
+    Logger.log('✅ Sheet Jawaban: kolom arsip siap');
+  }
+
+  // --- Sheet Nilai_Esai: tambah kolom F (Tahun_Ajaran) & G (Status_Arsip) ---
+  const sheetEsai = ss.getSheetByName('Nilai_Esai');
+  if (sheetEsai) {
+    if (sheetEsai.getLastColumn() < 7) {
+      sheetEsai.getRange(1, 6).setValue('Tahun_Ajaran');   // Kolom F
+      sheetEsai.getRange(1, 7).setValue('Status_Arsip');   // Kolom G
+    }
+    const lastRow = sheetEsai.getLastRow();
+    if (lastRow > 1) {
+      const range = sheetEsai.getRange(2, 6, lastRow - 1, 2);
+      const vals = range.getValues();
+      let changed = false;
+      for (let i = 0; i < vals.length; i++) {
+        if (!vals[i][0] || String(vals[i][0]).trim() === '') {
+          vals[i][0] = '';
+          vals[i][1] = 'ARSIP';
+          changed = true;
+        }
+        if (!vals[i][1] || String(vals[i][1]).trim() === '') {
+          vals[i][1] = 'ARSIP';
+          changed = true;
+        }
+      }
+      if (changed) range.setValues(vals);
+    }
+    Logger.log('✅ Sheet Nilai_Esai: kolom arsip siap');
+  }
+
+  Logger.log('🎉 Inisialisasi arsip selesai! Jalankan SEKALI SAJA.');
+}
+
+// =========================================================
+// 🗄️ ARSIP: HELPER — AMBIL TAHUN AJARAN AKTIF
+// =========================================================
+function getTahunAjaranAktif() {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Settings');
+    if (sheet) {
+      const data = sheet.getDataRange().getValues();
+      for (let i = 0; i < data.length; i++) {
+        if (String(data[i][0]).trim() === 'tahun_ajaran_aktif') {
+          return String(data[i][1]).trim();
+        }
+      }
+    }
+    // Default: hitung otomatis dari tanggal
+    const now = new Date();
+    const bulan = now.getMonth(); // 0 = Jan
+    const tahun = now.getFullYear();
+    if (bulan >= 6) { // Juli - Desember
+      return tahun + '/' + (tahun + 1);
+    } else { // Januari - Juni
+      return (tahun - 1) + '/' + tahun;
+    }
+  } catch (e) {
+    return '2025/2026';
+  }
+}
+
+function setTahunAjaranAktif(tahunAjaran) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Settings');
+    if (!sheet) return { status: 'error', message: 'Sheet Settings tidak ditemukan' };
+    const data = sheet.getDataRange().getValues();
+    let found = false;
+    for (let i = 0; i < data.length; i++) {
+      if (String(data[i][0]).trim() === 'tahun_ajaran_aktif') {
+        sheet.getRange(i + 1, 2).setValue(tahunAjaran);
+        found = true;
+        break;
+      }
+    }
+    if (!found) {
+      sheet.appendRow(['tahun_ajaran_aktif', tahunAjaran]);
+    }
+    return { status: 'success', message: 'Tahun ajaran aktif: ' + tahunAjaran };
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+
+// =========================================================
+// 🗄️ ARSIP: ADMIN — ARSIPKAN PERIODE
+// =========================================================
+function arsipkanPeriode(tahunAjaran, jenisUjian, mapelFilter) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const mapel = String(mapelFilter || '').trim();
+    // ✅ WAJIB per mapel — tidak boleh semua sekaligus
+    if (!mapel) return { status: 'error', message: 'Mapel wajib dipilih! Arsip dilakukan per mata pelajaran.' };
+    let countSoal = 0, countJawaban = 0, countEsai = 0;
+
+    // 1. Arsipkan Soal (filter: AKTIF + Mapel + Jenis + TA)
+    const sheetSoal = ss.getSheetByName('Soal');
+    if (sheetSoal && sheetSoal.getLastRow() > 1) {
+      const data = sheetSoal.getDataRange().getValues();
+      for (let i = 1; i < data.length; i++) {
+        const jenis = String(data[i][19] || '').trim();
+        const ta = String(data[i][21] || '').trim();
+        const status = String(data[i][22] || '').trim();
+        const mapelSoal = String(data[i][10] || '').trim(); // Kolom K: Mapel
+        if (status !== 'AKTIF') continue;
+        if (mapelSoal !== mapel) continue; // ✅ HANYA MAPEL INI
+        const jenisCocok = (jenisUjian === 'SEMUA') || (jenis === jenisUjian);
+        const taCocok = (tahunAjaran === 'SEMUA') || (ta === tahunAjaran);
+        if (jenisCocok && taCocok) {
+          sheetSoal.getRange(i + 1, 23).setValue('ARSIP');
+          countSoal++;
+        }
+      }
+    }
+
+    // 2. Arsipkan Jawaban (filter: Mapel + TA) — ✅ TIDAK LAGI SEMUA BARIS
+    const sheetJwb = ss.getSheetByName('Jawaban');
+    if (sheetJwb && sheetJwb.getLastRow() > 1) {
+      const data = sheetJwb.getDataRange().getValues();
+      for (let i = 1; i < data.length; i++) {
+        const status = String(data[i][8] || '').trim();   // Kolom I: Status
+        if (status === 'ARSIP') continue;
+        const mapelJwb = String(data[i][4] || '').trim(); // Kolom E: Mapel
+        const ta = String(data[i][7] || '').trim();       // Kolom H: Tahun Ajaran
+        if (mapelJwb !== mapel) continue; // ✅ HANYA MAPEL INI
+        if (tahunAjaran !== 'SEMUA' && ta !== tahunAjaran) continue;
+        sheetJwb.getRange(i + 1, 9).setValue('ARSIP');
+        countJawaban++;
+      }
+    }
+
+    // 3. Arsipkan Nilai Esai (filter: Mapel + TA) — ✅ TIDAK LAGI SEMUA BARIS
+    const sheetEsai = ss.getSheetByName('Nilai_Esai');
+    if (sheetEsai && sheetEsai.getLastRow() > 1) {
+      const data = sheetEsai.getDataRange().getValues();
+      for (let i = 1; i < data.length; i++) {
+        const status = String(data[i][6] || '').trim();   // Kolom G: Status
+        if (status === 'ARSIP') continue;
+        const mapelEsai = String(data[i][4] || '').trim(); // Kolom E: Mapel
+        const ta = String(data[i][5] || '').trim();        // Kolom F: Tahun Ajaran
+        if (mapelEsai !== mapel) continue; // ✅ HANYA MAPEL INI
+        if (tahunAjaran !== 'SEMUA' && ta !== tahunAjaran) continue;
+        sheetEsai.getRange(i + 1, 7).setValue('ARSIP');
+        countEsai++;
+      }
+    }
+
+    // ✅ Reset sesi berjalan milik mapel yang baru diarsipkan (kolom H = mapel tersebut)
+      const sheetSiswaReset = ss.getSheetByName('Akun_Siswa');
+        if (sheetSiswaReset) {
+        const ds = sheetSiswaReset.getDataRange().getValues();
+        for (let i = 1; i < ds.length; i++) {
+        if (String(ds[i][7] || '').trim() === mapel) {
+        sheetSiswaReset.getRange(i + 1, 6).setValue(''); // F: status ujian
+        sheetSiswaReset.getRange(i + 1, 8).setValue(''); // H: mapel sesi
+        sheetSiswaReset.getRange(i + 1, 9).setValue(''); // I: waktu mulai
+        }
+      }
+    }
+    SpreadsheetApp.flush();
+    return {
+    status: 'success',
+    message: `✅ [${mapel}] Berhasil mengarsipkan: ${countSoal} soal, ${countJawaban} jawaban, ${countEsai} nilai esai`,
+    detail: { soal: countSoal, jawaban: countJawaban, esai: countEsai }
+    };
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+
+// =========================================================
+// 🗄️ ARSIP: ADMIN — AKTIFKAN ULANG
+// =========================================================
+function aktifkanUlangArsip(tahunAjaran, jenisUjian, mapelFilter) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const mapel = String(mapelFilter || '').trim();
+    if (!mapel) return { status: 'error', message: 'Mapel wajib dipilih! Aktivasi dilakukan per mata pelajaran.' };
+    let countSoal = 0, countJawaban = 0, countEsai = 0;
+
+    // 1. Aktifkan Soal
+    const sheetSoal = ss.getSheetByName('Soal');
+    if (sheetSoal && sheetSoal.getLastRow() > 1) {
+      const data = sheetSoal.getDataRange().getValues();
+      for (let i = 1; i < data.length; i++) {
+        const jenis = String(data[i][19] || '').trim();
+        const ta = String(data[i][21] || '').trim();
+        const status = String(data[i][22] || '').trim();
+        const mapelSoal = String(data[i][10] || '').trim();
+        if (status !== 'ARSIP') continue;
+        if (mapelSoal !== mapel) continue;
+        const jenisCocok = (jenisUjian === 'SEMUA') || (jenis === jenisUjian);
+        const taCocok = (tahunAjaran === 'SEMUA') || (ta === tahunAjaran);
+        if (jenisCocok && taCocok) {
+          sheetSoal.getRange(i + 1, 23).setValue('AKTIF');
+          countSoal++;
+        }
+      }
+    }
+
+    // 2. Aktifkan Jawaban
+    const sheetJwb = ss.getSheetByName('Jawaban');
+    if (sheetJwb && sheetJwb.getLastRow() > 1) {
+      const data = sheetJwb.getDataRange().getValues();
+      for (let i = 1; i < data.length; i++) {
+        const status = String(data[i][8] || '').trim();
+        if (status !== 'ARSIP') continue;
+        const mapelJwb = String(data[i][4] || '').trim();
+        const ta = String(data[i][7] || '').trim();
+        if (mapelJwb !== mapel) continue;
+        if (tahunAjaran !== 'SEMUA' && ta !== tahunAjaran) continue;
+        sheetJwb.getRange(i + 1, 9).setValue('AKTIF');
+        countJawaban++;
+      }
+    }
+
+    // 3. Aktifkan Nilai Esai
+    const sheetEsai = ss.getSheetByName('Nilai_Esai');
+    if (sheetEsai && sheetEsai.getLastRow() > 1) {
+      const data = sheetEsai.getDataRange().getValues();
+      for (let i = 1; i < data.length; i++) {
+        const status = String(data[i][6] || '').trim();
+        if (status !== 'ARSIP') continue;
+        const mapelEsai = String(data[i][4] || '').trim();
+        const ta = String(data[i][5] || '').trim();
+        if (mapelEsai !== mapel) continue;
+        if (tahunAjaran !== 'SEMUA' && ta !== tahunAjaran) continue;
+        sheetEsai.getRange(i + 1, 7).setValue('AKTIF');
+        countEsai++;
+      }
+    }
+
+    SpreadsheetApp.flush();
+    return {
+      status: 'success',
+      message: `✅ [${mapel}] Berhasil mengaktifkan ulang: ${countSoal} soal, ${countJawaban} jawaban, ${countEsai} nilai esai`
+    };
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+
+// =========================================================
+// 🗄️ ARSIP: DAFTAR TAHUN AJARAN TERSEDIA
+// =========================================================
+function getDaftarTahunAjaran() {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const tahunSet = new Set();
+
+    const sheetSoal = ss.getSheetByName('Soal');
+    if (sheetSoal && sheetSoal.getLastRow() > 1) {
+      const data = sheetSoal.getRange(2, 22, sheetSoal.getLastRow() - 1, 1).getValues();
+      data.forEach(row => {
+        const ta = String(row[0] || '').trim();
+        if (ta) tahunSet.add(ta);
+      });
+    }
+
+    const sheetJwb = ss.getSheetByName('Jawaban');
+    if (sheetJwb && sheetJwb.getLastRow() > 1) {
+      const data = sheetJwb.getRange(2, 8, sheetJwb.getLastRow() - 1, 1).getValues();
+      data.forEach(row => {
+        const ta = String(row[0] || '').trim();
+        if (ta) tahunSet.add(ta);
+      });
+    }
+
+    const tahunAktif = getTahunAjaranAktif();
+    tahunSet.add(tahunAktif);
+
+    return Array.from(tahunSet).sort().reverse();
+  } catch (e) {
+    return [getTahunAjaranAktif()];
+  }
+}
+
+// =========================================================
+// 🗄️ ARSIP: ADMIN — OVERVIEW DATA ARSIP
+// =========================================================
+function getDataArsipAdmin() {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const result = [];
+    const sheetSoal = ss.getSheetByName('Soal');
+    if (!sheetSoal || sheetSoal.getLastRow() < 2) return [];
+    const data = sheetSoal.getDataRange().getValues();
+    const arsipMap = {};
+    for (let i = 1; i < data.length; i++) {
+      const status = String(data[i][22] || '').trim();
+      if (status !== 'ARSIP') continue;
+      const ta = String(data[i][21] || '').trim() || 'Tanpa Tahun';
+      const jenis = String(data[i][19] || '').trim() || '-';
+      const mapel = String(data[i][10] || '').trim() || '-'; // ✅ MAPEL
+      const key = ta + '||' + jenis + '||' + mapel;
+      if (!arsipMap[key]) {
+        arsipMap[key] = { tahunAjaran: ta, jenis: jenis, mapel: mapel, jumlahSoal: 0 };
+      }
+      arsipMap[key].jumlahSoal++;
+    }
+    Object.keys(arsipMap).forEach(key => result.push(arsipMap[key]));
+    result.sort((a, b) => b.tahunAjaran.localeCompare(a.tahunAjaran) || a.mapel.localeCompare(b.mapel));
+    return result;
+  } catch (e) {
+    return [];
+  }
+}
+
+// =========================================================
+// 🗄️ ARSIP: GURU — AMBIL SOAL ARSIP
+// =========================================================
+function getArsipSoal(usernameGuru, tahunAjaran, jenis) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Soal');
+    const sheetAkses = ss.getSheetByName('Akses_Guru');
+    if (!sheet || !sheetAkses) return [];
+
+    // Ambil akses guru
+    const dataAkses = sheetAkses.getDataRange().getValues();
+    const aksesRules = [];
+    for (let i = 1; i < dataAkses.length; i++) {
+      if (String(dataAkses[i][0] || '').trim() === usernameGuru) {
+        aksesRules.push({
+          mapel: String(dataAkses[i][1] || '').trim(),
+          kelas: String(dataAkses[i][2] || '').trim(),
+          jurusan: String(dataAkses[i][3] || '').trim()
+        });
+      }
+    }
+    if (aksesRules.length === 0) return [];
+
+    const data = sheet.getDataRange().getValues();
+    const result = [];
+
+    for (let i = 1; i < data.length; i++) {
+      const status = String(data[i][22] || '').trim();
+      if (status !== 'ARSIP') continue;
+
+      const ta = String(data[i][21] || '').trim();
+      const jenisSoal = String(data[i][19] || '').trim();
+      const mapel = String(data[i][10] || '').trim();
+      const kelas = String(data[i][11] || '').trim();
+      const jurusan = String(data[i][12] || '').trim();
+
+      // Filter tahun ajaran & jenis
+      if (tahunAjaran !== 'SEMUA' && ta !== tahunAjaran) continue;
+      if (jenis !== 'SEMUA' && jenisSoal !== jenis) continue;
+
+      // Filter akses guru
+      let bolehLihat = false;
+      for (let rule of aksesRules) {
+        if (rule.mapel !== mapel) continue;
+        if (rule.kelas && kelas && !_cbtClassMatches_(kelas, rule.kelas)) continue;
+        if (rule.jurusan === 'Semua' || rule.jurusan === '') {
+          bolehLihat = true; break;
+        }
+        if (jurusan === rule.jurusan || jurusan.split(',').map(function (v) { return v.trim(); }).indexOf(rule.jurusan) !== -1) {
+          bolehLihat = true; break;
+        }
+      }
+      if (!bolehLihat) continue;
+
+      // Parse opsi
+      let opsiArray = [];
+      const colE = String(data[i][4] || '').trim();
+      if (colE.startsWith('{') && colE.includes('"teks"')) {
+        try {
+          const parsed = JSON.parse(colE);
+          opsiArray = [
+            { teks: parsed.A?.teks || '', gambar: convertDriveLink(String(parsed.A?.gambar || '')) },
+            { teks: parsed.B?.teks || '', gambar: convertDriveLink(String(parsed.B?.gambar || '')) },
+            { teks: parsed.C?.teks || '', gambar: convertDriveLink(String(parsed.C?.gambar || '')) },
+            { teks: parsed.D?.teks || '', gambar: convertDriveLink(String(parsed.D?.gambar || '')) },
+            { teks: parsed.E?.teks || '', gambar: convertDriveLink(String(parsed.E?.gambar || '')) }
+          ];
+        } catch (e) {
+          opsiArray = [];
+        }
+      } else {
+        opsiArray = [
+          { teks: String(data[i][4] || ''), gambar: convertDriveLink(String(data[i][14] || '')) },
+          { teks: String(data[i][5] || ''), gambar: convertDriveLink(String(data[i][15] || '')) },
+          { teks: String(data[i][6] || ''), gambar: convertDriveLink(String(data[i][16] || '')) },
+          { teks: String(data[i][7] || ''), gambar: convertDriveLink(String(data[i][17] || '')) },
+          { teks: String(data[i][8] || ''), gambar: convertDriveLink(String(data[i][18] || '')) }
+        ];
+      }
+
+      result.push({
+        id: data[i][0],
+        tipe: String(data[i][2] || 'pg').toLowerCase(),
+        pertanyaan: data[i][3],
+        opsi: opsiArray,
+        jawabanBenar: data[i][9],
+        mapel: mapel,
+        kelas: kelas,
+        jurusan: jurusan,
+        gambarSoal: convertDriveLink(String(data[i][13] || '')),
+        jenisUjian: jenisSoal,
+        tahunAjaran: ta,
+        durasi: data[i][20] || 90
+      });
+    }
+
+    return result.reverse();
+  } catch (e) {
+    console.error('Error getArsipSoal:', e);
+    return [];
+  }
+}
+
+// =========================================================
+// 🗄️ ARSIP: GURU — REKAP NILAI ARSIP (dengan Jenis per baris)
+// =========================================================
+function getRekapArsipNilai(usernameGuru, tahunAjaran, jenis) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheetJawaban    = ss.getSheetByName('Jawaban');
+    const sheetAkses      = ss.getSheetByName('Akses_Guru');
+    const sheetSiswa      = ss.getSheetByName('Akun_Siswa');
+    const sheetToken      = ss.getSheetByName('Token');
+    const sheetPenggunaan = ss.getSheetByName('Penggunaan_Token');
+    if (!sheetJawaban || !sheetAkses || !sheetSiswa) return [];
+
+    // ---------- Akses guru ----------
+    const dataAkses = sheetAkses.getDataRange().getValues();
+    const aksesRules = [];
+    for (let i = 1; i < dataAkses.length; i++) {
+      if (String(dataAkses[i][0] || '').trim() === usernameGuru) {
+        aksesRules.push({
+          mapel: String(dataAkses[i][1] || '').trim(),
+          kelas: String(dataAkses[i][2] || '').trim(),
+          jurusan: String(dataAkses[i][3] || '').trim()
+        });
+      }
+    }
+    if (aksesRules.length === 0) return [];
+
+    // ---------- Map siswa ----------
+    const dataSiswa = sheetSiswa.getDataRange().getValues();
+    const mapSiswa = {};
+    for (let i = 1; i < dataSiswa.length; i++) {
+      mapSiswa[String(dataSiswa[i][0] || '').trim()] = {
+        nama: String(dataSiswa[i][1] || '').trim(),
+        kelas: String(dataSiswa[i][4] || '').trim()
+      };
+    }
+
+    // ✅ MAP 1: token -> jenis ujian (Kolom I sheet Token)
+    const tokenJenis = {};
+    if (sheetToken) {
+      const dataToken = sheetToken.getDataRange().getValues();
+      for (let i = 1; i < dataToken.length; i++) {
+        const tk = String(dataToken[i][0] || '').trim();
+        if (tk) tokenJenis[tk] = String(dataToken[i][8] || '').trim() || 'SEMUA';
+      }
+    }
+
+    // ✅ MAP 2: nis|mapel -> token yang dipakai (prioritas status SELESAI)
+    const pakaiToken = {};
+    if (sheetPenggunaan) {
+      const dataPakai = sheetPenggunaan.getDataRange().getValues();
+      for (let i = 1; i < dataPakai.length; i++) {
+        const nisP = String(dataPakai[i][0] || '').trim();
+        const tk   = String(dataPakai[i][1] || '').trim();
+        const mp   = String(dataPakai[i][4] || '').trim();
+        const st   = String(dataPakai[i][3] || '').trim().toUpperCase();
+        if (!nisP || !tk) continue;
+        const key = nisP + '|' + mp;
+        if (!pakaiToken[key] || st === 'SELESAI') pakaiToken[key] = tk;
+      }
+    }
+
+    // AGREGASI NILAI ESAI ARSIP: hanya baris ARSIP dan sesuai tahun ajaran
+    const sheetEsai2 = ss.getSheetByName('Nilai_Esai');
+    const esaiAgg = {};
+    if (sheetEsai2) {
+      const dE = sheetEsai2.getDataRange().getValues();
+      for (let i = 1; i < dE.length; i++) {
+        if (String(dE[i][6] || '').trim().toUpperCase() !== 'ARSIP') continue;
+        const taE = String(dE[i][5] || '').trim();
+        if (tahunAjaran !== 'SEMUA' && taE !== tahunAjaran) continue;
+        const nisE = String(dE[i][0] || '').trim();
+        const mpE  = String(dE[i][3] || '').trim();
+        const vE   = parseFloat(dE[i][2]);
+        if (!nisE || isNaN(vE)) continue;
+        const kE = nisE + '|' + mpE;
+        if (!esaiAgg[kE]) esaiAgg[kE] = { sum: 0, n: 0 };
+        esaiAgg[kE].sum += vE; esaiAgg[kE].n++;
+      }
+    }
+
+    // ✅ HEURISTIK: mapel+TA yang hanya punya SATU jenis di sheet Soal
+    const mapelTaJenis = {};
+    const sheetSoal = ss.getSheetByName('Soal');
+    if (sheetSoal) {
+      const dataSoal = sheetSoal.getDataRange().getValues();
+      for (let i = 1; i < dataSoal.length; i++) {
+        const m = String(dataSoal[i][10] || '').trim();
+        const j = String(dataSoal[i][19] || '').trim();
+        const t = String(dataSoal[i][21] || '').trim();
+        if (m && j) {
+          if (!mapelTaJenis[m + '||' + t]) mapelTaJenis[m + '||' + t] = {};
+          mapelTaJenis[m + '||' + t][j] = true;
+        }
+      }
+    }
+
+    // ---------- Loop jawaban arsip ----------
+    const dataJawaban = sheetJawaban.getDataRange().getValues();
+    const hasil = [];
+    for (let i = 1; i < dataJawaban.length; i++) {
+      const status = String(dataJawaban[i][8] || '').trim();
+      if (status !== 'ARSIP') continue;
+      const ta = String(dataJawaban[i][7] || '').trim();
+      if (tahunAjaran !== 'SEMUA' && ta !== tahunAjaran) continue;
+
+      const nisSiswa   = String(dataJawaban[i][1] || '').trim();
+      const mapelUjian = String(dataJawaban[i][4] || '').trim();
+      const infoSiswa  = mapSiswa[nisSiswa];
+      if (!infoSiswa) continue;
+
+      // ✅ Deduksi JENIS UJIAN: 1) dari token, 2) heuristik mapel+TA, 3) UMUM
+      const tkUsed   = pakaiToken[nisSiswa + '|' + mapelUjian] || '';
+      let jenisRow   = tokenJenis[tkUsed] || '';
+      if (!jenisRow || jenisRow === 'SEMUA') {
+        const setJ  = mapelTaJenis[mapelUjian + '||' + ta] || {};
+        const listJ = Object.keys(setJ);
+        jenisRow = listJ.length === 1 ? listJ[0] : 'UMUM';
+      }
+
+      // Filter jenis dari frontend (jika dipilih spesifik)
+      if (jenis !== 'SEMUA' && jenisRow !== jenis) continue;
+
+      // Cek akses guru
+      let bolehLihat = false;
+      for (let rule of aksesRules) {
+        if (rule.mapel !== mapelUjian) continue;
+        if (rule.kelas && infoSiswa.kelas && !_cbtClassMatches_(infoSiswa.kelas, rule.kelas)) continue;
+        if (rule.jurusan === 'Semua' || rule.jurusan === '') { bolehLihat = true; break; }
+        if (infoSiswa.kelas.includes(rule.jurusan)) { bolehLihat = true; break; }
+      }
+      if (!bolehLihat) continue;
+
+      const skorAkhir = parseFloat(dataJawaban[i][6]) || parseFloat(dataJawaban[i][3]) || 0;
+      hasil.push({
+        waktu: dataJawaban[i][0] ? new Date(dataJawaban[i][0]).toLocaleString('id-ID') : '-',
+        nis: nisSiswa,
+        nama: infoSiswa.nama,
+        kelas: infoSiswa.kelas,
+        mapel: mapelUjian,
+        nilaiPG: parseFloat(dataJawaban[i][3]) || 0,
+        nilaiEsai: (esaiAgg[nisSiswa + '|' + mapelUjian] ? Math.round(esaiAgg[nisSiswa + '|' + mapelUjian].sum / esaiAgg[nisSiswa + '|' + mapelUjian].n) : 0),
+        nilaiAkhir: (esaiAgg[nisSiswa + '|' + mapelUjian]
+            ? Math.round(0.5 * (parseFloat(dataJawaban[i][3]) || 0) + 0.5 * Math.round(esaiAgg[nisSiswa + '|' + mapelUjian].sum / esaiAgg[nisSiswa + '|' + mapelUjian].n))
+            : skorAkhir),
+        tahunAjaran: ta,
+        jenisUjian: jenisRow   // ✅ untuk folder
+      });
+    }
+    return hasil;
+  } catch (e) {
+    console.error('Error getRekapArsipNilai:', e);
+    return [];
+  }
+}
+
+// =========================================================
+// 🗄️ ARSIP: GURU — KOREKSI ARSIP
+// =========================================================
+function getArsipKoreksi(usernameGuru, tahunAjaran, jenis) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheetJawaban = ss.getSheetByName('Jawaban');
+    const sheetSoal = ss.getSheetByName('Soal');
+    const sheetSiswa = ss.getSheetByName('Akun_Siswa');
+    const sheetNilaiEsai = ss.getSheetByName('Nilai_Esai');
+    const sheetAkses = ss.getSheetByName('Akses_Guru');
+    if (!sheetJawaban || !sheetSoal || !sheetAkses) return [];
+
+    // Akses guru
+    const dataAkses = sheetAkses.getDataRange().getValues();
+    const aksesRules = [];
+    for (let i = 1; i < dataAkses.length; i++) {
+      if (String(dataAkses[i][0] || '').trim() === usernameGuru) {
+        aksesRules.push({
+          mapel: String(dataAkses[i][1] || '').trim(),
+          kelas: String(dataAkses[i][2] || '').trim(),
+          jurusan: String(dataAkses[i][3] || '').trim()
+        });
+      }
+    }
+    if (aksesRules.length === 0) return [];
+
+    // Soal esai arsip
+    const dataSoal = sheetSoal.getDataRange().getValues();
+    const soalEsai = [];
+    for (let i = 1; i < dataSoal.length; i++) {
+      const status = String(dataSoal[i][22] || '').trim();
+      if (status !== 'ARSIP') continue;
+      if (String(dataSoal[i][2]).toLowerCase() !== 'esai') continue;
+      const ta = String(dataSoal[i][21] || '').trim();
+      const jenisSoal = String(dataSoal[i][19] || '').trim();
+      if (tahunAjaran !== 'SEMUA' && ta !== tahunAjaran) continue;
+      if (jenis !== 'SEMUA' && jenisSoal !== jenis) continue;
+      soalEsai.push({
+        id: String(dataSoal[i][0]),
+        pertanyaan: dataSoal[i][3],
+        mapel: String(dataSoal[i][10] || '').trim(),
+        gambarSoal: convertDriveLink(String(dataSoal[i][13] || '')), // ✅ GAMBAR SOAL (kolom N)
+        kelas: String(dataSoal[i][11] || '').trim(),
+        jurusan: String(dataSoal[i][12] || 'Semua').trim(),
+        tahunAjaran: String(dataSoal[i][21] || '').trim(),
+        jenisUjian: String(dataSoal[i][19] || '').trim()
+      });
+    }
+
+    // Nilai esai map
+    const nilaiEsaiMap = {};
+    if (sheetNilaiEsai) {
+      const dataEsai = sheetNilaiEsai.getDataRange().getValues();
+      for (let i = 1; i < dataEsai.length; i++) {
+        const key = String(dataEsai[i][0]) + '_' + String(dataEsai[i][1]);
+        nilaiEsaiMap[key] = dataEsai[i][2];
+      }
+    }
+
+    // Siswa map
+    const dataSiswa = sheetSiswa ? sheetSiswa.getDataRange().getValues() : [];
+    const siswaMap = {};
+    for (let i = 1; i < dataSiswa.length; i++) {
+      siswaMap[String(dataSiswa[i][0])] = {
+        nama: String(dataSiswa[i][1]),
+        kelas: String(dataSiswa[i][4])
+      };
+    }
+
+    const hasil = [];
+    const dataJawaban = sheetJawaban.getDataRange().getValues();
+    for (let i = 1; i < dataJawaban.length; i++) {
+      const status = String(dataJawaban[i][8] || '').trim();
+      if (status !== 'ARSIP') continue;
+      const username = String(dataJawaban[i][1]);
+      const mapelUjian = String(dataJawaban[i][4] || '').trim();
+      const infoSiswa = siswaMap[username];
+      if (!infoSiswa) continue;
+
+      let bolehLihat = false;
+      for (let rule of aksesRules) {
+        if (rule.mapel !== mapelUjian) continue;
+        if (rule.kelas && infoSiswa.kelas && !_cbtClassMatches_(infoSiswa.kelas, rule.kelas)) continue;
+        if (rule.jurusan === 'Semua' || rule.jurusan === '') { bolehLihat = true; break; }
+        if (infoSiswa.kelas.includes(rule.jurusan)) { bolehLihat = true; break; }
+      }
+      if (!bolehLihat) continue;
+
+      try {
+        const jawabanMap = JSON.parse(String(dataJawaban[i][2]));
+        soalEsai.forEach(soal => {
+          if (soal.mapel === mapelUjian) {
+            if (soal.kelas && !_cbtClassMatches_(infoSiswa.kelas, soal.kelas)) return;
+            if (soal.jurusan && soal.jurusan.toLowerCase() !== 'semua' && !soal.jurusan.split(',').map(v => v.trim()).some(j => j && infoSiswa.kelas.toUpperCase().includes(j.toUpperCase()))) return;
+            const questionAllowed = aksesRules.some(rule => {
+              if (rule.mapel !== soal.mapel) return false;
+              if (rule.kelas && !_cbtClassMatches_(infoSiswa.kelas, rule.kelas)) return false;
+              if (rule.jurusan && rule.jurusan.toLowerCase() !== 'semua' && !infoSiswa.kelas.toUpperCase().includes(rule.jurusan.toUpperCase())) return false;
+              return true;
+            });
+            if (!questionAllowed) return;
+            const jawaban = jawabanMap[soal.id] || '';
+            const gambarJawaban = jawabanMap[soal.id + '_file'] || '';
+            const key = username + '_' + soal.id;
+            const nilaiTersimpan = nilaiEsaiMap[key] !== undefined ? nilaiEsaiMap[key] : '';
+            hasil.push({
+              username: username,
+              nama: infoSiswa.nama,
+              kelas: infoSiswa.kelas,
+              idSoal: soal.id,
+              pertanyaan: soal.pertanyaan,
+              gambarSoal: soal.gambarSoal || '',   // ✅ teruskan ke frontend
+              jawabanSiswa: jawaban,
+              gambarJawaban: gambarJawaban,
+              mapel: mapelUjian,
+              nilai: nilaiTersimpan,
+              tahunAjaran: soal.tahunAjaran || '-',   // ✅ BARU
+              jenisUjian: soal.jenisUjian || '-'      // ✅ BARU
+            });
+          }
+        });
+      } catch (e) {}
+    }
+
+    return hasil;
+  } catch (e) {
+    console.error('Error getArsipKoreksi:', e);
+    return [];
+  }
+}
+
+// =========================================================
+// KONFIGURASI WAJIB (ISI ID SPREADSHEET ANDA DISINI)
+// =========================================================
+const SPREADSHEET_ID = '1tfe84CWcH3SMKpwmVRIZmLLxB-IfGcMRCNtiL79cxrs'; // <--- PASTIKAN ID INI BENAR!
+const FOLDER_ID_GAMBAR = '1HYFqtsConhDdYESWfbPTrK-9HmOl-JZg'; // Pastikan folder ini masih ada!
+
+// =========================================================
+// 2. FUNGSI UTAMA (DO GET)
+// =========================================================
+function doGet(e) {
+  const html = '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ujian Online SMK Turiday</title></head><body style="font-family:system-ui;padding:32px;max-width:720px;margin:auto"><h2>Portal ujian sudah dipindahkan</h2><p>Gunakan portal resmi Ujian Online SMK Turiday di Vercel.</p><p><a href="https://ujian-online-smk-turiday.vercel.app">Buka portal Ujian Online</a></p><p>Endpoint ini hanya menerima permintaan API server-ke-server yang sudah diautentikasi.</p></body></html>';
+  return HtmlService.createHtmlOutput(html).setTitle('Ujian Online SMK Turiday');
+}
+
+// =========================================================
+// 3. FUNGSI LOGIN
+// =========================================================
+function cekLogin(userInput, passInput, role) {
+  return cekLoginServer(userInput, passInput, role);
+}
+
+  
+function simpanSoal(data) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Soal');
+    
+    if (!sheet) {
+      return { status: 'error', message: 'Sheet Soal tidak ditemukan' };
+    }
+    
+    const id = 'Q-' + new Date().getTime();
+    
+    sheet.appendRow([
+      id,
+      data.pembuat,
+      data.tipe,
+      data.pertanyaan,
+      data.opsiA,
+      data.opsiB,
+      data.opsiC,
+      data.opsiD,
+      data.opsiE,
+      data.jawabanBenar,
+      data.mapel,
+      data.kelas,
+      data.jurusan,
+      ''
+    ]);
+    
+    return { status: 'success', message: 'Soal berhasil disimpan' };
+    
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+
+// ==================== FUNGSI BARU: SIMPAN SOAL MANUAL + UPLOAD DRIVE ====================
+function simpanSoalManual(data) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Soal');
+    if (!sheet) return { status: 'error', message: 'Sheet Soal tidak ditemukan' };
+
+    const id = 'Q-' + new Date().getTime() + '-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+    
+    // Akses Folder Google Drive
+    let folder;
+    try {
+      folder = DriveApp.getFolderById(FOLDER_ID_GAMBAR);
+    } catch (e) {
+      return { status: 'error', message: 'Folder Google Drive tidak ditemukan. Pastikan ID Folder benar.' };
+    }
+
+    // Fungsi Helper: Upload Base64 ke Drive & Kembalikan Link Langsung
+    function uploadBase64ToDrive(base64String, fileName) {
+      if (!base64String || base64String.length < 50) return ''; // Abaikan jika kosong
+      try {
+        const base64Data = base64String.replace(/^data:image\/\w+;base64,/, '');
+        const contentType = base64String.match(/^data:(image\/\w+);base64/)?.[1] || 'image/png';
+        const blob = Utilities.newBlob(Utilities.base64Decode(base64Data), contentType, fileName);
+        const file = folder.createFile(blob);
+        file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+
+        // ✅ Gunakan thumbnail format
+        return 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w800';
+      } catch (e) {
+        console.error('Gagal upload gambar:', e);
+        return '';
+      }
+    }
+
+    // 1. Upload Gambar Soal Utama
+    const urlGambarSoal = uploadBase64ToDrive(data.gambarSoal, 'soal_' + id);
+
+    // 2. Upload Gambar Opsi (A, B, C, D, E)
+    const gambarOpsi = data.gambarOpsi || {};
+    const urlA = uploadBase64ToDrive(gambarOpsi.A, 'opsi_A_' + id);
+    const urlB = uploadBase64ToDrive(gambarOpsi.B, 'opsi_B_' + id);
+    const urlC = uploadBase64ToDrive(gambarOpsi.C, 'opsi_C_' + id);
+    const urlD = uploadBase64ToDrive(gambarOpsi.D, 'opsi_D_' + id);
+    const urlE = uploadBase64ToDrive(gambarOpsi.E, 'opsi_E_' + id);
+
+    // 3. Simpan ke Sheet dengan Format JSON yang Benar
+    sheet.appendRow([
+      id,                       // A: ID
+      data.pembuat,             // B: Pembuat
+      data.tipe,                // C: Tipe
+      data.pertanyaan,          // D: Pertanyaan
+      JSON.stringify({          // E: Opsi (JSON) - Format standar sistem
+        A: { teks: data.opsiA || '', gambar: urlA },
+        B: { teks: data.opsiB || '', gambar: urlB },
+        C: { teks: data.opsiC || '', gambar: urlC },
+        D: { teks: data.opsiD || '', gambar: urlD },
+        E: { teks: data.opsiE || '', gambar: urlE }
+      }),
+      '', '', '', '',           // F-I: Kosong (legacy)
+      data.jawabanBenar,        // J: Kunci
+      data.mapel,               // K: Mapel
+      data.kelas,               // L: Kelas
+      data.jurusan,             // M: Jurusan
+      urlGambarSoal,            // N: URL Gambar Soal (Direct Link)
+      data.jenisUjian || 'UH',  // O: Jenis Ujian
+      data.durasi || 90         // P: Durasi
+    ]);
+
+    return { status: 'success', message: 'Soal berhasil disimpan & gambar diupload ke Drive!' };
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+
+
+function simpanSoalBulk(dataArray) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = ss.getSheetByName('Soal');
+  const rowsToAppend = dataArray.map(row => {
+    let idSoal = "Q-" + Math.floor(Math.random() * 1000000);
+    return [idSoal, ...row];
+  });
+  if (rowsToAppend.length > 0) {
+    sheet.getRange(sheet.getLastRow() + 1, 1, rowsToAppend.length, rowsToAppend[0].length).setValues(rowsToAppend);
+  }
+  return { status: 'success', message: rowsToAppend.length + ' Soal berhasil diimport!' };
+}
+
+
+function simpanJawabanSiswa(username, idSoal, jawaban) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheetJwb = ss.getSheetByName('Jawaban');
+  const sheetSoal = ss.getSheetByName('Soal');
+
+  const dataJwb = sheetJwb.getDataRange().getValues();
+  const dataSoal = sheetSoal.getDataRange().getValues();
+
+  let nilai = 0;
+  let soal = dataSoal.find(s => s[0] === idSoal);
+  
+  let jawabanText = jawaban;
+  try {
+    const parsed = JSON.parse(jawaban);
+    jawabanText = parsed.text || '';
+  } catch(e) {}
+
+  if (soal && soal[2] === 'pg' && /^[A-E]$/.test(jawabanText.toUpperCase())) {
+    nilai = (jawabanText.toUpperCase() === soal[9].toUpperCase()) ? 100 : 0;
+  }
+
+  for (let i = 1; i < dataJwb.length; i++) {
+    if (dataJwb[i][0] === username && dataJwb[i][1] === idSoal) {
+      sheetJwb.getRange(i + 1, 3).setValue(jawaban);
+      sheetJwb.getRange(i + 1, 4).setValue(nilai);
+      return { status: 'updated' };
+    }
+  }
+  sheetJwb.appendRow([username, idSoal, jawaban, nilai]);
+  return { status: 'saved' };
+}
+
+function submitUjian(nis, tokenUsed, jawabanSiswa) {
+  const submitLock = LockService.getScriptLock();
+  try {
+    submitLock.waitLock(20000);
+    console.log('=== SUBMIT UJIAN START ===');
+    
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheetToken = ss.getSheetByName('Token');
+    const sheetSoal = ss.getSheetByName('Soal');
+    const sheetSiswa = ss.getSheetByName('Akun_Siswa');
+    const sheetJwb = ss.getSheetByName('Jawaban');
+    const sheetPenggunaan = ss.getSheetByName('Penggunaan_Token');
+    if (!sheetToken || !sheetSoal || !sheetSiswa || !sheetJwb || !sheetPenggunaan) return { status: 'error', message: 'Komponen database ujian belum lengkap.' };
+    if (!jawabanSiswa || typeof jawabanSiswa !== 'object' || Array.isArray(jawabanSiswa) || Object.keys(jawabanSiswa).length > 600) {
+      return { status: 'error', message: 'Format atau jumlah data jawaban tidak valid.' };
+    }
+    const cleanNis = String(nis || '').trim();
+    const cleanToken = String(tokenUsed || '').trim().toUpperCase();
+    if (!cleanNis || !cleanToken) return { status: 'error', message: 'Identitas siswa atau token kosong.' };
+
+    // 1. AMBIL INFO TOKEN (Mapel, Kelas, Jurusan, Jenis)
+    const dataToken = sheetToken.getDataRange().getDisplayValues();
+    let mapel = "", kelasToken = "", jurusanToken = "", jenisToken = "";
+    for (let i = 1; i < dataToken.length; i++) {
+      if (String(dataToken[i][0]).trim().toUpperCase() === cleanToken &&
+          String(dataToken[i][4]).trim().toUpperCase() === 'AKTIF') {
+        mapel        = String(dataToken[i][1]).trim();
+        kelasToken   = String(dataToken[i][2]).trim();
+        jurusanToken = String(dataToken[i][3]).trim();
+        jenisToken   = String(dataToken[i][8] || '').trim();
+        break;
+      }
+    }
+    if (!mapel) return { status: 'error', message: 'Token tidak valid atau tidak aktif.' };
+
+    // Token_Ujian menjadi marker idempotensi. Kolom lama A:I tidak diubah sehingga
+    // dashboard lama tetap kompatibel. Retry setelah timeout tidak membuat baris ganda.
+    const jawabanHeader = sheetJwb.getRange(1, 1, 1, Math.max(sheetJwb.getLastColumn(), 9)).getDisplayValues()[0];
+    let tokenColumn = jawabanHeader.findIndex(function (h) { return String(h || '').trim().toLowerCase() === 'token_ujian'; }) + 1;
+    if (!tokenColumn) {
+      tokenColumn = Math.max(sheetJwb.getLastColumn() + 1, 10);
+      sheetJwb.getRange(1, tokenColumn).setValue('Token_Ujian');
+    }
+    const existingJawaban = sheetJwb.getDataRange().getValues();
+    for (let i = 1; i < existingJawaban.length; i++) {
+      if (String(existingJawaban[i][1] || '').trim() === cleanNis &&
+          String(existingJawaban[i][tokenColumn - 1] || '').trim().toUpperCase() === cleanToken &&
+          String(existingJawaban[i][8] || '').trim().toUpperCase() !== 'ARSIP') {
+        // Data sudah tersimpan sebelumnya; rekonsiliasi status dan balas sukses tanpa append ulang.
+        const usageRowsExisting = sheetPenggunaan.getDataRange().getDisplayValues();
+        for (let u = 1; u < usageRowsExisting.length; u++) {
+          if (String(usageRowsExisting[u][0] || '').trim() === cleanNis &&
+              String(usageRowsExisting[u][1] || '').trim().toUpperCase() === cleanToken) {
+            sheetPenggunaan.getRange(u + 1, 4).setValue('SELESAI');
+            sheetPenggunaan.getRange(u + 1, 6).setValue(new Date());
+          }
+        }
+        const siswaRowsExisting = sheetSiswa.getDataRange().getValues();
+        for (let u = 1; u < siswaRowsExisting.length; u++) {
+          if (String(siswaRowsExisting[u][0] || '').trim() === cleanNis) {
+            sheetSiswa.getRange(u + 1, 6).setValue('SELESAI');
+            sheetSiswa.getRange(u + 1, 7).setValue(false);
+            sheetSiswa.getRange(u + 1, 8).setValue('');
+            sheetSiswa.getRange(u + 1, 10).setValue(new Date());
+            break;
+          }
+        }
+        SpreadsheetApp.flush();
+        return { status: 'success', skorAkhir: Number(existingJawaban[i][3]) || 0, message: 'Jawaban sudah tersimpan sebelumnya.' };
+      }
+    }
+
+    const usageRows = sheetPenggunaan.getDataRange().getDisplayValues();
+    let usageRowNumber = 0;
+    let usageFinished = false;
+    for (let i = 1; i < usageRows.length; i++) {
+      const rowNis = String(usageRows[i][0] || '').trim();
+      const rowToken = String(usageRows[i][1] || '').trim().toUpperCase();
+      const rowStatus = String(usageRows[i][3] || '').trim().toUpperCase();
+      if (rowNis === cleanNis && rowToken === cleanToken) {
+        if (rowStatus === 'SELESAI') usageFinished = true;
+        if (rowStatus === 'PROSES') usageRowNumber = i + 1;
+      }
+    }
+    if (usageFinished) return { status: 'error', message: 'Jawaban untuk token ini sudah pernah dikumpulkan.' };
+    if (!usageRowNumber) return { status: 'error', message: 'Token belum divalidasi atau sesi ujian sudah berakhir. Silakan validasi token kembali.' };
+
+    const dataSiswaAktif = sheetSiswa.getDataRange().getValues();
+    let studentRow = null;
+    for (let i = 1; i < dataSiswaAktif.length; i++) {
+      if (String(dataSiswaAktif[i][0] || '').trim() === cleanNis) { studentRow = dataSiswaAktif[i]; break; }
+    }
+    if (!studentRow) return { status: 'error', message: 'Akun siswa tidak ditemukan.' };
+    const statusAkun = String(studentRow[3] || '').trim().toUpperCase();
+    if (statusAkun && statusAkun !== 'AKTIF') return { status: 'error', message: 'Akun siswa tidak aktif.' };
+    const kelasSiswa = String(studentRow[4] || '').trim();
+    if (kelasToken && !_cbtClassMatches_(kelasSiswa, kelasToken)) return { status: 'error', message: 'Kelas siswa tidak sesuai dengan token ujian.' };
+    if (jurusanToken && jurusanToken.toUpperCase() !== 'SEMUA' && !kelasSiswa.toUpperCase().includes(jurusanToken.toUpperCase())) {
+      return { status: 'error', message: 'Jurusan siswa tidak sesuai dengan token ujian.' };
+    }
+
+    // 2. HITUNG NILAI — FILTER IDENTIK DENGAN getUjianSekaligus
+    const dataSoal = sheetSoal.getDataRange().getDisplayValues();
+    const taAktif = getTahunAjaranAktif();
+    const idSeen = {};
+    const activeQuestionTypes = {};
+    let pgBenar = 0;
+    let totalPG = 0;
+
+    for (let i = 1; i < dataSoal.length; i++) {
+      const r = dataSoal[i];
+      const qId      = String(r[0] || '').trim();
+      const qMapel   = String(r[10] || '').trim();
+      const qKelas   = String(r[11] || '').trim();
+      const qJurusan = String(r[12] || '').trim();
+      const qJenis   = String(r[19] || '').trim();
+      const qTA      = String(r[21] || '').trim();
+      const qStatus  = String(r[22] || '').trim().toUpperCase();
+
+      if (qStatus === 'ARSIP') continue;                       // 1) bukan arsip
+      if (!qId || idSeen[qId]) continue;                       // 2) buang ID duplikat
+      if (qMapel !== mapel || qKelas !== kelasToken) continue; // 3) mapel & kelas wajib cocok
+      if (!(qJurusan === jurusanToken || qJurusan === 'Semua' || qJurusan === '')) continue; // 4) jurusan
+      if (qTA && qTA !== taAktif) continue;                    // 5) tahun ajaran aktif
+      if (jenisToken && jenisToken !== 'SEMUA' && qJenis && qJenis !== jenisToken) continue; // 6) jenis ujian
+      idSeen[qId] = true;
+
+      const qTipe  = String(r[2] || '').toLowerCase().trim();
+      const qKunci = r[9] ? String(r[9]).trim().toUpperCase() : '';
+      activeQuestionTypes[qId] = qTipe;
+
+      if (qTipe === 'pg') {
+        totalPG++;
+        const jwb = jawabanSiswa[qId] ? String(jawabanSiswa[qId]).trim().toUpperCase() : '';
+        if (jwb && jwb === qKunci) pgBenar++;
+      }
+    }
+
+    // Simpan hanya jawaban dari soal aktif. Kunci asing, nilai non-string, file URL
+    // eksternal, dan payload berukuran berlebihan tidak ikut disimpan.
+    const cleanAnswers = {};
+    Object.keys(jawabanSiswa).forEach(function (key) {
+      if (key.endsWith('_filename')) return;
+      const isFile = key.endsWith('_file');
+      const questionId = isFile ? key.slice(0, -5) : key;
+      const questionType = activeQuestionTypes[questionId];
+      if (!questionType) return;
+      const value = jawabanSiswa[key];
+      if (typeof value !== 'string') return;
+      if (isFile) {
+        if (questionType !== 'esai' || value.length > 500) return;
+        if (!/^https:\/\/drive\.google\.com\/thumbnail\?id=[A-Za-z0-9_-]+(?:&sz=w\d{1,4})?$/.test(value)) return;
+        cleanAnswers[key] = value;
+      } else if (questionType === 'pg') {
+        const choice = value.trim().toUpperCase();
+        if (/^[A-E]$/.test(choice)) cleanAnswers[key] = choice;
+      } else if (questionType === 'esai') {
+        cleanAnswers[key] = value.slice(0, 10000);
+      }
+    });
+    // Hitung ulang nilai dari jawaban yang sudah divalidasi di server.
+    pgBenar = 0;
+    totalPG = 0;
+    for (let i = 1; i < dataSoal.length; i++) {
+      const r = dataSoal[i];
+      const qId = String(r[0] || '').trim();
+      if (!activeQuestionTypes[qId] || activeQuestionTypes[qId] !== 'pg') continue;
+      totalPG++;
+      const key = String(r[9] || '').trim().toUpperCase();
+      if (key && cleanAnswers[qId] === key) pgBenar++;
+    }
+    let skorPG = totalPG > 0 ? Math.round((pgBenar / totalPG) * 100) : 0;
+    
+    // 3. SIMPAN JAWABAN terlebih dahulu dengan marker token; jika tahap berikutnya
+    // gagal, permintaan ulang akan mengenali marker dan tidak membuat duplikat.
+    const answerRow = [
+      new Date(), cleanNis, JSON.stringify(cleanAnswers), skorPG, mapel,
+      '', '', getTahunAjaranAktif(), 'AKTIF'
+    ];
+    while (answerRow.length < tokenColumn - 1) answerRow.push('');
+    answerRow[tokenColumn - 1] = cleanToken;
+    sheetJwb.appendRow(answerRow);
+    SpreadsheetApp.flush();
+
+    // 4. UPDATE STATUS SISWA & CATAT WAKTU SELESAI setelah jawaban tersimpan.
+    const dataSiswa = sheetSiswa.getDataRange().getValues();
+    for (let i = 1; i < dataSiswa.length; i++) {
+      if (String(dataSiswa[i][0]).trim() === cleanNis) {
+        sheetSiswa.getRange(i + 1, 6).setValue('SELESAI');
+        sheetSiswa.getRange(i + 1, 7).setValue(false);
+        sheetSiswa.getRange(i + 1, 8).setValue('');
+        sheetSiswa.getRange(i + 1, 10).setValue(new Date());
+        break;
+      }
+    }
+
+    // 5. UPDATE STATUS TOKEN DI SHEET PENGGUNAAN_TOKEN
+    sheetPenggunaan.getRange(usageRowNumber, 4).setValue('SELESAI');
+    sheetPenggunaan.getRange(usageRowNumber, 6).setValue(new Date());
+    SpreadsheetApp.flush();
+    
+    return {
+      status: 'success',
+      skorAkhir: skorPG,
+      pgBenar: pgBenar,
+      totalPG: totalPG,
+      message: 'Jawaban berhasil dikumpulkan'
+    };
+    
+  } catch(err) {
+    return { status: 'error', message: err && err.message ? err.message : 'Gagal mengumpulkan jawaban.' };
+  } finally {
+    try { submitLock.releaseLock(); } catch (releaseError) {}
+  }
+}
+function bukaKunciServer(nis) {
+  try {
+    console.log('=== BUKA KUNCI ===');
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Akun_Siswa');
+    const data = sheet.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(nis).trim()) {
+        sheet.getRange(i + 1, 7).setValue('FALSE');  // G: IsLocked
+        sheet.getRange(i + 1, 11).setValue('');      // K: hapus alasan
+        // ✅ F: perbaiki Status_Ujian agar tidak 'TERKUNCI' hantu di Overview
+        let statusLanjut = '';
+        const sheetPenggunaan = ss.getSheetByName('Penggunaan_Token');
+        if (sheetPenggunaan) {
+          const dp = sheetPenggunaan.getDataRange().getValues();
+          for (let x = dp.length - 1; x >= 1; x--) {
+            if (String(dp[x][0] || '').trim() === String(nis).trim() &&
+                String(dp[x][3] || '').trim().toUpperCase() === 'PROSES') {
+              statusLanjut = 'SEDANG UJIAN'; // masih ada sesi berjalan
+              break;
+            }
+          }
+        }
+        sheet.getRange(i + 1, 6).setValue(statusLanjut); // F: Status_Ujian
+        SpreadsheetApp.flush();
+        console.log('✅ Kunci berhasil dibuka, alasan dihapus');
+        return { status: 'success', message: 'Kunci berhasil dibuka' };
+      }
+    }
+    return { status: 'error', message: 'Siswa tidak ditemukan' };
+  } catch (err) {
+    console.error('Error bukaKunciServer:', err);
+    return { status: 'error', message: err.message };
+  }
+}
+
+function getDataAdminPencarian(keyword) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = ss.getSheetByName("Akun_Siswa");
+  if(!sheet) return [];
+  const data = sheet.getDataRange().getValues();
+  const results = [];
+  const kw = keyword ? keyword.toString().toLowerCase() : "";
+
+  for (let i = 1; i < data.length; i++) {
+    let username = data[i][0] ? data[i][0].toString().trim() : "";
+    if(!username) continue;
+    let statusAkses = data[i][2] || "AKTIF";
+    let kelas = data[i][3] || "";
+    let isLocked = data[i][5] === true || data[i][5] === "TRUE";
+    
+    if (kw === "" || username.toLowerCase().includes(kw) || kelas.toLowerCase().includes(kw)) {
+      results.push({ username: username, statusAkses: statusAkses, kelas: kelas, isLocked: isLocked });
+    }
+  }
+  return results;
+}
+
+function updateStatusSiswaServer(username, statusBaru) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = ss.getSheetByName("Akun_Siswa");
+  const data = sheet.getDataRange().getValues();
+  for (let i = 1; i < data.length; i++) {
+    if (String(data[i][0] || '').trim() === String(username).trim()) {
+      sheet.getRange(i + 1, 4).setValue(statusBaru); // ✅ Kolom D: Status Akses
+      return { status: 'success', message: 'Status diubah.' };
+    }
+  }
+  return { status: 'error', message: 'Siswa tidak ditemukan' };
+}
+
+    function lockSiswa(nis, alasan, sumber) {
+    try {
+    // ✅ GATE ANTI-CHEAT: kunci otomatis (Sistem) pada mode REMOTE → hanya peringatan
+    const srcLock = String(sumber || 'Sistem').trim();
+    if (srcLock !== 'Admin' && srcLock !== 'Pengawas' && getModeUjianSiswa(nis) === 'REMOTE') {
+    return catatPeringatanRemote(nis, alasan);
+    }
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Akun_Siswa');
+    const data = sheet.getDataRange().getValues();
+    let namaSiswa = '-';
+    let mapelSiswa = '-';
+    
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(nis).trim()) {
+        namaSiswa = String(data[i][1] || '-').trim();
+        mapelSiswa = String(data[i][7] || '-').trim(); // Kolom H
+        
+        // Update status terkunci di Akun_Siswa
+        sheet.getRange(i + 1, 6).setValue('TERKUNCI'); // F: Status
+        sheet.getRange(i + 1, 7).setValue('TRUE');     // G: IsLocked
+        sheet.getRange(i + 1, 11).setValue(String(alasan || 'Melanggar peraturan').substring(0, 200)); // K: Alasan
+        
+        // ✅ CATAT KE LOG PELANGGARAN
+        let sheetLog = ss.getSheetByName('Log_Pelanggaran');
+        if (!sheetLog) {
+          sheetLog = ss.insertSheet('Log_Pelanggaran');
+          sheetLog.appendRow(['Timestamp', 'NIS', 'Nama', 'Mapel', 'Alasan', 'Sumber']);
+        }
+        sheetLog.appendRow([new Date(), nis, namaSiswa, mapelSiswa, alasan || 'Melanggar peraturan', sumber || 'Sistem']);
+        
+        SpreadsheetApp.flush();
+        return { status: 'success', message: 'Siswa berhasil dikunci' };
+      }
+    }
+    return { status: 'error', message: 'Siswa tidak ditemukan' };
+  } catch (err) {
+    console.error('Error lockSiswa:', err);
+    return { status: 'error', message: err.message };
+  }
+}
+
+function checkSiswaLocked(nis) {
+  try {
+    if (!nis) return { locked: false, alasan: '' };
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Akun_Siswa');
+    const data = sheet.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      const dbNIS = String(data[i][0] || '').trim();
+      if (dbNIS === String(nis).trim()) {
+        const isLocked = data[i][6]; // Kolom G
+        const locked = (isLocked === true || String(isLocked).toUpperCase() === 'TRUE');
+        const alasan = String(data[i][10] || '').trim(); // ✅ Kolom K: alasan
+        return { locked: locked, alasan: alasan };
+      }
+    }
+    return { locked: false, alasan: '' };
+  } catch (err) {
+    console.error('Error checkSiswaLocked:', err);
+    return { locked: false, alasan: '' };
+  }
+}
+
+function simpanPengaturan(namaBaru, logoBase64) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = ss.getSheetByName('Settings');
+  const data = sheet.getDataRange().getValues();
+  for(let i=0; i<data.length; i++) {
+    if(data[i][0] === 'school_name') sheet.getRange(i+1, 2).setValue(namaBaru);
+    if(data[i][0] === 'school_logo' && logoBase64 && logoBase64.length > 20) {
+    if (logoBase64.length > 49000) {
+      return { status: 'error', message: 'Logo melebihi batas 50.000 karakter sel Google Sheets. Gunakan gambar yang lebih kecil (sistem admin terbaru sudah mengompres otomatis).' };
+    }
+    sheet.getRange(i+1, 2).setValue(logoBase64);
+  }
+  }
+  return {status: 'success', message: 'Pengaturan diperbarui.'};
+}
+
+// 4. Ambil Master Mapel (untuk Dropdown Input Soal)
+function getMasterMapel() {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Master_Mapel');
+    if (!sheet) return [];
+    return sheet.getDataRange().getValues();
+  } catch (e) {
+    return [];
+  }
+}
+
+function getListKoreksi(usernameGuru) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheetJawaban = ss.getSheetByName('Jawaban');
+    const sheetSoal = ss.getSheetByName('Soal');
+    const sheetSiswa = ss.getSheetByName('Akun_Siswa');
+    const sheetNilaiEsai = ss.getSheetByName('Nilai_Esai');
+    if (!sheetJawaban || !sheetSoal) return [];
+
+    const dataJawaban = sheetJawaban.getDataRange().getValues();
+    const dataSoal = sheetSoal.getDataRange().getValues();
+    const dataSiswa = sheetSiswa ? sheetSiswa.getDataRange().getValues() : [];
+
+    // Nilai esai: key nis_soal -> {nilai, waktu}. Baris ARSIP dilewati, key di-trim.
+    const nilaiEsaiMap = {};
+    if (sheetNilaiEsai) {
+      const dE = sheetNilaiEsai.getDataRange().getValues();
+      for (let i = 1; i < dE.length; i++) {
+        if (String(dE[i][6] || '').trim().toUpperCase() === 'ARSIP') continue;
+        const k = String(dE[i][0] || '').trim() + '_' + String(dE[i][1] || '').trim();
+        nilaiEsaiMap[k] = {
+          nilai: dE[i][2],
+          waktu: dE[i][4] ? new Date(dE[i][4]).getTime() : 0
+        };
+      }
+    }
+
+    // Soal esai aktif; wajib dibatasi oleh mapel guru di server.
+    const user = String(usernameGuru || '').trim();
+    if (!user) return [];
+    const sheetAksesGuru = ss.getSheetByName('Akses_Guru');
+    const dataAksesGuru = sheetAksesGuru ? sheetAksesGuru.getDataRange().getValues() : [];
+    const aksesRules = dataAksesGuru.slice(1).filter(r => String(r[0] || '').trim() === user).map(r => ({
+      mapel: String(r[1] || '').trim(), kelas: String(r[2] || '').trim(), jurusan: String(r[3] || '').trim()
+    })).filter(r => r.mapel);
+    if (!aksesRules.length) return [];
+    const soalEsai = [];
+    for (let i = 1; i < dataSoal.length; i++) {
+      if (String(dataSoal[i][2] || '').toLowerCase().trim() !== 'esai') continue;
+      if (String(dataSoal[i][22] || '').trim().toUpperCase() === 'ARSIP') continue;
+      const mapelSoal = String(dataSoal[i][10] || '').trim();
+      const kelasSoal = String(dataSoal[i][11] || '').trim();
+      const jurusanSoal = String(dataSoal[i][12] || 'Semua').trim();
+      const punyaAkses = aksesRules.some(rule => {
+        if (rule.mapel !== mapelSoal) return false;
+        if (rule.kelas && kelasSoal && !_cbtClassMatches_(kelasSoal, rule.kelas)) return false;
+        if (!rule.jurusan || rule.jurusan.toLowerCase() === 'semua') return true;
+        return jurusanSoal === rule.jurusan || jurusanSoal.split(',').map(v => v.trim()).includes(rule.jurusan);
+      });
+      if (!punyaAkses) continue;
+      soalEsai.push({
+        id: String(dataSoal[i][0]).trim(),
+        pertanyaan: String(dataSoal[i][3] || ''),
+        mapel: String(dataSoal[i][10] || '').trim(),
+        kelas: String(dataSoal[i][11] || '').trim(),
+        jurusan: String(dataSoal[i][12] || 'Semua').trim(),
+        jenisUjian: String(dataSoal[i][19] || '').trim() || 'UMUM',
+        tahunAjaran: String(dataSoal[i][21] || '').trim(),
+        gambarSoal: String(dataSoal[i][13] || '').trim()
+      });
+    }
+
+    const siswaMap = {};
+    for (let i = 1; i < dataSiswa.length; i++) {
+      siswaMap[String(dataSiswa[i][0]).trim()] = {
+        nama: String(dataSiswa[i][1] || ''),
+        kelas: String(dataSiswa[i][4] || '')
+      };
+    }
+
+    // Jawaban TERBARU menang. Baris ARSIP dilewati.
+    const itemMap = {};
+    for (let i = 1; i < dataJawaban.length; i++) {
+      if (String(dataJawaban[i][8] || '').trim().toUpperCase() === 'ARSIP') continue;
+      const nis = String(dataJawaban[i][1] || '').trim();
+      let mapelUjian = String(dataJawaban[i][4] || '').trim();
+      if (!mapelUjian) mapelUjian = inferMapelDariJson(String(dataJawaban[i][2] || ''));
+      const taJawaban = String(dataJawaban[i][7] || '').trim();
+      const detailRaw = String(dataJawaban[i][2] || '').trim();
+      if (!nis || !mapelUjian || !detailRaw || detailRaw === '{}') continue;
+      let jm = {};
+      try { jm = JSON.parse(detailRaw); } catch (e) { continue; }
+      const waktuJwb = dataJawaban[i][0] ? new Date(dataJawaban[i][0]).getTime() : 0;
+      const info = siswaMap[nis] || { nama: 'Unknown', kelas: '-' };
+
+      soalEsai.forEach(soal => {
+        if (soal.mapel !== mapelUjian) return;
+        const kelasSiswa = String(info.kelas || '').trim();
+        if (soal.kelas && kelasSiswa && !_cbtClassMatches_(kelasSiswa, soal.kelas)) return;
+        const jurusanSoal = String(soal.jurusan || 'Semua').trim();
+        if (jurusanSoal.toLowerCase() !== 'semua' && !jurusanSoal.split(',').map(v => v.trim()).some(j => j && kelasSiswa.toUpperCase().includes(j.toUpperCase()))) return;
+        const siswaPunyaAkses = aksesRules.some(rule => {
+          if (rule.mapel !== soal.mapel) return false;
+          if (rule.kelas && !_cbtClassMatches_(kelasSiswa, rule.kelas)) return false;
+          if (rule.jurusan && rule.jurusan.toLowerCase() !== 'semua' && !kelasSiswa.toUpperCase().includes(rule.jurusan.toUpperCase())) return false;
+          return true;
+        });
+        if (!siswaPunyaAkses) return;
+        const teks = String(jm[soal.id] || jm['soal_' + soal.id] || '').trim();
+        const file = String(jm[soal.id + '_file'] || jm['soal_' + soal.id + '_file'] || '').trim();
+        if (!teks && !file) return;
+
+        // Nilai hanya sah jika diberikan SETELAH jawaban ini dikumpulkan
+        // (ujian ulang tidak lagi mewarisi nilai percobaan lama)
+        const nv = nilaiEsaiMap[nis + '_' + soal.id];
+        let nilai = '';
+        if (nv && nv.nilai !== '' && nv.nilai !== null && nv.nilai !== undefined &&
+            (!nv.waktu || nv.waktu >= waktuJwb)) {
+          nilai = nv.nilai;
+        }
+
+        itemMap[nis + '_' + soal.id] = {
+          username: nis, nama: info.nama, kelas: info.kelas, mapel: mapelUjian,
+          jenisUjian: soal.jenisUjian,
+          tahunAjaran: taJawaban || soal.tahunAjaran || '-',
+          id: soal.id, pertanyaan: soal.pertanyaan, gambarSoal: soal.gambarSoal,
+          jawabanTeks: teks, jawabanFile: file,
+          nilai: nilai
+        };
+      });
+    }
+    return Object.values(itemMap);
+  } catch (e) { console.error('Error getListKoreksi:', e); return []; }
+}
+
+// 2. Update Nilai Esai
+function updateNilaiEsai(username, soalId, nilai, mapel, usernameGuru) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    let sh = ss.getSheetByName('Nilai_Esai');
+    if (!sh) {
+      sh = ss.insertSheet('Nilai_Esai');
+      sh.appendRow(['NIS','Soal_ID','Nilai','Mapel','Waktu_Update','Tahun_Ajaran','Status_Arsip']);
+    }
+    const nis = String(username).trim();
+    const sid = String(soalId).trim();
+
+    // Mapel & Tahun Ajaran diambil dari sheet Soal (sumber kebenaran)
+    let mp = String(mapel || '').trim();
+    let ta = getTahunAjaranAktif();
+    const ds = ss.getSheetByName('Soal').getDataRange().getValues();
+    for (let i = 1; i < ds.length; i++) {
+      if (String(ds[i][0]).trim() === sid) {
+        mp = String(ds[i][10] || '').trim() || mp;
+        ta = String(ds[i][21] || '').trim() || ta;
+        break;
+      }
+    }
+    const guru = String(usernameGuru || '').trim();
+    const aksesGuru = ss.getSheetByName('Akses_Guru');
+    const aksesRows = aksesGuru ? aksesGuru.getDataRange().getValues() : [];
+    const soalTarget = ds.find(r => String(r[0] || '').trim() === sid);
+    const kelasTarget = soalTarget ? String(soalTarget[11] || '').trim() : '';
+    const jurusanTarget = soalTarget ? String(soalTarget[12] || 'Semua').trim() : 'Semua';
+    const punyaAkses = aksesRows.slice(1).some(r => {
+      if (String(r[0] || '').trim() !== guru || String(r[1] || '').trim() !== mp) return false;
+      const k = String(r[2] || '').trim(), j = String(r[3] || '').trim();
+      if (k && kelasTarget && !_cbtClassMatches_(kelasTarget, k)) return false;
+      if (j && j.toLowerCase() !== 'semua' && jurusanTarget !== j && !jurusanTarget.split(',').map(v => v.trim()).includes(j)) return false;
+      return true;
+    });
+    if (!guru || !punyaAkses) return { status: 'error', message: 'Anda tidak memiliki akses untuk menilai mapel/kelas ini.' };
+    const sheetSiswa = ss.getSheetByName('Akun_Siswa');
+    const dataSiswa = sheetSiswa ? sheetSiswa.getDataRange().getValues() : [];
+    const siswaTarget = dataSiswa.slice(1).find(r => String(r[0] || '').trim() === nis);
+    if (!siswaTarget) return { status: 'error', message: 'Siswa tidak ditemukan.' };
+    const kelasSiswaTarget = String(siswaTarget[4] || '').trim();
+    const cocokKelas = !kelasTarget || _cbtClassMatches_(kelasSiswaTarget, kelasTarget);
+    const cocokJurusan = !jurusanTarget || jurusanTarget.toLowerCase() === 'semua' || jurusanTarget.split(',').map(v => v.trim()).some(j => j && kelasSiswaTarget.toUpperCase().includes(j.toUpperCase()));
+    if (!cocokKelas || !cocokJurusan) return { status: 'error', message: 'Siswa berada di luar kelas/jurusan yang menjadi hak koreksi Anda.' };
+    const nilaiNumerik = Number(nilai);
+    if (!Number.isFinite(nilaiNumerik) || nilaiNumerik < 0 || nilaiNumerik > 100) {
+      return { status: 'error', message: 'Nilai esai harus berada pada rentang 0 sampai 100.' };
+    }
+    const sheetJawabanAktif = ss.getSheetByName('Jawaban');
+    const rowsJawabanAktif = sheetJawabanAktif ? sheetJawabanAktif.getDataRange().getValues() : [];
+    let jawabanDitemukan = false;
+    for (let i = 1; i < rowsJawabanAktif.length; i++) {
+      if (String(rowsJawabanAktif[i][1] || '').trim() !== nis) continue;
+      if (String(rowsJawabanAktif[i][4] || '').trim() !== mp) continue;
+      if (String(rowsJawabanAktif[i][8] || '').trim().toUpperCase() === 'ARSIP') continue;
+      try {
+        const jawabanMap = JSON.parse(String(rowsJawabanAktif[i][2] || '{}'));
+        if ((jawabanMap && (jawabanMap[sid] || jawabanMap['soal_' + sid] || jawabanMap[sid + '_file'] || jawabanMap['soal_' + sid + '_file']))) {
+          jawabanDitemukan = true; break;
+        }
+      } catch (parseError) {}
+    }
+    if (!jawabanDitemukan) return { status: 'error', message: 'Jawaban esai siswa untuk soal ini tidak ditemukan.' };
+
+    const d = sh.getDataRange().getValues();
+    for (let i = 1; i < d.length; i++) {
+      if (String(d[i][0]).trim() === nis && String(d[i][1]).trim() === sid) {
+        sh.getRange(i + 1, 3, 1, 3).setValues([[nilaiNumerik, mp, new Date()]]); // C, D, E
+        if (!String(d[i][5] || '').trim()) sh.getRange(i + 1, 6).setValue(ta);
+        if (!String(d[i][6] || '').trim()) sh.getRange(i + 1, 7).setValue('AKTIF');
+        SpreadsheetApp.flush();
+        return { status: 'success' };
+      }
+    }
+    sh.appendRow([nis, sid, nilaiNumerik, mp, new Date(), ta, 'AKTIF']);
+    SpreadsheetApp.flush();
+    return { status: 'success' };
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  } finally {
+    try { lock.releaseLock(); } catch (x) {}
+  }
+}
+
+function topVote(v) {
+  let best = '', n = 0;
+  for (const k in v) if (v[k] > n) { n = v[k]; best = k; }
+  return best;
+}
+
+// 3. Ambil Mapel Akses Guru
+
+
+function getRekapNilai(usernameGuru) {
+    try {
+        const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+        const sheetJawaban = ss.getSheetByName('Jawaban');
+        const sheetAkses   = ss.getSheetByName('Akses_Guru');
+        const sheetSiswa   = ss.getSheetByName('Akun_Siswa');
+        const sheetEsai    = ss.getSheetByName('Nilai_Esai');
+        if (!sheetJawaban || !sheetAkses) return [];
+
+        // ✅ BOBOT (total harus 1)
+        const BOBOT_PG = 0.5;
+        const BOBOT_ESAI = 0.5;
+
+        // 1. Hak akses guru: wajib ada assignment mapel + kelas/jurusan.
+        const dataAkses = sheetAkses.getDataRange().getValues();
+        const aksesRules = [];
+        for (let i = 1; i < dataAkses.length; i++) {
+            if (String(dataAkses[i][0] || '').trim() === String(usernameGuru || '').trim()) {
+                const rule = {
+                    mapel: String(dataAkses[i][1] || '').trim(),
+                    kelas: String(dataAkses[i][2] || '').trim(),
+                    jurusan: String(dataAkses[i][3] || '').trim()
+                };
+                if (rule.mapel) aksesRules.push(rule);
+            }
+        }
+        if (!aksesRules.length) return [];
+        function hasTeacherAccess(mapelValue, classValue) {
+            const kelasSiswa = String(classValue || '').trim();
+            return aksesRules.some(rule => {
+                if (rule.mapel !== String(mapelValue || '').trim()) return false;
+                if (rule.kelas && !_cbtClassMatches_(kelasSiswa, rule.kelas)) return false;
+                if (rule.jurusan && rule.jurusan.toLowerCase() !== 'semua' && !kelasSiswa.toUpperCase().includes(rule.jurusan.toUpperCase())) return false;
+                return true;
+            });
+        }
+        // 2. Mapping siswa
+        const dataSiswa = sheetSiswa ? sheetSiswa.getDataRange().getValues() : [];
+        const mapSiswa = {};
+        for (let i = 1; i < dataSiswa.length; i++) {
+            const nis = String(dataSiswa[i][0] || '').trim();
+            mapSiswa[nis] = { nama: String(dataSiswa[i][1] || '').trim(), kelas: String(dataSiswa[i][4] || '').trim() };
+        }
+        // 3. ESAI: jenis diambil dari sheet Soal (bukan kolom F), baris ARSIP diabaikan
+        const idJenis = {};
+        const dSoalR = ss.getSheetByName('Soal').getDataRange().getValues();
+        for (let i = 1; i < dSoalR.length; i++) {
+            idJenis[String(dSoalR[i][0] || '').trim()] = String(dSoalR[i][19] || '').trim() || 'UMUM';
+        }
+        const esaiGrup = {};
+        if (sheetEsai) {
+            const dE = sheetEsai.getDataRange().getValues();
+            for (let i = 1; i < dE.length; i++) {
+                if (String(dE[i][6] || '').trim().toUpperCase() === 'ARSIP') continue;
+                const nisE = String(dE[i][0] || '').trim();
+                const mpE  = String(dE[i][3] || '').trim();
+                const jE   = idJenis[String(dE[i][1] || '').trim()] || 'UMUM';
+                const vE   = parseFloat(dE[i][2]);
+                if (!nisE || !mpE || isNaN(vE)) continue;
+                const studentInfoE = mapSiswa[nisE];
+                if (!studentInfoE || !hasTeacherAccess(mpE, studentInfoE.kelas)) continue;
+                const k = nisE + '|' + mpE + '|' + jE;
+                if (!esaiGrup[k]) esaiGrup[k] = { sum: 0, n: 0 };
+                esaiGrup[k].sum += vE;
+                esaiGrup[k].n++;
+            }
+        }
+        const esaiMax = {};
+        Object.keys(esaiGrup).forEach(function (k) {
+            const p = k.split('|');
+            const kk = p[0] + '|' + p[1];
+            const avg = Math.round(esaiGrup[k].sum / esaiGrup[k].n);
+            if (esaiMax[kk] === undefined || avg > esaiMax[kk]) esaiMax[kk] = avg;
+        });
+        // 4. ✅ PG: kelompokkan percobaan per (siswa|mapel), ambil skor PG TERTINGGI
+        const dataJawaban = sheetJawaban.getDataRange().getValues();
+        const grup = {};
+        for (let i = 1; i < dataJawaban.length; i++) {
+            if (String(dataJawaban[i][8] || '').trim() === 'ARSIP') continue;
+            const nis = String(dataJawaban[i][1] || '').trim();
+            const mp  = String(dataJawaban[i][4] || '').trim();
+            const studentInfo = mapSiswa[nis];
+            if (!nis || !studentInfo || !hasTeacherAccess(mp, studentInfo.kelas)) continue;
+            const pg = parseFloat(dataJawaban[i][3]) || 0;
+            const k = nis + '|' + mp;
+            if (!grup[k]) grup[k] = { nis: nis, mapel: mp, attempts: 0, bestPG: -1, waktu: null };
+            grup[k].attempts++;
+            if (pg > grup[k].bestPG) {
+                grup[k].bestPG = pg;
+                grup[k].waktu = dataJawaban[i][0] ? new Date(dataJawaban[i][0]).toLocaleString('id-ID') : '-';
+            }
+        }
+        // 5. Susun hasil: SATU baris per siswa+mapel (nilai terbaik)
+        const hasil = [];
+        Object.keys(grup).forEach(function (k) {
+            const g = grup[k];
+            const info = mapSiswa[g.nis] || { nama: g.nis, kelas: '-' };
+            const adaEsai = esaiMax[k] !== undefined;
+            const nilaiEsai = adaEsai ? esaiMax[k] : 0;
+            const nilaiPG = g.bestPG < 0 ? 0 : g.bestPG;
+            const nilaiAkhir = adaEsai ? Math.round(BOBOT_PG * nilaiPG + BOBOT_ESAI * nilaiEsai) : nilaiPG;
+            hasil.push({
+                waktu: g.waktu || '-',
+                nis: g.nis,
+                nama: info.nama,
+                kelas: info.kelas,
+                mapel: g.mapel,
+                nilaiPG: nilaiPG,
+                nilaiEsai: nilaiEsai,
+                nilaiAkhir: nilaiAkhir,
+                jumlahPercobaan: g.attempts
+            });
+        });
+        hasil.sort(function (a, b) { return String(a.nama || '').localeCompare(String(b.nama || '')); });
+        return hasil;
+    } catch (e) {
+        Logger.log('Error getRekapNilai: ' + e.message);
+        return [];
+    }
+}
+// ==========================================
+// FUNGSI UTAMA: Get Ujian
+// ==========================================
+function getUjianSekaligus(tokenInput, username) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    // 1. Cek Token
+    const sheetToken = ss.getSheetByName('Token');
+    if (!sheetToken) throw new Error("Sheet Token tidak ditemukan");
+    const tokenData = sheetToken.getDataRange().getValues();
+    let mapel = "", kelas = "", jurusan = "", jenisToken = "", modeToken = "NORMAL";
+    const cleanToken = String(tokenInput).trim().toUpperCase();
+    for (let i = 1; i < tokenData.length; i++) {
+      const tokenRow = tokenData[i];
+      if (String(tokenRow[0] || '').trim().toUpperCase() === cleanToken &&
+          String(tokenRow[4] || '').trim().toUpperCase() === 'AKTIF') {
+        mapel = String(tokenRow[1]).trim();
+        kelas = String(tokenRow[2]).trim();
+        jurusan = String(tokenRow[3]).trim();
+        jenisToken = String(tokenRow[8] || '').trim(); // ✅ Kolom I: Jenis Ujian
+        modeToken = (String(tokenRow[9] || 'NORMAL').trim().toUpperCase() || 'NORMAL'); // ✅ Kolom J: Mode
+        break;
+      }
+    }
+    if (!mapel) throw new Error("Token tidak valid");
+    // ✅ Blokir akun NON AKTIF
+    const sheetSiswaSt = ss.getSheetByName('Akun_Siswa');
+    if (sheetSiswaSt) {
+      const dataSt = sheetSiswaSt.getDataRange().getValues();
+      for (let i = 1; i < dataSt.length; i++) {
+        if (String(dataSt[i][0] || '').trim() === String(username).trim()) {
+          const stAkun = String(dataSt[i][3] || '').trim().toUpperCase();
+          if (stAkun && stAkun !== 'AKTIF') throw new Error("⛔ Akun Anda NON AKTIF. Hubungi administrator.");
+          break;
+        }
+      }
+    }
+
+    // 2. Ambil Soal
+    const sheetSoal = ss.getSheetByName('Soal');
+    if (!sheetSoal) throw new Error("Sheet Soal tidak ditemukan");
+    const allSoal = sheetSoal.getDataRange().getValues();
+    let filtered = [];
+    let examDuration = 90; // Default
+    let durationFound = false;
+    const taAktif = getTahunAjaranAktif(); // ✅ TA aktif dari Settings
+    const idSet = new Set();               // ✅ anti duplikat
+
+    for (let i = 1; i < allSoal.length; i++) {
+      const currentRow = allSoal[i];
+
+      // Parse Opsi (Kode lama Anda tetap sama)
+      let opsiArray = [];
+      const rawOpsi = currentRow[4]; 
+      if (typeof rawOpsi === 'string' && rawOpsi.trim().startsWith('{')) {
+        try {
+          const parsed = JSON.parse(rawOpsi);
+          opsiArray = [
+            { teks: parsed.A ? parsed.A.teks : '', gambar: parsed.A ? convertDriveLink(parsed.A.gambar) : '' },
+            { teks: parsed.B ? parsed.B.teks : '', gambar: parsed.B ? convertDriveLink(parsed.B.gambar) : '' },
+            { teks: parsed.C ? parsed.C.teks : '', gambar: parsed.C ? convertDriveLink(parsed.C.gambar) : '' },
+            { teks: parsed.D ? parsed.D.teks : '', gambar: parsed.D ? convertDriveLink(parsed.D.gambar) : '' },
+            { teks: parsed.E ? parsed.E.teks : '', gambar: parsed.E ? convertDriveLink(parsed.E.gambar) : '' }
+          ];
+        } catch (e) {
+          opsiArray = [{ teks: rawOpsi, gambar: '' }, { teks: '', gambar: '' }, { teks: '', gambar: '' }, { teks: '', gambar: '' }, { teks: '', gambar: '' }];
+        }
+      } else {
+        opsiArray = [
+          { teks: String(currentRow[4] || ''), gambar: convertDriveLink(String(currentRow[14] || '')) },
+          { teks: String(currentRow[5] || ''), gambar: convertDriveLink(String(currentRow[15] || '')) },
+          { teks: String(currentRow[6] || ''), gambar: convertDriveLink(String(currentRow[16] || '')) },
+          { teks: String(currentRow[7] || ''), gambar: convertDriveLink(String(currentRow[17] || '')) },
+          { teks: String(currentRow[8] || ''), gambar: convertDriveLink(String(currentRow[18] || '')) }
+        ];
+      }
+
+      // ---------- FILTER SOAL KETAT (ANTI CAMPUR PAKET) ----------
+      const soalMapel   = String(currentRow[10] || '').trim();
+      const soalKelas   = String(currentRow[11] || '').trim();
+      const soalJurusan = String(currentRow[12] || '').trim();
+      const soalJenis   = String(currentRow[19] || '').trim();   // Kolom T
+      const soalTA      = String(currentRow[21] || '').trim();   // Kolom V
+      const soalStatus  = String(currentRow[22] || '').trim().toUpperCase(); // Kolom W
+      const soalId      = String(currentRow[0] || '').trim();
+
+      // 1) SKIP soal ARSIP
+      if (soalStatus === 'ARSIP') continue;
+      // 2) SKIP ID duplikat
+      if (idSet.has(soalId)) continue;
+      // 3) Mapel & Kelas WAJIB cocok
+      if (soalMapel !== mapel || soalKelas !== kelas) continue;
+      // 4) Jurusan cocok (atau soal untuk Semua)
+      if (!(soalJurusan === jurusan || soalJurusan === 'Semua' || soalJurusan === '')) continue;
+      // 5) Tahun ajaran: hanya TA aktif
+      if (soalTA && soalTA !== taAktif) continue;
+      // 6) JENIS UJIAN: hanya sesuai token (jika token punya jenis)
+      if (jenisToken && jenisToken !== 'SEMUA' && soalJenis && soalJenis !== jenisToken) continue;
+
+      idSet.add(soalId);
+
+      // Durasi dari Kolom U
+      if (!durationFound) {
+        const d = parseInt(currentRow[20]);
+        if (d > 0 && !isNaN(d)) {
+          examDuration = d;
+          durationFound = true;
+          console.log('✅ Durasi diambil dari soal ' + mapel + ': ' + d + ' menit');
+        }
+      }
+
+      filtered.push({
+        id: soalId,
+        tipe: String(currentRow[2] || 'pg').toLowerCase(),
+        tanya: String(currentRow[3]),
+        opsi: opsiArray,
+        gambarSoal: convertDriveLink(String(currentRow[13] || ''))
+      });
+    }
+
+    if (filtered.length === 0) throw new Error("Belum ada soal");
+
+    // Acak Soal
+    let pg = filtered.filter(s => s.tipe === 'pg');
+    let esai = filtered.filter(s => s.tipe === 'esai');
+    pg = shuffleArray(pg);
+    esai = shuffleArray(esai);
+    const finalSoal = [...pg, ...esai];
+
+    // Ambil Jawaban Tersimpan
+    const sheetJwb = ss.getSheetByName('Jawaban');
+    let saved = {};
+    if (sheetJwb && sheetJwb.getLastRow() > 1) {
+      const jwbData = sheetJwb.getDataRange().getValues();
+      for (let i = 1; i < jwbData.length; i++) {
+        if (String(jwbData[i][1]) === String(username)) {
+          try {
+            const p = JSON.parse(jwbData[i][2]);
+            saved[String(jwbData[i][1])] = p.text || p; // Ini logic lama, mungkin perlu disesuaikan jika format JSON berubah
+          } catch(e) {}
+        }
+      }
+    }
+
+    // Update Status Siswa
+    const sheetSiswa = ss.getSheetByName('Akun_Siswa');
+    let isLocked = false;
+    if (sheetSiswa) {
+      const siswaData = sheetSiswa.getDataRange().getValues();
+      for (let i = 1; i < siswaData.length; i++) {
+        if (String(siswaData[i][0]) === String(username)) {
+          sheetSiswa.getRange(i + 1, 6).setValue('SEDANG UJIAN');
+          sheetSiswa.getRange(i + 1, 8).setValue(mapel);
+          sheetSiswa.getRange(i + 1, 9).setValue(new Date());
+          isLocked = (String(siswaData[i][6] || '').toUpperCase() === 'TRUE');
+          break;
+        }
+      }
+    }
+
+    console.log('⏱️ Durasi akhir yang dikirim: ' + examDuration);
+
+    // Di dalam fungsi getUjianSekaligus
+    console.log('⏱️ Durasi akhir yang dikirim: ' + examDuration);
+    return {
+    status: 'success',
+    mapel: mapel,
+    soal: finalSoal,
+    jawaban: saved,
+    isLocked: isLocked,
+    durasi: examDuration,
+    modeUjian: modeToken // ✅ NORMAL / REMOTE
+    };
+  } catch (err) {
+    console.error('❌ Error getUjianSekaligus:', err);
+    return { status: 'error', message: err.message };
+  }
+}
+// Helper Shuffle
+function shuffleArray(array) {
+  if (!array || array.length === 0) return [];
+  const arr = [...array];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+// ==========================================
+// MANAJEMEN AKUN (GURU & PENGAWAS)
+// ==========================================
+
+// 1. Ambil Data Akun
+function getAkunData(role) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  let sheetName = role === 'guru' ? 'Akun_Guru' : 'Akun_Pengawas';
+  const sheet = ss.getSheetByName(sheetName);
+  
+  if (!sheet) return [];
+  
+  const data = sheet.getDataRange().getDisplayValues();
+  const results = [];
+  
+  // Skip header (i=1)
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][0]) { // Jika username ada
+      results.push({
+        username: data[i][0],
+        password: '', // password tidak pernah dikirim ke browser
+        nama: data[i][2],
+        status: data[i][3] || 'AKTIF',
+        baris: i + 1 // Simpan nomor baris untuk edit/delete
+      });
+    }
+  }
+  return results;
+}
+
+// 2. Simpan / Tambah Akun Baru
+function simpanAkunBaru(role, username, password, nama, status) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  let sheetName = role === 'guru' ? 'Akun_Guru' : 'Akun_Pengawas';
+  const sheet = ss.getSheetByName(sheetName);
+  
+  if (!sheet) return { status: 'error', message: 'Sheet tidak ditemukan' };
+  
+  // Cek apakah username sudah ada
+  const data = sheet.getDataRange().getValues();
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][0].toString().trim() === username.toString().trim()) {
+      return { status: 'error', message: 'Username sudah digunakan!' };
+    }
+  }
+  
+  // Tambah baris baru: Username, Password, Nama, Status
+  sheet.appendRow([username, _hashCbtPassword_(password), nama, status]);
+  return { status: 'success', message: 'Akun berhasil ditambahkan!' };
+}
+
+// 3. Edit Akun
+function updateAkun(role, oldUsername, password, nama, status) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    let sheetName = role === 'guru' ? 'Akun_Guru' : 'Akun_Pengawas';
+    const sheet = ss.getSheetByName(sheetName);
+    
+    if (!sheet) {
+      return { status: 'error', message: 'Sheet ' + sheetName + ' tidak ditemukan!' };
+    }
+
+    const data = sheet.getDataRange().getValues();
+    
+    // Bersihkan input username (hapus spasi depan/belakang, kecilkan huruf)
+    const cleanInputUser = String(oldUsername).trim().toLowerCase();
+    
+
+    for (let i = 1; i < data.length; i++) {
+      // Bersihkan username di sheet juga
+      const sheetUser = String(data[i][0] || '').trim().toLowerCase();
+      
+      // Log baris yang dicek (biar kelihatan di log eksekusi)
+      // Logger.log('Mengecek baris ' + (i+1) + ': "' + sheetUser + '"');
+
+      if (sheetUser === cleanInputUser) {
+        Logger.log('DITEMUKAN di baris ' + (i+1));
+        
+        // Update Password (Kolom B / Index 2)
+        if (password) _storeCbtPassword_(sheet, i + 1, 2, password);
+        // Update Nama (Kolom C / Index 3)
+        sheet.getRange(i + 1, 3).setValue(nama);
+        // Update Status (Kolom D / Index 4)
+        sheet.getRange(i + 1, 4).setValue(status);
+        
+        return { status: 'success', message: 'Profil berhasil diperbarui!' };
+      }
+    }
+    
+    return { status: 'error', message: 'Username "' + oldUsername + '" tidak ditemukan di database.' };
+    
+  } catch (e) {
+    return { status: 'error', message: 'Error sistem: ' + e.message };
+  }
+}
+// 4. Hapus Akun
+function hapusAkun(role, username) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  let sheetName = role === 'guru' ? 'Akun_Guru' : 'Akun_Pengawas';
+  const sheet = ss.getSheetByName(sheetName);
+  
+  const data = sheet.getDataRange().getValues();
+  
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][0].toString().trim() === username.toString().trim()) {
+      sheet.deleteRow(i + 1);
+      return { status: 'success', message: 'Akun berhasil dihapus.' };
+    }
+  }
+  return { status: 'error', message: 'Data tidak ditemukan.' };
+}
+function resetTokenSiswa(nis, token) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheetPenggunaan = ss.getSheetByName('Penggunaan_Token');
+    
+    if (!sheetPenggunaan) {
+      return { status: 'error', message: 'Sheet Penggunaan_Token tidak ditemukan' };
+    }
+    
+    const data = sheetPenggunaan.getDataRange().getValues();
+    let found = false;
+    
+    for (let i = 1; i < data.length; i++) {
+      const dbNIS = String(data[i][0] || '').trim();
+      const dbToken = String(data[i][1] || '').trim();
+      
+      if (dbNIS === nis && dbToken === token) {
+      sheetPenggunaan.getRange(i + 1, 4).setValue('RESET');    // D: Status → RESET
+      sheetPenggunaan.getRange(i + 1, 6).setValue(new Date()); // F: Waktu_Selesai
+      found = true;
+      break;
+      }
+    }
+    
+    if (found) {
+      return { status: 'success', message: 'Token berhasil direset. Siswa bisa mengerjakan ulang.' };
+    } else {
+      return { status: 'error', message: 'Data tidak ditemukan' };
+    }
+    
+  } catch (err) {
+    return { status: 'error', message: err.message };
+  }
+}
+// Ambil riwayat penggunaan token
+function getRiwayatPenggunaanToken() {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheetPenggunaan = ss.getSheetByName('Penggunaan_Token');
+    const sheetSiswa = ss.getSheetByName('Akun_Siswa');
+    
+    if (!sheetPenggunaan) {
+      console.error('Sheet Penggunaan_Token tidak ditemukan!');
+      return [];
+    }
+    
+    const dataPenggunaan = sheetPenggunaan.getDataRange().getValues();
+    console.log('Total baris di Penggunaan_Token:', dataPenggunaan.length);
+    
+    if (!sheetSiswa) {
+      console.error('Sheet Akun_Siswa tidak ditemukan!');
+      return [];
+    }
+    
+    const dataSiswa = sheetSiswa.getDataRange().getValues();
+    const hasil = [];
+    
+    // Loop dari baris 2 (index 1) karena baris 1 adalah header
+    for (let i = 1; i < dataPenggunaan.length; i++) {
+      const nis = String(dataPenggunaan[i][0] || '').trim(); // Kolom A
+      const token = String(dataPenggunaan[i][1] || '').trim(); // Kolom B
+      const waktu = dataPenggunaan[i][2]; // Kolom C
+      const status = String(dataPenggunaan[i][3] || '').trim(); // Kolom D
+      const mapel = String(dataPenggunaan[i][4] || '-').trim(); // Kolom E
+      
+      
+      // Skip baris kosong
+      if (!nis && !token) continue;
+      
+      // Cari nama siswa
+      let nama = '-';
+      for (let j = 1; j < dataSiswa.length; j++) {
+        if (String(dataSiswa[j][0]).trim() === nis) {
+          nama = String(dataSiswa[j][1] || '').trim();
+          break;
+        }
+      }
+      
+      // Format waktu
+      let waktuFormatted = '-';
+      if (waktu instanceof Date) {
+        waktuFormatted = Utilities.formatDate(waktu, Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm:ss');
+      } else {
+        waktuFormatted = String(waktu);
+      }
+      
+      hasil.push({
+        nis: nis,
+        nama: nama,
+        token: token,
+        waktu: waktuFormatted,
+        status: status,
+        mapel: mapel
+      });
+    }
+    
+    console.log('Total data yang ditemukan:', hasil.length);
+    
+    // Urutkan dari yang terbaru
+    hasil.sort((a, b) => {
+      try {
+        const dateA = new Date(a.waktu.split('/').reverse().join('-'));
+        const dateB = new Date(b.waktu.split('/').reverse().join('-'));
+        return dateB - dateA;
+      } catch(e) {
+        return 0;
+      }
+    });
+    
+    return hasil;
+    
+  } catch (err) {
+    console.error('❌ Error getRiwayatPenggunaanToken:', err);
+    return [];
+  }
+}
+
+function hapusTokenRiwayat(nis, token) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheetPenggunaan = ss.getSheetByName('Penggunaan_Token');
+    
+    if (!sheetPenggunaan) {
+      return { status: 'error', message: 'Sheet Penggunaan_Token tidak ditemukan' };
+    }
+    
+    const data = sheetPenggunaan.getDataRange().getValues();
+    let found = false;
+    
+    for (let i = 1; i < data.length; i++) {
+      const dbNIS = String(data[i][0] || '').trim();
+      const dbToken = String(data[i][1] || '').trim();
+      
+      if (dbNIS === nis && dbToken === token) {
+        sheetPenggunaan.deleteRow(i + 1);
+        found = true;
+        break;
+      }
+    }
+    
+    if (found) {
+      return { status: 'success', message: 'Riwayat token berhasil dihapus' };
+    } else {
+      return { status: 'error', message: 'Data tidak ditemukan' };
+    }
+  } catch (err) {
+    return { status: 'error', message: err.message };
+  }
+}
+
+// =========================================================
+// 🧹 BERSIHKAN UJIAN SALAH KELAS / SALAH TOKEN
+// Menghapus: baris Jawaban, Nilai_Esai, Penggunaan_Token,
+// lalu me-reset sesi siswa agar bisa ujian ulang dengan token benar.
+// =========================================================
+function bersihkanUjianSalahKelas(nis, mapel) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const log = [];
+    const nisC = String(nis || '').trim();
+    const mapelC = String(mapel || '').trim();
+    if (!nisC || !mapelC) return { status: 'error', message: 'NIS dan Mapel wajib diisi' };
+
+    // Kumpulan ID soal milik mapel tsb (untuk bersih-bersih Nilai_Esai)
+    const idSoalMapel = {};
+    const sheetSoal = ss.getSheetByName('Soal');
+    if (sheetSoal) {
+      const ds = sheetSoal.getDataRange().getValues();
+      for (let i = 1; i < ds.length; i++) {
+        if (String(ds[i][10] || '').trim() === mapelC) idSoalMapel[String(ds[i][0]).trim()] = true;
+      }
+    }
+
+    // 1) Hapus baris Jawaban milik siswa untuk mapel tsb
+    const sheetJwb = ss.getSheetByName('Jawaban');
+    if (sheetJwb) {
+      const d = sheetJwb.getDataRange().getValues();
+      for (let i = d.length - 1; i >= 1; i--) {
+        if (String(d[i][1] || '').trim() === nisC && String(d[i][4] || '').trim() === mapelC) {
+          sheetJwb.deleteRow(i + 1);
+          log.push('Jawaban baris ' + (i + 1));
+        }
+      }
+    }
+
+    // 2) Hapus Nilai_Esai milik siswa untuk soal-soal mapel tsb
+    const sheetEsai = ss.getSheetByName('Nilai_Esai');
+    if (sheetEsai) {
+      const de = sheetEsai.getDataRange().getValues();
+      for (let i = de.length - 1; i >= 1; i--) {
+        const nisRow = String(de[i][0] || '').trim();
+        const mapelRow = String(de[i][3] || '').trim();
+        const soalRow = String(de[i][1] || '').trim();
+        if (nisRow === nisC && (mapelRow === mapelC || idSoalMapel[soalRow])) {
+          sheetEsai.deleteRow(i + 1);
+          log.push('Nilai_Esai baris ' + (i + 1));
+        }
+      }
+    }
+
+    // 3) Hapus riwayat Penggunaan_Token siswa untuk mapel tsb
+    const sheetPakai = ss.getSheetByName('Penggunaan_Token');
+    if (sheetPakai) {
+      const dp = sheetPakai.getDataRange().getValues();
+      for (let i = dp.length - 1; i >= 1; i--) {
+        if (String(dp[i][0] || '').trim() === nisC && String(dp[i][4] || '').trim() === mapelC) {
+          sheetPakai.deleteRow(i + 1);
+          log.push('Penggunaan_Token baris ' + (i + 1));
+        }
+      }
+    }
+
+    // 4) Reset sesi siswa di Akun_Siswa (F, H, I, J)
+    const sheetSiswa = ss.getSheetByName('Akun_Siswa');
+    if (sheetSiswa) {
+      const dsw = sheetSiswa.getDataRange().getValues();
+      for (let i = 1; i < dsw.length; i++) {
+        if (String(dsw[i][0] || '').trim() === nisC) {
+          sheetSiswa.getRange(i + 1, 6).setValue('');  // F: status ujian
+          sheetSiswa.getRange(i + 1, 8).setValue('');  // H: mapel sesi
+          sheetSiswa.getRange(i + 1, 9).setValue('');  // I: waktu mulai
+          sheetSiswa.getRange(i + 1, 10).setValue(''); // J: waktu selesai
+          log.push('sesi siswa direset');
+          break;
+        }
+      }
+    }
+
+    SpreadsheetApp.flush();
+    return {
+      status: 'success',
+      message: '✅ Data ujian salah kelas berhasil dibersihkan (' +
+               (log.length ? log.join(', ') : 'tidak ada baris yang cocok') +
+               '). Siswa sekarang bisa mengerjakan token yang benar.'
+    };
+  } catch (e) {
+    console.error('Error bersihkanUjianSalahKelas:', e);
+    return { status: 'error', message: e.message };
+  }
+}
+
+// Ambil daftar mapel dari Master_Mapel
+function getMapelList() {
+  try {
+    var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    var sheet = ss.getSheetByName('Master_Mapel');
+    
+    if(!sheet) return [];
+    
+    // Ambil data dari Kolom A (Baris 2 sampai akhir)
+    var lastRow = sheet.getLastRow();
+    if (lastRow < 2) return [];
+    
+    var data = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    
+    // Ambil text, hapus yang kosong, dan hapus duplikat
+    var mapelList = data.map(function(row) { return String(row[0]).trim(); })
+                        .filter(function(mapel) { return mapel !== ''; });
+    
+    // Kembalikan data unik (tanpa dobel)
+    return [...new Set(mapelList)];
+    
+  } catch(e) {
+    console.error(e);
+    return [];
+  }
+}
+
+function cekToken(nis, token) {
+    try {
+        // 🎟️ GERBANG AKSES SEMENTARA (belum bayar)
+        const _aks = cekAksesSiswaInternal(nis);
+        if (_aks.blokir) return { status: 'error', message: _aks.pesan };
+
+        const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+        const sheetToken = ss.getSheetByName('Token');
+        const sheetPenggunaan = ss.getSheetByName('Penggunaan_Token');
+        const sheetSiswa = ss.getSheetByName('Akun_Siswa');
+
+        if (!sheetToken) {
+            return { status: 'error', message: 'Sheet Token tidak ditemukan' };
+        }
+
+        // ==========================================
+        // 1. VALIDASI TOKEN DULU
+        // ==========================================
+        const dataToken = sheetToken.getDataRange().getValues();
+        let tokenFound = null;
+
+        for (let i = 1; i < dataToken.length; i++) {
+            if (String(dataToken[i][0]).trim() === String(token).trim() &&
+                String(dataToken[i][4]).trim() === 'AKTIF') {
+                tokenFound = {
+                    mapel: String(dataToken[i][1]).trim(),
+                    kelas: String(dataToken[i][2]).trim(),
+                    jurusan: String(dataToken[i][3]).trim(),
+                    tanggalUjian: dataToken[i][5],
+                    jamMulai: dataToken[i][6],
+                    jamSelesai: dataToken[i][7],
+                    mode: (String(dataToken[i][9] || 'NORMAL').trim().toUpperCase() || 'NORMAL'),
+                    tanggalSelesai: dataToken[i][10] || ''
+                };
+                break;
+            }
+        }
+
+        // Jika token salah/tidak aktif, langsung stop
+        if (!tokenFound) {
+            return { status: 'error', message: 'Token tidak valid atau sudah NONAKTIF' };
+        }
+
+        // ==========================================
+        // 1b. VALIDASI KELAS & JURUSAN SISWA vs TOKEN
+        //     (mencegah siswa kelas X mengerjakan token kelas XI, dst.)
+        // ==========================================
+        if (sheetSiswa) {
+          const dKls = sheetSiswa.getDataRange().getValues();
+          for (let i = 1; i < dKls.length; i++) {
+            if (String(dKls[i][0] || '').trim() === String(nis).trim()) {
+              const kelasSiswa = String(dKls[i][4] || '').trim(); // mis. "X RPL"
+              if (kelasSiswa) {
+                const lvlSiswa = (kelasSiswa.split(' ')[0] || '').toUpperCase();
+                const jurSiswa = (kelasSiswa.split(' ')[1] || '').toUpperCase();
+                const lvlToken = String(tokenFound.kelas || '').trim().toUpperCase();
+                const jurToken = String(tokenFound.jurusan || '').trim().toUpperCase();
+                if (lvlToken && lvlSiswa && lvlSiswa !== lvlToken) {
+                  return {
+                    status: 'error',
+                    message: '⚠️ TOKEN SALAH KELAS! Token ini untuk kelas ' + tokenFound.kelas +
+                            ', sedangkan akun Anda kelas ' + lvlSiswa +
+                            '. Minta token yang benar kepada pengawas.'
+                  };
+                }
+                if (jurToken && jurToken !== 'SEMUA' && jurSiswa && jurSiswa !== jurToken) {
+                  return {
+                    status: 'error',
+                    message: '⚠️ TOKEN SALAH JURUSAN! Token ini untuk jurusan ' + tokenFound.jurusan +
+                            ', sedangkan jurusan Anda ' + jurSiswa +
+                            '. Minta token yang benar kepada pengawas.'
+                  };
+                }
+              }
+              break;
+            }
+          }
+        }
+
+        // ==========================================
+        // 2. CEK STATUS AKUN SISWA (AKTIF / NON AKTIF)
+        // ==========================================
+        if (sheetSiswa) {
+            const dataSt = sheetSiswa.getDataRange().getValues();
+            for (let i = 1; i < dataSt.length; i++) {
+                if (String(dataSt[i][0] || '').trim() === String(nis).trim()) {
+                    const stAkun = String(dataSt[i][3] || '').trim().toUpperCase();
+                    if (stAkun && stAkun !== 'AKTIF') {
+                        return { status: 'error', message: '⛔ Akun Anda NON AKTIF. Hubungi administrator.' };
+                    }
+                    break;
+                }
+            }
+        }
+
+        // ==========================================
+        // 3. VALIDASI JADWAL UJIAN
+        //    ✅ DIPINDAHKAN KE SINI (SEBELUM CATAT PROSES!)
+        // ==========================================
+        const now = new Date();
+
+        if (!tokenFound.tanggalUjian || !tokenFound.jamMulai || !tokenFound.jamSelesai) {
+            return { status: 'error', message: '⚠️ Jadwal ujian belum diatur oleh guru! Hubungi pengawas.' };
+        }
+
+        let examDate, startTime, endTime;
+        let startParts, endParts;
+
+        try {
+            examDate = new Date(tokenFound.tanggalUjian);
+
+            let jamMulaiStr = String(tokenFound.jamMulai);
+            if (tokenFound.jamMulai instanceof Date) {
+                jamMulaiStr = Utilities.formatDate(tokenFound.jamMulai, Session.getScriptTimeZone(), 'HH:mm');
+            }
+            startParts = jamMulaiStr.split(':');
+
+            let jamSelesaiStr = String(tokenFound.jamSelesai);
+            if (tokenFound.jamSelesai instanceof Date) {
+                jamSelesaiStr = Utilities.formatDate(tokenFound.jamSelesai, Session.getScriptTimeZone(), 'HH:mm');
+            }
+            endParts = jamSelesaiStr.split(':');
+
+            startTime = new Date(examDate);
+            startTime.setHours(parseInt(startParts[0], 10), parseInt(startParts[1], 10), 0, 0);
+
+            endTime = new Date(examDate);
+            endTime.setHours(parseInt(endParts[0], 10), parseInt(endParts[1], 10), 0, 0);
+        } catch (e) {
+            console.error('❌ Error parsing jadwal:', e);
+            return { status: 'error', message: 'Format jadwal tidak valid. Hubungi admin.' };
+        }
+
+        // Jendela REMOTE/rentang
+        const isRange = !!tokenFound.tanggalSelesai;
+        if (isRange) {
+            const ed = new Date(tokenFound.tanggalSelesai);
+            endTime = new Date(
+                ed.getFullYear(), ed.getMonth(), ed.getDate(),
+                parseInt(endParts[0], 10), parseInt(endParts[1], 10), 0, 0
+            );
+
+            if (endTime <= startTime) {
+                return { status: 'error', message: '⚠️ Jendela REMOTE tidak valid. Hubungi admin.' };
+            }
+        }
+
+        // Cek: belum waktunya
+        if (now < startTime) {
+            const diffMinutes = Math.ceil((startTime - now) / 60000);
+            const diffHours = Math.floor(diffMinutes / 60);
+            const diffMins = diffMinutes % 60;
+            const waitTime = diffHours > 0 ? `${diffHours} jam ${diffMins} menit` : `${diffMins} menit`;
+
+            return {
+                status: 'error',
+                message: isRange
+                    ? `⏰ Ujian belum dibuka! Jendela: ${startTime.toLocaleDateString('id-ID')} s/d ${endTime.toLocaleDateString('id-ID')}`
+                    : `⏰ Ujian belum dimulai! Tunggu ${waitTime} lagi.`
+            };
+        }
+
+        // Cek: sudah lewat waktu
+        if (now > endTime) {
+            return {
+                status: 'error',
+                message: isRange
+                    ? `⛔ Jendela ujian sudah ditutup!`
+                    : `⛔ Ujian sudah berakhir!`
+            };
+        }
+
+        // Cek: beda hari (untuk mode NORMAL)
+        const examDay = new Date(examDate.getFullYear(), examDate.getMonth(), examDate.getDate());
+        const currentDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        if (!isRange && examDay.getTime() !== currentDay.getTime()) {
+            return {
+                status: 'error',
+                message: `📅 Ujian dijadwalkan pada tanggal ${examDate.toLocaleDateString('id-ID')}`
+            };
+        }
+
+        // ==========================================
+        // 4. CEK RIWAYAT PENGGUNAAN
+        //    ✅ SEKARANG DI SINI (SETELAH JADWAL VALID!)
+        // ==========================================
+        if (sheetPenggunaan) {
+            const dataPenggunaan = sheetPenggunaan.getDataRange().getDisplayValues();
+            let foundProses = false;
+            let foundSelesai = false;
+
+            for (let i = 1; i < dataPenggunaan.length; i++) {
+                const dbNIS = String(dataPenggunaan[i][0] || '').trim();
+                const dbToken = String(dataPenggunaan[i][1] || '').trim();
+                const dbStatus = String(dataPenggunaan[i][3] || '').trim();
+
+                if (dbNIS === nis && dbToken === token) {
+                    if (dbStatus === 'SELESAI') {
+                        foundSelesai = true;
+                    } else if (dbStatus === 'PROSES') {
+                        foundProses = true;
+                    }
+                }
+            }
+
+            if (foundSelesai) {
+                return {
+                    status: 'error',
+                    message: 'Anda sudah menyelesaikan ujian dengan token ini.'
+                };
+            }
+
+            // ✅ BARU CATAT PROSES SETELAH SEMUA VALIDASI LOLOS
+            if (!foundProses) {
+                sheetPenggunaan.appendRow([
+                    nis,
+                    token,
+                    new Date(),
+                    'PROSES',
+                    tokenFound.mapel
+                ]);
+            }
+        }
+
+        // ==========================================
+        // 5. UPDATE STATUS SISWA
+        // ==========================================
+        if (sheetSiswa) {
+            SpreadsheetApp.flush();
+            const dataSiswa = sheetSiswa.getDataRange().getValues();
+            let nisDitemukan = false;
+
+            for (let i = 1; i < dataSiswa.length; i++) {
+                if (String(dataSiswa[i][0]).trim() === String(nis).trim()) {
+                    sheetSiswa.getRange(i + 1, 6).setValue('SEDANG UJIAN');
+                    sheetSiswa.getRange(i + 1, 7).setValue('FALSE');
+                    sheetSiswa.getRange(i + 1, 8).setValue(tokenFound.mapel);
+
+                    const existingWaktu = dataSiswa[i][8];
+                    let shouldUpdateWaktu = false;
+
+                    if (!existingWaktu) {
+                        shouldUpdateWaktu = true;
+                    } else {
+                        try {
+                            if ((new Date() - new Date(existingWaktu)) > 3600000) {
+                                shouldUpdateWaktu = true;
+                            }
+                        } catch (e) {
+                            shouldUpdateWaktu = true;
+                        }
+                    }
+
+                    if (shouldUpdateWaktu) {
+                        sheetSiswa.getRange(i + 1, 9).setValue(new Date());
+                    }
+
+                    SpreadsheetApp.flush();
+                    nisDitemukan = true;
+                    break;
+                }
+            }
+
+            if (!nisDitemukan) {
+            }
+        }
+
+        return {
+            status: 'success',
+            message: 'Token valid dan sesi siswa diperbarui',
+            modeUjian: tokenFound.mode || 'NORMAL'
+        };
+    } catch (err) {
+        console.error('❌ Error cekToken:', err);
+        return { status: 'error', message: err.message };
+    }
+}                         // ← penutup function cekToken
+function cekLoginServer(username, password, role) {
+  try {
+    const normalizedRole = String(role || '').toLowerCase().trim();
+    const sheetMap = { siswa: 'Akun_Siswa', guru: 'Akun_Guru', admin: 'Akun_Admin', pengawas: 'Akun_Pengawas' };
+    const sheetName = sheetMap[normalizedRole];
+    if (!sheetName) return { status: 'error', message: 'Role tidak valid.' };
+    const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(sheetName);
+    if (!sheet) return { status: 'error', message: 'Database ' + sheetName + ' tidak ditemukan.' };
+    const data = sheet.getDataRange().getValues();
+    const cleanUser = String(username == null ? '' : username).trim();
+    const cleanPassword = String(password == null ? '' : password);
+    if (!cleanUser || !cleanPassword) return { status: 'error', message: 'Username dan password wajib diisi.' };
+    const passwordColumns = normalizedRole === 'siswa' ? [2] : [1, 2];
+    for (let i = 1; i < data.length; i++) {
+      const row = data[i];
+      if (String(row[0] || '').trim() !== cleanUser) continue;
+      let matchedPasswordColumn = -1;
+      for (let c = 0; c < passwordColumns.length; c++) {
+        const candidateColumn = passwordColumns[c];
+        const storedCandidate = String(row[candidateColumn] == null ? '' : row[candidateColumn]).trim();
+        if (storedCandidate && _verifyCbtPassword_(cleanPassword, storedCandidate)) {
+          matchedPasswordColumn = candidateColumn;
+          break;
+        }
+      }
+      if (matchedPasswordColumn < 0) return { status: 'error', message: 'Username atau password salah.' };
+      const status = String(row[3] || '').trim().toUpperCase();
+      if (status && status !== 'AKTIF') return { status: 'error', message: 'Akun Anda NON AKTIF. Hubungi administrator.' };
+      // Pertahankan susunan lama: siswa B=nama/C=password; akun lainnya B=password/C=nama,
+      // tetapi dukung pula skema alternatif B=nama/C=password yang dulu dipakai login lama.
+      const nameColumn = normalizedRole === 'siswa' ? 1 : (matchedPasswordColumn === 1 ? 2 : 1);
+      if (String(row[matchedPasswordColumn] || '').indexOf('hmac256$') !== 0) {
+        _storeCbtPassword_(sheet, i + 1, matchedPasswordColumn + 1, cleanPassword);
+      }
+      const targetPage = { admin: 'Dashboardadmin', guru: 'Dashboardguru', pengawas: 'Dashboardpengawas', siswa: 'DashboardSiswa' }[normalizedRole];
+      return {
+        status: 'success', username: cleanUser, user: cleanUser,
+        nama: String(row[nameColumn] || '').trim(), role: normalizedRole,
+        nis: normalizedRole === 'siswa' ? cleanUser : '', targetPage: targetPage
+      };
+    }
+    return { status: 'error', message: 'Username atau password salah.' };
+  } catch (err) {
+    console.error('Error cekLoginServer:', err && err.message ? err.message : err);
+    return { status: 'error', message: 'Terjadi kesalahan sistem saat login.' };
+  }
+}
+
+// 1. Ambil Daftar Siswa yang Sudah Mengumpulkan
+function getDataSiswaEsai() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheetJwb = ss.getSheetByName('Jawaban');
+  const sheetSiswa = ss.getSheetByName('Akun_Siswa');
+  
+  if (!sheetJwb || !sheetSiswa) return [];
+  
+  const dataJwb = sheetJwb.getDataRange().getValues();
+  const dataSiswa = sheetSiswa.getDataRange().getValues();
+  
+  const hasil = [];
+  const siswaMap = {};
+  
+  // Mapping Data Siswa
+  for (let i = 1; i < dataSiswa.length; i++) {
+    const nis = String(dataSiswa[i][0]).trim();
+    siswaMap[nis] = {
+      nama: String(dataSiswa[i][1]).trim(),
+      kelas: String(dataSiswa[i][4]).trim()
+    };
+  }
+  
+  // Loop Jawaban (Cari yang punya data JSON di kolom C)
+  for (let i = 1; i < dataJwb.length; i++) {
+    const nis = String(dataJwb[i][1]).trim();
+    const detailRaw = String(dataJwb[i][2]).trim();
+    
+    // Cek apakah ada jawaban esai (sederhana: cek apakah JSON string ada isinya)
+    if (nis && detailRaw !== '' && detailRaw !== '{}') {
+      const info = siswaMap[nis] || { nama: 'Unknown', kelas: '-' };
+      hasil.push({
+        nis: nis,
+        nama: info.nama,
+        kelas: info.kelas,
+        waktu: dataJwb[i][0]
+      });
+    }
+  }
+  
+  return hasil;
+}
+
+// 2. Ambil Detail Soal Esai & Jawaban Siswa
+function getDetailJawabanEsai(nis) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheetJwb = ss.getSheetByName('Jawaban');
+  const sheetSoal = ss.getSheetByName('Soal');
+  
+  if (!sheetJwb || !sheetSoal) return null;
+  
+  // Cari Data Siswa di Jawaban
+  const dataJwb = sheetJwb.getDataRange().getValues();
+  let jawabanRaw = '';
+  let mapel = '';
+  
+  for (let i = 1; i < dataJwb.length; i++) {
+    if (String(dataJwb[i][1]).trim() === nis) {
+      jawabanRaw = dataJwb[i][2]; // Kolom C: JSON Jawaban
+      // Mapel bisa diambil dari token usage atau sheet soal, tapi di sini kita ambil soal esai umum
+      break;
+    }
+  }
+  
+  if (!jawabanRaw) return { nis: nis, soal_esai: [] };
+  
+  let jawabanMap = {};
+  try {
+    jawabanMap = JSON.parse(jawabanRaw);
+  } catch(e) {
+    console.error("Error parse JSON", e);
+  }
+  
+  // Ambil Soal Esai (Asumsi kolom C adalah tipe, kolom A adalah ID)
+  const dataSoal = sheetSoal.getDataRange().getValues();
+  const soalEsaiList = [];
+  
+  for (let i = 1; i < dataSoal.length; i++) {
+    const tipe = String(dataSoal[i][2]).trim().toLowerCase();
+    if (tipe === 'esai' || tipe === 'essay') {
+      soalEsaiList.push({
+        id: String(dataSoal[i][0]).trim(),
+        pertanyaan: dataSoal[i][3] // Asumsi kolom D adalah Pertanyaan
+      });
+    }
+  }
+  
+  return {
+    nis: nis,
+    nama: String(dataJwb[0][1]).trim() || nis, // Placeholder nama
+    soal_esai: soalEsaiList,
+    jawaban_siswa: jawabanMap
+  };
+}
+
+// 3. Simpan Nilai Esai & Update Total
+function simpanNilaiEsaiKeDB(nis, scoresMap) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheetJwb = ss.getSheetByName('Jawaban');
+  const sheetSoal = ss.getSheetByName('Soal');
+  
+  if (!sheetJwb) return { status: 'error', message: 'Sheet tidak ditemukan' };
+  
+  // Hitung Total Nilai Esai
+  let totalEsai = 0;
+  for (let id in scoresMap) {
+    totalEsai += parseFloat(scoresMap[id]) || 0;
+  }
+  
+  // Ambil Data PG Siswa untuk hitung nilai akhir
+  // Asumsi: Di sheet Jawaban, Kolom D (Index 3) adalah Skor PG yang sudah ada
+  const dataJwb = sheetJwb.getDataRange().getValues();
+  let rowIndex = -1;
+  let skorPG = 0;
+  
+  for (let i = 1; i < dataJwb.length; i++) {
+    if (String(dataJwb[i][1]).trim() === nis) {
+      rowIndex = i + 1;
+      skorPG = parseFloat(dataJwb[i][3]) || 0; // Ambil Skor PG yang ada
+      break;
+    }
+  }
+  
+  if (rowIndex === -1) return { status: 'error', message: 'Data siswa tidak ditemukan' };
+  
+  // Hitung Nilai Akhir (Contoh: 50% PG + 50% Esai atau Penjumlahan Sederhana)
+  // Di sini kita asumsikan kolom D (Skor Akhir) = Skor PG + Total Esai
+  // ATAU Anda bisa ubah logika ini sesuai kebutuhan rumus sekolah
+  const skorAkhirBaru = skorPG + totalEsai; 
+  
+  // Update Kolom D (Skor Akhir)
+  // Catatan: Jika Anda ingin menyimpan nilai esai terpisah, buat sheet baru 'Nilai_Esai'
+  // Untuk simplisitas, kita update kolom Skor Akhir
+  sheetJwb.getRange(rowIndex, 4).setValue(skorAkhirBaru);
+  
+  // Opsional: Simpan detail nilai esai di kolom E (jika ada) atau log
+  // sheetJwb.getRange(rowIndex, 5).setValue(JSON.stringify(scoresMap));
+  
+  return {
+    status: 'success',
+    skor_akhir: skorAkhirBaru,
+    pesan: 'Nilai berhasil disimpan'
+  };
+}
+
+
+// 2. Simpan Soal
+function simpanSoalKeDB(soalData) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Soal');
+    
+    if (!sheet) {
+      return { status: 'error', message: 'Sheet Soal tidak ditemukan' };
+    }
+    
+    const newId = 'SOAL_' + new Date().getTime();
+    
+    sheet.appendRow([
+      newId,                                    // A: ID
+      soalData.pertanyaan,                      // B: Pertanyaan (atau sesuaikan)
+      soalData.tipe,                            // C: Tipe
+      soalData.pertanyaan,                      // D: Pertanyaan
+      soalData.opsi.A || '',                    // E: Opsi A
+      soalData.opsi.B || '',                    // F: Opsi B
+      soalData.opsi.C || '',                    // G: Opsi C
+      soalData.opsi.D || '',                    // H: Opsi D
+      soalData.opsi.E || '',                    // I: Opsi E
+      soalData.kunci || '',                     // J: Kunci
+      soalData.mapel,                           // K: Mapel
+      soalData.kelas,                           // L: Kelas
+      'Semua'                                   // M: Jurusan
+    ]);
+    
+    return { status: 'success', message: 'Soal berhasil disimpan' };
+    
+  } catch (err) {
+    return { status: 'error', message: err.message };
+  }
+}
+
+// 3. Hapus Soal
+function hapusSoalDariDB(soalId) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Soal');
+    const data = sheet.getDataRange().getValues();
+    
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === soalId) {
+        sheet.deleteRow(i + 1);
+        return { status: 'success', message: 'Soal dihapus' };
+      }
+    }
+    
+    return { status: 'error', message: 'Soal tidak ditemukan' };
+    
+  } catch (err) {
+    return { status: 'error', message: err.message };
+  }
+}
+
+// 4. Get Soal By ID (untuk edit)
+function getSoalById(id, usernameGuru) {
+  const soalList = getBankSoal(usernameGuru);
+  return soalList.find(s => s.id === id) || null;
+}
+
+function testRekapNilaiManual() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = ss.getSheetByName('Jawaban');
+  
+  if (!sheet) {
+    Logger.log('❌ Sheet Jawaban tidak ada');
+    return [];
+  }
+  
+  const data = sheet.getDataRange().getValues();
+  Logger.log('📊 Total baris: ' + data.length);
+  
+  const hasil = [];
+  for (let i = 1; i < data.length; i++) {
+    const row = data[i];
+    hasil.push({
+      waktu: row[0],
+      username: row[1],
+      nama: 'Siswa ' + row[1], // Temporary nama
+      kelas: 'X RPL', // Temporary kelas
+      nilaiAkhir: row[3]
+    });
+  }
+  
+  Logger.log('✅ Data ditemukan: ' + hasil.length);
+  Logger.log(JSON.stringify(hasil, null, 2));
+  
+  return hasil;
+}
+
+function simpanSoalDenganGambar(data) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Soal');
+    
+    if (!sheet) {
+      return { status: 'error', message: 'Sheet Soal tidak ditemukan' };
+    }
+    
+    const id = 'Q-' + new Date().getTime() + '-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+    
+    // ✅ SIMPAN KE KOLOM P (Index 15) UNTUK DURASI
+    sheet.appendRow([
+      id,                     // A: ID Soal
+      data.pembuat,           // B: Pembuat
+      data.tipe,              // C: Tipe
+      data.pertanyaan,        // D: Pertanyaan
+      data.opsiA || '',       // E: Opsi A
+      data.opsiB || '',       // F: Opsi B
+      data.opsiC || '',       // G: Opsi C
+      data.opsiD || '',       // H: Opsi D
+      data.opsiE || '',       // I: Opsi E
+      data.jawabanBenar,      // J: Jawaban Benar
+      data.mapel,             // K: Mata Pelajaran
+      data.kelas,             // L: Kelas
+      data.jurusan,           // M: Jurusan
+      data.gambarUrl || '',   // N: gambarUrl
+      data.jenisUjian || 'UH',// O: Jenis_Ujian
+      data.durasi || 90       // P: Durasi (Menit) - NEW!
+    ]);
+    
+    return { status: 'success', message: 'Soal berhasil disimpan', id: id };
+    
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+function simpanSoalDenganGambarDariURL(soalData) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Soal');
+    
+    if (!sheet) {
+      throw new Error('Sheet Soal tidak ditemukan');
+    }
+    
+    const id = 'Q-' + new Date().getTime() + '-' + Math.random().toString(36).substr(2, 9);
+    
+    // ✅ TAMBAHKAN KOLOM DURASI (P)
+    sheet.appendRow([
+      id,                                    // A: ID Soal
+      soalData.pembuat || '',                // B: Pembuat
+      soalData.tipe || 'pg',                 // C: Tipe
+      soalData.pertanyaan || '',             // D: Pertanyaan
+      soalData.opsiA || '',                  // E: Opsi A
+      soalData.opsiB || '',                  // F: Opsi B
+      soalData.opsiC || '',                  // G: Opsi C
+      soalData.opsiD || '',                  // H: Opsi D
+      soalData.opsiE || '',                  // I: Opsi E
+      soalData.jawabanBenar || '',           // J: Kunci Jawaban
+      soalData.mapel || '',                  // K: Mapel
+      soalData.kelas || '',                  // L: Kelas
+      soalData.jurusan || 'Semua',           // M: Jurusan
+      soalData.gambarSoal || '',             // N: URL Gambar Soal
+      soalData.jenisUjian || 'UH',           // O: Jenis Ujian
+      soalData.durasi || 90                  // P: Durasi (Menit) - BARU!
+    ]);
+    
+    return {
+      status: 'success',
+      message: 'Soal berhasil disimpan',
+      id: id
+    };
+    
+  } catch (err) {
+    console.error('Error simpanSoalDenganGambarDariURL:', err);
+    throw err;
+  }
+}
+
+// ==================== JENIS UJIAN ====================
+
+// Update fungsi simpanSoal untuk include jenis ujian
+function simpanSoalDenganJenis(data) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Soal');
+    
+    if (!sheet) return { status: 'error', message: 'Sheet Soal tidak ditemukan' };
+    
+    const id = 'Q-' + new Date().getTime();
+    
+    sheet.appendRow([
+      id,                                    // A: ID
+      data.pembuat || '',                    // B: Pembuat
+      data.tipe || 'pg',                     // C: Tipe
+      data.pertanyaan || '',                 // D: Pertanyaan
+      JSON.stringify({                       // E: Opsi (JSON)
+        A: { teks: data.opsiA || '', gambar: '' },
+        B: { teks: data.opsiB || '', gambar: '' },
+        C: { teks: data.opsiC || '', gambar: '' },
+        D: { teks: data.opsiD || '', gambar: '' },
+        E: { teks: data.opsiE || '', gambar: '' }
+      }),
+      '', '', '', '',                        // F-I: Kosong
+      data.jawabanBenar || '',               // J: Kunci
+      data.mapel || '',                      // K: Mapel
+      data.kelas || '',                      // L: Kelas
+      data.jurusan || 'Semua',               // M: Jurusan
+      data.jenisUjian || 'UH',               // N: Jenis Ujian (BARU)
+      data.gambarSoal || ''                  // O: Gambar
+    ]);
+    
+    return { status: 'success', message: 'Soal berhasil disimpan' };
+    
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+
+// ==================== PKL FUNCTIONS ====================
+
+/**
+ * Cek apakah user adalah penguji PKL
+ */
+/**
+ * Cek apakah user adalah penguji PKL
+ */
+function checkIsPengujiPkl(username) {
+  try {
+    
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Akun_Penguji_PKL');
+    
+    if (!sheet) {
+      console.error('❌ Sheet Akun_Penguji_PKL TIDAK DITEMUKAN!');
+      return false;
+    }
+    
+    const data = sheet.getDataRange().getValues();
+    console.log('📊 Total baris di sheet:', data.length);
+    console.log('📋 Isi sheet:', data);
+    
+    // Loop dari baris 2 (index 1)
+    for (let i = 1; i < data.length; i++) {
+      const sheetUsername = String(data[i][0] || '').trim();
+      const sheetNama = String(data[i][1] || '').trim();
+      const status = String(data[i][2] || '').trim();
+      
+      
+      if (sheetUsername === username && status === 'AKTIF') {
+        return true;
+      }
+    }
+    
+    return false;
+    
+  } catch (e) {
+    console.error('❌ Error di checkIsPengujiPkl:', e);
+    return false;
+  }
+}
+
+function getSiswaKelas12(program) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Data_PKL_Siswa');
+    
+    if (!sheet) return [];
+    
+    const data = sheet.getDataRange().getValues();
+    const siswaList = [];
+    
+    // Loop dari baris 2 (index 1)
+    for (let i = 1; i < data.length; i++) {
+      const nis = String(data[i][0] || '').trim();
+      const nama = String(data[i][1] || '').trim();
+      const kelas = String(data[i][2] || '').trim();
+      const jurusan = String(data[i][3] || '').trim(); // Kolom D: Jurusan
+      const tempat = String(data[i][4] || '').trim();
+      const waktu = String(data[i][5] || '').trim();
+      
+      // Cek Kelas 12 DAN Jurusan yang cocok
+      // Logika: Jika Kelas mulai dengan XII DAN (Jurusan sama ATAU program 'Semua')
+      if (kelas.startsWith('XII') && (program === 'Semua' || jurusan === program)) {
+        siswaList.push({
+          nis: nis,
+          nama: nama,
+          kelas: kelas,
+          jurusan: jurusan,
+          tempat_pkl: tempat,
+          waktu_pkl: waktu
+        });
+      }
+    }
+    return siswaList;
+    
+  } catch (e) {
+    console.error('Error getSiswaKelas12:', e);
+    return [];
+  }
+}
+
+/**
+ * Submit Nilai - Simpan ke Sheet NILAI_PKL (Terpisah)
+ */
+function submitNilaiPkl(form) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    let sheet = ss.getSheetByName('Nilai_PKL');
+    
+    // Buat sheet jika belum ada
+    if (!sheet) {
+      sheet = ss.insertSheet('Nilai_PKL');
+      sheet.appendRow([
+        'Timestamp', 'NIS', 'Nama Siswa', 'Jurusan', 'Kelas',
+        'Tempat PKL', 'Waktu PKL', 'Tanggal Sidang',
+        'Peran Penguji', 'Nama Penguji',
+        'Sistematika', 'Isi Laporan', 'Pemahaman', 'Presentasi', 'Tanya Jawab',
+        'Total Skor', 'Predikat'
+      ]);
+    }
+    
+    // Hitung total
+    const s1 = parseInt(form.nilai.sistematika) || 0;
+    const s2 = parseInt(form.nilai.isi) || 0;
+    const s3 = parseInt(form.nilai.pemahaman) || 0;
+    const s4 = parseInt(form.nilai.presentasi) || 0;
+    const s5 = parseInt(form.nilai.tanya_jawab) || 0;
+    const total = s1 + s2 + s3 + s4 + s5;
+    
+    // Predikat
+    let predikat = 'D';
+    if (total >= 86) predikat = 'A (Sangat Baik)';
+    else if (total >= 76) predikat = 'B (Baik)';
+    else if (total >= 66) predikat = 'C (Cukup)';
+    
+    // Simpan sebagai BARIS BARU di sheet Nilai_PKL; kolom R menyimpan username penguji.
+    if (sheet.getLastColumn() < 18) sheet.getRange(1, 18).setValue('Username_Penguji');
+    sheet.appendRow([
+      new Date(),           // Timestamp
+      form.nis,             // NIS
+      form.nama_siswa,      // Nama
+      form.program,         // Jurusan
+      form.kelas,           // Kelas
+      form.tempat_pkl,      // Tempat PKL
+      form.waktu_pkl,       // Waktu PKL
+      form.tanggal,         // Tanggal
+      form.peran_penguji,   // Peran (Penguji 1/2/3)
+      form.nama_penguji,    // Nama Penguji (nama tampilan akun)
+      s1, s2, s3, s4, s5,  // Detail nilai
+      total,                // Total
+      predikat,             // Predikat
+      String(form.username_penguji || '') // Username penguji untuk pemisahan data
+    ]);
+    
+    return { 
+      status: 'success', 
+      message: `Nilai dari ${form.peran_penguji} berhasil disimpan!` 
+    };
+    
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+
+function simpanSoalDariExcel(dataArray, pembuat) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Soal');
+    if (!sheet) throw new Error('Sheet "Soal" tidak ditemukan!');
+    let rowsToInsert = [];
+    let successCount = 0;
+    for (let i = 0; i < dataArray.length; i++) {
+      const row = dataArray[i];
+      if (!row || !row[1]) continue;
+      const idSoal = 'Q-' + new Date().getTime() + '-' + Math.random().toString(36).substr(2, 5).toUpperCase();
+      const tipe = row[0] || 'pg';
+      const pertanyaan = row[1] || '';
+      let opsiA = row[2] || '', opsiB = row[3] || '', opsiC = row[4] || '', opsiD = row[5] || '', opsiE = row[6] || '';
+      let gambarOpsiA = row[7] || '', gambarOpsiB = row[8] || '', gambarOpsiC = row[9] || '', gambarOpsiD = row[10] || '', gambarOpsiE = row[11] || '';
+      let kunci = row[12] || 'A';
+      let mapel = row[13] || '';
+      let kelas = row[14] || '';
+      let jurusan = row[15] || 'Semua';
+      let gambarSoal = row[16] || '';
+      let jenisUjian = row[17] || 'UH';
+      let durasi = parseInt(row[18]) || 90;
+      // ✅ BARU: Tahun ajaran opsional dari kolom T Excel (index 19). Kosong = otomatis TA aktif
+      let tahunAjaran = String(row[19] || '').trim() || getTahunAjaranAktif();
+      const finalRow = [
+        idSoal, pembuat, tipe, pertanyaan,
+        opsiA, opsiB, opsiC, opsiD, opsiE,
+        kunci, mapel, kelas, jurusan,
+        gambarSoal,
+        gambarOpsiA, gambarOpsiB, gambarOpsiC, gambarOpsiD, gambarOpsiE,
+        jenisUjian, durasi,
+        tahunAjaran,   // ✅ V: Tahun Ajaran (otomatis)
+        'AKTIF'        // ✅ W: Status Arsip (otomatis)
+      ];
+      rowsToInsert.push(finalRow);
+      successCount++;
+    }
+    if (rowsToInsert.length > 0) {
+      const lastRow = sheet.getLastRow();
+      sheet.getRange(lastRow + 1, 1, rowsToInsert.length, 23).setValues(rowsToInsert); // ✅ 21 → 23
+    }
+    return { status: 'success', count: successCount };
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+// ✅ FUNGSI BARU: Baca soal dari kolom terpisah (bukan JSON)
+function getBankSoal(pembuat) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Soal');
+    if (!sheet) return [];
+
+    const data = sheet.getDataRange().getValues();
+    const result = [];
+
+    // ✅ Helper: bersihkan nilai yang rusak
+    function bersihkan(val) {
+      const s = String(val || '').trim();
+      // Hapus nilai rusak
+      if (s === '[object Object]' || s === 'undefined' || s === 'null') return '';
+      // Hapus jika JSON object (format lama yang tidak ter-parse)
+      if (s.startsWith('{') && s.includes('"teks"')) {
+        try {
+          const p = JSON.parse(s);
+          return p.teks || '';
+        } catch(e) { return ''; }
+      }
+      return s;
+    }
+
+    for (let i = 1; i < data.length; i++) {
+      const row = data[i];
+      const rowPembuat = String(row[1] || '').trim();
+      if (pembuat && rowPembuat !== pembuat) continue;
+      // ✅ TAMBAHKAN INI SETELAH: if (pembuat && rowPembuat !== pembuat) continue;
+      const statusArsip = String(row[22] || '').trim();
+      if (statusArsip === 'ARSIP') continue; // ← SKIP soal arsip
+
+      const colE = String(row[4] || '').trim();
+      let opsiArray = [];
+
+      if (colE.startsWith('{') && colE.includes('"teks"')) {
+        // Format lama: JSON di kolom E
+        try {
+          const parsed = JSON.parse(colE);
+          opsiArray = [
+            { teks: bersihkan(parsed.A?.teks), gambar: convertDriveLink(String(parsed.A?.gambar || '')) },
+            { teks: bersihkan(parsed.B?.teks), gambar: convertDriveLink(String(parsed.B?.gambar || '')) },
+            { teks: bersihkan(parsed.C?.teks), gambar: convertDriveLink(String(parsed.C?.gambar || '')) },
+            { teks: bersihkan(parsed.D?.teks), gambar: convertDriveLink(String(parsed.D?.gambar || '')) },
+            { teks: bersihkan(parsed.E?.teks), gambar: convertDriveLink(String(parsed.E?.gambar || '')) }
+          ];
+        } catch(e) {
+          opsiArray = [{ teks: '', gambar: '' }, { teks: '', gambar: '' },
+                       { teks: '', gambar: '' }, { teks: '', gambar: '' }, { teks: '', gambar: '' }];
+        }
+      } else {
+        // Format baru: kolom terpisah
+        opsiArray = [
+          { teks: bersihkan(row[4]), gambar: convertDriveLink(String(row[14] || '')) },
+          { teks: bersihkan(row[5]), gambar: convertDriveLink(String(row[15] || '')) },
+          { teks: bersihkan(row[6]), gambar: convertDriveLink(String(row[16] || '')) },
+          { teks: bersihkan(row[7]), gambar: convertDriveLink(String(row[17] || '')) },
+          { teks: bersihkan(row[8]), gambar: convertDriveLink(String(row[18] || '')) }
+        ];
+      }
+
+      result.push({
+        id: row[0],
+        tipe: String(row[2] || 'pg').toLowerCase(),
+        pertanyaan: row[3],
+        opsi: opsiArray,
+        jawabanBenar: row[9],
+        mapel: String(row[10] || '').trim(),
+        kelas: String(row[11] || '').trim(),
+        jurusan: String(row[12] || 'Semua').trim(),
+        gambarSoal: convertDriveLink(String(row[13] || '')),
+        durasi: row[20] || row[15] || 90
+      });
+    }
+    return result.reverse();
+  } catch (e) {
+    console.error('Error getBankSoal:', e);
+    return [];
+  }
+}
+// Pastikan fungsi helper ini ada di Code.gs (biasanya sudah ada di bawah)
+function convertDriveLink(url) {
+  if (!url || url.trim() === '') return '';
+
+  // Sudah format thumbnail (aman, biarkan)
+  if (url.includes('drive.google.com/thumbnail') || url.includes('googleusercontent.com/d/')) return url;
+
+  // Ekstrak File ID dari berbagai format Google Drive
+  let fileId = '';
+
+  // Format: /d/FILE_ID/ atau /d/FILE_ID?
+  const m1 = url.match(/\/d\/([a-zA-Z0-9_-]{10,})/);
+  if (m1) fileId = m1[1];
+
+  // Format: id=FILE_ID (dari uc?id=...)
+  if (!fileId) {
+    const m2 = url.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+    if (m2) fileId = m2[1];
+  }
+
+  if (fileId) {
+    // Gunakan format thumbnail — lebih stabil untuk embed <img>
+    return 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w800';
+  }
+
+  return url; // Kembalikan asli jika tidak dikenali
+}
+
+// ✅ FUNGSI BARU: Ambil Mapel sesuai Akses Guru
+function getMapelAksesGuru(username) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Akses_Guru');
+    if (!sheet) {
+      console.error('❌ Sheet Akses_Guru tidak ditemukan!');
+      return [];
+    }
+    
+    const data = sheet.getDataRange().getValues();
+    const mapelList = [];
+    
+    // Loop dari baris 2 (index 1)
+    for (let i = 1; i < data.length; i++) {
+      const sheetUsername = String(data[i][0] || '').trim();
+      const mapel = String(data[i][1] || '').trim();
+      
+      // Ambil mapel yang sesuai username dan belum ada di list
+      if (sheetUsername === username && mapel && !mapelList.includes(mapel)) {
+        mapelList.push(mapel);
+      }
+    }
+    
+    return mapelList.sort(); // Urutkan A-Z
+  } catch (e) {
+    console.error('❌ Error getMapelAksesGuru:', e);
+    return [];
+  }
+}
+
+// ✅ FUNGSI UPDATE SOAL - DIPERBAIKI LENGKAP
+function updateSoal(id, data) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Soal');
+    if (!sheet) return { status: 'error', message: 'Sheet Soal tidak ditemukan' };
+    
+    const rows = sheet.getDataRange().getValues();
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][0]).trim() === String(id).trim()) {
+        const rowNum = i + 1;
+        
+        // Baca data lama untuk mempertahankan gambar
+        const oldRow = rows[i];
+        
+        // Update kolom C-U dengan benar
+        sheet.getRange(rowNum, 3).setValue(data.tipe || oldRow[2]);           // C: Tipe
+        sheet.getRange(rowNum, 4).setValue(data.pertanyaan || oldRow[3]);     // D: Pertanyaan
+        sheet.getRange(rowNum, 5).setValue(data.opsiA || '');                 // E: Opsi A
+        sheet.getRange(rowNum, 6).setValue(data.opsiB || '');                 // F: Opsi B
+        sheet.getRange(rowNum, 7).setValue(data.opsiC || '');                 // G: Opsi C
+        sheet.getRange(rowNum, 8).setValue(data.opsiD || '');                 // H: Opsi D
+        sheet.getRange(rowNum, 9).setValue(data.opsiE || '');                 // I: Opsi E
+        sheet.getRange(rowNum, 10).setValue(data.kunci || oldRow[9]);         // J: Kunci
+        sheet.getRange(rowNum, 11).setValue(oldRow[10] || '');                // K: Mapel (jangan diubah)
+        sheet.getRange(rowNum, 12).setValue(oldRow[11] || '');                // L: Kelas (jangan diubah)
+        sheet.getRange(rowNum, 13).setValue(oldRow[12] || '');                // M: Jurusan (jangan diubah)
+        sheet.getRange(rowNum, 14).setValue(oldRow[13] || '');                // N: Gambar Soal (pertahankan)
+        sheet.getRange(rowNum, 15).setValue(oldRow[14] || '');                // O: Gambar Opsi A (pertahankan)
+        sheet.getRange(rowNum, 16).setValue(oldRow[15] || '');                // P: Gambar Opsi B (pertahankan)
+        sheet.getRange(rowNum, 17).setValue(oldRow[16] || '');                // Q: Gambar Opsi C (pertahankan)
+        sheet.getRange(rowNum, 18).setValue(oldRow[17] || '');                // R: Gambar Opsi D (pertahankan)
+        sheet.getRange(rowNum, 19).setValue(oldRow[18] || '');                // S: Gambar Opsi E (pertahankan)
+        sheet.getRange(rowNum, 20).setValue(oldRow[19] || 'UH');              // T: Jenis Ujian (pertahankan)
+        sheet.getRange(rowNum, 21).setValue(data.durasi || oldRow[20] || 90); // U: Durasi
+        
+        return { status: 'success', message: 'Soal berhasil diperbarui' };
+      }
+    }
+    return { status: 'error', message: 'ID Soal tidak ditemukan' };
+  } catch (e) {
+    console.error('Error updateSoal:', e);
+    return { status: 'error', message: e.message };
+  }
+}
+
+function hapusSoalById(idSoal, usernameGuru) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Soal');
+    const data = sheet.getDataRange().getValues();
+    
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === idSoal) {
+        if (String(data[i][1] || '').trim() !== String(usernameGuru || '').trim()) return { status: 'error', message: 'Anda hanya dapat menghapus soal yang dibuat oleh akun sendiri.' };
+        sheet.deleteRow(i + 1);
+        return { status: 'success', message: 'Soal berhasil dihapus.' };
+      }
+    }
+    return { status: 'error', message: 'Soal tidak ditemukan.' };
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+function checkSiswaSession(nis, token) {
+  try {  // ← PASTIKAN ADA TRY DI SINI
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    
+    SpreadsheetApp.flush();
+    
+    // 1. CEK DI SHEET PENGGUNAAN_TOKEN
+    const sheetToken = ss.getSheetByName('Penggunaan_Token');
+    if (!sheetToken) {
+      console.error("❌ Sheet Penggunaan_Token tidak ditemukan!");
+      return false;
+    }
+    
+    const dataToken = sheetToken.getDataRange().getValues();
+    let statusFound = "";
+    let found = false;
+    
+    for (let i = 1; i < dataToken.length; i++) {
+      const rowNis = String(dataToken[i][0] || '').trim();
+      const rowToken = String(dataToken[i][1] || '').trim();
+      const rowStatus = String(dataToken[i][3] || '').trim();
+      
+      
+      if (rowNis === nis && rowToken === token) {
+        found = true;
+        statusFound = rowStatus;
+        console.log("✅ Ditemukan di Penggunaan_Token - Status:", statusFound);
+        break;
+      }
+    }
+    
+    // 🔴 JIKA TIDAK DITEMUKAN
+    if (!found) {
+      
+      // Update status siswa di Akun_Siswa jadi TERKUNCI
+      const sheetSiswa = ss.getSheetByName('Akun_Siswa');
+      if (sheetSiswa) {
+        const dataSiswa = sheetSiswa.getDataRange().getValues();
+        for (let i = 1; i < dataSiswa.length; i++) {
+          if (String(dataSiswa[i][0]).trim() === nis) {
+            sheetSiswa.getRange(i + 1, 6).setValue('TERKUNCI');
+            sheetSiswa.getRange(i + 1, 7).setValue('TRUE');
+            console.log("✅ Status siswa diubah jadi TERKUNCI");
+            break;
+          }
+        }
+      }
+      
+      return false;
+    }
+    
+    // 2. CEK STATUS TOKEN - TOLERANSI STATUS
+    if (statusFound !== 'PROSES' && statusFound !== 'SEDANG UJIAN') {
+      // Jangan langsung lock, biarkan siswa tetap bisa ujian
+      // return false; 
+    }
+    
+    // 3. VALIDASI WAKTU SELESAI (OPTIONAL - bisa dimatikan untuk testing)
+      /*
+    const now = new Date();
+    const sheetMasterToken = ss.getSheetByName('Token');
+    if (sheetMasterToken) {
+      const masterData = sheetMasterToken.getDataRange().getValues();
+      for (let i = 1; i < masterData.length; i++) {
+        if (String(masterData[i][0]).trim() === token) {
+          let jamSelesaiStr = String(masterData[i][7] || '').trim();
+          let tanggalStr = String(masterData[i][5] || '').trim();
+          
+          if (jamSelesaiStr && tanggalStr) {
+            let examDate = new Date(tanggalStr);
+            let jamSelesaiDate;
+            
+            if (masterData[i][7] instanceof Date) {
+              jamSelesaiDate = masterData[i][7];
+            } else {
+              const parts = jamSelesaiStr.split(':');
+              jamSelesaiDate = new Date(examDate);
+              jamSelesaiDate.setHours(parseInt(parts[0]), parseInt(parts[1]), 0);
+            }
+          
+            if (now > jamSelesaiDate) {
+              console.warn("⛔ WAKTU UJIAN SUDAH SELESAI!");
+              return false;
+            }
+        
+          }
+          break;
+        }
+      }
+    }
+    */
+    
+    console.log("✅ Session VALID - Siswa boleh lanjut ujian");
+    return true;
+    
+  } catch (e) {
+    console.error("❌ Error checkSiswaSession:", e);
+    return false;
+  }
+}
+// =========================================================
+// 🗑️ HAPUS SOAL MASSAL (BULK DELETE)
+// =========================================================
+function hapusSoalBulk(idList, usernameGuru) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Soal');
+    if (!sheet) return { status: 'error', message: 'Sheet Soal tidak ditemukan' };
+    const ids = (idList || []).map(x => String(x).trim());
+    if (ids.length === 0) return { status: 'error', message: 'Tidak ada soal yang dipilih' };
+    const idSet = {};
+    ids.forEach(id => { idSet[id] = true; });
+    const data = sheet.getDataRange().getValues();
+    const header = data[0];
+    const keep = [header];
+    let deleted = 0;
+    for (let i = 1; i < data.length; i++) {
+      const id = String(data[i][0] || '').trim();
+      if (idSet[id]) {
+        if (String(data[i][1] || '').trim() !== String(usernameGuru || '').trim()) return { status: 'error', message: 'Pilihan berisi soal yang bukan milik akun ini. Tidak ada data yang dihapus.' };
+        deleted++; continue;
+      }
+      keep.push(data[i]);
+    }
+    if (deleted === 0) return { status: 'error', message: 'Soal tidak ditemukan' };
+    // Tulis ulang sekali jalan (jauh lebih cepat daripada deleteRow per baris)
+    sheet.clearContents();
+    sheet.getRange(1, 1, keep.length, header.length).setValues(keep);
+    SpreadsheetApp.flush();
+    return { status: 'success', message: deleted + ' soal berhasil dihapus', count: deleted };
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+
+function getRiwayatSiswa(nis) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+
+    // ---------- 1. Data siswa (Akun_Siswa) ----------
+    const sheetSiswa = ss.getSheetByName('Akun_Siswa');
+    if (!sheetSiswa) return createEmptyResponse();
+    const dataSiswa = sheetSiswa.getDataRange().getValues();
+    let siswaData = null;
+    let alasanTerkunci = '';
+    for (let i = 1; i < dataSiswa.length; i++) {
+      if (String(dataSiswa[i][0]).trim() === String(nis).trim()) {
+        siswaData = {
+          status: String(dataSiswa[i][5] || '').trim(),
+          isLocked: String(dataSiswa[i][6] || '').toUpperCase() === 'TRUE',
+          mapel: String(dataSiswa[i][7] || '-').trim(),
+          kelas: String(dataSiswa[i][4] || '').trim(),   // ✅ dibutuhkan untuk hitung paket
+          waktuMulai: dataSiswa[i][8] ? new Date(dataSiswa[i][8]).toISOString() : null
+        };
+        alasanTerkunci = String(dataSiswa[i][10] || '').trim(); // K
+        break;
+      }
+    }
+    if (!siswaData) return createEmptyResponse();
+
+    // ---------- 2. Semua baris Jawaban + baris terakhir ----------
+    const sheetJawaban = ss.getSheetByName('Jawaban');
+    const dataJawaban = sheetJawaban ? sheetJawaban.getDataRange().getValues() : [];
+    const pengerjaan = [];
+    let lastJwb = null;
+    for (let i = 1; i < dataJawaban.length; i++) {
+    if (String(dataJawaban[i][1] || '').trim() !== String(nis).trim()) continue;
+    if (String(dataJawaban[i][8] || '').trim().toUpperCase() === 'ARSIP') continue; // ✅ jawaban arsip → tidak dihitung
+    const row = dataJawaban[i];
+      pengerjaan.push({
+        mapel: String(row[4] || '-').trim(),
+        tanggal: row[0] ? new Date(row[0]).toLocaleDateString('id-ID') : '-',
+        nilai: parseFloat(row[6]) || parseFloat(row[3]) || 0,
+        status: 'Selesai'
+      });
+      lastJwb = row;
+    }
+
+    // ---------- 3. Mapel ujian: kolom H → Jawaban terakhir → token terakhir ----------
+    let mapelUjian = siswaData.mapel || '';
+    if (!mapelUjian && lastJwb) mapelUjian = String(lastJwb[4] || '').trim();
+    const sheetPakai = ss.getSheetByName('Penggunaan_Token');
+    const dataPakai = sheetPakai ? sheetPakai.getDataRange().getValues() : [];
+    if (!mapelUjian) {
+      for (let i = dataPakai.length - 1; i >= 1; i--) {
+        if (String(dataPakai[i][0] || '').trim() === String(nis).trim()) {
+          mapelUjian = String(dataPakai[i][4] || '').trim();
+          break;
+        }
+      }
+    }
+    const taUjian = lastJwb ? String(lastJwb[7] || '').trim() : '';
+
+    // ---------- 4. Jenis ujian: token → heuristik satu jenis ----------
+    let jenisUjian = '';
+    const sheetToken = ss.getSheetByName('Token');
+    const tokenJenis = {};
+    if (sheetToken) {
+      const dt = sheetToken.getDataRange().getValues();
+      for (let i = 1; i < dt.length; i++) {
+        const tk = String(dt[i][0] || '').trim();
+        if (tk) tokenJenis[tk] = String(dt[i][8] || '').trim();
+      }
+    }
+    if (mapelUjian) {
+      for (let i = dataPakai.length - 1; i >= 1; i--) {
+        if (String(dataPakai[i][0] || '').trim() === String(nis).trim() &&
+            String(dataPakai[i][4] || '').trim() === mapelUjian) {
+          jenisUjian = tokenJenis[String(dataPakai[i][1] || '').trim()] || '';
+          break;
+        }
+      }
+    }
+    const sheetSoal = ss.getSheetByName('Soal');
+    const dataSoal = sheetSoal ? sheetSoal.getDataRange().getValues() : [];
+    if ((!jenisUjian || jenisUjian === 'SEMUA') && mapelUjian) {
+      const setJ = {};
+      const taRef = taUjian || getTahunAjaranAktif();
+      for (let i = 1; i < dataSoal.length; i++) {
+        const m = String(dataSoal[i][10] || '').trim();
+        const t = String(dataSoal[i][21] || '').trim();
+        const j = String(dataSoal[i][19] || '').trim();
+        if (m === mapelUjian && j && (!t || t === taRef)) setJ[j] = true;
+      }
+      const listJ = Object.keys(setJ);
+      if (listJ.length === 1) jenisUjian = listJ[0];
+    }
+
+    // ---------- 5. TOTAL SOAL = paket yang benar-benar disajikan ----------
+    const tokenKelas = (siswaData.kelas.split(' ')[0] || '').trim();
+    const tokenJurusan = (siswaData.kelas.split(' ')[1] || '').trim().toUpperCase();
+    const taRef2 = taUjian || getTahunAjaranAktif();
+    let cntStrict = 0, cntMK = 0, cntM = 0;
+    for (let i = 1; i < dataSoal.length; i++) {
+      const r = dataSoal[i];
+      if (String(r[22] || '').trim().toUpperCase() === 'ARSIP') continue;
+      const m = String(r[10] || '').trim();
+      if (mapelUjian && m !== mapelUjian) continue;
+      cntM++;
+      const k = String(r[11] || '').trim();
+      const jur = String(r[12] || '').trim();
+      const kelasMatch = !tokenKelas || !k || k === tokenKelas;
+      let jurMatch = true;
+      if (tokenJurusan && jur && jur !== 'Semua') {
+        const listJur = jur.split(',').map(x => x.trim().toUpperCase());
+        jurMatch = listJur.some(j => tokenJurusan.startsWith(j) || j.startsWith(tokenJurusan));
+      }
+      if (kelasMatch && jurMatch) cntMK++;
+      const t = String(r[21] || '').trim();
+      const j = String(r[19] || '').trim();
+      const taMatch = !t || t === taRef2;
+      const jMatch = !jenisUjian || jenisUjian === 'SEMUA' || !j || j === jenisUjian;
+      if (kelasMatch && jurMatch && taMatch && jMatch) cntStrict++;
+    }
+    let totalSoal = 0;
+    if (mapelUjian) totalSoal = cntStrict || cntMK || cntM; // ketat → longgar bertahap
+
+    // ---------- 6. Terjawab (key JSON tanpa _file/_filename) ----------
+    // ✅ RESET: progress hanya berlaku untuk sesi HARI INI & paket AKTIF
+    const todayStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy');
+    let lastJwbDate = '';
+    if (lastJwb && lastJwb[0]) {
+    try { lastJwbDate = Utilities.formatDate(new Date(lastJwb[0]), Session.getScriptTimeZone(), 'dd/MM/yyyy'); } catch (e) { lastJwbDate = ''; }
+    }
+    const sesiHariIni = (lastJwbDate === todayStr);
+    let jumlahSoalDijawab = 0;
+    if (lastJwb && sesiHariIni) {
+    try {
+      const parsed = JSON.parse(String(lastJwb[2] || '{}'));
+      jumlahSoalDijawab = Object.keys(parsed)
+      .filter(k => !k.endsWith('_file') && !k.endsWith('_filename')).length;
+      } catch (e) { jumlahSoalDijawab = 0; }
+    }
+    // ✅ Paket diarsip (total=0) atau sudah beda hari → progress di-reset
+    if (totalSoal === 0 || !sesiHariIni) jumlahSoalDijawab = 0;
+    if (totalSoal > 0 && jumlahSoalDijawab > totalSoal) jumlahSoalDijawab = totalSoal;
+
+    // ---------- 7. SEMUA pelanggaran dari Log_Pelanggaran ----------
+    const pelanggaran = [];
+    const sheetLog = ss.getSheetByName('Log_Pelanggaran');
+    if (sheetLog && sheetLog.getLastRow() > 1) {
+      const dataLog = sheetLog.getDataRange().getValues();
+      for (let i = 1; i < dataLog.length; i++) {
+        if (String(dataLog[i][1] || '').trim() !== String(nis).trim()) continue;
+        pelanggaran.push({
+          tanggal: dataLog[i][0] ? new Date(dataLog[i][0]).toLocaleDateString('id-ID') : '-',
+          waktu: dataLog[i][0] ? new Date(dataLog[i][0]).toLocaleTimeString('id-ID') : '-',
+          mapel: String(dataLog[i][3] || '-').trim(),
+          alasan: String(dataLog[i][4] || 'Melanggar peraturan').trim(),
+          sumber: String(dataLog[i][5] || 'Sistem').trim()
+        });
+      }
+    }
+    // Alasan kunci aktif (kolom K) yang belum sempat ter-log → tampil sebagai pelanggaran terkini
+    if (siswaData.isLocked && alasanTerkunci &&
+        !pelanggaran.some(p => p.alasan === alasanTerkunci)) {
+      pelanggaran.push({
+        tanggal: new Date().toLocaleDateString('id-ID'),
+        waktu: new Date().toLocaleTimeString('id-ID'),
+        mapel: mapelUjian || '-',
+        alasan: alasanTerkunci,
+        sumber: 'Sesi berjalan'
+      });
+    }
+    pelanggaran.reverse(); // terbaru di atas
+
+    const result = {
+      progress: { answered: jumlahSoalDijawab, total: totalSoal },
+      pelanggaran: pelanggaran,
+      pengerjaan: pengerjaan,
+      waktuMulai: siswaData.waktuMulai,
+      durasi: 90,
+      status: siswaData.status,
+      isLocked: siswaData.isLocked,
+      mapel: mapelUjian || '-'
+    };
+    console.log("✅ [getRiwayatSiswa] progress:", result.progress.answered + '/' + result.progress.total,
+                "| pelanggaran:", pelanggaran.length, "| pengerjaan:", pengerjaan.length);
+    return result;
+  } catch (e) {
+    console.error("❌ Error getRiwayatSiswa:", e);
+    return createEmptyResponse();
+  }
+}
+
+// Helper function untuk response kosong
+function createEmptyResponse() {
+  return { 
+    progress: { answered: 0, total: 0 }, 
+    pelanggaran: [], 
+    pengerjaan: [], 
+    waktuMulai: null, 
+    durasi: 90,
+    status: '',
+    isLocked: false
+  };
+}
+
+// ✅ Format tanggal jadi dd/MM/yyyy untuk tampilan
+function fmtTanggalID(v) {
+  if (!v) return '-';
+  const d = (v instanceof Date) ? v : new Date(v);
+  if (isNaN(d.getTime())) return String(v);
+  return d.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+// ==================== MANAJEMEN TOKEN (ADMIN) ====================
+
+// 1. Ambil Daftar Token Aktif/Nonaktif
+    function getDaftarToken() {
+  try {
+    rekonsiliasiStatusToken(); // ✅ rapikan status PROSES basi
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Token');
+    if (!sheet) return [];
+    
+    // ✅ PAKAI getDisplayValues() untuk baca teks persis seperti di sheet
+    const data = sheet.getDataRange().getDisplayValues();
+    const results = [];
+    
+    for (let i = 1; i < data.length; i++) {
+      results.push({
+        token: data[i][0].trim(),
+        mapel: data[i][1].trim(),
+        kelas: data[i][2].trim(),
+        jurusan: data[i][3].trim(),
+        status: data[i][4].trim(),
+        tanggal: data[i][5] || '-',      // Baca sebagai TEXT murni
+        jamMulai: data[i][6] || '-',     // Baca sebagai TEXT murni
+        jamSelesai: data[i][7] || '-',   // Baca sebagai TEXT murni
+        jenis: data[i][8] ? data[i][8].trim() : 'SEMUA', // ✅ Jenis Ujian
+        mode: data[i][9] ? String(data[i][9]).trim().toUpperCase() : 'NORMAL', // ✅ Mode Ujian
+        tanggalSelesai: data[i][10] || '',
+        // ✅ TAMPILAN: token rentang → kolom Jadwal otomatis menunjukkan jendela tanggal
+        tanggal: data[i][10]
+          ? (fmtTanggalID(data[i][5]) + ' s/d ' + fmtTanggalID(data[i][10]) + ' 🗓️ Fleksibel 24 jam')
+          : fmtTanggalID(data[i][5]),
+        jamMulai: data[i][10] ? '00:00' : (data[i][6] || ''),
+        jamSelesai: data[i][10] ? '23:59' : (data[i][7] || '')
+      });
+    }
+    return results;
+  } catch (e) {
+    console.error(e);
+    return [];
+  }
+}
+
+
+// 2. Simpan Token Baru
+function simpanToken(data) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Token');
+    
+    // Cek apakah token sudah ada
+    const existingTokens = sheet.getDataRange().getValues();
+    for (let i = 1; i < existingTokens.length; i++) {
+      if (String(existingTokens[i][0]).trim() === String(data.token).trim()) {
+        return { status: 'error', message: 'Token ID sudah terdaftar!' };
+      }
+    }
+    
+    // ✅ VALIDASI RENTANG: maksimal 7 hari
+    if (data.tanggalSelesai) {
+      const s = new Date(data.tanggal + 'T' + (data.jamMulai || '00:00') + ':00');
+      const e = new Date(data.tanggalSelesai + 'T' + (data.jamSelesai || '23:59') + ':00');
+      if (isNaN(s.getTime()) || isNaN(e.getTime())) return { status: 'error', message: 'Format jadwal jendela tidak valid.' };
+      if (e <= s) return { status: 'error', message: 'Tanggal & jam selesai harus SETELAH tanggal & jam mulai!' };
+      if ((e - s) / 86400000 > 7) return { status: 'error', message: 'Rentang jadwal lama!' };
+    }
+
+    const jamMulaiText = data.jamMulai || '';
+    const jamSelesaiText = data.jamSelesai || '';
+    const tanggalUjian = data.tanggal ? new Date(data.tanggal) : '';
+
+    sheet.appendRow([
+      data.token,
+      data.mapel,
+      data.kelas,
+      data.jurusan,
+      'AKTIF',
+      tanggalUjian,
+      data.jamMulai || '',
+      data.jamSelesai || '',
+      data.jenis || 'SEMUA',
+      data.mode || 'NORMAL',
+      data.tanggalSelesai || '',  // ✅ KOLOM K: Tanggal Selesai
+    ]);
+    
+    return { status: 'success', message: 'Token berhasil dibuat!' };
+    
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+// 5. Hapus Token
+function hapusToken(token) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Token');
+    const dataToken = sheet.getDataRange().getValues();
+    
+    for (let i = 1; i < dataToken.length; i++) {
+      if (String(dataToken[i][0]).trim() === String(token).trim()) {
+        sheet.deleteRow(i + 1);
+        return { status: 'success', message: 'Token berhasil dihapus' };
+      }
+    }
+    
+    return { status: 'error', message: 'Token tidak ditemukan' };
+    
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+// =========================================================
+// UPDATE TOKEN (ADMIN)
+// =========================================================
+function updateToken(data) {
+  try {
+    
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Token');
+    if (!sheet) {
+      return { status: 'error', message: 'Sheet Token tidak ditemukan' };
+    }
+
+    const allData = sheet.getDataRange().getValues();
+    const tokenID = data.oldTokenID;
+    
+    console.log('Total baris:', allData.length);
+    
+    let rowIndex = -1;
+    
+    for (let i = 1; i < allData.length; i++) {
+      const currentToken = String(allData[i][0]).trim();
+      
+      if (currentToken === tokenID) {
+        rowIndex = i + 1;
+        break;
+      }
+    }
+
+    if (rowIndex === -1) {
+      return { status: 'error', message: 'Token tidak ditemukan!' };
+    }
+
+    // Update setiap kolom dengan logging
+    console.log('Updating kolom B (Mapel):', data.mapel);
+    sheet.getRange(rowIndex, 2).setValue(data.mapel || '');
+    
+    console.log('Updating kolom C (Kelas):', data.kelas);
+    sheet.getRange(rowIndex, 3).setValue(data.kelas || '');
+    
+    console.log('Updating kolom D (Jurusan):', data.jurusan);
+    sheet.getRange(rowIndex, 4).setValue(data.jurusan || '');
+    sheet.getRange(rowIndex, 9).setValue(data.jenis || 'SEMUA');  // ✅ I: Jenis Ujian
+    sheet.getRange(rowIndex, 10).setValue(data.mode || 'NORMAL'); // ✅ J: Mode Ujian
+    if (data.tanggalSelesai !== undefined) {
+     sheet.getRange(rowIndex, 11).setValue(data.tanggalSelesai ? new Date(data.tanggalSelesai) : ''); // ✅ K
+    }
+    
+    // Update Tanggal (Kolom F)
+    if (data.tanggal) {
+      console.log('Updating kolom F (Tanggal):', data.tanggal);
+      sheet.getRange(rowIndex, 6).setValue(new Date(data.tanggal));
+    }
+    
+    // Update Jam Mulai (Kolom G) - SIMPAN SEBAGAI TEXT
+    if (data.jamMulai) {
+      console.log('Updating kolom G (Jam Mulai):', data.jamMulai);
+      sheet.getRange(rowIndex, 7).setValue(data.jamMulai); // Text saja, bukan Date
+    }
+    
+    // Update Jam Selesai (Kolom H) - SIMPAN SEBAGAI TEXT
+    if (data.jamSelesai) {
+      console.log('Updating kolom H (Jam Selesai):', data.jamSelesai);
+      sheet.getRange(rowIndex, 8).setValue(data.jamSelesai); // Text saja, bukan Date
+    }
+    
+    // Flush untuk memastikan data tersimpan
+    SpreadsheetApp.flush();
+    return { status: 'success', message: 'Token ' + tokenID + ' berhasil diperbarui' };
+  } catch (e) {
+    console.error('❌ Error updateToken:', e);
+    return { status: 'error', message: e.message };
+  }
+}
+// ==================== TOGGLE STATUS TOKEN (AKTIF/NONAKTIF) ====================
+function toggleStatusToken(tokenId, newStatus) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Token');
+    const data = sheet.getDataRange().getValues();
+    
+    for (let i = 1; i < data.length; i++) {
+      // Cek Token ID di kolom A (index 0)
+      if (String(data[i][0]).trim() === String(tokenId).trim()) {
+        // Update kolom E (index 4) dengan status baru
+        sheet.getRange(i + 1, 5).setValue(newStatus);
+        return { status: 'success', message: `Token berhasil diubah menjadi ${newStatus}` };
+      }
+    }
+    return { status: 'error', message: 'Token tidak ditemukan' };
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+
+// ==================== ENABLE TOKEN ULANG (RESET RIWAYAT) ====================
+function enableTokenUlang(nis, token) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Penggunaan_Token');
+    const data = sheet.getDataRange().getValues();
+    
+    // Cari baris siswa & token tersebut
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(nis).trim() && 
+          String(data[i][1]).trim() === String(token).trim()) {
+          // ✅ Baris TIDAK dihapus: tandai RESET agar riwayat terjaga
+          sheet.getRange(i + 1, 4).setValue('RESET');    // D: Status → RESET
+          sheet.getRange(i + 1, 6).setValue(new Date()); // F: Waktu_Selesai
+          return { status: 'success', message: 'Riwayat ditandai RESET, siswa bisa mengerjakan ulang.' };
+      }
+    }
+    return { status: 'error', message: 'Data tidak ditemukan' };
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+
+// ==================== HAPUS TOKEN MASTER ====================
+function hapusTokenMaster(tokenId) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Token');
+    const data = sheet.getDataRange().getValues();
+    
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0]).trim() === String(tokenId).trim()) {
+        sheet.deleteRow(i + 1);
+        return { status: 'success', message: 'Token dihapus' };
+      }
+    }
+    return { status: 'error', message: 'Token tidak ditemukan' };
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+
+  // =========================================================
+  // 🔄 AUTO-RESET SESI BEDA HARI (status Selesai/Mengerjakan kemarin → kosong lagi)
+  // =========================================================
+
+
+// =========================================================
+// 🔄 AUTO-RESET SESI BEDA HARI + CLEANUP SESI YATIM
+// =========================================================
+function autoResetSesiBedaHari() {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Akun_Siswa');
+    if (!sheet || sheet.getLastRow() < 2) return;
+    const todayStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy');
+    const data = sheet.getDataRange().getValues();
+    const clearRows = [];
+    for (let i = 1; i < data.length; i++) {
+      const f = String(data[i][5] || '').trim().toUpperCase(); // F: Status_Ujian
+      const h = String(data[i][7] || '').trim();               // H: Mapel sesi
+      const w = data[i][8];                                    // I: Waktu Mulai
+      let dStr = '';
+      if (w) { try { dStr = Utilities.formatDate(new Date(w), Session.getScriptTimeZone(), 'dd/MM/yyyy'); } catch (e) { dStr = ''; } }
+      // 1) Sesi KEMARIN (selesai/mengerjakan/timeout) → reset untuk hari baru
+      if ((f === 'SELESAI' || f === 'SEDANG UJIAN' || f === 'PROSES' || f === 'TIMEOUT') && dStr && dStr !== todayStr) {
+        clearRows.push(i + 1);
+        continue;
+      }
+      // 2) SESI YATIM: status kosong tapi mapel masih terisi → bersihkan
+      if (f === '' && h !== '') {
+        clearRows.push(i + 1);
+      }
+    }
+    if (clearRows.length === 0) return;
+    for (const r of clearRows) {
+      sheet.getRange(r, 6).setValue(''); // F: status
+      sheet.getRange(r, 8).setValue(''); // H: mapel sesi
+      sheet.getRange(r, 9).setValue(''); // I: waktu mulai
+    }
+    SpreadsheetApp.flush();
+    console.log('🔄 autoResetSesiBedaHari:', clearRows.length, 'baris dibersihkan');
+  } catch (e) {
+    console.error('Error autoResetSesiBedaHari:', e);
+  }
+}
+
+// =========================================================
+// MONITORING SISWA (ADMIN) - UPDATED WITH RUANG
+// =========================================================
+  function getDataMonitoring(kelasFilter = 'SEMUA') {
+    try {
+    console.log("🔍 [getDataMonitoring] Filter:", kelasFilter);
+    autoResetSesiBedaHari(); // ✅ reset sesi kemarin / sesi yatim
+    rekonsiliasiStatusToken(); // ✅ rapikan status PROSES basi
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheetSiswa = ss.getSheetByName('Akun_Siswa');
+    const sheetPenggunaan = ss.getSheetByName('Penggunaan_Token');
+    const sheetAktivitas = ss.getSheetByName('Aktivitas_Siswa');
+    
+    let sheetDataSiswa = ss.getSheetByName('Jadwal_Ujian');
+    if (!sheetDataSiswa) sheetDataSiswa = ss.getSheetByName('Sheet1');
+    if (!sheetSiswa) return [];
+    
+    const dataSiswa = sheetSiswa.getDataRange().getValues();
+    const dataPenggunaan = sheetPenggunaan ? sheetPenggunaan.getDataRange().getValues() : [];
+    const dataAktivitas = sheetAktivitas ? sheetAktivitas.getDataRange().getValues() : [];
+    const dataDataSiswa = sheetDataSiswa ? sheetDataSiswa.getDataRange().getValues() : [];
+    const now = new Date();
+    const results = [];
+    
+    const ruangMap = {};
+    for (let i = 1; i < dataDataSiswa.length; i++) {
+      const nisRaw = String(dataDataSiswa[i][1] || '').trim();
+      let ruang = String(dataDataSiswa[i][7] || '').trim();
+      ruang = ruang.replace(/\s+\)/g, ')');
+      if (nisRaw && ruang) {
+        const nisNorm = nisRaw.replace(/[\.\s\-]/g, '');
+        ruangMap[nisNorm] = ruang;
+      }
+    }
+    
+    const tokenMap = {};
+    for (let i = 1; i < dataPenggunaan.length; i++) {
+      const nis = String(dataPenggunaan[i][0] || '').trim();
+      const token = String(dataPenggunaan[i][1] || '').trim();
+      const waktuMulai = dataPenggunaan[i][2];
+      const status = String(dataPenggunaan[i][3] || '').trim().toUpperCase();
+      const mapel = String(dataPenggunaan[i][4] || '').trim();
+      if (!nis) continue;
+      if (status === 'PROSES' || status === 'SEDANG UJIAN') {
+        tokenMap[nis] = { status: 'PROSES', waktuMulai, token, mapel };
+      } else if (status === 'SELESAI' && !tokenMap[nis]) {
+        tokenMap[nis] = { status: 'SELESAI', waktuMulai, token, mapel };
+      } else if (status === 'TIMEOUT' && !tokenMap[nis]) {
+        tokenMap[nis] = { status: 'TIMEOUT', waktuMulai, token, mapel };
+      }
+    }
+    
+    const activityMap = {};
+    for (let i = 1; i < dataAktivitas.length; i++) {
+      const nis = String(dataAktivitas[i][1] || '').trim();
+      const timestamp = new Date(dataAktivitas[i][0]);
+      const status = String(dataAktivitas[i][3] || '').trim();
+      if (!nis || isNaN(timestamp.getTime())) continue;
+      if (!activityMap[nis] || timestamp > activityMap[nis].timestamp) {
+        activityMap[nis] = { timestamp, status };
+      }
+    }
+    
+    // ✅ LANGKAH 5: Loop data siswa dan gabungkan
+    for (let i = 1; i < dataSiswa.length; i++) {
+      const row = dataSiswa[i];
+      const nis = String(row[0] || '').trim();
+      if (!nis) continue;
+      
+      // ✅ FILTER BARU: Skip siswa NON AKTIF
+      const statusAkses = String(row[3] || '').trim().toUpperCase();
+      if (statusAkses === 'NON AKTIF') {
+        continue;
+      }
+      
+      const nama = String(row[1] || '').trim();
+      const kelas = String(row[4] || '').trim();
+      const isLocked = (row[6] === true || row[6] === 'TRUE' || String(row[6] || '').toUpperCase() === 'TRUE');
+      const mapelAkunSiswa = String(row[7] || '-').trim();
+      const waktuMulaiAkunSiswa = row[8];
+      
+      if (kelasFilter !== 'SEMUA' && kelas !== kelasFilter) continue;
+      
+      const nisNorm = nis.replace(/[\.\s\-]/g, '');
+      const ruangSiswa = ruangMap[nisNorm] || '-';
+      
+      let isOnline = false;
+      let lastActivityTime = null;
+      if (activityMap[nis]) {
+        const activity = activityMap[nis];
+        lastActivityTime = activity.timestamp;
+        const minutesSinceActivity = (now - activity.timestamp) / (1000 * 60);
+        if (minutesSinceActivity < 10 && activity.status === 'ONLINE') {
+          isOnline = true;
+        }
+      }
+      
+      let finalStatus = 'BELUM';
+      let finalWaktuMulai = null;
+      let finalMapel = mapelAkunSiswa;
+      const statusAkun = String(row[5] || '').trim().toUpperCase(); // ✅ Kolom F
+      if (isLocked) {
+        finalStatus = 'TERKUNCI';
+        finalWaktuMulai = waktuMulaiAkunSiswa;
+      } else if (statusAkun === 'SELESAI') {
+        // ✅ Sinkron dengan Overview: ikuti Status_Ujian di Akun_Siswa
+        finalStatus = 'SELESAI';
+        finalWaktuMulai = (tokenMap[nis] && tokenMap[nis].waktuMulai) || waktuMulaiAkunSiswa;
+        finalMapel = (tokenMap[nis] && tokenMap[nis].mapel) || mapelAkunSiswa;
+        } else if (tokenMap[nis]) {
+        const tokenData = tokenMap[nis]; // ✅ FIX: variabel sebelumnya tidak terdefinisi (ReferenceError)
+        finalWaktuMulai = tokenData.waktuMulai || waktuMulaiAkunSiswa;
+        finalMapel = tokenData.mapel || mapelAkunSiswa;
+        if (tokenData.status === 'PROSES') {
+          if (isOnline) finalStatus = 'SEDANG UJIAN';
+          else {
+            const referenceTime = lastActivityTime || (tokenData.waktuMulai ? new Date(tokenData.waktuMulai) : null);
+            if (referenceTime) {
+              const hoursSince = (now - referenceTime) / (1000 * 60 * 60);
+              finalStatus = hoursSince > 24 ? 'TIMEOUT' : 'OFFLINE';
+            } else finalStatus = 'OFFLINE';
+          }
+        } else if (tokenData.status === 'SELESAI') {
+          finalStatus = 'SELESAI';
+        } else if (tokenData.status === 'TIMEOUT') {
+          finalStatus = 'TIMEOUT';
+        }
+      }
+      
+      // ✅ Mapel hanya tampil saat sesi berjalan/terkunci; SELESAI/BELUM → kosong
+      if (finalStatus === 'SELESAI' || finalStatus === 'BELUM') finalMapel = '';
+      // ✅ Mapel hanya tampil saat sesi benar-benar aktif (mengerjakan/terkunci/offline).
+      //    Siswa SELESAI atau BELUM mulai → mapel dikosongkan agar tidak nyangkut dari riwayat token.
+      if (finalStatus === 'SELESAI' || finalStatus === 'BELUM') finalMapel = '';
+      let waktuMulaiISO = null;
+      if (finalWaktuMulai) {
+        try {
+          if (finalWaktuMulai instanceof Date) waktuMulaiISO = finalWaktuMulai.toISOString();
+          else if (typeof finalWaktuMulai === 'string' && finalWaktuMulai.length > 5) waktuMulaiISO = new Date(finalWaktuMulai).toISOString();
+        } catch(e) {}
+      }
+      
+      results.push({
+        nis: nis,
+        nama: nama,
+        kelas: kelas,
+        ruang: ruangSiswa,
+        status: finalStatus,
+        mapel: finalMapel,
+        isLocked: isLocked,
+        waktuMulai: waktuMulaiISO,
+        isOnline: isOnline,
+        token: tokenMap[nis]?.token || '-'
+      });
+    }
+    return results;
+  } catch (err) {
+    console.error("❌ Error getDataMonitoring:", err);
+    return [];
+  }
+}
+    // ✅ FUNGSI BARU: Simpan soal dengan opsi di kolom TERPISAH (bukan JSON)
+function simpanSoalDenganGambarBase64(data) {
+  try {
+    if (!data) return { status: 'error', message: 'Data tidak diterima' };
+
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Soal');
+    if (!sheet) return { status: 'error', message: 'Sheet Soal tidak ditemukan' };
+
+    const optImg = data.gambarOpsi || {};
+    const timestamp = new Date().getTime();
+
+    // ==========================================
+    // 1. UPLOAD GAMBAR (LAKUKAN 1X SAJA DI LUAR LOOP)
+    // ==========================================
+    // Ini agar tidak meng-upload gambar yang sama berkali-kali ke Drive
+    const urlGambarSoal = uploadBase64(data.gambarSoal, 'soal_main_' + timestamp);
+    const urlA = uploadBase64(optImg.A, 'opsi_A_' + timestamp);
+    const urlB = uploadBase64(optImg.B, 'opsi_B_' + timestamp);
+    const urlC = uploadBase64(optImg.C, 'opsi_C_' + timestamp);
+    const urlD = uploadBase64(optImg.D, 'opsi_D_' + timestamp);
+    const urlE = uploadBase64(optImg.E, 'opsi_E_' + timestamp);
+
+    // ==========================================
+    // 2. PARSING JURUSAN (Handle "RPL,TPM" atau "Semua")
+    // ==========================================
+    let jurusanList = [];
+    if (data.jurusan && typeof data.jurusan === 'string') {
+      if (data.jurusan.includes(',')) {
+        // Pecah berdasarkan koma, hapus spasi, buang yang kosong
+        jurusanList = data.jurusan.split(',').map(j => j.trim()).filter(j => j !== '');
+      } else {
+        jurusanList = [data.jurusan.trim()];
+      }
+    } else {
+      jurusanList = ['Semua']; // Fallback jika kosong
+    }
+
+    let count = 0;
+    const baseId = 'Q-' + timestamp;
+
+    // ==========================================
+    // 3. LOOP & SIMPAN KE SHEET UNTUK SETIAP JURUSAN
+    // ==========================================
+    jurusanList.forEach((jurusan, index) => {
+      // Buat ID unik untuk setiap baris (Penting agar tidak bentrok saat edit/hapus)
+      const soalId = jurusanList.length > 1 ? `${baseId}-${index}` : baseId;
+      
+      // ✅ GANTI sheet.appendRow MENJADI:
+      sheet.appendRow([
+        soalId,
+        data.pembuat,
+        data.tipe,
+        data.pertanyaan,
+        data.opsiA || '',
+        data.opsiB || '',
+        data.opsiC || '',
+        data.opsiD || '',
+        data.opsiE || '',
+        data.jawabanBenar,
+        data.mapel,
+        data.kelas,
+        jurusan,
+        urlGambarSoal,
+        urlA, urlB, urlC, urlD, urlE,
+        data.jenisUjian || 'UH',
+        data.durasi || 90,
+        getTahunAjaranAktif(),   // ✅ Kolom V: Tahun Ajaran
+        'AKTIF'                  // ✅ Kolom W: Status
+      ]);
+      
+      count++;
+    });
+
+    return { 
+      status: 'success', 
+      message: `Berhasil menyimpan ${count} soal untuk jurusan: ${jurusanList.join(', ')}`,
+      count: count
+    };
+
+  } catch (e) {
+    console.error('Error simpanSoalDenganGambarBase64:', e);
+    return { status: 'error', message: e.message };
+  }
+}
+
+// ✅ FUNGSI BARU: Ambil daftar mapel yang bisa diakses guru
+function getAksesMapelGuru(username) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Akses_Guru');
+    if (!sheet) return [];
+    
+    const data = sheet.getDataRange().getValues();
+    const mapelList = [];
+    
+    for (let i = 1; i < data.length; i++) {
+      const rowUsername = String(data[i][0] || '').trim();
+      const rowMapel = String(data[i][1] || '').trim();
+      
+      if (rowUsername === username && rowMapel && !mapelList.includes(rowMapel)) {
+        mapelList.push(rowMapel);
+      }
+    }
+    
+    return mapelList;
+  } catch (e) {
+    console.error('Error getAksesMapelGuru:', e);
+    return [];
+  }
+}
+function uploadBase64(base64Data, fileName) {
+  if (!base64Data || base64Data.length < 50) return '';
+  try {
+    const match = base64Data.match(/^data:(image\/\w+);base64,/);
+    const mime = match ? match[1] : 'image/png';
+    const cleanData = base64Data.replace(/^data:image\/\w+;base64,/, '');
+    const blob = Utilities.newBlob(Utilities.base64Decode(cleanData), mime, fileName);
+    
+    // ✅ Gunakan FOLDER_ID_GAMBAR yang sudah terdefinisi
+    const folder = DriveApp.getFolderById(FOLDER_ID_GAMBAR);
+    const file = folder.createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    
+    // ✅ Thumbnail format (lebih stabil)
+    return 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w800';
+    
+    } catch (e) {
+    console.error('Gagal upload ke Drive: ' + fileName + '| Error: ' + e.message);
+    // ✅ JANGAN pernah simpan base64 ke sel (limit 50.000 karakter Sheets)
+    return '';
+    }
+}
+
+// =========================================================
+// FUNGSI BARU: Status Upload Soal Per Guru + Detail Kelas
+// =========================================================
+function getStatusUploadPerGuru() {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheetGuru = ss.getSheetByName('Akun_Guru');
+    const sheetAkses = ss.getSheetByName('Akses_Guru');
+    const sheetSoal = ss.getSheetByName('Soal');
+    if (!sheetGuru || !sheetAkses || !sheetSoal) return [];
+    const dataGuru = sheetGuru.getDataRange().getValues();
+    const dataAkses = sheetAkses.getDataRange().getValues();
+    const dataSoal = sheetSoal.getDataRange().getValues();
+
+    // ✅ OPTIMASI 1: SATU kali loop sheet Soal → Set "pembuat|mapel"
+    // (Dulu: loop bersarang guru × mapel × soal = lambat)
+    const HITUNG_SOAL_ARSIP = false; // false = hanya soal AKTIF yang dihitung (periode berjalan)
+    const soalKey = {};
+    for (let k = 1; k < dataSoal.length; k++) {
+      if (!HITUNG_SOAL_ARSIP && String(dataSoal[k][22] || '').trim() === 'ARSIP') continue;
+      const p = String(dataSoal[k][1] || '').trim();
+      const m = String(dataSoal[k][10] || '').trim();
+      if (p && m) soalKey[p + '|' + m] = true;
+    }
+
+    // ✅ OPTIMASI 2: SATU kali loop Akses_Guru → map per username
+    const aksesMap = {};
+    for (let j = 1; j < dataAkses.length; j++) {
+      const u = String(dataAkses[j][0] || '').trim();
+      const m = String(dataAkses[j][1] || '').trim();
+      const kls = String(dataAkses[j][2] || '').trim();
+      const jr = String(dataAkses[j][3] || '').trim();
+      if (!u || !m) continue;
+      if (!aksesMap[u]) aksesMap[u] = [];
+      const label = (jr && jr !== 'Semua' && jr !== '') ? (kls + ' ' + jr) : kls;
+      const exists = aksesMap[u].find(x => x.mapel === m && x.label === label);
+      if (!exists) aksesMap[u].push({ mapel: m, label: label });
+    }
+
+    // Loop guru (ringan, tanpa loop soal di dalamnya)
+    const result = [];
+    for (let i = 1; i < dataGuru.length; i++) {
+      const username = String(dataGuru[i][0]).trim();
+      const nama = String(dataGuru[i][2]).trim();
+      if (!username) continue;
+      const list = aksesMap[username] || [];
+      const mapelGroup = {};
+      for (const mk of list) {
+        if (!mapelGroup[mk.mapel]) mapelGroup[mk.mapel] = [];
+        mapelGroup[mk.mapel].push(mk.label);
+      }
+      const mapelStatus = [];
+      for (const mapelName in mapelGroup) {
+        mapelStatus.push({
+          nama: mapelName,
+          status: soalKey[username + '|' + mapelName] ? 'Ada Soal' : 'Kosong',
+          kelas: mapelGroup[mapelName].sort()
+        });
+      }
+      if (mapelStatus.length > 0) {
+        result.push({ nama: nama, username: username, mapel: mapelStatus });
+      }
+    }
+    return result;
+  } catch (e) {
+    console.error(e);
+    return [];
+  }
+}
+
+// =========================================================
+// UPDATE SOAL DENGAN GAMBAR
+// =========================================================
+function updateSoalDenganGambar(id, data, usernameGuru) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Soal');
+    if (!sheet) return { status: 'error', message: 'Sheet Soal tidak ditemukan' };
+
+    const rows = sheet.getDataRange().getValues();
+    let rowIndex = -1;
+
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][0]).trim() === String(id).trim()) {
+        rowIndex = i;
+        break;
+      }
+    }
+    if (rowIndex === -1) return { status: 'error', message: 'ID Soal tidak ditemukan' };
+
+    const oldRow = rows[rowIndex];
+    if (String(oldRow[1] || '').trim() !== String(usernameGuru || '').trim()) return { status: 'error', message: 'Anda hanya dapat mengubah soal yang dibuat oleh akun sendiri.' };
+
+    // ✅ Ambil gambar lama dari kolom O-S (index 14-18)
+    let gambarLama = {
+      A: String(oldRow[14] || ''),
+      B: String(oldRow[15] || ''),
+      C: String(oldRow[16] || ''),
+      D: String(oldRow[17] || ''),
+      E: String(oldRow[18] || '')
+    };
+    let gambarSoalLama = String(oldRow[13] || '');
+
+    // ✅ Upload gambar soal utama jika ada yang baru
+    if (data.gambarSoal && String(data.gambarSoal).startsWith('data:image')) {
+      const url = uploadBase64(data.gambarSoal, 'edit_soal_' + id);
+    if (url && url.startsWith('http')) gambarSoalLama = url;
+    else return { status: 'error', message: 'Upload gambar SOAL ke Google Drive GAGAL. Jalankan fungsi tesKoneksiDrive() di editor Apps Script untuk memeriksa folder/otorisasi, lalu coba lagi.' };
+    } else if (data.gambarSoal === 'HAPUS') {
+    gambarSoalLama = '';
+    }
+
+    // ✅ Upload gambar opsi jika ada yang baru
+    const labels = ['A', 'B', 'C', 'D', 'E'];
+    const gambarBaru = { ...gambarLama };
+
+    let uploadGagal = '';
+      labels.forEach(label => {
+      const gambarInput = data.gambarOpsi ? data.gambarOpsi[label] : null;
+      if (gambarInput && String(gambarInput).startsWith('data:image')) {
+      const url = uploadBase64(gambarInput, 'edit_opsi_' + label + '_' + id);
+      if (url && url.startsWith('http')) gambarBaru[label] = url;
+      else uploadGagal = 'Opsi ' + label;
+      } else if (gambarInput === 'HAPUS') {
+      gambarBaru[label] = '';
+      }
+    });
+    if (uploadGagal) return { status: 'error', message: 'Upload gambar ' + uploadGagal + ' ke Google Drive GAGAL. Jalankan tesKoneksiDrive() di editor, lalu coba lagi.' };
+    // ✅ Pengaman terakhir: base64 tidak boleh masuk sel
+    if (String(gambarSoalLama).length > 49000 || Object.values(gambarBaru).some(v => String(v).length > 49000)) {
+    return { status: 'error', message: 'Terdeteksi data gambar bukan URL Drive (terlalu besar untuk sel). Periksa koneksi Drive.' };
+    }
+
+    // ✅ Tulis ke sheet - FORMAT BARU (kolom terpisah)
+    const rowNum = rowIndex + 1;
+    sheet.getRange(rowNum, 3).setValue(data.tipe || 'pg');         // C: Tipe
+    sheet.getRange(rowNum, 4).setValue(data.pertanyaan || '');     // D: Pertanyaan
+    sheet.getRange(rowNum, 5).setValue(data.opsiA || '');          // E: Teks Opsi A
+    sheet.getRange(rowNum, 6).setValue(data.opsiB || '');          // F: Teks Opsi B
+    sheet.getRange(rowNum, 7).setValue(data.opsiC || '');          // G: Teks Opsi C
+    sheet.getRange(rowNum, 8).setValue(data.opsiD || '');          // H: Teks Opsi D
+    sheet.getRange(rowNum, 9).setValue(data.opsiE || '');          // I: Teks Opsi E
+    sheet.getRange(rowNum, 10).setValue(data.kunci || 'A');        // J: Kunci
+    sheet.getRange(rowNum, 14).setValue(gambarSoalLama);           // N: Gambar Soal
+    sheet.getRange(rowNum, 15).setValue(gambarBaru.A);             // O: Gambar Opsi A
+    sheet.getRange(rowNum, 16).setValue(gambarBaru.B);             // P: Gambar Opsi B
+    sheet.getRange(rowNum, 17).setValue(gambarBaru.C);             // Q: Gambar Opsi C
+    sheet.getRange(rowNum, 18).setValue(gambarBaru.D);             // R: Gambar Opsi D
+    sheet.getRange(rowNum, 19).setValue(gambarBaru.E);             // S: Gambar Opsi E
+    sheet.getRange(rowNum, 21).setValue(data.durasi || 90);        // U: Durasi ✅ BUKAN kolom 16!
+
+    return { status: 'success', message: 'Soal berhasil diperbarui!' };
+
+  } catch (e) {
+    console.error('Error updateSoalDenganGambar:', e);
+    return { status: 'error', message: e.message };
+  }
+}
+
+function bersihkanDurasiSalahKolom() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = ss.getSheetByName('Soal');
+  const data = sheet.getDataRange().getValues();
+  let count = 0;
+
+  for (let i = 1; i < data.length; i++) {
+    const rowNum = i + 1;
+    // Kolom P (index 15, kolom ke-16) = Gambar Opsi B
+    // Jika isinya angka (durasi yang salah masuk), bersihkan
+    const kolP = data[i][15]; // index 15 = kolom P
+    if (typeof kolP === 'number' || /^\d+$/.test(String(kolP || ''))) {
+      // Pastikan ini bukan URL gambar
+      const val = String(kolP || '');
+      if (!val.includes('http') && !val.includes('drive')) {
+        Logger.log(`Baris ${rowNum}: Kolom P = "${kolP}" → dihapus`);
+        sheet.getRange(rowNum, 16).setValue(''); // Kosongkan kolom P
+        count++;
+      }
+    }
+  }
+
+  Logger.log(`✅ Selesai: ${count} baris dibersihkan`);
+}
+
+function getDiaksesGuru(usernameGuru) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID); // Gunakan ID Spreadsheet
+  const sheet = ss.getSheetByName('Akses_Guru'); // Pastikan nama sheet sesuai (Akses_Guru)
+  if (!sheet) return [];
+  
+  const data = sheet.getDataRange().getValues();
+  data.shift(); // Hapus header
+  const user = String(usernameGuru || '').trim();
+  if (!user) return [];
+  return data.filter(row => String(row[0] || '').trim() === user); // hanya data guru yang login
+}
+
+// =========================================================
+// FUNGSI BARU: DATA OVERVIEW ADMIN
+// =========================================================
+function getAdminOverviewData() {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheetSiswa = ss.getSheetByName('Akun_Siswa');
+    const dataSiswa = sheetSiswa ? sheetSiswa.getDataRange().getValues() : [];
+    let stats = { total: 0, sedangUjian: 0, terkunci: 0, selesai: 0, belum: 0 };
+    let liveStudents = [];
+    
+    for (let i = 1; i < dataSiswa.length; i++) {
+      const nis = String(dataSiswa[i][0] || '').trim();
+      if (!nis) continue;
+      
+      // ✅ SKIP NON AKTIF
+      const statusAkses = String(dataSiswa[i][3] || '').trim().toUpperCase();
+      if (statusAkses === 'NON AKTIF') continue;
+      
+      stats.total++;
+      const status = String(dataSiswa[i][5] || 'BELUM').trim().toUpperCase();
+      const isLocked = String(dataSiswa[i][6] || '').toUpperCase() === 'TRUE';
+      const mapel = String(dataSiswa[i][7] || '-').trim();
+      const nama = String(dataSiswa[i][1] || '').trim();
+      let finalStatus = status;
+      if (isLocked) finalStatus = 'TERKUNCI';
+      if (finalStatus === 'SEDANG UJIAN' || finalStatus === 'PROSES') stats.sedangUjian++;
+      else if (finalStatus === 'TERKUNCI') stats.terkunci++;
+      else if (finalStatus === 'SELESAI') stats.selesai++;
+      else stats.belum++;
+      
+      if (finalStatus === 'SEDANG UJIAN' || finalStatus === 'TERKUNCI' || finalStatus === 'SELESAI') {
+        liveStudents.push({ nis, nama, status: finalStatus, mapel });
+      }
+    }
+    // 2. Ambil Data Mapel & Status Upload Soal
+    const sheetSoal = ss.getSheetByName('Soal');
+    const sheetMasterMapel = ss.getSheetByName('Master_Mapel');
+    let mapelList = [];
+    
+    if (sheetMasterMapel) {
+      const dataMapel = sheetMasterMapel.getDataRange().getValues();
+      // Ambil unik mapel dari kolom A (index 0)
+      const uniqueMapel = [...new Set(dataMapel.slice(1).map(r => String(r[0]).trim()))].filter(m => m !== '');
+      
+      const dataSoal = sheetSoal ? sheetSoal.getDataRange().getValues() : [];
+      const mapelAdaSoal = new Set();
+      for(let j=1; j<dataSoal.length; j++) {
+        mapelAdaSoal.add(String(dataSoal[j][10] || '').trim()); // Kolom K adalah Mapel di sheet Soal
+      }
+      
+      uniqueMapel.forEach((m, index) => {
+        mapelList.push({
+          no: index + 1,
+          mapel: m,
+          hasSoal: mapelAdaSoal.has(m)
+        });
+      });
+    }
+    
+    // 3. Ambil Data Pengawas
+    const sheetPengawas = ss.getSheetByName('Akun_Pengawas');
+    let listPengawas = [];
+    if (sheetPengawas) {
+      const dataP = sheetPengawas.getDataRange().getValues();
+      for(let k=1; k<dataP.length; k++) {
+        listPengawas.push({
+          nama: String(dataP[k][2] || dataP[k][1] || '').trim(), // Asumsi nama di kolom C atau B
+          username: String(dataP[k][0] || '').trim()
+        });
+      }
+    }
+    
+    return {
+      status: 'success',
+      timestamp: new Date().toLocaleTimeString(),
+      stats: stats,
+      liveStudents: liveStudents,
+      mapelStatus: mapelList,
+      pengawas: listPengawas
+    };
+    
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+// =========================================================
+// UPLOAD GAMBAR JAWABAN ESAI (DENGAN KOMPRESI)
+// =========================================================
+function uploadJawabanGambar(base64Data, fileName, nisSession) {
+  try {
+    const nis = String(nisSession || '').trim();
+    const safeName = String(fileName || '').replace(/[^A-Za-z0-9_.-]/g, '_');
+    if (!nis || !safeName.startsWith('jawaban_' + nis + '_')) return { status: 'error', message: 'Nama berkas tidak sesuai dengan sesi siswa.' };
+    if (!base64Data || base64Data.length < 50 || base64Data.length > 3650000) return { status: 'error', message: 'Ukuran gambar tidak valid.' };
+    
+    const match = base64Data.match(/^data:(image\/(?:jpeg|png|webp));base64,/i);
+    if (!match) return { status: 'error', message: 'Format gambar harus JPG, PNG, atau WEBP.' };
+    const mime = match[1].toLowerCase();
+    const cleanData = base64Data.replace(/^data:image\/(?:jpeg|png|webp);base64,/i, '');
+    const decoded = Utilities.base64Decode(cleanData);
+    if (decoded.length > 2700000) return { status: 'error', message: 'Gambar terlalu besar setelah dikompresi.' };
+    const blob = Utilities.newBlob(decoded, mime, safeName);
+    const folder = DriveApp.getFolderById(FOLDER_ID_GAMBAR);
+    const file = folder.createFile(blob);
+    
+    // Set agar bisa dilihat oleh siapa saja yang punya link (agar muncul di dashboard guru)
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    
+    // Kembalikan link thumbnail agar loading cepat
+    return 'https://drive.google.com/thumbnail?id=' + file.getId() + '&sz=w800';
+    
+  } catch (e) {
+    return 'Error: ' + e.message;
+  }
+}
+
+function migrasiFormatTeks() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = ss.getSheetByName('Soal');
+  const data = sheet.getDataRange().getValues();
+  let count = 0;
+
+  // Pola kimia umum yang perlu dikonversi ke format markup
+  function konversiKimia(teks) {
+    if (!teks || typeof teks !== 'string') return teks;
+    let hasil = teks;
+    
+    // Konversi subscript angka setelah huruf kimia
+    // Contoh: H2O → H~2~O, CO2 → CO~2~, H2SO4 → H~2~SO~4~
+    // Pattern: huruf kapital diikuti angka
+    hasil = hasil.replace(/([A-Z][a-z]?)(\d+)/g, function(match, huruf, angka) {
+      return huruf + '~' + angka + '~';
+    });
+    
+    return hasil;
+  }
+
+  for (let i = 1; i < data.length; i++) {
+    const row = data[i];
+    let diubah = false;
+    const rowNum = i + 1;
+    
+    // Cek kolom D (pertanyaan) - index 3
+    const pertanyaanLama = String(row[3] || '');
+    const pertanyaanBaru = konversiKimia(pertanyaanLama);
+    if (pertanyaanBaru !== pertanyaanLama) {
+      sheet.getRange(rowNum, 4).setValue(pertanyaanBaru);
+      diubah = true;
+    }
+    
+    // Cek kolom E-I (opsi teks) - index 4-8
+    // Tapi hanya jika bukan format JSON lama
+    const colE = String(row[4] || '');
+    if (!colE.startsWith('{')) {
+      ['E','F','G','H','I'].forEach((kolom, idx) => {
+        const opsiLama = String(row[4 + idx] || '');
+        const opsiBaru = konversiKimia(opsiLama);
+        if (opsiBaru !== opsiLama) {
+          sheet.getRange(rowNum, 5 + idx).setValue(opsiBaru);
+          diubah = true;
+        }
+      });
+    }
+    
+    if (diubah) {
+      count++;
+      Logger.log('✅ Baris ' + rowNum + ' dikonversi');
+    }
+  }
+  
+  Logger.log('🎉 Selesai: ' + count + ' baris dikonversi');
+}
+
+function logPengawasActivity(username) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    let sheet = ss.getSheetByName('Aktivitas_Pengawas');
+    if (!sheet) {
+      sheet = ss.insertSheet('Aktivitas_Pengawas');
+      sheet.appendRow(['Timestamp', 'Username', 'Nama', 'Status']);
+    }
+    const now = new Date();
+    const data = sheet.getDataRange().getValues();
+    let found = false;
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][1] || '').trim() === username) {
+        sheet.getRange(i + 1, 1).setValue(now);      // Timestamp
+        sheet.getRange(i + 1, 4).setValue('ONLINE');  // Status
+        found = true;
+        break;
+      }
+    }
+    if (!found) {
+      const sheetPengawas = ss.getSheetByName('Akun_Pengawas');
+      let nama = username;
+      if (sheetPengawas) {
+        const dataPengawas = sheetPengawas.getDataRange().getValues();
+        for (let i = 1; i < dataPengawas.length; i++) {
+          if (String(dataPengawas[i][0] || '').trim() === username) {
+            nama = String(dataPengawas[i][2] || username);
+            break;
+          }
+        }
+      }
+      sheet.appendRow([now, username, nama, 'ONLINE']);
+    }
+    SpreadsheetApp.flush(); // ✅ paksa tersimpan segera
+    return { status: 'success' };
+  } catch (e) {
+    console.error('Error logPengawasActivity:', e);
+    return { status: 'error', message: e.message };
+  }
+}
+
+// Fungsi untuk mendapatkan status real-time semua pengawas
+// Fungsi untuk mendapatkan status real-time semua pengawas
+function getStatusPengawasRealtime() {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheetPengawas = ss.getSheetByName('Akun_Pengawas');
+    const sheetAktivitas = ss.getSheetByName('Aktivitas_Pengawas');
+    if (!sheetPengawas) return [];
+    const dataPengawas = sheetPengawas.getDataRange().getValues();
+    const dataAktivitas = sheetAktivitas ? sheetAktivitas.getDataRange().getValues() : [];
+    const result = [];
+    const now = new Date();
+    const TIMEOUT_MINUTES = 2; // ✅ offline jika tidak ada aktivitas 2 menit
+
+    // ✅ Map username -> aktivitas TERBARU (sekali loop, lebih cepat)
+    const actMap = {};
+    for (let j = 1; j < dataAktivitas.length; j++) {
+      const u = String(dataAktivitas[j][1] || '').trim();
+      if (!u) continue;
+      const t = new Date(dataAktivitas[j][0]);
+      const st = String(dataAktivitas[j][3] || '').trim().toUpperCase();
+      if (!actMap[u] || t > actMap[u].time) {
+        actMap[u] = { time: t, status: st };
+      }
+    }
+
+    for (let i = 1; i < dataPengawas.length; i++) {
+      const username = String(dataPengawas[i][0] || '').trim();
+      const nama = String(dataPengawas[i][2] || '').trim();
+      if (!username) continue;
+      const act = actMap[username];
+      let status = 'OFFLINE';
+      let lastActivity = null;
+      if (act) {
+        lastActivity = act.time;
+        const diffMinutes = (now - act.time) / (1000 * 60);
+        // ✅ ONLINE hanya jika heartbeat terakhir berstatus ONLINE & masih segar
+        if (act.status === 'ONLINE' && diffMinutes < TIMEOUT_MINUTES) status = 'ONLINE';
+      }
+      result.push({
+        username: username,
+        nama: nama,
+        status: status,
+        lastActivity: lastActivity ? lastActivity.toLocaleString('id-ID') : 'Tidak ada',
+        lastActivityTs: lastActivity ? lastActivity.getTime() : 0
+      });
+    }
+
+    // ✅ SORTIR: yang ONLINE paling atas, lalu aktivitas terbaru, lalu nama
+    result.sort((a, b) => {
+      if (a.status !== b.status) return a.status === 'ONLINE' ? -1 : 1;
+      if (b.lastActivityTs !== a.lastActivityTs) return b.lastActivityTs - a.lastActivityTs;
+      return a.nama.localeCompare(b.nama);
+    });
+    return result;
+  } catch (e) {
+    console.error('Error getStatusPengawasRealtime:', e);
+    return [];
+  }
+}
+
+// ✅ BARU: tandai pengawas OFFLINE seketika (logout / tutup tab)
+function setPengawasOffline(username) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Aktivitas_Pengawas');
+    if (!sheet || !username) return { status: 'error', message: 'Data tidak lengkap' };
+    const data = sheet.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][1] || '').trim() === String(username).trim()) {
+        sheet.getRange(i + 1, 4).setValue('OFFLINE');
+        SpreadsheetApp.flush();
+        return { status: 'success' };
+      }
+    }
+    return { status: 'success', message: 'Baris tidak ditemukan' };
+  } catch (e) {
+    console.error('Error setPengawasOffline:', e);
+    return { status: 'error', message: e.message };
+  }
+}
+// ==================== HEARTBEAT & MONITORING REAL-TIME ====================
+
+// Fungsi untuk update aktivitas siswa (dipanggil setiap 30 detik dari client)
+function updateStudentActivity(nis, token) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    let sheet = ss.getSheetByName('Aktivitas_Siswa');
+    
+    // Buat sheet jika belum ada
+    if (!sheet) {
+      sheet = ss.insertSheet('Aktivitas_Siswa');
+      sheet.appendRow(['Timestamp', 'NIS', 'Token', 'Status', 'LastActivity']);
+    }
+    
+    const now = new Date();
+    const data = sheet.getDataRange().getValues();
+    let found = false;
+    
+    // Update atau catat aktivitas terbaru
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][1]).trim() === String(nis).trim() && 
+          String(data[i][2]).trim() === String(token).trim()) {
+        sheet.getRange(i + 1, 1).setValue(now); // Update timestamp
+        sheet.getRange(i + 1, 4).setValue('ONLINE');
+        sheet.getRange(i + 1, 5).setValue(now);
+        found = true;
+        break;
+      }
+    }
+    
+    if (!found) {
+      sheet.appendRow([now, nis, token, 'ONLINE', now]);
+    }
+    
+    return { status: 'success', timestamp: now };
+  } catch (e) {
+    console.error('Error updateStudentActivity:', e);
+    return { status: 'error', message: e.message };
+  }
+}
+
+// Fungsi monitoring real-time dengan deteksi offline
+function getRealTimeMonitoring(kelasFilter = 'SEMUA') {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheetSiswa = ss.getSheetByName('Akun_Siswa');
+    const sheetPenggunaan = ss.getSheetByName('Penggunaan_Token');
+    const sheetAktivitas = ss.getSheetByName('Aktivitas_Siswa');
+    
+    if (!sheetSiswa) return [];
+    
+    const dataSiswa = sheetSiswa.getDataRange().getValues();
+    const dataAktivitas = sheetAktivitas ? sheetAktivitas.getDataRange().getValues() : [];
+    const dataPenggunaan = sheetPenggunaan ? sheetPenggunaan.getDataRange().getValues() : [];
+    
+    const results = [];
+    const now = new Date();
+    const OFFLINE_THRESHOLD_MINUTES = 3; // Siswa offline jika tidak ada aktivitas 3 menit
+    
+    // Build map aktivitas terbaru per NIS
+    const activityMap = {};
+    for (let i = 1; i < dataAktivitas.length; i++) {
+      const nis = String(dataAktivitas[i][1] || '').trim();
+      const timestamp = new Date(dataAktivitas[i][0]);
+      const status = String(dataAktivitas[i][3] || '').trim();
+      
+      if (!activityMap[nis] || timestamp > activityMap[nis].timestamp) {
+        activityMap[nis] = {
+          timestamp: timestamp,
+          status: status,
+          lastActivity: timestamp
+        };
+      }
+    }
+    
+    // Build map status dari Penggunaan_Token
+    const tokenMap = {};
+    for (let i = 1; i < dataPenggunaan.length; i++) {
+      const nis = String(dataPenggunaan[i][0] || '').trim();
+      const token = String(dataPenggunaan[i][1] || '').trim();
+      const waktuMulai = dataPenggunaan[i][2];
+      const status = String(dataPenggunaan[i][3] || '').trim();
+      const mapel = String(dataPenggunaan[i][4] || '').trim();
+      
+      if (!tokenMap[nis] || status === 'PROSES') {
+        tokenMap[nis] = {
+          token: token,
+          status: status,
+          waktuMulai: waktuMulai,
+          mapel: mapel
+        };
+      }
+    }
+    
+    // Loop data siswa
+    for (let i = 1; i < dataSiswa.length; i++) {
+      const row = dataSiswa[i];
+      const nis = String(row[0] || '').trim();
+      
+      if (!nis) continue;
+      
+      const nama = String(row[1] || '').trim();
+      const kelas = String(row[4] || '').trim();
+      const isLocked = (row[6] === true || row[6] === 'TRUE');
+      
+      // Filter Kelas
+      if (kelasFilter !== 'SEMUA' && kelas !== kelasFilter) continue;
+      
+      // Tentukan status real-time
+      let finalStatus = 'BELUM';
+      let finalWaktuMulai = null;
+      let finalMapel = '-';
+      let lastActivityTime = null;
+      let isOnline = false;
+      
+      // Cek aktivitas terbaru
+      if (activityMap[nis]) {
+        const activity = activityMap[nis];
+        lastActivityTime = activity.timestamp;
+        const minutesSinceActivity = (now - activity.timestamp) / (1000 * 60);
+        
+        // Jika ada aktivitas dalam 3 menit terakhir = ONLINE
+        if (minutesSinceActivity < OFFLINE_THRESHOLD_MINUTES && activity.status === 'ONLINE') {
+          isOnline = true;
+        }
+      }
+      
+      // Cek status dari token
+      if (tokenMap[nis]) {
+        const tokenData = tokenMap[nis];
+        finalWaktuMulai = tokenData.waktuMulai;
+        finalMapel = tokenData.mapel;
+        
+        if (tokenData.status === 'PROSES' || tokenData.status === 'SEDANG UJIAN') {
+          // Jika token PROSES tapi tidak ada aktivitas = OFFLINE
+          if (isOnline) {
+            finalStatus = 'SEDANG UJIAN';
+          } else {
+            finalStatus = 'OFFLINE'; // Siswa keluar tapi belum submit
+          }
+          } else if (tokenData.status === 'SELESAI') {
+          finalStatus = 'SELESAI';
+          } else if (tokenData.status === 'TIMEOUT') {
+          finalStatus = 'TIMEOUT';}
+      }
+      
+      // Override jika locked
+      if (isLocked) {
+        finalStatus = 'TERKUNCI';
+      }
+      
+      // Format waktu aktivitas terakhir
+      let lastActivityStr = '-';
+      if (lastActivityTime) {
+        const minutesAgo = Math.floor((now - lastActivityTime) / (1000 * 60));
+        if (minutesAgo < 1) {
+          lastActivityStr = 'Baru saja';
+        } else if (minutesAgo < 60) {
+          lastActivityStr = minutesAgo + ' menit lalu';
+        } else {
+          const hoursAgo = Math.floor(minutesAgo / 60);
+          lastActivityStr = hoursAgo + ' jam ' + (minutesAgo % 60) + ' menit lalu';
+        }
+      }
+      
+      results.push({
+        nis: nis,
+        nama: nama,
+        kelas: kelas,
+        status: finalStatus,
+        mapel: finalMapel,
+        isLocked: isLocked,
+        waktuMulai: finalWaktuMulai,
+        isOnline: isOnline,
+        lastActivity: lastActivityStr,
+        lastActivityTimestamp: lastActivityTime
+      });
+    }
+    
+    // Sortir: Prioritas yang sedang ujian & online
+    const priority = {
+      'TERKUNCI': 1,
+      'SEDANG UJIAN': 2,
+      'OFFLINE': 3,
+      'SELESAI': 4,
+      'BELUM': 5
+    };
+    
+    results.sort((a, b) => {
+      const prioA = priority[a.status] || 5;
+      const prioB = priority[b.status] || 5;
+      if (prioA !== prioB) return prioA - prioB;
+      
+      // Jika status sama, yang online dulu
+      if (a.isOnline && !b.isOnline) return -1;
+      if (!a.isOnline && b.isOnline) return 1;
+      
+      // Jika sama-sama online/offline, yang terakhir aktif lebih baru
+      if (a.lastActivityTimestamp && b.lastActivityTimestamp) {
+        return b.lastActivityTimestamp - a.lastActivityTimestamp;
+      }
+      
+      return 0;
+    });
+    
+    return results;
+    
+  } catch (err) {
+    console.error('Error getRealTimeMonitoring:', err);
+    return [];
+  }
+}
+
+// Fungsi untuk cleanup siswa yang sudah tidak aktif (bisa dijadwalkan dengan trigger)
+function cleanupInactiveStudents() {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheetAktivitas = ss.getSheetByName('Aktivitas_Siswa');
+    const sheetPenggunaan = ss.getSheetByName('Penggunaan_Token');
+    
+    if (!sheetAktivitas || !sheetPenggunaan) return;
+    
+    const dataAktivitas = sheetAktivitas.getDataRange().getValues();
+    const dataPenggunaan = sheetPenggunaan.getDataRange().getValues();
+    const now = new Date();
+    const OFFLINE_THRESHOLD_MS = 10 * 60 * 1000; // 10 menit
+    
+    // Update status di Penggunaan_Token untuk yang sudah offline > 10 menit
+    for (let i = 1; i < dataPenggunaan.length; i++) {
+      const nis = String(dataPenggunaan[i][0] || '').trim();
+      const status = String(dataPenggunaan[i][3] || '').trim();
+      
+      if (status === 'PROSES') {
+        // Cek apakah masih ada aktivitas
+        let hasRecentActivity = false;
+        for (let j = 1; j < dataAktivitas.length; j++) {
+          const actNis = String(dataAktivitas[j][1] || '').trim();
+          const actTimestamp = new Date(dataAktivitas[j][0]);
+          
+          if (actNis === nis && (now - actTimestamp) < OFFLINE_THRESHOLD_MS) {
+            hasRecentActivity = true;
+            break;
+          }
+        }
+        
+        // Jika tidak ada aktivitas dalam 10 menit, tandai sebagai OFFLINE
+        if (!hasRecentActivity) {
+          sheetPenggunaan.getRange(i + 1, 3).setValue('OFFLINE'); // Update status
+        }
+      }
+    }
+    
+  } catch (e) {
+    console.error('Error cleanupInactiveStudents:', e);
+  }
+}
+// Fungsi untuk cleanup sesi yang sudah terlalu lama (lebih dari 24 jam)
+function cleanupOldSessions() {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheetPenggunaan = ss.getSheetByName('Penggunaan_Token');
+    
+    if (!sheetPenggunaan) return;
+    
+    const data = sheetPenggunaan.getDataRange().getValues();
+    const now = new Date();
+    const TIMEOUT_HOURS = 24; // Timeout setelah 24 jam tidak aktif
+    
+    for (let i = 1; i < data.length; i++) {
+      const nis = String(data[i][0] || '').trim();
+      const token = String(data[i][1] || '').trim();
+      const waktuMulai = data[i][2];
+      const status = String(data[i][3] || '').trim();
+      
+      // Hanya proses yang statusnya masih "PROSES" atau "SEDANG UJIAN"
+      if (status === 'PROSES' || status === 'SEDANG UJIAN') {
+        const mulaiTime = new Date(waktuMulai);
+        const hoursDiff = (now - mulaiTime) / (1000 * 60 * 60);
+        
+        // Jika sudah lebih dari TIMEOUT_HOURS, tandai sebagai TIMEOUT
+        if (hoursDiff > TIMEOUT_HOURS) {
+          sheetPenggunaan.getRange(i + 1, 4).setValue('TIMEOUT'); // Update status
+          sheetPenggunaan.getRange(i + 1, 6).setValue(now); // Update waktu selesai
+          
+          // Update juga di sheet Akun_Siswa
+          const sheetSiswa = ss.getSheetByName('Akun_Siswa');
+          if (sheetSiswa) {
+            const dataSiswa = sheetSiswa.getDataRange().getValues();
+            for (let j = 1; j < dataSiswa.length; j++) {
+              if (String(dataSiswa[j][0]).trim() === nis) {
+                sheetSiswa.getRange(j + 1, 6).setValue('TIMEOUT'); // Status_Ujian
+                sheetSiswa.getRange(j + 1, 7).setValue('FALSE'); // IsLocked
+                break;
+              }
+            }
+          }
+          
+        }
+      }
+    }
+  } catch (e) {
+    console.error('Error cleanupOldSessions:', e);
+  }
+}
+// Buat time-driven trigger (jalankan sekali saja secara manual)
+function createCleanupTrigger() {
+  ScriptApp.newTrigger('cleanupOldSessions')
+    .timeBased()
+    .everyHours(1)
+    .create();
+}
+
+// ==========================================
+// FITUR PESAN ADMIN KE PENGAWAS
+// ==========================================
+
+// 1. Ambil daftar nama pengawas otomatis dari sheet Akun_Pengawas
+function getDaftarPengawas() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName('Akun_Pengawas'); 
+  if (!sheet) return [];
+  const data = sheet.getDataRange().getValues();
+  const list = [];
+  // Asumsi kolom: A=Username, B=Password, C=Nama, D=Status. Index 2 adalah Nama.
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][2]) list.push(data[i][2]); 
+  }
+  return list;
+}
+
+// 2. Admin mengirim pesan
+function kirimPesanDariAdmin(penerima, pesan) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName('Pesan_Pengawas');
+  // Buat sheet baru jika belum ada
+  if (!sheet) {
+    sheet = ss.insertSheet('Pesan_Pengawas');
+    sheet.appendRow(['Waktu', 'Pengirim', 'Penerima', 'Pesan', 'Status']);
+  }
+  const waktu = new Date();
+  sheet.appendRow([waktu, 'Admin', penerima, pesan, 'Belum Dibaca']);
+  return { status: 'success', message: 'Pesan berhasil dikirim!' };
+}
+
+// 3. Pengawas mengambil pesan
+function ambilPesanUntukGuru(username) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName('Pesan_Pengawas');
+  if (!sheet) return [];
+  const data = sheet.getDataRange().getValues();
+  const pesanSaya = [];
+  // Loop dari bawah agar pesan terbaru muncul di atas
+  for (let i = data.length - 1; i >= 1; i--) {
+    const penerima = data[i][2];
+    // Ambil jika ditujukan untuk username ini ATAU untuk 'Semua'
+    if (penerima === username || penerima === 'Semua') {
+      pesanSaya.push({
+        waktu: Utilities.formatDate(new Date(data[i][0]), Session.getScriptTimeZone(), "dd/MM HH:mm"),
+        pengirim: data[i][1],
+        pesan: data[i][3]
+      });
+    }
+  }
+  return pesanSaya;
+}
+function getCurrentUserInfo() {
+  try {
+    var email = Session.getActiveUser().getEmail();
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('Akun_Pengawas');
+    var data = sheet.getDataRange().getValues();
+    
+    for (var i = 1; i < data.length; i++) {
+      // Cari berdasarkan email atau username
+      if (data[i][0] == email || data[i][0].toString().includes(email.split('@')[0])) {
+        return {
+          username: data[i][0],
+          nama: data[i][2],
+          status: data[i][3]
+        };
+      }
+    }
+    
+    return { username: null, nama: null };
+  } catch (e) {
+    Logger.log('Error getCurrentUserInfo: ' + e);
+    return { username: null, nama: null };
+  }
+}
+// ==================== JADWAL PENGAWAS ====================
+
+function getRuangPengawasHariIni(username) {
+  try {
+    // ✅ VALIDASI USERNAME
+    if (!username || username === 'undefined' || username.trim() === '') {
+      return [];
+    }
+    
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Jadwal_Pengawas');
+    
+    if (!sheet) {
+      console.error('❌ Sheet Jadwal_Pengawas tidak ditemukan');
+      return [];
+    }
+    
+    const data = sheet.getDataRange().getValues();
+    if (data.length < 2) {
+      console.log('️ Sheet kosong (hanya header)');
+      return [];
+    }
+    
+    // ✅ Cari kolom berdasarkan header (fleksibel)
+    const headers = data[0].map(h => String(h).toLowerCase().trim());
+    const colUsername = headers.findIndex(h => h === 'username' || h === 'user' || h === 'pengawas');
+    const colRuang = headers.findIndex(h => h === 'ruang' || h === 'ruangan');
+    const colTanggal = headers.findIndex(h => h === 'tanggal' || h === 'tgl');
+    
+    if (colUsername < 0 || colRuang < 0 || colTanggal < 0) {
+      console.error('❌ Kolom tidak ditemukan. Header:', headers);
+      return [];
+    }
+    
+    // ✅ Format tanggal hari ini (dd/MM/yyyy)
+    const today = new Date();
+    const todayStr = Utilities.formatDate(today, Session.getScriptTimeZone(), 'dd/MM/yyyy');
+    console.log('📅 Hari ini:', todayStr);
+    
+    const ruangList = [];
+    for (let i = 1; i < data.length; i++) {
+      const rowUsername = String(data[i][colUsername] || '').trim();
+      const rowRuang = String(data[i][colRuang] || '').trim();
+      const rowTanggal = data[i][colTanggal];
+      
+      // ✅ Handle berbagai format tanggal
+      let tanggalStr = '';
+      if (rowTanggal instanceof Date) {
+        tanggalStr = Utilities.formatDate(rowTanggal, Session.getScriptTimeZone(), 'dd/MM/yyyy');
+      } else {
+        // String: coba parse berbagai format
+        const s = String(rowTanggal).trim();
+        // Format dd/MM/yyyy
+        const m1 = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (m1) {
+          tanggalStr = m1[1].padStart(2, '0') + '/' + m1[2].padStart(2, '0') + '/' + m1[3];
+        } else {
+          tanggalStr = s;
+        }
+      }
+      
+      // ✅ Cocokkan username & tanggal
+      if (rowUsername === username && tanggalStr === todayStr && rowRuang) {
+        if (!ruangList.includes(rowRuang)) {
+          ruangList.push(rowRuang);
+          console.log('✅ Match:', rowRuang, 'pada baris', i + 1);
+        }
+      }
+    }
+    
+    return ruangList;
+    
+  } catch (e) {
+    console.error('❌ Error getRuangPengawasHariIni:', e);
+    return [];
+  }
+}
+
+// Fungsi untuk mengambil pesan untuk pengawas
+
+
+  // =========================================================
+  // 📅 JADWAL TUGAS PENGAWAS (semua tanggal + ruang, tandai hari ini)
+  // =========================================================
+  function parseTanggalID(str) {
+    const p = String(str || '').trim().split('/');
+    if (p.length !== 3) return 0;
+    return new Date(parseInt(p[2], 10), parseInt(p[1], 10) - 1, parseInt(p[0], 10)).getTime();
+  }
+
+  function getJadwalPengawas(username) {
+    try {
+      const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+      const sheet = ss.getSheetByName('Jadwal_Pengawas');
+      if (!sheet) return { status: 'error', message: 'Sheet Jadwal_Pengawas tidak ditemukan', jadwal: [] };
+      const data = sheet.getDataRange().getValues();
+      const today = new Date();
+      const hariList = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const hariIni = hariList[today.getDay()];
+      const tanggalHariIni = Utilities.formatDate(today, Session.getScriptTimeZone(), 'dd/MM/yyyy');
+      const jadwal = [];
+      for (let i = 1; i < data.length; i++) {
+        const dbUser = String(data[i][0] || '').trim();
+        if (dbUser !== String(username).trim()) continue;
+        const ruang = String(data[i][2] || '').trim();
+        if (!ruang) continue;
+        const hari = String(data[i][3] || '').trim();
+        let tanggal = '';
+        if (data[i][4] instanceof Date) {
+          tanggal = Utilities.formatDate(data[i][4], Session.getScriptTimeZone(), 'dd/MM/yyyy');
+        } else {
+          tanggal = String(data[i][4] || '').trim();
+        }
+        jadwal.push({
+          hari: hari,
+          tanggal: tanggal,
+          ruang: ruang,
+          isHariIni: (hari === hariIni && tanggal === tanggalHariIni)
+        });
+      }
+      jadwal.sort((a, b) => parseTanggalID(a.tanggal) - parseTanggalID(b.tanggal));
+      return { status: 'success', jadwal: jadwal, hariIni: hariIni + ', ' + tanggalHariIni };
+    } catch (e) {
+      console.error('Error getJadwalPengawas:', e);
+      return { status: 'error', message: e.message, jadwal: [] };
+    }
+  }
+
+
+function getDataMonitoringPengawas(username, kelasFilter = 'SEMUA', bypassRoomScope = false) {
+  try {
+    autoResetSesiBedaHari(); // ✅ reset sesi kemarin / sesi yatim
+    rekonsiliasiStatusToken(); // ✅ rapikan status PROSES basi
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheetSiswa = ss.getSheetByName('Akun_Siswa');
+    const sheetPenggunaan = ss.getSheetByName('Penggunaan_Token');
+    const sheetAktivitas = ss.getSheetByName('Aktivitas_Siswa');
+    
+    // Ambil data ruangan dari Jadwal_Ujian atau Sheet1
+    let sheetDataSiswa = ss.getSheetByName('Jadwal_Ujian');
+    if (!sheetDataSiswa) {
+      sheetDataSiswa = ss.getSheetByName('Sheet1');
+    }
+    
+    if (!sheetSiswa) return [];
+    
+    const ruangPengawas = bypassRoomScope ? [] : getRuangPengawasHariIni(username);
+    if (!bypassRoomScope && ruangPengawas.length === 0) {
+      return [];
+    }
+    
+    const dataSiswa = sheetSiswa.getDataRange().getValues();
+    const dataPenggunaan = sheetPenggunaan ? sheetPenggunaan.getDataRange().getValues() : [];
+    const dataAktivitas = sheetAktivitas ? sheetAktivitas.getDataRange().getValues() : [];
+    const dataDataSiswa = sheetDataSiswa ? sheetDataSiswa.getDataRange().getValues() : [];
+    
+    const now = new Date();
+    const results = [];
+    
+    // Build map ruang dari sheet Jadwal_Ujian/Sheet1
+    // Kolom B (index 1) = NIS, Kolom H (index 7) = RUANG
+    const ruangMap = {};
+    for (let i = 1; i < dataDataSiswa.length; i++) {
+      const nisRaw = String(dataDataSiswa[i][1] || '').trim();
+      let ruang = String(dataDataSiswa[i][7] || '').trim();
+      // Bersihkan spasi aneh
+      ruang = ruang.replace(/\s+\)/g, ')');
+      if (nisRaw && ruang) {
+        const nisNorm = nisRaw.replace(/[\.\s\-]/g, '');
+        ruangMap[nisNorm] = ruang;
+      }
+    }
+    
+    // Build map aktivitas
+    const activityMap = {};
+    for (let i = 1; i < dataAktivitas.length; i++) {
+      const nis = String(dataAktivitas[i][1] || '').trim();
+      const timestamp = new Date(dataAktivitas[i][0]);
+      if (!activityMap[nis] || timestamp > activityMap[nis].timestamp) {
+        activityMap[nis] = { timestamp, status: String(dataAktivitas[i][3] || '').trim() };
+      }
+    }
+    
+    // Build map token
+    const tokenMap = {};
+    for (let i = 1; i < dataPenggunaan.length; i++) {
+      const nis = String(dataPenggunaan[i][0] || '').trim();
+      const status = String(dataPenggunaan[i][3] || '').trim().toUpperCase();
+      const mapel = String(dataPenggunaan[i][4] || '').trim();
+      const waktuMulai = dataPenggunaan[i][2];
+      if (!tokenMap[nis] || status === 'PROSES') {
+        tokenMap[nis] = { status, waktuMulai, mapel };
+      }
+    }
+    
+    // Filter siswa berdasarkan ruang pengawas
+    for (let i = 1; i < dataSiswa.length; i++) {
+      const row = dataSiswa[i];
+      const nisRaw = String(row[0] || '').trim();
+      if (!nisRaw) continue;
+      
+      // ✅ FILTER BARU: Skip siswa NON AKTIF
+      const statusAkses = String(row[3] || '').trim().toUpperCase();
+      if (statusAkses === 'NON AKTIF') continue;
+      
+      const nisNorm = nisRaw.replace(/[\.\s\-]/g, '');
+      const ruangSiswa = ruangMap[nisNorm] || '';
+      
+      // ✅ FILTER: Hanya tampilkan siswa di ruang yang diawasi
+      if (!bypassRoomScope && !ruangPengawas.includes(ruangSiswa)) continue;
+      // Ruang REMOTE hanya dapat dilihat admin, bukan pengawas ruangan.
+      if (!bypassRoomScope && String(ruangSiswa || '').toUpperCase() === 'REMOTE') continue;
+      const nama = String(row[1] || '').trim();
+      const kelas = String(row[4] || '').trim();
+      const isLocked = (row[6] === true || row[6] === 'TRUE');
+      const mapelAkun = String(row[7] || '-').trim();
+      const waktuMulaiAkun = row[8];
+      
+      if (kelasFilter !== 'SEMUA' && kelas !== kelasFilter) continue;
+      
+      let finalStatus = 'BELUM';
+      let finalWaktuMulai = null;
+      let finalMapel = mapelAkun;
+      let isOnline = false;
+      if (activityMap[nisRaw]) {
+        const activity = activityMap[nisRaw];
+        const minutesSince = (now - activity.timestamp) / (1000 * 60);
+        if (minutesSince < 10 && activity.status === 'ONLINE') {
+          isOnline = true;
+        }
+      }
+    // ✅ Kolom F Akun_Siswa = sumber kebenaran utama (sama dengan Overview)
+    const statusAkun = String(row[5] || '').trim().toUpperCase();
+
+    if (isLocked) {
+      // 1) Terkunci (kolom G TRUE)
+      finalStatus = 'TERKUNCI';
+      finalWaktuMulai = waktuMulaiAkun || (tokenMap[nisRaw] && tokenMap[nisRaw].waktuMulai) || null;
+      finalMapel = (mapelAkun && mapelAkun !== '-') ? mapelAkun : ((tokenMap[nisRaw] && tokenMap[nisRaw].mapel) || '-');
+    } else if (statusAkun === 'SELESAI') {
+      // 2) Sudah selesai menurut Akun_Siswa (walau token masih PROSES)
+      finalStatus = 'SELESAI';
+      finalWaktuMulai = (tokenMap[nisRaw] && tokenMap[nisRaw].waktuMulai) || waktuMulaiAkun;
+      finalMapel = (tokenMap[nisRaw] && tokenMap[nisRaw].mapel) || mapelAkun;
+    } else if (tokenMap[nisRaw]) {
+      // 3) Sesi berjalan dari Penggunaan_Token
+      const t = tokenMap[nisRaw];
+      finalWaktuMulai = t.waktuMulai || waktuMulaiAkun;
+      finalMapel = t.mapel || mapelAkun;
+      if (t.status === 'PROSES') {
+        finalStatus = isOnline ? 'SEDANG UJIAN' : 'OFFLINE';
+      } else if (t.status === 'SELESAI') {
+        finalStatus = 'SELESAI';
+      } else if (t.status === 'TIMEOUT') {
+        finalStatus = 'TIMEOUT';
+      }
+    } else if (statusAkun === 'SEDANG UJIAN' || statusAkun === 'PROSES') {
+      // 4) Fallback: baris token hilang tapi kolom F masih SEDANG UJIAN
+      finalStatus = isOnline ? 'SEDANG UJIAN' : 'OFFLINE';
+      finalWaktuMulai = waktuMulaiAkun;
+      finalMapel = mapelAkun;
+    }
+      
+    // ✅ Mapel hanya tampil saat sesi berjalan/terkunci; SELESAI/BELUM → kosong
+    if (finalStatus === 'SELESAI' || finalStatus === 'BELUM') finalMapel = '';
+    // ✅ Mapel hanya tampil saat sesi benar-benar aktif (mengerjakan/terkunci/offline).
+    //    Siswa SELESAI atau BELUM mulai → mapel dikosongkan agar tidak nyangkut dari riwayat token.
+    if (finalStatus === 'SELESAI' || finalStatus === 'BELUM') finalMapel = '';
+    let waktuMulaiISO = null;
+    if (finalWaktuMulai) {
+        try {
+          if (finalWaktuMulai instanceof Date) {
+            waktuMulaiISO = finalWaktuMulai.toISOString();
+          } else if (typeof finalWaktuMulai === 'string' && finalWaktuMulai.length > 5) {
+            waktuMulaiISO = new Date(finalWaktuMulai).toISOString();
+          }
+        } catch(e) {}
+      }
+      
+      results.push({
+        nis: nisRaw,
+        nama: nama,
+        kelas: kelas,
+        ruang: ruangSiswa,
+        status: finalStatus,
+        mapel: finalMapel,
+        isLocked: isLocked,
+        waktuMulai: waktuMulaiISO,
+        isOnline: isOnline
+      });
+    }
+    
+    console.log('✅ Hasil monitoring pengawas:', results.length, 'siswa');
+    return results;
+  } catch (err) {
+    console.error('Error getDataMonitoringPengawas:', err);
+    return [];
+  }
+}
+function tandaiPesanSudahDibaca(username) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    let sheet = ss.getSheetByName('Pesan_Pengawas');
+    if (!sheet) return { status: 'error', message: 'Sheet tidak ditemukan' };
+    
+    const data = sheet.getDataRange().getValues();
+    // Tambah kolom "Status" jika belum ada
+    if (data[0][4] !== 'Status') {
+      sheet.getRange(1, 5).setValue('Status');
+    }
+    
+    // Update status pesan untuk username ini
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][1]).trim() === username && String(data[i][4]).trim() !== 'Sudah Dibaca') {
+        sheet.getRange(i + 1, 5).setValue('Sudah Dibaca');
+      }
+    }
+    return { status: 'success' };
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+function resetSiswaTotal(nis) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheetSiswa = ss.getSheetByName('Akun_Siswa');
+  const data = sheetSiswa.getDataRange().getValues();
+  
+  for (let i = 1; i < data.length; i++) {
+    if (String(data[i][0]).trim() === String(nis).trim()) {
+      // Reset semua kolom
+      sheetSiswa.getRange(i + 1, 6).setValue('');  // Status_Ujian
+      sheetSiswa.getRange(i + 1, 7).setValue('FALSE');  // IsLocked
+      sheetSiswa.getRange(i + 1, 8).setValue('');  // Mapel
+      sheetSiswa.getRange(i + 1, 9).setValue('');  // Waktu Mulai
+      sheetSiswa.getRange(i + 1, 10).setValue(''); // Waktu Selesai
+      return { status: 'success', message: 'Siswa berhasil direset total' };
+    }
+  }
+  return { status: 'error', message: 'Siswa tidak ditemukan' };
+}
+// =========================================================
+// 🎓 MANAJEMEN AKUN SISWA (STATUS AKTIF / NON AKTIF)
+// =========================================================
+// Struktur Akun_Siswa: A=NIS, B=Nama, C=Password, D=Status Akses, E=Kelas
+function getAkunSiswa() {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Akun_Siswa');
+    if (!sheet) return [];
+    const data = sheet.getDataRange().getDisplayValues();
+    const results = [];
+    for (let i = 1; i < data.length; i++) {
+      const nis = String(data[i][0] || '').trim();
+      if (!nis) continue;
+      results.push({
+        nis: nis,
+        nama: String(data[i][1] || '').trim(),
+        password: '', // password tidak pernah dikirim ke browser
+        status: String(data[i][3] || '').trim() || 'AKTIF', // Kolom D (kosong = AKTIF)
+        kelas: String(data[i][4] || '').trim(),             // Kolom E
+        baris: i + 1
+      });
+    }
+    return results;
+  } catch (e) {
+    console.error('Error getAkunSiswa:', e);
+    return [];
+  }
+}
+
+// Toggle status + efek samping ke sesi ujian
+function setStatusSiswa(nis, statusBaru) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Akun_Siswa');
+    if (!sheet) return { status: 'error', message: 'Sheet Akun_Siswa tidak ditemukan' };
+    const data = sheet.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0] || '').trim() === String(nis).trim()) {
+        sheet.getRange(i + 1, 4).setValue(statusBaru); // D: Status Akses
+        if (statusBaru === 'NON AKTIF') {
+          // ✅ Matikan sesi berjalan: kunci siswa & bersihkan mapel
+          sheet.getRange(i + 1, 6).setValue('TERKUNCI'); // F: Status_Ujian
+          sheet.getRange(i + 1, 7).setValue('TRUE');     // G: IsLocked
+          sheet.getRange(i + 1, 8).setValue('');         // H: Mapel
+          sheet.getRange(i + 1, 11).setValue('Akun dinonaktifkan oleh administrator'); // ✅ K: alasan
+        } else {
+          // ✅ Aktifkan kembali: buka kunci
+          sheet.getRange(i + 1, 6).setValue('');         // F
+          sheet.getRange(i + 1, 7).setValue('FALSE');    // G
+          sheet.getRange(i + 1, 8).setValue('');         // H
+        }
+        SpreadsheetApp.flush();
+        return { status: 'success', message: 'Akun ' + nis + ' sekarang ' + statusBaru };
+      }
+    }
+    return { status: 'error', message: 'Siswa tidak ditemukan: ' + nis };
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+
+// Edit akun siswa (nama / password / status)
+function updateAkunSiswa(nis, nama, password, status) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Akun_Siswa');
+    if (!sheet) return { status: 'error', message: 'Sheet Akun_Siswa tidak ditemukan' };
+    const data = sheet.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0] || '').trim() === String(nis).trim()) {
+        sheet.getRange(i + 1, 2).setValue(nama);   // B: Nama
+        if (password) _storeCbtPassword_(sheet, i + 1, 3, password); // C: Password (hash)
+        sheet.getRange(i + 1, 4).setValue(status); // D: Status
+        return { status: 'success', message: 'Akun siswa diperbarui' };
+      }
+    }
+    return { status: 'error', message: 'NIS tidak ditemukan' };
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+
+// Tambah akun siswa baru
+function simpanAkunBaruSiswa(nis, nama, password, kelas, status) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Akun_Siswa');
+    if (!sheet) return { status: 'error', message: 'Sheet Akun_Siswa tidak ditemukan' };
+    const data = sheet.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0] || '').trim() === String(nis).trim()) {
+        return { status: 'error', message: 'NIS sudah terdaftar!' };
+      }
+    }
+    sheet.appendRow([nis, nama, _hashCbtPassword_(password), status || 'AKTIF', kelas || '']);
+    return { status: 'success', message: 'Akun siswa berhasil ditambahkan' };
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+// =========================================================
+// 👁️ MONITORING: DAFTAR SISWA NON AKTIF
+// =========================================================
+function getSiswaNonAktif() {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Akun_Siswa');
+    if (!sheet) return [];
+    const data = sheet.getDataRange().getValues();
+    const results = [];
+    for (let i = 1; i < data.length; i++) {
+      const nis = String(data[i][0] || '').trim();
+      if (!nis) continue;
+      const statusAkses = String(data[i][3] || '').trim().toUpperCase();
+      // ✅ Hanya ambil yang NON AKTIF
+      if (statusAkses !== 'NON AKTIF') continue;
+      results.push({
+        nis: nis,
+        nama: String(data[i][1] || '').trim(),
+        kelas: String(data[i][4] || '').trim(),
+        status: 'NON AKTIF',
+        baris: i + 1
+      });
+    }
+    return results;
+  } catch (e) {
+    console.error('Error getSiswaNonAktif:', e);
+    return [];
+  }
+}
+
+// =========================================================
+// ⚡ OVERVIEW REALTIME (RINGAN) — HANYA BACA Akun_Siswa
+// =========================================================
+    function getOverviewRealtime() {
+    try {
+    autoResetSesiBedaHari(); // ✅ reset sesi kemarin
+    rekonsiliasiStatusToken(); // ✅ rapikan status PROSES basi
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheetSiswa = ss.getSheetByName('Akun_Siswa');
+    const dataSiswa = sheetSiswa ? sheetSiswa.getDataRange().getValues() : [];
+    const stats = { total: 0, sedangUjian: 0, terkunci: 0, selesai: 0, belum: 0, nonAktif: 0 };
+    const liveStudents = [];
+    for (let i = 1; i < dataSiswa.length; i++) {
+      const nis = String(dataSiswa[i][0] || '').trim();
+      if (!nis) continue;
+      // ✅ Siswa NON AKTIF tidak dihitung di statistik & live room
+      const statusAkses = String(dataSiswa[i][3] || '').trim().toUpperCase();
+      if (statusAkses === 'NON AKTIF') { stats.nonAktif++; continue; }
+      stats.total++;
+      const status = String(dataSiswa[i][5] || 'BELUM').trim().toUpperCase();
+      const isLocked = String(dataSiswa[i][6] || '').toUpperCase() === 'TRUE';
+      const mapel = String(dataSiswa[i][7] || '-').trim();
+      const nama = String(dataSiswa[i][1] || '').trim();
+      let finalStatus = status;
+      if (isLocked) finalStatus = 'TERKUNCI';
+      if (finalStatus === 'SEDANG UJIAN' || finalStatus === 'PROSES') stats.sedangUjian++;
+      else if (finalStatus === 'TERKUNCI') stats.terkunci++;
+      else if (finalStatus === 'SELESAI') stats.selesai++;
+      else stats.belum++;
+      if (finalStatus === 'SEDANG UJIAN' || finalStatus === 'TERKUNCI' || finalStatus === 'SELESAI') {
+        liveStudents.push({ nis: nis, nama: nama, status: finalStatus, mapel: mapel });
+      }
+    }
+    return { status: 'success', timestamp: new Date().toLocaleTimeString(), stats: stats, liveStudents: liveStudents };
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+// =========================================================
+// 🗄️ ARSIP ADMIN: SATU PANGGILAN UNTUK SEMUA DATA TAB ARSIP
+// =========================================================
+function getArsipAdminPage() {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    // 1) Daftar tahun ajaran
+    const tahunSet = new Set();
+    const sheetSoal = ss.getSheetByName('Soal');
+    if (sheetSoal && sheetSoal.getLastRow() > 1) {
+      const taSoal = sheetSoal.getRange(2, 22, sheetSoal.getLastRow() - 1, 1).getValues();
+      taSoal.forEach(r => { const t = String(r[0] || '').trim(); if (t) tahunSet.add(t); });
+    }
+    const sheetJwb = ss.getSheetByName('Jawaban');
+    if (sheetJwb && sheetJwb.getLastRow() > 1) {
+      const taJwb = sheetJwb.getRange(2, 8, sheetJwb.getLastRow() - 1, 1).getValues();
+      taJwb.forEach(r => { const t = String(r[0] || '').trim(); if (t) tahunSet.add(t); });
+    }
+    const taAktif = getTahunAjaranAktif();
+    tahunSet.add(taAktif);
+    // 2) Daftar mapel + 3) data arsip (pakai fungsi yang sudah ada)
+    return {
+      status: 'success',
+      tahunList: Array.from(tahunSet).sort().reverse(),
+      mapelList: getMapelList(),
+      taAktif: taAktif,
+      arsip: getDataArsipAdmin()
+    };
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+
+// =========================================================
+// 📊 ANALISIS BUTIR SOAL v2 (TK, DP, r-pbis, KR-20, Pengecoh)
+// =========================================================
+function getAnalisisButirSoal(usernameGuru, filter) {
+  try {
+    filter = (filter && typeof filter === 'object') ? filter : {};
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheetSoal  = ss.getSheetByName('Soal');
+    const sheetJwb   = ss.getSheetByName('Jawaban');
+    const sheetSiswa = ss.getSheetByName('Akun_Siswa');
+    const sheetEsai  = ss.getSheetByName('Nilai_Esai');
+    const sheetAkses = ss.getSheetByName('Akses_Guru');
+    if (!sheetSoal || !sheetJwb) {
+      return { status: 'error', message: 'Sheet Soal/Jawaban tidak ditemukan' };
+    }
+
+    // ---------- 1. VALIDASI AKSES GURU ----------
+    const aksesRules = [];
+    if (sheetAkses) {
+      const dataAkses = sheetAkses.getDataRange().getValues();
+      for (let i = 1; i < dataAkses.length; i++) {
+        if (String(dataAkses[i][0] || '').trim() === String(usernameGuru || '').trim()) {
+          aksesRules.push({
+            mapel: String(dataAkses[i][1] || '').trim(),
+            kelas: String(dataAkses[i][2] || '').trim(),
+            jurusan: String(dataAkses[i][3] || 'Semua').trim()
+          });
+        }
+      }
+    }
+    if (!aksesRules.length || !aksesRules.some(r => r.mapel === String(filter.mapel || '').trim())) {
+      return { status: 'error', message: 'Anda tidak memiliki akses ke mapel ini' };
+    }
+
+    // ---------- 2. AMBIL SOAL SESUAI FILTER ----------
+    const dataSoal = sheetSoal.getDataRange().getValues();
+    const soalPG   = [];
+    const soalEsai = [];
+    let durasiUjian = 90;
+
+    for (let i = 1; i < dataSoal.length; i++) {
+      const row   = dataSoal[i];
+      const mapel = String(row[10] || '').trim();
+      const kelas = String(row[11] || '').trim();
+      const jur   = String(row[12] || 'Semua').trim();
+      const tipe  = String(row[2] || 'pg').toLowerCase();
+      const jenis = String(row[19] || '').trim();
+      const ta    = String(row[21] || '').trim();
+
+      if (mapel !== filter.mapel) continue;
+      const punyaAksesKeSoal = aksesRules.some(rule => {
+        if (rule.mapel !== mapel) return false;
+        if (rule.kelas && kelas && !_cbtClassMatches_(kelas, rule.kelas)) return false;
+        if (rule.jurusan && rule.jurusan.toLowerCase() !== 'semua') {
+          const allowedMajors = jur.split(',').map(v => v.trim());
+          if (jur !== 'Semua' && allowedMajors.indexOf(rule.jurusan) === -1) return false;
+        }
+        return true;
+      });
+      if (!punyaAksesKeSoal) continue;
+      if (filter.kelas && kelas !== filter.kelas && !_cbtClassMatches_(kelas, String(filter.kelas))) continue;
+      if (filter.jenis && jenis !== filter.jenis) continue;
+      if (filter.tahunAjaran && ta !== filter.tahunAjaran) continue;
+      if (filter.jurusan && filter.jurusan !== 'Semua') {
+        const listJur = jur.split(',').map(s => s.trim());
+        if (jur !== 'Semua' && !listJur.includes(filter.jurusan)) continue;
+      }
+
+      const item = {
+        id: String(row[0]),
+        pertanyaan: String(row[3] || ''),
+        kunci: String(row[9] || '').trim().toUpperCase(),
+        durasi: parseInt(row[20]) || 90
+      };
+      durasiUjian = item.durasi;
+      if (tipe === 'pg') soalPG.push(item);
+      else if (tipe === 'esai') soalEsai.push(item);
+    }
+
+    if (soalPG.length === 0 && soalEsai.length === 0) {
+      return { status: 'error', message: 'Tidak ada soal untuk filter ini (soal belum diujikan/belum diinput)' };
+    }
+
+    // ---------- 3. AMBIL PESERTA ----------
+    const dataSiswa  = sheetSiswa ? sheetSiswa.getDataRange().getValues() : [];
+    const kelasSiswa = {};
+    for (let i = 1; i < dataSiswa.length; i++) {
+      kelasSiswa[String(dataSiswa[i][0] || '').trim()] = String(dataSiswa[i][4] || '').trim();
+    }
+
+    const dataJwb    = sheetJwb.getDataRange().getValues();
+    const pesertaMap = {};
+    for (let i = 1; i < dataJwb.length; i++) {
+      const nis   = String(dataJwb[i][1] || '').trim();
+      const mapel = String(dataJwb[i][4] || '').trim();
+      const ta    = String(dataJwb[i][7] || '').trim();
+      if (!nis || mapel !== filter.mapel) continue;
+      if (filter.tahunAjaran && ta !== filter.tahunAjaran) continue;
+      const kelasPeserta = String(kelasSiswa[nis] || '').trim();
+      const pesertaPunyaAkses = aksesRules.some(rule => {
+        if (rule.mapel !== mapel) return false;
+        if (rule.kelas && kelasPeserta && !_cbtClassMatches_(kelasPeserta, rule.kelas)) return false;
+        if (rule.kelas && !kelasPeserta) return false;
+        if (rule.jurusan && rule.jurusan.toLowerCase() !== 'semua' && kelasPeserta && !kelasPeserta.toUpperCase().includes(rule.jurusan.toUpperCase())) return false;
+        if (filter.kelas) {
+          const tokenKelas = kelasPeserta.split(' ')[0];
+          if (tokenKelas && tokenKelas !== filter.kelas) return false;
+        }
+        return true;
+      });
+      if (!pesertaPunyaAkses) continue;
+      if (filter.kelas) {
+        const tokenKelas = kelasPeserta.split(' ')[0];
+        if (tokenKelas && tokenKelas !== filter.kelas) continue;
+      }
+      if (filter.jurusan && filter.jurusan !== 'Semua') {
+        const kSiswa = kelasSiswa[nis] || '';
+        if (kSiswa && !kSiswa.toUpperCase().includes(filter.jurusan.toUpperCase())) continue;
+      }
+      if (pesertaMap[nis]) continue;
+      let jawaban = {};
+      try { jawaban = JSON.parse(String(dataJwb[i][2] || '{}')); } catch (e) { jawaban = {}; }
+      pesertaMap[nis] = { nis: nis, jawaban: jawaban };
+    }
+    let pesertaList = Object.values(pesertaMap);
+
+    // ---------- 4. SKOR TOTAL PER SISWA ----------
+    pesertaList.forEach(p => {
+      let benar = 0;
+      soalPG.forEach(q => {
+        const jw = String(p.jawaban[q.id] || '').trim().toUpperCase();
+        if (jw && jw === q.kunci) benar++;
+      });
+      p.skor = benar;
+    });
+
+    // ---------- 4b. OPSI: BUANG PESERTA ANOMALI ----------
+    if (filter.excludeOutlier && soalPG.length > 0) {
+      pesertaList = pesertaList.filter(p => p.skor > 0 && p.skor < soalPG.length);
+    }
+    const n = pesertaList.length;
+
+    // ---------- 5. STATISTIK SKOR TOTAL ----------
+    let statsScore = null;
+    let histogram = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    let sdTotal = 0;
+    if (n > 0) {
+      const scores = pesertaList.map(p => p.skor);
+      const mean   = scores.reduce((a, b) => a + b, 0) / n;
+      const sorted = [...scores].sort((a, b) => a - b);
+      const median = n % 2 === 1 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
+      const variance = n > 1 ? scores.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / n : 0;
+      sdTotal = Math.sqrt(variance);
+      pesertaList.forEach(p => {
+        const pct = soalPG.length ? Math.round((p.skor / soalPG.length) * 100) : 0;
+        let bin = Math.floor(pct / 10);
+        if (bin > 9) bin = 9;
+        histogram[bin]++;
+      });
+      statsScore = {
+        mean: Math.round(mean * 100) / 100,
+        median: median,
+        sd: Math.round(sdTotal * 100) / 100,
+        min: sorted[0],
+        max: sorted[n - 1]
+      };
+    }
+
+    // ---------- 6. KELOMPOK ATAS & BAWAH (27%) ----------
+    pesertaList.sort((a, b) => b.skor - a.skor);
+    const k = Math.max(1, Math.round(0.27 * n));
+    const grupAtas  = pesertaList.slice(0, k);
+    const grupBawah = pesertaList.slice(Math.max(0, n - k));
+    const setAtas   = new Set(grupAtas.map(p => p.nis));
+    const setBawah  = new Set(grupBawah.map(p => p.nis));
+
+    // ---------- 7. STATISTIK PER BUTIR ----------
+    const butir = soalPG.map((q, idx) => {
+      let benar = 0, salah = 0, kosong = 0, benarAtas = 0, benarBawah = 0;
+      let sumBenar = 0, sumSalah = 0;
+      const distribusi = { A: 0, B: 0, C: 0, D: 0, E: 0, KOSONG: 0 };
+      const detail = {};
+      ['A', 'B', 'C', 'D', 'E'].forEach(l => { detail[l] = { atas: 0, bawah: 0, total: 0 }; });
+      detail.KOSONG = { atas: 0, bawah: 0, total: 0 };
+
+      pesertaList.forEach(p => {
+        const jw = String(p.jawaban[q.id] || '').trim().toUpperCase();
+        const isAtas  = setAtas.has(p.nis);
+        const isBawah = setBawah.has(p.nis);
+        const tambahDetail = (key) => {
+          detail[key].total++;
+          if (isAtas) detail[key].atas++;
+          if (isBawah) detail[key].bawah++;
+        };
+        if (!jw) {
+          kosong++; distribusi.KOSONG++; tambahDetail('KOSONG');
+          sumSalah += p.skor;
+          return;
+        }
+        if (distribusi[jw] !== undefined) distribusi[jw]++;
+        if (detail[jw]) tambahDetail(jw);
+        if (jw === q.kunci) {
+          benar++; sumBenar += p.skor;
+          if (isAtas) benarAtas++;
+          if (isBawah) benarBawah++;
+        } else {
+          salah++; sumSalah += p.skor;
+        }
+      });
+
+      const TK = n > 0 ? benar / n : 0;
+      const DP = k > 0 ? (benarAtas - benarBawah) / k : 0;
+
+      // r-pbis (point-biserial)
+      let rpbis = null;
+      if (n > 1 && sdTotal > 0 && benar > 0 && benar < n) {
+        const m1 = sumBenar / benar;
+        const m0 = sumSalah / (n - benar);
+        const p  = benar / n;
+        rpbis = Math.round(((m1 - m0) / sdTotal * Math.sqrt(p * (1 - p))) * 100) / 100;
+      }
+
+      let kategori = 'SEDANG';
+      if (TK <= 0.30) kategori = 'SUKAR';
+      else if (TK > 0.70) kategori = 'MUDAH';
+
+      // Analisis pengecoh
+      const ambang = Math.max(1, Math.ceil(0.05 * n));
+      const masalahOpsi = [];
+      ['A', 'B', 'C', 'D', 'E'].forEach(l => {
+        const d = detail[l];
+        if (l === q.kunci) {
+          d.status = 'KUNCI';
+          if (n > 0 && d.atas < d.bawah) {
+            d.status = 'KUNCI ANEH';
+            masalahOpsi.push(`Kunci ${l} lebih banyak dipilih kelompok bawah`);
+          }
+          return;
+        }
+        if (d.total === 0)          { d.status = 'MATI';     masalahOpsi.push(`Opsi ${l} tidak pernah dipilih (pengecoh mati)`); }
+        else if (d.total < ambang)  { d.status = 'JARANG'; }
+        else if (d.atas > d.bawah)  { d.status = 'MENJEBAK'; masalahOpsi.push(`Opsi ${l} menjebak kelompok atas`); }
+        else                        { d.status = 'BERFUNGSI'; }
+      });
+
+      // Rekomendasi 3 status
+      const alasan = [];
+      let rekomendasi;
+      const degenerate = (n === 0) || TK <= 0 || TK >= 1;
+      if (degenerate) {
+        rekomendasi = 'TIDAK DIANALISIS';
+        alasan.push(n === 0 ? 'Tidak ada peserta' : (TK <= 0 ? 'Semua peserta salah (TK = 0)' : 'Semua peserta benar (TK = 1)'));
+      } else {
+        if (DP < 0.20) alasan.push(`DP ${DP.toFixed(2)} < 0.20 (daya pembeda jelek)`);
+        if (rpbis !== null && rpbis < 0.20) alasan.push(`r-pbis ${rpbis.toFixed(2)} < 0.20 (validitas rendah)`);
+        if (TK <= 0.10) alasan.push('TK ≤ 0.10 (terlalu sukar)');
+        if (TK >= 0.95) alasan.push('TK ≥ 0.95 (terlalu mudah)');
+        masalahOpsi.forEach(m => alasan.push(m));
+        const buang = DP < 0.20 || (rpbis !== null && rpbis < 0.20) || TK <= 0.10 || TK >= 0.95;
+        if (buang) rekomendasi = 'DIBUANG';
+        else if (DP < 0.40 || (rpbis !== null && rpbis < 0.30) || TK <= 0.30 || TK > 0.70 || masalahOpsi.length > 0) rekomendasi = 'REVISI';
+        else rekomendasi = 'DITERIMA';
+      }
+
+      return {
+        no: idx + 1, id: q.id, pertanyaan: q.pertanyaan, kunci: q.kunci,
+        benar, salah, kosong, benarAtas, benarBawah,
+        tk: Math.round(TK * 100) / 100,
+        dp: Math.round(DP * 100) / 100,
+        rpbis, kategori, rekomendasi,
+        buang: rekomendasi === 'DIBUANG',
+        alasan, distribusi, detail
+      };
+    });
+
+    // ---------- 8. RELIABILITAS KR-20 ----------
+    let kr20 = null;
+    if (soalPG.length > 1 && n > 1 && sdTotal > 0) {
+      let sumPQ = 0;
+      butir.forEach(b => { sumPQ += b.tk * (1 - b.tk); });
+      const varTotal = sdTotal * sdTotal;
+      if (varTotal > 0 && sumPQ > 0) {
+        kr20 = Math.round(((soalPG.length / (soalPG.length - 1)) * (1 - sumPQ / varTotal)) * 100) / 100;
+      }
+    }
+    let kr20Kategori = '-';
+    if (kr20 !== null) {
+      if (kr20 >= 0.80) kr20Kategori = 'Sangat Tinggi';
+      else if (kr20 >= 0.60) kr20Kategori = 'Tinggi';
+      else if (kr20 >= 0.40) kr20Kategori = 'Sedang';
+      else kr20Kategori = 'Rendah';
+    }
+
+    // ---------- 9. STATISTIK ESAI ----------
+    const nilaiEsaiMap = {};
+    if (sheetEsai) {
+      const dataEsai = sheetEsai.getDataRange().getValues();
+      for (let i = 1; i < dataEsai.length; i++) {
+        nilaiEsaiMap[String(dataEsai[i][0] || '').trim() + '_' + String(dataEsai[i][1] || '').trim()] = parseFloat(dataEsai[i][2]) || 0;
+      }
+    }
+    const esai = soalEsai.map((q, idx) => {
+      let dijawab = 0, kosongEsai = 0, totalNilai = 0, countNilai = 0;
+      pesertaList.forEach(p => {
+        const teks = String(p.jawaban[q.id] || '').trim();
+        const file = String(p.jawaban[q.id + '_file'] || '').trim();
+        if (teks || file) {
+          dijawab++;
+          if (nilaiEsaiMap[p.nis + '_' + q.id] !== undefined) { totalNilai += nilaiEsaiMap[p.nis + '_' + q.id]; countNilai++; }
+        } else kosongEsai++;
+      });
+      return {
+        no: idx + 1, id: q.id, pertanyaan: q.pertanyaan,
+        dijawab, kosong: kosongEsai, sudahDinilai: countNilai,
+        rataNilai: countNilai > 0 ? Math.round((totalNilai / countNilai) * 100) / 100 : null
+      };
+    });
+
+    // ---------- 10. HEADER ----------
+    const rataTK = butir.length ? butir.reduce((s, b) => s + b.tk, 0) / butir.length : 0;
+    const rataDP = butir.length ? butir.reduce((s, b) => s + b.dp, 0) / butir.length : 0;
+    return {
+      status: 'success',
+      header: {
+        mapel: filter.mapel,
+        kelas: filter.kelas || '-',
+        jurusan: filter.jurusan || 'Semua',
+        jenis: filter.jenis || 'SEMUA',
+        tahunAjaran: filter.tahunAjaran || '-',
+        durasi: durasiUjian,
+        jumlahSoalPG: soalPG.length,
+        jumlahSoalEsai: soalEsai.length,
+        jumlahPeserta: n,
+        jumlahGrup: k,
+        rataTK: Math.round(rataTK * 100) / 100,
+        rataDP: Math.round(rataDP * 100) / 100,
+        jumlahDiterima: butir.filter(b => b.rekomendasi === 'DITERIMA').length,
+        jumlahRevisi: butir.filter(b => b.rekomendasi === 'REVISI').length,
+        jumlahBuang: butir.filter(b => b.rekomendasi === 'DIBUANG').length,
+        kr20: kr20,
+        kr20Kategori: kr20Kategori,
+        statsScore: statsScore,
+        histogram: histogram
+      },
+      butir: butir,
+      esai: esai
+    };
+  } catch (e) {
+    console.error('Error getAnalisisButirSoal:', e);
+    return { status: 'error', message: e.message };
+  }
+}
+
+// =========================================================
+// 🗂️ RIWAYAT ANALISIS
+// =========================================================
+function getSheetRiwayatAnalisis() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  let sheet = ss.getSheetByName('Analisis_Riwayat');
+  if (!sheet) {
+    sheet = ss.insertSheet('Analisis_Riwayat');
+    sheet.appendRow([
+      'ID', 'Waktu', 'Guru', 'Mapel', 'Kelas', 'Jenis', 'Tahun Ajaran',
+      'Peserta', 'Rata TK', 'Rata DP', 'Jumlah Buang', 'Snapshot JSON'
+    ]);
+  }
+  return sheet;
+}
+
+function simpanRiwayatAnalisis(usernameGuru, payload) {
+  try {
+    const sheet = getSheetRiwayatAnalisis();
+    const id = 'ANA-' + new Date().getTime();
+    sheet.appendRow([
+      id,
+      new Date(),
+      usernameGuru,
+      payload.header.mapel,
+      payload.header.kelas,
+      payload.header.jenis,
+      payload.header.tahunAjaran,
+      payload.header.jumlahPeserta,
+      payload.header.rataTK,
+      payload.header.rataDP,
+      payload.header.jumlahBuang,
+      JSON.stringify(payload)
+    ]);
+    return { status: 'success', message: 'Analisis tersimpan di riwayat', id: id };
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+
+function getRiwayatAnalisis(usernameGuru) {
+  try {
+    const sheet = getSheetRiwayatAnalisis();
+    if (sheet.getLastRow() < 2) return [];
+    const data  = sheet.getDataRange().getValues();
+    const hasil = [];
+    for (let i = data.length - 1; i >= 1; i--) {
+      const row = data[i];
+      if (String(row[2] || '').trim() !== usernameGuru) continue;
+      hasil.push({
+        id: String(row[0]),
+        waktu: row[1] ? Utilities.formatDate(new Date(row[1]), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm') : '-',
+        mapel: String(row[3] || ''),
+        kelas: String(row[4] || ''),
+        jenis: String(row[5] || ''),
+        tahunAjaran: String(row[6] || ''),
+        peserta: row[7] || 0,
+        rataTK: row[8] || 0,
+        rataDP: row[9] || 0,
+        jumlahBuang: row[10] || 0,
+        snapshot: String(row[11] || '')
+      });
+    }
+    return hasil;
+  } catch (e) {
+    console.error('Error getRiwayatAnalisis:', e);
+    return [];
+  }
+}
+
+function hapusRiwayatAnalisis(id, usernameGuru) {
+  try {
+    const sheet = getSheetRiwayatAnalisis();
+    const data  = sheet.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][0] || '').trim() === id) {
+        if (String(data[i][2] || '').trim() !== String(usernameGuru || '').trim()) return { status: 'error', message: 'Riwayat bukan milik akun ini.' };
+        sheet.deleteRow(i + 1);
+        return { status: 'success', message: 'Riwayat dihapus' };
+      }
+    }
+    return { status: 'error', message: 'Data tidak ditemukan' };
+  } catch (e) {
+    return { status: 'error', message: e.message };
+  }
+}
+
+// =========================================================
+// 🔧 INISIALISASI KOLOM ALASAN TERKUNCI (JALANKAN SEKALI)
+// =========================================================
+function initKolomAlasanTerkunci() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = ss.getSheetByName('Akun_Siswa');
+  if (!sheet) {
+    Logger.log('❌ Sheet Akun_Siswa tidak ditemukan');
+    return;
+  }
+  // Cek apakah kolom K sudah ada (index 10)
+  const lastCol = sheet.getLastColumn();
+  if (lastCol < 11) {
+    sheet.getRange(1, 11).setValue('Alasan_Terkunci');
+    Logger.log('✅ Kolom Alasan_Terkunci ditambahkan di kolom K');
+  } else {
+    Logger.log('ℹ️ Kolom K sudah ada, skip');
+  }
+}
+
+// =========================================================
+// 🧹 CLEANUP: Status_Ujian masih 'TERKUNCI' padahal tidak terkunci
+// =========================================================
+function perbaikiStatusTerkunciStuck() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = ss.getSheetByName('Akun_Siswa');
+  const data = sheet.getDataRange().getValues();
+  let count = 0;
+  for (let i = 1; i < data.length; i++) {
+    const f = String(data[i][5] || '').trim().toUpperCase(); // F: Status_Ujian
+    const g = String(data[i][6] || '').trim().toUpperCase(); // G: IsLocked
+    if (f === 'TERKUNCI' && g !== 'TRUE') {
+      sheet.getRange(i + 1, 6).setValue(''); // kembalikan ke Belum
+      count++;
+    }
+  }
+  SpreadsheetApp.flush();
+  Logger.log('✅ Baris diperbaiki: ' + count);
+  return { status: 'success', message: count + ' baris diperbaiki' };
+}
+
+// =========================================================
+// 🔄 REKONSILIASI STATUS PENGGUNAAN_TOKEN (lazy, tanpa trigger)
+// Dipanggil tiap dashboard dimuat → status basi langsung dirapikan
+// =========================================================
+function rekonsiliasiStatusToken() {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheetPakai = ss.getSheetByName('Penggunaan_Token');
+    if (!sheetPakai || sheetPakai.getLastRow() < 2) return;
+    const sheetSiswa = ss.getSheetByName('Akun_Siswa');
+    const sheetToken = ss.getSheetByName('Token');
+    const dataPakai = sheetPakai.getDataRange().getValues();
+    const dataSiswa = sheetSiswa ? sheetSiswa.getDataRange().getValues() : [];
+    const dataToken = sheetToken ? sheetToken.getDataRange().getValues() : [];
+    const now = new Date();
+
+    // Map NIS -> status & waktu selesai di Akun_Siswa
+    const statusSiswa = {};
+    const selesaiSiswa = {};
+    for (let i = 1; i < dataSiswa.length; i++) {
+      const nis = String(dataSiswa[i][0] || '').trim();
+      statusSiswa[nis] = String(dataSiswa[i][5] || '').trim().toUpperCase();
+      selesaiSiswa[nis] = dataSiswa[i][9] || null; // Kolom J: Waktu_Selesai
+    }
+
+    // Map Token -> deadline (tanggal + jam selesai + toleransi 30 menit)
+    const tokenDeadline = {};
+    for (let i = 1; i < dataToken.length; i++) {
+      const tk = String(dataToken[i][0] || '').trim();
+      if (!tk) continue;
+      let baseDate = null;
+      const tanggal = dataToken[i][5];
+      if (tanggal instanceof Date) baseDate = tanggal;
+      else {
+        const p = String(tanggal || '').trim().split('/');
+        if (p.length === 3) baseDate = new Date(parseInt(p[2], 10), parseInt(p[1], 10) - 1, parseInt(p[0], 10));
+      }
+      const jamSelesai = String(dataToken[i][7] || '').trim();
+      const tglSelesai = dataToken[i][10]; // ✅ K: Tanggal Selesai (rentang)
+      let baseEnd = null;
+      if (tglSelesai) {
+        baseEnd = (tglSelesai instanceof Date) ? tglSelesai : null;
+        if (!baseEnd) {
+          const p2 = String(tglSelesai).trim().split('/');
+          if (p2.length === 3) baseEnd = new Date(parseInt(p2[2], 10), parseInt(p2[1], 10) - 1, parseInt(p2[0], 10));
+        }
+      }
+      if (baseEnd) {
+        // ✅ Rentang: deadline = akhir hari terakhir + toleransi 30 menit
+        tokenDeadline[tk] = new Date(baseEnd.getFullYear(), baseEnd.getMonth(), baseEnd.getDate(), 23, 59, 59).getTime() + 30 * 60 * 1000;
+      } else if (baseDate && jamSelesai.indexOf(':') > -1) {
+        const hp = jamSelesai.split(':');
+        const dl = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), parseInt(hp[0], 10), parseInt(hp[1], 10));
+        tokenDeadline[tk] = new Date(dl.getTime() + 30 * 60 * 1000);
+      }
+    }
+
+    let changed = 0;
+    for (let i = 1; i < dataPakai.length; i++) {
+      const status = String(dataPakai[i][3] || '').trim().toUpperCase();
+      if (status !== 'PROSES') continue; // hanya sesi menggantung yang dirapikan
+      const nis = String(dataPakai[i][0] || '').trim();
+      const tk  = String(dataPakai[i][1] || '').trim();
+      const mulai = dataPakai[i][2] ? new Date(dataPakai[i][2]) : null;
+      let newStatus = null;
+      let waktuSelesai = null;
+
+      // ATURAN 1: siswa sudah SELESAI di Akun_Siswa
+      // ✅ HANYA tutup jika baris PROSES ini sudah BERJALAN > 30 MENIT
+      // (mencegah baris baru dicatat saat siswa coba token sebelum waktunya)
+      if (statusSiswa[nis] === 'SELESAI') {
+      const usiaBaris = mulai ? (now - mulai.getTime()) : Infinity;
+      if (usiaBaris > 30 * 60 * 1000) { // hanya jika > 30 menit
+      newStatus = 'SELESAI';
+      waktuSelesai = selesaiSiswa[nis] ? new Date(selesaiSiswa[nis]) : now;
+      }
+      } else {
+        // ATURAN 2: lewat jendela token + toleransi (atau fallback 24 jam) → TIMEOUT
+        const dl = tokenDeadline[tk] || (mulai ? new Date(mulai.getTime() + 24 * 60 * 60 * 1000) : null);
+        if (dl && now > dl) {
+          newStatus = 'TIMEOUT';
+          waktuSelesai = dl;
+        }
+      }
+
+      if (newStatus) {
+        sheetPakai.getRange(i + 1, 4).setValue(newStatus);   // D: Status
+        sheetPakai.getRange(i + 1, 6).setValue(waktuSelesai); // F: Waktu_Selesai
+        changed++;
+      }
+    }
+    if (changed > 0) {
+      SpreadsheetApp.flush();
+      console.log('🔄 rekonsiliasiStatusToken:', changed, 'baris diperbarui');
+    }
+  } catch (e) {
+    console.error('Error rekonsiliasiStatusToken:', e);
+  }
+}
+
+// =========================================================
+// 🏠 MODE UJIAN (NORMAL / REMOTE) — GERBANG ANTI-CHEAT
+// =========================================================
+// Jalankan SEKALI SAJA dari editor untuk menambah kolom J di sheet Token
+function initKolomModeToken() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = ss.getSheetByName('Token');
+  if (sheet.getLastColumn() < 10) {
+    sheet.getRange(1, 10).setValue('Mode'); // Kolom J: NORMAL / REMOTE
+  }
+  const last = sheet.getLastRow();
+  if (last > 1) {
+    const vals = sheet.getRange(2, 10, last - 1, 1).getValues();
+    let changed = false;
+    for (let i = 0; i < vals.length; i++) {
+      if (!String(vals[i][0] || '').trim()) { vals[i][0] = 'NORMAL'; changed = true; }
+    }
+    if (changed) sheet.getRange(2, 10, last - 1, 1).setValues(vals);
+  }
+}
+
+// Ambil mode ujian dari sesi token PROSES terakhir milik siswa
+function getModeUjianSiswa(nis) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheetPakai = ss.getSheetByName('Penggunaan_Token');
+    const sheetToken = ss.getSheetByName('Token');
+    if (!sheetPakai || !sheetToken) return 'NORMAL';
+    const dataToken = sheetToken.getDataRange().getValues();
+    const modeToken = {};
+    for (let i = 1; i < dataToken.length; i++) {
+      const tk = String(dataToken[i][0] || '').trim();
+      if (tk) modeToken[tk] = (String(dataToken[i][9] || 'NORMAL').trim().toUpperCase() || 'NORMAL');
+    }
+    const dataPakai = sheetPakai.getDataRange().getValues();
+    for (let i = dataPakai.length - 1; i >= 1; i--) {
+      const nisP = String(dataPakai[i][0] || '').trim();
+      const st = String(dataPakai[i][3] || '').trim().toUpperCase();
+      if (nisP === String(nis).trim() && (st === 'PROSES' || st === 'SEDANG UJIAN')) {
+        return modeToken[String(dataPakai[i][1] || '').trim()] || 'NORMAL';
+      }
+    }
+    return 'NORMAL';
+  } catch (e) { return 'NORMAL'; }
+}
+
+// Catat peringatan (tanpa kunci) untuk mode REMOTE
+function catatPeringatanRemote(nis, alasan) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheetSiswa = ss.getSheetByName('Akun_Siswa');
+  let namaSiswa = '-', mapelSiswa = '-';
+  if (sheetSiswa) {
+    const ds = sheetSiswa.getDataRange().getValues();
+    for (let i = 1; i < ds.length; i++) {
+      if (String(ds[i][0]).trim() === String(nis).trim()) {
+        namaSiswa = String(ds[i][1] || '-').trim();
+        mapelSiswa = String(ds[i][7] || '-').trim();
+        break;
+      }
+    }
+  }
+  let sheetLog = ss.getSheetByName('Log_Pelanggaran');
+  if (!sheetLog) {
+    sheetLog = ss.insertSheet('Log_Pelanggaran');
+    sheetLog.appendRow(['Timestamp', 'NIS', 'Nama', 'Mapel', 'Alasan', 'Sumber']);
+  }
+  sheetLog.appendRow([new Date(), nis, namaSiswa, mapelSiswa, alasan || 'Pelanggaran anti-cheat', 'Sistem (Peringatan Remote)']);
+  const dataLog = sheetLog.getDataRange().getValues();
+  let count = 0;
+  for (let i = 1; i < dataLog.length; i++) {
+    if (String(dataLog[i][1] || '').trim() === String(nis).trim()) count++;
+  }
+  SpreadsheetApp.flush();
+  return {
+    status: 'warning',
+    mode: 'REMOTE',
+    jumlahPeringatan: count,
+    message: '⚠️ Peringatan ke-' + count + ': aktivitas mencurigakan tercatat. Ujian TIDAK dikunci (Mode Remote).'
+  };
+}
+
+// Pintu masuk anti-cheat siswa (dipanggil dashboard siswa)
+function laporAntiCheat(nis, alasan) {
+  return lockSiswa(nis, alasan, 'Sistem'); // gate mode ada di dalam lockSiswa
+}
+
+// =========================================================
+// 🔧 SINKRONKAN NIS di Jadwal_Ujian mengikuti Akun_Siswa (cocok via NAMA)
+// =========================================================
+function sinkronkanNisJadwalUjian() {
+  try{
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheetJadwal = ss.getSheetByName('Jadwal_Ujian');
+  const sheetSiswa = ss.getSheetByName('Akun_Siswa');
+  if (!sheetJadwal || !sheetSiswa) { Logger.log('❌ Sheet tidak ditemukan'); return; }
+
+  // Peta NAMA -> NIS dari Akun_Siswa
+  const dataSiswa = sheetSiswa.getDataRange().getValues();
+  const namaToNis = {};
+  for (let i = 1; i < dataSiswa.length; i++) {
+    const nis = String(dataSiswa[i][0] || '').trim();
+    const nama = String(dataSiswa[i][1] || '').trim().toUpperCase();
+    if (nis && nama) namaToNis[nama] = nis;
+  }
+
+  // Lokasi kolom NIS & NAMA di Jadwal_Ujian (berdasarkan header)
+  const dataJadwal = sheetJadwal.getDataRange().getValues();
+  const header = dataJadwal[0];
+  let colNis = -1, colNama = -1;
+  for (let c = 0; c < header.length; c++) {
+    const h = String(header[c] || '').trim().toUpperCase();
+    if (h === 'NIS') colNis = c;
+    if (h === 'NAMA') colNama = c;
+  }
+
+  let updated = 0;
+  const unmatched = [];
+  for (let i = 1; i < dataJadwal.length; i++) {
+    const nama = String(dataJadwal[i][colNama] || '').trim().toUpperCase();
+    if (!nama) continue;
+    const nisBenar = namaToNis[nama];
+    if (!nisBenar) { unmatched.push(nama); continue; }
+    const nisLama = String(dataJadwal[i][colNis] || '').trim();
+    if (nisLama !== nisBenar) {
+      sheetJadwal.getRange(i + 1, colNis + 1).setValue(nisBenar);
+      updated++;
+    }
+  }
+SpreadsheetApp.flush();
+} catch (e) {
+Logger.log(' Error sinkronkanNisJadwalUjian: ' + e.message);
+}
+}
+
+function debugJawabanEsai() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheetJawaban = ss.getSheetByName('Jawaban');
+  const sheetSoal = ss.getSheetByName('Soal');
+  
+  if (!sheetJawaban || !sheetSoal) {
+    Logger.log('❌ Sheet tidak ditemukan');
+    return;
+  }
+  
+  const dataJawaban = sheetJawaban.getDataRange().getValues();
+  const dataSoal = sheetSoal.getDataRange().getValues();
+  
+  // Ambil 1 baris jawaban pertama yang punya data
+  let sampleRow = null;
+  for (let i = 1; i < dataJawaban.length; i++) {
+    const detail = String(dataJawaban[i][2] || '').trim();
+    if (detail && detail !== '{}') {
+      sampleRow = {
+        nis: dataJawaban[i][1],
+        mapel: dataJawaban[i][4],
+        detail: detail.substring(0, 500) // ambil 500 karakter pertama
+      };
+      break;
+    }
+  }
+  
+  // Ambil 1 soal esai pertama
+  let sampleSoal = null;
+  for (let i = 1; i < dataSoal.length; i++) {
+    if (String(dataSoal[i][2]).toLowerCase().trim() === 'esai') {
+      sampleSoal = {
+        id: dataSoal[i][0],
+        mapel: dataSoal[i][10],
+        pertanyaan: String(dataSoal[i][3]).substring(0, 100)
+      };
+      break;
+    }
+  }
+  
+  Logger.log('=== SAMPLE JAWABAN ===');
+  Logger.log(sampleRow);
+  Logger.log('');
+  Logger.log('=== SAMPLE SOAL ESAI ===');
+  Logger.log(sampleSoal);
+  Logger.log('');
+  
+  // Coba parse JSON
+  if (sampleRow) {
+    try {
+      const parsed = JSON.parse(sampleRow.detail);
+      Logger.log('=== JSON PARSED ===');
+      Logger.log('Keys:', Object.keys(parsed));
+      Logger.log('Sample value:', Object.values(parsed)[0]);
+    } catch (e) {
+      Logger.log('❌ Gagal parse JSON:', e.message);
+    }
+  }
+}
+
+function auditJumlahSoal() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sh = ss.getSheetByName('Soal');
+  if (!sh) { Logger.log('❌ Sheet Soal tidak ada'); return; }
+  const data = sh.getDataRange().getValues();
+
+  const perMK = {};   // "Mapel||Kelas" -> {baris, idUnik:{}, dup:[]}
+  const perMapel = {}; // "Mapel" -> {X:.., XI:.., XII:..}
+
+  for (let i = 1; i < data.length; i++) {
+    const id     = String(data[i][0]  || '').trim();
+    const mapel  = String(data[i][10] || '').trim();
+    const kelas  = String(data[i][11] || '').trim().toUpperCase();
+    const arsip  = String(data[i][22] || '').trim().toUpperCase();
+    if (!id || !mapel || arsip === 'ARSIP') continue;
+
+    const mk = mapel + '||' + kelas;
+    if (!perMK[mk]) perMK[mk] = { baris: 0, idUnik: {}, dup: [] };
+    perMK[mk].baris++;
+    if (perMK[mk].idUnik[id]) perMK[mk].dup.push(id); else perMK[mk].idUnik[id] = 1;
+
+    if (!perMapel[mapel]) perMapel[mapel] = {};
+    perMapel[mapel][kelas] = (perMapel[mapel][kelas] || 0) + 1;
+  }
+
+  Logger.log('========== 1) BARIS vs ID UNIK (deteksi DUPLIKAT) ==========');
+  Object.keys(perMK).sort().forEach(function (k) {
+    const v = perMK[k], uniq = Object.keys(v.idUnik).length;
+    Logger.log(k + '  →  baris=' + v.baris + ', id_unik=' + uniq +
+      (v.dup.length ? '   ⚠️ DUPLIKAT: ' + v.dup.join(', ') : '   ✅ bersih'));
+  });
+
+  Logger.log('');
+  Logger.log('========== 2) BREAKDOWN PER MAPEL (deteksi CAMPUR-KELAS) ==========');
+  Object.keys(perMapel).sort().forEach(function (m) {
+    const o = perMapel[m];
+    const X = o['X'] || 0, XI = o['XI'] || 0, XII = o['XII'] || 0;
+    Logger.log(m + '  →  X=' + X + ', XI=' + XI + ', XII=' + XII +
+      '   |  jika match pakai includes("X") = ' + (X + XI + XII));
+  });
+}
+// ===== kelas & jurusan siswa dari Akun_Siswa =====
+function getKelasJurusanSiswa(ss, nis) {
+  const sh = ss.getSheetByName('Akun_Siswa');
+  if (!sh) return { kelas: '', jurusan: '' };
+  const d = sh.getDataRange().getValues();
+  for (let i = 1; i < d.length; i++) {
+    if (String(d[i][0]).trim() === String(nis).trim()) {
+      const kf = String(d[i][4] || '').trim();      // mis. "X TPM"
+      const p = kf.split(' ');
+      return { kelas: p[0] || '', jurusan: (p[1] || '').trim().toUpperCase() };
+    }
+  }
+  return { kelas: '', jurusan: '' };
+}
+
+// ===== hitung PG & Esai HANYA utk paket siswa tsb (kelas KETAT + dedup id) =====
+function hitungPaketSoalReal(ss, nis, mapel, ta) {
+  const shSoal = ss.getSheetByName('Soal');
+  if (!shSoal) return { pg: 0, esai: 0 };
+  const kj = getKelasJurusanSiswa(ss, nis);
+  const d = shSoal.getDataRange().getValues();
+  const idSeen = {};
+  let pg = 0, esai = 0;
+  for (let i = 1; i < d.length; i++) {
+    const row = d[i];
+    const id = String(row[0] || '').trim();
+    if (!id || idSeen[id]) continue;                                       // buang duplikat
+    if (String(row[10] || '').trim() !== String(mapel).trim()) continue;   // mapel
+    if (String(row[22] || '').trim().toUpperCase() === 'ARSIP') continue;  // bukan arsip
+    const kelasSoal  = String(row[11] || '').trim().toUpperCase();
+    const kelasSiswa = (kj.kelas || '').toUpperCase();
+    if (kelasSiswa && kelasSoal && kelasSoal !== kelasSiswa) continue;     // ✅ KELAS KETAT (===, bukan includes)
+    const jurSoal = String(row[12] || 'Semua').trim().toUpperCase();
+    if (jurSoal !== 'SEMUA' && kj.jurusan && jurSoal !== kj.jurusan) continue; // ✅ jurusan
+    if (ta) { const taSoal = String(row[21] || '').trim(); if (taSoal && taSoal !== ta) continue; }
+    idSeen[id] = 1;
+    const tipe = String(row[2] || '').toLowerCase().trim();
+    if (tipe === 'pg') pg++;
+    else if (tipe === 'esai') esai++;
+  }
+  return { pg: pg, esai: esai };
+}
+
+/// =========================================================
+// 📊 REKAP NILAI PKL — jumlah penguji = jumlah ORANG, bukan peran
+// Peran kembar / nama kosong tidak lagi menghilangkan penguji.
+// =========================================================
+function getRekapNilaiPkl(usernameGuru) {
+    try {
+        const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+        const sh = ss.getSheetByName('Nilai_PKL');
+        if (!sh || sh.getLastRow() < 2) return { perPenguji: [], rekap: [] };
+
+        const d = sh.getDataRange().getValues();
+        const guruAktif = String(usernameGuru || '').trim();
+        if (!guruAktif) return { perPenguji: [], rekap: [] };
+        const akunGuru = ss.getSheetByName('Akun_Guru');
+        const dataAkunGuru = akunGuru ? akunGuru.getDataRange().getValues() : [];
+        let namaGuruAktif = guruAktif;
+        for (let i = 1; i < dataAkunGuru.length; i++) {
+            if (String(dataAkunGuru[i][0] || '').trim() === guruAktif) {
+                namaGuruAktif = String(dataAkunGuru[i][2] || guruAktif).trim();
+                break;
+            }
+        }
+        const perPenguji = [];
+        const siswaMap = {};
+        const toMs = function (v) { return v instanceof Date ? v.getTime() : (new Date(v).getTime() || 0); };
+        const norm = function (s) { return String(s || '').toLowerCase().replace(/[.,]/g, '').replace(/\s+/g, ' ').trim(); };
+
+        for (let i = 1; i < d.length; i++) {
+            const row = {
+                timestamp: d[i][0] ? new Date(d[i][0]).toLocaleString('id-ID') : '-',
+                ms: toMs(d[i][0]),
+                nis: String(d[i][1] || '').trim(),
+                nama: String(d[i][2] || '').trim(),
+                jurusan: String(d[i][3] || '').trim(),
+                kelas: String(d[i][4] || '').trim(),
+                tempat: String(d[i][5] || '').trim(),
+                waktu: String(d[i][6] || '').trim(),
+                tanggal: d[i][7] ? new Date(d[i][7]).toLocaleDateString('id-ID') : '-',
+                peran: String(d[i][8] || '').trim(),
+                penguji: String(d[i][9] || '').trim(),
+                usernamePenguji: String(d[i][17] || '').trim(),
+                sistematika: Number(d[i][10]) || 0,
+                isi: Number(d[i][11]) || 0,
+                pemahaman: Number(d[i][12]) || 0,
+                presentasi: Number(d[i][13]) || 0,
+                tanyaJawab: Number(d[i][14]) || 0,
+                total: Number(d[i][15]) || 0,
+                predikat: String(d[i][16] || '').trim()
+            };
+            // Pemisahan hasil PKL: data baru pakai username internal, data lama dicocokkan dengan nama akun.
+            if (row.usernamePenguji ? row.usernamePenguji !== guruAktif : (row.penguji !== namaGuruAktif && row.penguji !== guruAktif)) continue;
+            perPenguji.push(row);
+            if (!row.nis) continue;
+
+            if (!siswaMap[row.nis]) {
+                siswaMap[row.nis] = {
+                    nis: row.nis, nama: row.nama, kelas: row.kelas, jurusan: row.jurusan,
+                    tempat: row.tempat, waktu: row.waktu, orang: {}
+                };
+            }
+            const s = siswaMap[row.nis];
+
+            // ✅ kunci = ORANG (nama penguji). Nama kosong → tetap dihitung, tidak dibuang.
+            const keyOrang = norm(row.penguji) || ('peran:' + norm(row.peran) + ':baris' + i);
+            const prev = s.orang[keyOrang];
+            if (!prev || row.ms >= prev.ms) {
+                s.orang[keyOrang] = {
+                    ms: row.ms,
+                    nama: row.penguji || (row.peran ? row.peran + ' (tanpa nama)' : 'Penguji (tanpa nama)'),
+                    peranAsli: row.peran,
+                    sistematika: row.sistematika, isi: row.isi, pemahaman: row.pemahaman,
+                    presentasi: row.presentasi, tanyaJawab: row.tanyaJawab,
+                    total: row.total, predikat: row.predikat
+                };
+            }
+            if (row.nama) s.nama = row.nama;
+            if (row.kelas) s.kelas = row.kelas;
+            if (row.jurusan) s.jurusan = row.jurusan;
+            if (row.tempat) s.tempat = row.tempat;
+            if (row.waktu) s.waktu = row.waktu;
+        }
+
+        const rekap = Object.values(siswaMap).map(function (s) {
+            const orang = Object.values(s.orang);
+            orang.sort(function (a, b) {
+                const na = parseInt(String(a.peranAsli).replace(/\D/g, ''), 10) || 99;
+                const nb = parseInt(String(b.peranAsli).replace(/\D/g, ''), 10) || 99;
+                if (na !== nb) return na - nb;
+                return String(a.nama).localeCompare(String(b.nama));
+            });
+
+            // ✅ slot tampilan: hormati peran asli; bila kembar, geser ke slot kosong
+            const detail = {};
+            const dipakai = {};
+            orang.forEach(function (o) {
+                let slot = o.peranAsli;
+                if (!slot || dipakai[slot]) {
+                    const m = String(slot).match(/(\d+)/);
+                    let k = m ? parseInt(m[1], 10) : 1;
+                    while (dipakai['Penguji ' + k]) k++;
+                    slot = 'Penguji ' + k;
+                }
+                dipakai[slot] = true;
+                detail[slot] = {
+                    nama: o.nama, peranAsli: o.peranAsli,
+                    sistematika: o.sistematika, isi: o.isi, pemahaman: o.pemahaman,
+                    presentasi: o.presentasi, tanyaJawab: o.tanyaJawab,
+                    total: o.total, predikat: o.predikat
+                };
+            });
+
+            const daftar = Object.values(detail);
+            const n = daftar.length || 1;
+            const avg = function (key) { return Math.round(daftar.reduce(function (a, b) { return a + (b[key] || 0); }, 0) / n); };
+            const totalAvg = avg('total');
+            let predikat = 'D';
+            if (totalAvg >= 86) predikat = 'A (Sangat Baik)';
+            else if (totalAvg >= 76) predikat = 'B (Baik)';
+            else if (totalAvg >= 66) predikat = 'C (Cukup)';
+
+            return {
+                nis: s.nis, nama: s.nama, kelas: s.kelas, jurusan: s.jurusan,
+                tempat: s.tempat, waktu: s.waktu,
+                jumlahPenguji: daftar.length,
+                sistematika: avg('sistematika'), isi: avg('isi'), pemahaman: avg('pemahaman'),
+                presentasi: avg('presentasi'), tanyaJawab: avg('tanyaJawab'),
+                total: totalAvg, predikat: predikat,
+                detailPenguji: detail
+            };
+        });
+
+        return { perPenguji: perPenguji, rekap: rekap };
+    } catch (e) {
+        Logger.log('Error getRekapNilaiPkl: ' + e.message);
+        return { perPenguji: [], rekap: [] };
+    }
+}
+// Tebak mapel dari JSON jawaban bila kolom E kosong (dipakai getListKoreksi)
+let _ID_MAPEL_CACHE = null;
+function idToMapelCache() {
+    if (_ID_MAPEL_CACHE) return _ID_MAPEL_CACHE;
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sh = ss.getSheetByName('Soal');
+    const d = sh ? sh.getDataRange().getValues() : [];
+    _ID_MAPEL_CACHE = {};
+    for (let i = 1; i < d.length; i++) {
+        const id = String(d[i][0] || '').trim();
+        if (id) _ID_MAPEL_CACHE[id] = String(d[i][10] || '').trim();
+    }
+    return _ID_MAPEL_CACHE;
+}
+function inferMapelDariJson(detailRaw) {
+    try {
+        const jm = JSON.parse(detailRaw);
+        const vote = {};
+        Object.keys(jm).forEach(function (k) {
+            if (k.endsWith('_file')) return;
+            const b = k.startsWith('soal_') ? k.slice(5) : k;
+            const m = idToMapelCache()[b];
+            if (m) vote[m] = (vote[m] || 0) + 1;
+        });
+        return topVote(vote);
+    } catch (e) { return ''; }
+}
+
+// =========================================================
+// 🔗 RE-LINK JAWABAN YATIM AKIBAT GANTI ID SOAL
+// Key JSON lama dipetakan ke ID baru per paket (mapel|kelas|jenis)
+// berdasarkan urutan + tipe (PG vs esai). WAJIB baca pratinjau
+// 🔍 di Log sebelum menerapkan.
+// =========================================================
+function relinkJawabanYatim_DryRun()   { return relinkJawabanYatim(true);  }
+function relinkJawabanYatim_Terapkan() { return relinkJawabanYatim(false); }
+
+function relinkJawabanYatim(dryRun) {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const shJ = ss.getSheetByName('Jawaban');
+    const shS = ss.getSheetByName('Soal');
+    const shSw = ss.getSheetByName('Akun_Siswa');
+    const shE = ss.getSheetByName('Nilai_Esai');
+    if (!shJ || !shS) { Logger.log('❌ Sheet Jawaban/Soal tidak ditemukan'); return; }
+
+    // ---- 1) Soal AKTIF per paket, urut baris sheet ----
+    const dS = shS.getDataRange().getValues();
+    const idSet = {};
+    const triples = {};
+    for (let i = 1; i < dS.length; i++) {
+        const id = String(dS[i][0] || '').trim();
+        const mapel = String(dS[i][10] || '').trim();
+        const kelas = String(dS[i][11] || '').trim();
+        const jenis = String(dS[i][19] || '').trim();
+        const status = String(dS[i][22] || '').trim().toUpperCase();
+        if (!id) continue;
+        idSet[id] = true;
+        if (!mapel || status === 'ARSIP') continue;
+        const tk = mapel + '||' + kelas + '||' + jenis;
+        (triples[tk] = triples[tk] || []).push({
+            id: id,
+            tipe: String(dS[i][2] || '').toLowerCase().trim(),
+            tanya: String(dS[i][3] || '').trim()
+        });
+    }
+
+    // ---- 2) Level & jurusan siswa ----
+    const siswa = {};
+    if (shSw) {
+        const dSw = shSw.getDataRange().getValues();
+        for (let i = 1; i < dSw.length; i++) {
+            const p = String(dSw[i][4] || '').trim().split(/\s+/);
+            siswa[String(dSw[i][0] || '').trim()] = { level: p[0] || '', jur: (p[1] || '').toUpperCase() };
+        }
+    }
+
+    // ---- 2b) Jenis sesi siswa via Penggunaan_Token + Token ----
+    const tokenJenis = {};
+    const shT = ss.getSheetByName('Token');
+    if (shT) {
+        const dT = shT.getDataRange().getValues();
+        for (let i = 1; i < dT.length; i++) {
+            const tk = String(dT[i][0] || '').trim();
+            if (tk) tokenJenis[tk] = String(dT[i][8] || '').trim();
+        }
+    }
+    const pakaiBy = {};
+    const shP = ss.getSheetByName('Penggunaan_Token');
+    if (shP) {
+        const dP = shP.getDataRange().getValues();
+        for (let i = 1; i < dP.length; i++) {
+            const key = String(dP[i][0] || '').trim() + '|' + String(dP[i][4] || '').trim();
+            (pakaiBy[key] = pakaiBy[key] || []).push({
+                ms: new Date(dP[i][2]).getTime() || 0,
+                jenis: tokenJenis[String(dP[i][1] || '').trim()] || ''
+            });
+        }
+        Object.keys(pakaiBy).forEach(k => pakaiBy[k].sort((a, b) => a.ms - b.ms));
+    }
+    const jenisSesi = function (nis, mapel, ms) {
+        const arr = pakaiBy[nis + '|' + mapel];
+        if (!arr || !arr.length) return '';
+        let pick = arr[0];
+        for (let x = 0; x < arr.length; x++) if (arr[x].ms <= ms) pick = arr[x];
+        return pick.jenis || '';
+    };
+
+    // ---- 3) Scan Jawaban & susun rencana relink ----
+    const dJ = shJ.getDataRange().getValues();
+    const edits = [];
+    const oldToNew = {};
+    let sehat = 0, ambigu = 0, takCocok = 0;
+
+    for (let i = 1; i < dJ.length; i++) {
+        const raw = String(dJ[i][2] || '').trim();
+        if (!raw || raw === '{}') continue;
+        let jm; try { jm = JSON.parse(raw); } catch (e) { continue; }
+        const allKeys = Object.keys(jm);
+        const baseOf = function (k) {
+            if (k.endsWith('_file')) return k.slice(0, -5);
+            return k.startsWith('soal_') ? k.slice(5) : k;
+        };
+        const validKeys = allKeys.filter(k => idSet[baseOf(k)]);
+        const orphanKeys = allKeys.filter(k => !k.endsWith('_file') && !idSet[baseOf(k)]);
+        if (!orphanKeys.length) { sehat++; continue; }
+
+        const mapelCol = String(dJ[i][4] || '').trim();
+        const nis = String(dJ[i][1] || '').trim();
+        const sw = siswa[nis] || { level: '', jur: '' };
+        const orphanPg = orphanKeys.filter(k => /^[A-E]$/i.test(String(jm[k] || '').trim()));
+        const orphanEsai = orphanKeys.filter(k => !/^[A-E]$/i.test(String(jm[k] || '').trim()));
+        const usedIds = {};
+        validKeys.forEach(k => { usedIds[baseOf(k)] = true; });
+        const js = mapelCol ? jenisSesi(nis, mapelCol, new Date(dJ[i][0]).getTime() || 0) : '';
+
+        const cari = function (pakaiJenis) {
+            const out = [];
+            Object.keys(triples).forEach(tk => {
+                const parts = tk.split('||');
+                if (mapelCol && parts[0] !== mapelCol) return;
+                if (pakaiJenis && js && parts[2] !== js) return;
+                if (sw.level && parts[1] && parts[1].split(/\s+/)[0] !== sw.level) return;
+                const list = triples[tk];
+                const freePg = list.filter(s => s.tipe === 'pg' && !usedIds[s.id]);
+                const freeEsai = list.filter(s => s.tipe === 'esai' && !usedIds[s.id]);
+                if (freePg.length === orphanPg.length && freeEsai.length === orphanEsai.length) {
+                    out.push({ pg: freePg, esai: freeEsai, mapel: parts[0] });
+                }
+            });
+            return out;
+        };
+        let cocok = cari(true);
+        if (cocok.length !== 1) cocok = cari(false);
+        if (cocok.length !== 1) {
+            if (cocok.length > 1) { ambigu++; Logger.log('⚠️ Baris ' + (i + 1) + ': ' + cocok.length + ' paket cocok (ambigu) → dilewati'); }
+            else { takCocok++; Logger.log('⚠️ Baris ' + (i + 1) + ': tak ada paket dengan jumlah PG ' + orphanPg.length + ' & esai ' + orphanEsai.length + ' → dilewati'); }
+            continue;
+        }
+
+        const c = cocok[0];
+        const map = {};
+        orphanPg.forEach((k, x) => { map[baseOf(k)] = c.pg[x].id; });
+        orphanEsai.forEach((k, x) => { map[baseOf(k)] = c.esai[x].id; });
+
+        // 🔍 PRATINJAU: jawaban esai lama vs teks soal baru — CEK INI DI LOG
+        orphanEsai.forEach((k, x) => {
+            Logger.log('   🔍 baris ' + (i + 1) + ' | jawaban: "' + String(jm[k] || '').slice(0, 50) +
+                       '" → soal baru: "' + c.esai[x].tanya.slice(0, 60) + '"');
+        });
+
+        const newObj = {};
+        allKeys.forEach(k => {
+            const b = baseOf(k);
+            const nb = map[b] || (idSet[b] ? b : null);
+            if (!nb) return;
+            if (k.endsWith('_file')) newObj[nb + '_file'] = jm[k];
+            else { newObj[nb] = jm[k]; oldToNew[b] = nb; }
+        });
+        edits.push({ row: i + 1, json: JSON.stringify(newObj), mapel: mapelCol || c.mapel });
+    }
+
+    Logger.log('=== RINGKASAN ===');
+    Logger.log('✅ Baris sehat (key sudah cocok) : ' + sehat);
+    Logger.log('🔧 Baris akan di-relink          : ' + edits.length);
+    Logger.log('⚠️ Dilewati ambigu               : ' + ambigu);
+    Logger.log('⚠️ Dilewati jumlah tak cocok     : ' + takCocok);
+    if (dryRun) {
+        Logger.log('🧪 DRY RUN — belum diubah. Baca pasangan 🔍 di atas: jika jawaban NYAMBUNG dengan soal barunya, jalankan relinkJawabanYatim_Terapkan().');
+        return;
+    }
+
+    edits.forEach(function (e) {
+        shJ.getRange(e.row, 3).setValue(e.json);
+        if (!String(shJ.getRange(e.row, 5).getValue() || '').trim()) shJ.getRange(e.row, 5).setValue(e.mapel);
+    });
+    if (shE) {
+        const dE = shE.getDataRange().getValues();
+        for (let i = 1; i < dE.length; i++) {
+            const b = String(dE[i][1] || '').trim();
+            if (oldToNew[b]) shE.getRange(i + 1, 2).setValue(oldToNew[b]);
+        }
+    }
+    SpreadsheetApp.flush();
+    Logger.log('✅ SELESAI — ' + edits.length + ' baris Jawaban di-relink + Nilai_Esai disesuaikan. Refresh Dashboard Guru (Ctrl+F5).');
+}
+
+// =========================================================
+// ⏪ ARAH B: KEMBALIKAN ID SOAL KE ID LAMA
+// ID lama dipulihkan dari key JSON yatim di sheet Jawaban.
+// Paket yang sudah punya data ber-ID baru OTOMATIS dilewati.
+// Data Jawaban & Nilai_Esai TIDAK disentuh sama sekali.
+// =========================================================
+function balikIdSoalKeLama_DryRun()   { return balikIdSoalKeLama(true);  }
+function balikIdSoalKeLama_Terapkan() { return balikIdSoalKeLama(false); }
+
+function balikIdSoalKeLama(dryRun) {
+    const ss  = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const shJ = ss.getSheetByName('Jawaban');
+    const shS = ss.getSheetByName('Soal');
+    const shE = ss.getSheetByName('Nilai_Esai');
+    if (!shJ || !shS) { Logger.log('❌ Sheet Jawaban/Soal tidak ditemukan'); return; }
+
+    // 1) Soal saat ini: id -> baris, dan paket (mapel|kelas|jenis) urut baris
+    const dS = shS.getDataRange().getValues();
+    const rowOfId = {};
+    const triples = {};
+    for (let i = 1; i < dS.length; i++) {
+        const id    = String(dS[i][0]  || '').trim();
+        const mapel = String(dS[i][10] || '').trim();
+        const kelas = String(dS[i][11] || '').trim();
+        const jenis = String(dS[i][19] || '').trim();
+        const st    = String(dS[i][22] || '').trim().toUpperCase();
+        if (!id) continue;
+        rowOfId[id] = i + 1;
+        if (!mapel || st === 'ARSIP') continue;
+        const tk = mapel + '||' + kelas + '||' + jenis;
+        (triples[tk] = triples[tk] || []).push({
+            id: id,
+            tipe: String(dS[i][2] || '').toLowerCase().trim(),
+            tanya: String(dS[i][3] || '').trim()
+        });
+    }
+
+    // 2) ID baru yang SUDAH dipakai Jawaban/Nilai_Esai → haram disentuh
+    const dipakai = {};
+    const dJ = shJ.getDataRange().getValues();
+    for (let i = 1; i < dJ.length; i++) {
+        const raw = String(dJ[i][2] || '').trim();
+        if (!raw || raw === '{}') continue;
+        let jm; try { jm = JSON.parse(raw); } catch (e) { continue; }
+        Object.keys(jm).forEach(function (k) {
+            const b = k.endsWith('_file') ? k.slice(0, -5) : (k.startsWith('soal_') ? k.slice(5) : k);
+            if (rowOfId[b] && !dipakai[b]) dipakai[b] = 'Jawaban baris ' + (i + 1);
+        });
+    }
+    if (shE) {
+        const dE = shE.getDataRange().getValues();
+        for (let i = 1; i < dE.length; i++) {
+            const b = String(dE[i][1] || '').trim();
+            if (rowOfId[b] && !dipakai[b]) dipakai[b] = 'Nilai_Esai baris ' + (i + 1);
+        }
+    }
+
+    // 3) Pasangkan ID lama (yatim) ↔ ID baru per paket, berdasar urutan & tipe
+    const pairOf = {};
+    const conflict = {};
+    const paketSkip = {};
+    for (let i = 1; i < dJ.length; i++) {
+        const raw = String(dJ[i][2] || '').trim();
+        if (!raw || raw === '{}') continue;
+        let jm; try { jm = JSON.parse(raw); } catch (e) { continue; }
+        const oPg = [], oEs = [];
+        Object.keys(jm).forEach(function (k) {
+            if (k.endsWith('_file')) return;
+            const b = k.startsWith('soal_') ? k.slice(5) : k;
+            if (rowOfId[b]) return;
+            if (/^[A-E]$/i.test(String(jm[k] || '').trim())) oPg.push({ k: b, v: jm[k] });
+            else oEs.push({ k: b, v: jm[k] });
+        });
+        if (!oPg.length && !oEs.length) continue;
+        const mapelCol = String(dJ[i][4] || '').trim();
+
+        Object.keys(triples).forEach(function (tk) {
+            if (paketSkip[tk]) return;
+            if (mapelCol && tk.split('||')[0] !== mapelCol) return;
+            const list = triples[tk];
+            if (list.some(function (s) { return dipakai[s.id]; })) { paketSkip[tk] = true; return; }
+            const pg = list.filter(function (s) { return s.tipe === 'pg'; });
+            const es = list.filter(function (s) { return s.tipe === 'esai'; });
+            if (pg.length !== oPg.length || es.length !== oEs.length) return;
+            pg.forEach(function (s, x) {
+                if (pairOf[s.id] && pairOf[s.id] !== oPg[x].k) conflict[s.id] = true;
+                else pairOf[s.id] = oPg[x].k;
+            });
+            es.forEach(function (s, x) {
+                if (pairOf[s.id] && pairOf[s.id] !== oEs[x].k) conflict[s.id] = true;
+                else pairOf[s.id] = oEs[x].k;
+                Logger.log('   🔍 ID baru ' + s.id + ' ← ID lama ' + oEs[x].k +
+                           ' | soal: "' + s.tanya.slice(0, 50) + '"' +
+                           ' | jawaban lama: "' + String(oEs[x].v || '').slice(0, 40) + '"');
+            });
+        });
+    }
+
+    const ids = Object.keys(pairOf).filter(function (id) { return !conflict[id]; });
+    Logger.log('=== RENCANA ARAH B ===');
+    Logger.log('✅ Pasangan ID akan dikembalikan : ' + ids.length);
+    Logger.log('⛔ Paket dilewati (sudah ada data ber-ID baru): ' + (Object.keys(paketSkip).join(' | ') || '-'));
+    Logger.log('⚠️ Pasangan konflik (dibuang): ' + Object.keys(conflict).length);
+    if (dryRun) { Logger.log('🧪 DRY RUN — belum ada yang diubah.'); return; }
+
+    ids.forEach(function (idBaru) {
+        const r = rowOfId[idBaru];
+        if (r) shS.getRange(r, 1).setValue(pairOf[idBaru]);
+    });
+    SpreadsheetApp.flush();
+    Logger.log('✅ SELESAI — ' + ids.length + ' ID soal dipulihkan ke ID lama. Jawaban & Nilai_Esai tidak disentuh.');
+}
+
+// =========================================================
+// 🩺 CEK: lihat baris Nilai_Esai milik satu siswa
+// Contoh: cekNilaiEsaiSiswa('1025.1.3350')
+// =========================================================
+function cekNilaiEsaiSiswa(nis) {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const shE = ss.getSheetByName('Nilai_Esai');
+    if (!shE) { Logger.log('Sheet Nilai_Esai tidak ada'); return; }
+    const d = shE.getDataRange().getValues();
+    let n = 0;
+    for (let i = 1; i < d.length; i++) {
+        if (String(d[i][0] || '').trim() === String(nis).trim()) {
+            n++;
+            Logger.log('   baris ' + (i + 1) + ' | soal ' + d[i][1] + ' | nilai ' + d[i][2] +
+                       ' | mapel "' + d[i][3] + '" | jenis "' + (d[i][5] || '') + '"');
+        }
+    }
+    if (!n) Logger.log('   ❌ TIDAK ADA BARIS → nilai memang belum pernah tersimpan ke server');
+}
+
+// =========================================================
+// 🔧 PERBAIKI: isi kolom Mapel (D) yang kosong di Nilai_Esai
+// dengan mapel asli milik ID soal tersebut dari sheet Soal.
+// =========================================================
+function perbaikiMapelNilaiEsai_DryRun()   { return perbaikiMapelNilaiEsai(true);  }
+function perbaikiMapelNilaiEsai_Terapkan() { return perbaikiMapelNilaiEsai(false); }
+
+function perbaikiMapelNilaiEsai(dryRun) {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const shE = ss.getSheetByName('Nilai_Esai');
+    const shS = ss.getSheetByName('Soal');
+    if (!shE || !shS) { Logger.log('❌ Sheet tidak ditemukan'); return; }
+
+    const dS = shS.getDataRange().getValues();
+    const idToMapel = {};
+    for (let i = 1; i < dS.length; i++) {
+        const id = String(dS[i][0] || '').trim();
+        if (id) idToMapel[id] = String(dS[i][10] || '').trim();
+    }
+
+    const dE = shE.getDataRange().getValues();
+    let sudah = 0, isi = 0, gagal = 0;
+    const sampel = [];
+    for (let i = 1; i < dE.length; i++) {
+        const nis = String(dE[i][0] || '').trim();
+        const idSoal = String(dE[i][1] || '').trim();
+        const mapelNow = String(dE[i][3] || '').trim();
+        if (mapelNow) { sudah++; continue; }
+        const m = idToMapel[idSoal];
+        if (!m) {
+            gagal++;
+            if (sampel.length < 10) sampel.push('⚠️ baris ' + (i + 1) + ' NIS ' + nis + ' → ID soal ' + idSoal + ' tidak ada di sheet Soal');
+            continue;
+        }
+        isi++;
+        if (sampel.length < 10) sampel.push('✅ baris ' + (i + 1) + ' NIS ' + nis + ' → diisi "' + m + '"');
+        if (!dryRun) shE.getRange(i + 1, 4).setValue(m);
+    }
+
+    Logger.log('=== RINGKASAN Nilai_Esai ===');
+    Logger.log('Mapel sudah terisi : ' + sudah);
+    Logger.log('Mapel akan diisi   : ' + isi);
+    Logger.log('ID soal tak ketemu : ' + gagal);
+    sampel.forEach(function (s) { Logger.log('   ' + s); });
+    if (dryRun) { Logger.log('🧪 DRY RUN — belum ada yang diubah.'); return; }
+    SpreadsheetApp.flush();
+    Logger.log('✅ SELESAI — buka tab Nilai Akhir → Refresh, NILAI ESAI langsung muncul.');
+}
+
+function diagRekapEsai(nis) {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const target = String(nis).trim();
+
+    Logger.log('========== DIAGNOSA ' + target + ' ==========');
+    Logger.log('--- 1) Baris Nilai_Esai milik siswa ini ---');
+    const shE = ss.getSheetByName('Nilai_Esai');
+    let n = 0;
+    if (shE) {
+        const dE = shE.getDataRange().getValues();
+        for (let i = 1; i < dE.length; i++) {
+            if (String(dE[i][0] || '').trim() !== target) continue;
+            n++;
+            Logger.log('   soal=' + dE[i][1] + ' | nilai=' + dE[i][2] +
+                       ' | mapel(D)="' + dE[i][3] + '"' +
+                       ' | jenis(F)="' + (dE[i][5] || '') + '"');
+        }
+        if (!n) Logger.log('   (TIDAK ADA BARIS → nilai belum pernah tersimpan)');
+    }
+
+    Logger.log('--- 2) Baris Jawaban milik siswa ini ---');
+    const shJ = ss.getSheetByName('Jawaban');
+    if (shJ) {
+        const dJ = shJ.getDataRange().getValues();
+        for (let i = 1; i < dJ.length; i++) {
+            if (String(dJ[i][1] || '').trim() !== target) continue;
+            Logger.log('   baris ' + (i + 1) + ' | ' + dJ[i][0] +
+                       ' | mapel(E)="' + dJ[i][4] + '"' +
+                       ' | PG=' + dJ[i][3] + ' | status="' + dJ[i][8] + '"');
+        }
+    }
+
+    Logger.log('--- 3) Baris rekap yang diterima dashboard ---');
+    try {
+        const rek = getRekapNilai('');
+        let ketemu = 0;
+        (rek || []).forEach(function (r) {
+            if (String(r.nis).trim() !== target) return;
+            ketemu++;
+            Logger.log('   mapel="' + r.mapel + '" | PG=' + r.nilaiPG +
+                       ' | ESAI=' + r.nilaiEsai + ' | AKHIR=' + r.nilaiAkhir);
+        });
+        if (!ketemu) Logger.log('   (siswa tidak muncul di rekap sama sekali)');
+    } catch (e) { Logger.log('   error getRekapNilai: ' + e.message); }
+}
+
+function migrasiNilaiEsaiLama() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const shE = ss.getSheetByName('Nilai_Esai');
+  const shS = ss.getSheetByName('Soal');
+  if (!shE || !shS || shE.getLastRow() < 2) { Logger.log('Tidak ada data'); return; }
+
+  shE.getRange(1, 6, 1, 2).setValues([['Tahun_Ajaran', 'Status_Arsip']]);
+
+  const idMapel = {}, idTA = {}, idSt = {};
+  const ds = shS.getDataRange().getValues();
+  for (let i = 1; i < ds.length; i++) {
+    const id = String(ds[i][0] || '').trim();
+    if (!id) continue;
+    idMapel[id] = String(ds[i][10] || '').trim();
+    idTA[id]    = String(ds[i][21] || '').trim();
+    idSt[id]    = String(ds[i][22] || '').trim().toUpperCase();
+  }
+
+  const taAktif = getTahunAjaranAktif();
+  const d = shE.getDataRange().getValues();
+  const out = [];
+  let diisi = 0;
+  for (let i = 1; i < d.length; i++) {
+    const sid = String(d[i][1] || '').trim();
+    const mp = String(d[i][3] || '').trim() || idMapel[sid] || '';
+    const ta = String(d[i][5] || '').trim() || idTA[sid] || taAktif;
+    const st = String(d[i][6] || '').trim() || (idSt[sid] === 'ARSIP' ? 'ARSIP' : 'AKTIF');
+    if (!String(d[i][3] || '').trim() || !String(d[i][5] || '').trim() || !String(d[i][6] || '').trim()) diisi++;
+    out.push([mp, d[i][4] || '', ta, st]);   // kolom D, E, F, G
+  }
+  shE.getRange(2, 4, out.length, 4).setValues(out);
+  SpreadsheetApp.flush();
+  Logger.log('Selesai. Baris dilengkapi: ' + diisi + ' dari ' + out.length);
+}
+
+// =========================================================
+// 🏫 IDENTITAS SEKOLAH, KOP SURAT, KEPALA SEKOLAH & PENGUJI
+// =========================================================
+function _shSettings() {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    let sh = ss.getSheetByName('Settings');
+    if (!sh) { sh = ss.insertSheet('Settings'); sh.appendRow(['Key', 'Value']); }
+    return sh;
+}
+
+function simpanIdentitasSekolah(o) {
+    try {
+        o = o || {};
+        const sh = _shSettings();
+        const d = sh.getDataRange().getValues();
+        const idx = {};
+        for (let i = 0; i < d.length; i++) {
+            const k = String(d[i][0] || '').trim();
+            if (k) idx[k] = i + 1;
+        }
+        const put = function (k, v) {
+            const s = String(v == null ? '' : v);
+            if (s.length > 49000) throw new Error('Data ' + k + ' terlalu besar. Gunakan gambar JPG/PNG yang lebih kecil.');
+            if (idx[k]) sh.getRange(idx[k], 2).setValue(s);
+            else { sh.appendRow([k, s]); idx[k] = sh.getLastRow(); }
+        };
+        const appName = String(o.app_name || '').trim();
+        const schoolName = String(o.sekolah || '').trim();
+        if (!appName) throw new Error('Nama web wajib diisi.');
+        if (!schoolName) throw new Error('Nama sekolah wajib diisi.');
+        put('app_name', appName);
+        put('school_name', schoolName);
+        // Nama sekolah lama tetap disinkronkan agar halaman lama tetap kompatibel.
+        put('sekolah', schoolName);
+        ['school_logo', 'pkl_kop'].forEach(function (k) {
+            if (o[k] !== undefined) {
+                const value = String(o[k] || '');
+                if (value && !/^data:image\/(?:jpeg|png);base64,/i.test(value)) {
+                    throw new Error('Format ' + k + ' harus JPG atau PNG.');
+                }
+                put(k, value);
+            }
+        });
+        put('identitas_updated', new Date().toISOString());
+        SpreadsheetApp.flush();
+        return { status: 'success', message: 'Pengaturan website dan kop surat PKL berhasil disimpan.' };
+    } catch (e) {
+        return { status: 'error', message: e.message };
+    }
+}
+
+function getPublicIdentitasSekolah() {
+  const identitas = getIdentitasSekolah() || {};
+  return {
+    app_name: String(identitas.app_name || 'Ujian Online SMK Turiday'),
+    school_name: String(identitas.school_name || identitas.sekolah || 'SMK Turiday'),
+    school_logo: String(identitas.school_logo || '')
+  };
+}
+
+function getIdentitasSekolah() {
+    const sh = _shSettings();
+    const d = sh.getDataRange().getValues();
+    const m = {};
+    for (let i = 1; i < d.length; i++) {
+        const k = String(d[i][0] || '').trim();
+        if (k) m[k] = String(d[i][1] == null ? '' : d[i][1]);
+    }
+    let ids = [];
+    try { ids = JSON.parse(m.penguji_ids || '[]') || []; } catch (e) { ids = []; }
+    return {
+        app_name: m.app_name || 'Ujian Online SMK Turiday',
+        sekolah: m.sekolah || m.school_name || '',
+        school_name: m.school_name || m.sekolah || '',
+        school_logo: m.school_logo || '',
+        pkl_kop: m.pkl_kop || '',
+        // Data lama tetap dikembalikan untuk tanda tangan/penguji pada dokumen PKL.
+        yayasan: m.yayasan || '', akreditasi: m.akreditasi || '', npsn: m.npsn || '', nss: m.nss || '', nds: m.nds || '',
+        rumpun_teknik: m.rumpun_teknik || '', rumpun_info: m.rumpun_info || '',
+        izin: m.izin || '', email: m.email || '', alamat: m.alamat || '', telp: m.telp || '', kota: m.kota || '', kodepos: m.kodepos || '',
+        kepsek_nama: m.kepsek_nama || '', kepsek_label: m.kepsek_label || 'NUPTK', kepsek_nomor: m.kepsek_nomor || '',
+        logo_yayasan: m.logo_yayasan || '', logo_sekolah: m.logo_sekolah || '',
+        ttd_kepsek: m.ttd_kepsek || '', stempel: m.stempel || '',
+        kop_logo_size: m.kop_logo_size || '78', kop_show_yayasan: m.kop_show_yayasan || '1',
+        kop_show_akred: m.kop_show_akred || '1', kop_rule: m.kop_rule || 'tebal-ganda', kop_font: m.kop_font || 'serif',
+        kop_use_ttd: m.kop_use_ttd || '1', kop_use_stempel: m.kop_use_stempel || '1',
+        penguji_ids: ids, updated: m.identitas_updated || ''
+    };
+}
+
+// Contoh: auditPengujiPkl('1024.1.3298')
+function auditPengujiPkl(nis) {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sh = ss.getSheetByName('Nilai_PKL');
+    if (!sh) { Logger.log('Sheet Nilai_PKL tidak ditemukan'); return; }
+    const d = sh.getDataRange().getValues();
+    const target = String(nis || '').trim();
+    const orang = {};
+    let n = 0;
+    Logger.log('=== Baris Nilai_PKL untuk ' + (target || 'SEMUA SISWA') + ' ===');
+    for (let i = 1; i < d.length; i++) {
+        const rnis = String(d[i][1] || '').trim();
+        if (target && rnis !== target) continue;
+        n++;
+        const peran = String(d[i][8] || '').trim();
+        const nama = String(d[i][9] || '').trim();
+        const k = nama || '(NAMA KOSONG)';
+        orang[k] = (orang[k] || 0) + 1;
+    }
+    Logger.log('Total baris: ' + n + ' | Jumlah penguji berbeda: ' + Object.keys(orang).length);
+    Object.keys(orang).forEach(function (k) { Logger.log('   "' + k + '" → ' + orang[k] + ' baris'); });
+}
+
+// =========================================================
+// 🎟️ AKSES SEMENTARA (SISWA BELUM BAYAR) — GERBANG PER SISWA
+// Default: tidak terdaftar / LUNAS = bebas. Token tetap sama.
+// =========================================================
+function _shAkses() {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    let sh = ss.getSheetByName('Akses_Sementara');
+    if (!sh) { sh = ss.insertSheet('Akses_Sementara'); sh.appendRow(['NIS', 'Status', 'Berlaku_Sampai', 'Terakhir_Approve', 'Admin', 'Catatan']); }
+    return sh;
+}
+function _shLogAkses() {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    let sh = ss.getSheetByName('Log_Approve_Akses');
+    if (!sh) { sh = ss.insertSheet('Log_Approve_Akses'); sh.appendRow(['Waktu', 'Admin', 'NIS', 'Aksi', 'Berlaku_Sampai', 'Catatan']); }
+    return sh;
+}
+function _tglStr(d) { return Utilities.formatDate(d, Session.getScriptTimeZone(), 'yyyy-MM-dd'); }
+function _parseTgl(s) {
+    const p = String(s || '').trim().split('-');
+    if (p.length !== 3) return null;
+    const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return isNaN(d.getTime()) ? null : d;
+}
+function _aksesRow(nis) {
+    const d = _shAkses().getDataRange().getValues();
+    for (let i = 1; i < d.length; i++) {
+        if (String(d[i][0] || '').trim() === String(nis).trim()) {
+            return { row: i + 1, status: String(d[i][1] || '').trim().toUpperCase(), berlaku: String(d[i][2] || '').trim(), catatan: String(d[i][5] || '').trim() };
+        }
+    }
+    return null;
+}
+function cekAksesSiswaInternal(nis) {
+    const r = _aksesRow(nis);
+    if (!r || r.status !== 'SEMENTARA') return { blokir: false, status: 'LUNAS', berlaku: '', sisaHari: null, pesan: '' };
+    const batas = _parseTgl(r.berlaku);
+    const hariIni = new Date(); hariIni.setHours(0, 0, 0, 0);
+    if (!batas) return { blokir: true, status: 'SEMENTARA', berlaku: r.berlaku, sisaHari: 0, pesan: '⛔ Masa akses sementara belum diatur. Hubungi admin.' };
+    batas.setHours(0, 0, 0, 0);
+    const sisa = Math.round((batas - hariIni) / 86400000);
+    if (sisa < 0) return { blokir: true, status: 'SEMENTARA', berlaku: r.berlaku, sisaHari: 0, pesan: '⛔ Masa akses sementara berakhir pada ' + r.berlaku + '. Hubungi admin untuk perpanjangan sebelum masuk ujian.' };
+    return { blokir: false, status: 'SEMENTARA', berlaku: r.berlaku, sisaHari: sisa, pesan: '' };
+}
+function getAksesSiswa(nis) {
+    try { return cekAksesSiswaInternal(nis); }
+    catch (e) { return { blokir: false, status: 'LUNAS', berlaku: '', sisaHari: null, pesan: '' }; }
+}
+function getListAksesSementara() {
+    try {
+        const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+        const d = _shAkses().getDataRange().getValues();
+        const info = {};
+        const shSw = ss.getSheetByName('Akun_Siswa');
+        if (shSw) {
+            const ds = shSw.getDataRange().getValues();
+            for (let i = 1; i < ds.length; i++) info[String(ds[i][0] || '').trim()] = { nama: String(ds[i][1] || '').trim(), kelas: String(ds[i][4] || '').trim() };
+        }
+        const hariIni = new Date(); hariIni.setHours(0, 0, 0, 0);
+        const out = [];
+        for (let i = 1; i < d.length; i++) {
+            const nis = String(d[i][0] || '').trim();
+            if (!nis) continue;
+            const st = String(d[i][1] || '').trim().toUpperCase() || 'SEMENTARA';
+            const berlaku = String(d[i][2] || '').trim();
+            const batas = _parseTgl(berlaku);
+            let sisa = null, expired = false;
+            if (st === 'SEMENTARA' && batas) { batas.setHours(0, 0, 0, 0); sisa = Math.round((batas - hariIni) / 86400000); expired = sisa < 0; }
+            out.push({
+                nis: nis, nama: (info[nis] || {}).nama || '-', kelas: (info[nis] || {}).kelas || '-',
+                status: st, berlaku: berlaku, sisaHari: sisa, expired: expired,
+                terakhir: d[i][3] ? new Date(d[i][3]).toLocaleString('id-ID') : '-',
+                admin: String(d[i][4] || '').trim(), catatan: String(d[i][5] || '').trim()
+            });
+        }
+        out.sort(function (a, b) { return (a.expired === b.expired) ? String(a.nama).localeCompare(String(b.nama)) : (a.expired ? -1 : 1); });
+        return out;
+    } catch (e) { Logger.log('getListAksesSementara: ' + e.message); return []; }
+}
+function aturAksesSiswa(o) {
+    try {
+        o = o || {};
+        const nisList = (o.nisList || []).map(function (x) { return String(x).trim(); }).filter(Boolean);
+        if (!nisList.length) return { status: 'error', message: 'Tidak ada NIS.' };
+        const mode = String(o.mode || 'SEMENTARA').toUpperCase();
+        const admin = String(o.admin || 'admin').trim();
+        const catatan = String(o.catatan || '').trim();
+        const sh = _shAkses(), log = _shLogAkses();
+        const hariIni = new Date(); hariIni.setHours(0, 0, 0, 0);
+        const now = new Date();
+        let berubah = 0;
+        nisList.forEach(function (nis) {
+            const r = _aksesRow(nis);
+            let status, berlaku;
+            if (mode === 'LUNAS') { status = 'LUNAS'; berlaku = ''; }
+            else if (mode === 'PERPANJANG') {
+                status = 'SEMENTARA';
+                if (o.tanggal) { const t = _parseTgl(o.tanggal); if (!t) return; berlaku = _tglStr(t); }
+                else {
+                    let base = new Date(hariIni.getTime());
+                    if (r && r.berlaku) { const b = _parseTgl(r.berlaku); if (b && b > base) base = b; }
+                    const add = Math.max(1, parseInt(o.hari, 10) || 1);
+                    berlaku = _tglStr(new Date(base.getTime() + add * 86400000));
+                }
+            } else {
+                status = 'SEMENTARA';
+                if (o.tanggal) { const t = _parseTgl(o.tanggal); if (!t) return; berlaku = _tglStr(t); }
+                else berlaku = _tglStr(hariIni);
+            }
+            if (r) {
+                sh.getRange(r.row, 2).setValue(status); sh.getRange(r.row, 3).setValue(berlaku);
+                sh.getRange(r.row, 4).setValue(now); sh.getRange(r.row, 5).setValue(admin); sh.getRange(r.row, 6).setValue(catatan);
+            } else sh.appendRow([nis, status, berlaku, now, admin, catatan]);
+            log.appendRow([now, admin, nis, mode, berlaku, catatan]);
+            berubah++;
+        });
+        SpreadsheetApp.flush();
+        return { status: 'success', message: berubah + ' siswa diperbarui (' + mode + ').' };
+    } catch (e) { return { status: 'error', message: e.message }; }
+}
+
+
+// =========================================================
+// 🔐 PASSWORD HASHING & VERCEL API BRIDGE
+// Password lama di-upgrade ke HMAC-SHA256 bersalt + pepper ketika login berhasil.
+// =========================================================
+function _getCbtPasswordPepper_() {
+  const props = PropertiesService.getScriptProperties();
+  let pepper = props.getProperty('CBT_PASSWORD_PEPPER');
+  if (!pepper) {
+    pepper = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+    props.setProperty('CBT_PASSWORD_PEPPER', pepper);
+  }
+  return pepper;
+}
+
+function _hashCbtPassword_(password, salt) {
+  const saltValue = String(salt || (Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '')));
+  const signature = Utilities.computeHmacSha256Signature(
+    saltValue + ':' + String(password == null ? '' : password),
+    _getCbtPasswordPepper_(),
+    Utilities.Charset.UTF_8
+  );
+  const hex = signature.map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('');
+  return 'hmac256$' + saltValue + '$' + hex;
+}
+
+function _constantTimeCbtEquals_(a, b) {
+  a = String(a || ''); b = String(b || '');
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+function _verifyCbtPassword_(inputPassword, storedPassword) {
+  const stored = String(storedPassword == null ? '' : storedPassword);
+  const input = String(inputPassword == null ? '' : inputPassword);
+  if (stored.indexOf('hmac256$') === 0) {
+    const parts = stored.split('$');
+    if (parts.length !== 3 || !parts[1] || !parts[2]) return false;
+    const calculated = _hashCbtPassword_(input, parts[1]);
+    return _constantTimeCbtEquals_(calculated, stored);
+  }
+  // Format SHA-256 lama dan plaintext tetap diterima satu kali, lalu di-upgrade saat login.
+  if (stored.indexOf('sha256$') === 0) return _constantTimeCbtEquals_(_legacyHashCbtPassword_(input), stored);
+  return _constantTimeCbtEquals_(input, stored);
+}
+
+function _legacyHashCbtPassword_(password) {
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(password == null ? '' : password), Utilities.Charset.UTF_8);
+  const hex = bytes.map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('');
+  return 'sha256$' + hex;
+}
+
+function _storeCbtPassword_(sheet, rowNumber, columnNumber, password) {
+  if (password !== null && password !== undefined && String(password) !== '') {
+    sheet.getRange(rowNumber, columnNumber).setValue(_hashCbtPassword_(password));
+  }
+}
+
+function generateVercelApiSecret() {
+  const props = PropertiesService.getScriptProperties();
+  let secret = props.getProperty('VERCEL_API_SECRET');
+  if (!secret) {
+    secret = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+    props.setProperty('VERCEL_API_SECRET', secret);
+  }
+  // Jangan menulis secret ke log. Salin dari Script Properties secara manual.
+  Logger.log('VERCEL_API_SECRET siap. Buka Project Settings → Script Properties untuk menyalinnya.');
+  return 'VERCEL_API_SECRET tersimpan di Script Properties.';
+}
+
+function _jsonApiResponse_(payload) {
+  return ContentService.createTextOutput(JSON.stringify(payload))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function _vercelRpcAllowlist_() {
+  return {
+    admin: [
+      'aktifkanUlangArsip','arsipkanPeriode','aturAksesSiswa','bersihkanUjianSalahKelas',
+      'bukaKunciServer','enableTokenUlang','getAkunData','getAkunSiswa','getArsipAdminPage',
+      'getDaftarTahunAjaran','getArsipSoal','getArsipKoreksi','getRekapArsipNilai',
+      'getDaftarToken','getDataMonitoring','getIdentitasSekolah','getListAksesSementara',
+      'getMapelList','getMasterMapel','getOverviewRealtime','getRiwayatPenggunaanToken',
+      'getRiwayatSiswa','getSiswaNonAktif','getStatusPengawasRealtime','getStatusUploadPerGuru',
+      'hapusAkun','hapusToken','hapusTokenMaster','hapusTokenRiwayat','lockSiswa',
+      'resetTokenSiswa','setStatusSiswa','setTahunAjaranAktif','simpanAkunBaru',
+      'simpanAkunBaruSiswa','simpanIdentitasSekolah','simpanPengaturan','simpanToken',
+      'toggleStatusToken','updateAkun','updateAkunSiswa','updateToken',
+      'getDataMonitoringPengawas','getJadwalPengawas','getRuangPengawasHariIni'
+    ],
+    guru: [
+      'checkIsPengujiPkl','getAnalisisButirSoal','getArsipKoreksi','getArsipSoal',
+      'getDaftarTahunAjaran','getDiaksesGuru','getIdentitasSekolah','getListKoreksi',
+      'getMapelAksesGuru','getMasterMapel','getRekapArsipNilai','getRekapNilai',
+      'getRekapNilaiPkl','getRiwayatAnalisis','getSiswaKelas12','getSoalById',
+      'getBankSoal','hapusRiwayatAnalisis','hapusSoalBulk','hapusSoalById',
+      'simpanRiwayatAnalisis','simpanSoalDariExcel','simpanSoalDenganGambarBase64',
+      'submitNilaiPkl','updateAkun','updateNilaiEsai','updateSoalDenganGambar'
+    ],
+    pengawas: [
+      'getIdentitasSekolah','bukaKunciServer','getDataMonitoringPengawas','getJadwalPengawas','getRiwayatSiswa',
+      'getRuangPengawasHariIni','lockSiswa','logPengawasActivity','setPengawasOffline'
+    ],
+    siswa: [
+      'getIdentitasSekolah','cekToken','checkSiswaLocked','getAksesSiswa','getUjianSekaligus','lockSiswa',
+      'submitUjian','updateStudentActivity','uploadJawabanGambar'
+    ]
+  };
+}
+
+function _vercelSessionKey_(token) { return 'vercel_session_' + String(token || ''); }
+
+
+function _cbtClassMatches_(actualClass, allowedClass) {
+  const actual = String(actualClass || '').trim().toUpperCase();
+  const allowed = String(allowedClass || '').trim().toUpperCase();
+  if (!actual || !allowed) return !allowed;
+  return actual === allowed || actual.startsWith(allowed + ' ') || actual.startsWith(allowed + '-') || actual.startsWith(allowed + '/');
+}
+
+function _getCbtDisplayName_(username, sheetName) {
+  const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(sheetName);
+  if (!sheet) return String(username || '');
+  const data = sheet.getDataRange().getValues();
+  for (let i = 1; i < data.length; i++) {
+    if (String(data[i][0] || '').trim() === String(username || '').trim()) {
+      return String(data[i][2] || username || '').trim();
+    }
+  }
+  return String(username || '');
+}
+
+function _pengawasCanAccessSiswa_(usernamePengawas, nis) {
+  const key = String(nis || '').replace(/[.\s-]/g, '');
+  if (!key) return false;
+  const rooms = getRuangPengawasHariIni(String(usernamePengawas || '').trim()) || [];
+  if (!rooms.length) return false;
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const schedule = ss.getSheetByName('Jadwal_Ujian') || ss.getSheetByName('Sheet1');
+  if (!schedule) return false;
+  const rows = schedule.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    const studentKey = String(rows[i][1] || '').replace(/[.\s-]/g, '');
+    const room = String(rows[i][7] || '').trim().replace(/\s+\)/g, ')');
+    if (studentKey === key) return rooms.indexOf(room) !== -1 && room.toUpperCase() !== 'REMOTE';
+  }
+  return false;
+}
+
+function doPost(e) {
+  try {
+    const raw = e && e.postData && e.postData.contents ? e.postData.contents : '{}';
+    const body = JSON.parse(raw);
+    const expectedSecret = PropertiesService.getScriptProperties().getProperty('VERCEL_API_SECRET');
+    if (!expectedSecret || !body.secret || String(body.secret) !== String(expectedSecret)) {
+      return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'API key tidak valid.' });
+    }
+
+    const action = String(body.action || '');
+    const functionName = String(body.functionName || '');
+    const args = Array.isArray(body.args) ? body.args : [];
+
+    // Login satu-satunya RPC publik. Session baru dibuat setelah kredensial tervalidasi.
+    if (action === 'logout') {
+      if (functionName !== 'logoutCbtSession') return _jsonApiResponse_({ ok: false, code: 'BAD_REQUEST', message: 'Permintaan logout tidak valid.' });
+      const tokenLogout = String(body.sessionToken || '');
+      if (tokenLogout) CacheService.getScriptCache().remove(_vercelSessionKey_(tokenLogout));
+      return _jsonApiResponse_({ ok: true, result: { status: 'success' } });
+    }
+
+    if (action === 'login') {
+      if (functionName !== 'cekLoginServer' || args.length !== 3) {
+        return _jsonApiResponse_({ ok: false, code: 'BAD_REQUEST', message: 'Permintaan login tidak valid.' });
+      }
+      const loginUser = String(args[0] || '').trim().toLowerCase();
+      const loginRole = String(args[2] || '').trim().toLowerCase();
+      const loginKeyBytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, loginRole + ':' + loginUser, Utilities.Charset.UTF_8);
+      const loginKeyHex = loginKeyBytes.map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('');
+      const attemptKey = 'cbt_login_fail_' + loginKeyHex.slice(0, 40);
+      const loginCache = CacheService.getScriptCache();
+      const failedAttempts = Number(loginCache.get(attemptKey) || 0);
+      if (failedAttempts >= 8) return _jsonApiResponse_({ ok: false, code: 'RATE_LIMITED', message: 'Terlalu banyak percobaan login. Silakan coba lagi setelah 15 menit.' });
+      const result = cekLoginServer(args[0], args[1], args[2]);
+      if (!result || result.status !== 'success') {
+        loginCache.put(attemptKey, String(failedAttempts + 1), 900);
+        return _jsonApiResponse_({ ok: true, result: result });
+      }
+      loginCache.remove(attemptKey);
+      const token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+      const session = {
+        username: String(result.username || result.nis || args[0]).trim(),
+        role: String(result.role || args[2]).toLowerCase(),
+        issuedAt: Date.now()
+      };
+      CacheService.getScriptCache().put(_vercelSessionKey_(token), JSON.stringify(session), 21600);
+      result.apiSessionToken = token;
+      return _jsonApiResponse_({ ok: true, result: result, sessionToken: token });
+    }
+
+    // Informasi branding publik: hanya nama aplikasi, nama sekolah, dan logo.
+    // Tidak memerlukan sesi login karena dipakai Portal dan halaman login.
+    if (action === 'public_identity') {
+      if (functionName !== 'getPublicIdentitasSekolah' || args.length !== 0) {
+        return _jsonApiResponse_({ ok: false, code: 'BAD_REQUEST', message: 'Permintaan identitas publik tidak valid.' });
+      }
+      return _jsonApiResponse_({ ok: true, result: getPublicIdentitasSekolah() });
+    }
+
+    if (action !== 'rpc') return _jsonApiResponse_({ ok: false, code: 'BAD_REQUEST', message: 'Jenis permintaan tidak dikenal.' });
+    if (!/^[A-Za-z_$][\w$]{0,99}$/.test(functionName)) {
+      return _jsonApiResponse_({ ok: false, code: 'BAD_REQUEST', message: 'Nama fungsi tidak valid.' });
+    }
+
+    const sessionToken = String(body.sessionToken || '');
+    if (!sessionToken) return _jsonApiResponse_({ ok: false, code: 'AUTH_EXPIRED', message: 'Sesi tidak ditemukan. Silakan login kembali.' });
+    const cache = CacheService.getScriptCache();
+    const sessionRaw = cache.get(_vercelSessionKey_(sessionToken));
+    if (!sessionRaw) return _jsonApiResponse_({ ok: false, code: 'AUTH_EXPIRED', message: 'Sesi berakhir. Silakan login kembali.' });
+    const session = JSON.parse(sessionRaw);
+    const role = String(session.role || '').toLowerCase();
+    const username = String(session.username || '').trim();
+    const allowlist = _vercelRpcAllowlist_();
+    const allowed = allowlist[role] || [];
+    if (allowed.indexOf(functionName) === -1) {
+      return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Akun tidak memiliki izin menjalankan fungsi ini.' });
+    }
+
+    // Ikat semua permintaan yang mengandung identitas ke identitas dalam sesi server.
+    const studentFirstArg = ['cekToken','checkSiswaLocked','getAksesSiswa','submitUjian','updateStudentActivity','lockSiswa'];
+    if (role === 'siswa' && studentFirstArg.indexOf(functionName) !== -1 && String(args[0] || '').trim() !== username) {
+      return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Siswa hanya dapat mengakses datanya sendiri.' });
+    }
+    if (role === 'siswa' && functionName === 'getUjianSekaligus' && String(args[1] || '').trim() !== username) {
+      return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Sesi ujian tidak cocok dengan akun.' });
+    }
+    if (role === 'siswa' && functionName === 'uploadJawabanGambar') {
+      const imageName = String(args[1] || '');
+      if (!imageName.startsWith('jawaban_' + username + '_')) {
+        return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Berkas jawaban bukan milik sesi siswa ini.' });
+      }
+      args[2] = username;
+    }
+    if (functionName === 'lockSiswa') {
+      if (role === 'siswa') args[2] = 'Sistem';
+      else if (role === 'admin') args[2] = 'Admin';
+      else if (role === 'pengawas') args[2] = 'Pengawas';
+    }
+    if (role === 'guru') {
+      if (functionName === 'checkIsPengujiPkl') args[0] = username;
+      const ownerArg0 = ['getMapelAksesGuru','getListKoreksi','getRekapNilai','getArsipSoal','getRekapArsipNilai','getArsipKoreksi','getAnalisisButirSoal','getRiwayatAnalisis','getBankSoal','getRekapNilaiPkl','simpanRiwayatAnalisis'];
+      if (ownerArg0.indexOf(functionName) !== -1 && String(args[0] || '').trim() !== username) {
+        return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Permintaan guru tidak sesuai dengan akun login.' });
+      }
+      if (functionName === 'updateAkun' && (String(args[0] || '') !== 'guru' || String(args[1] || '').trim() !== username)) {
+        return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Guru hanya dapat mengubah profilnya sendiri.' });
+      }
+      if (functionName === 'getDiaksesGuru' && args.length && String(args[0] || '').trim() !== username) {
+        return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Data akses tidak sesuai dengan akun login.' });
+      }
+      if (functionName === 'hapusRiwayatAnalisis' && String(args[1] || '').trim() !== username) {
+        return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Riwayat tersebut bukan milik akun ini.' });
+      }
+      if (functionName === 'updateNilaiEsai' && String(args[4] || '').trim() !== username) {
+        return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Guru hanya dapat memberi nilai pada akun sendiri.' });
+      }
+    }
+    if (role === 'pengawas') {
+      const ownerArg0 = ['getDataMonitoringPengawas','getJadwalPengawas','getRuangPengawasHariIni','logPengawasActivity','setPengawasOffline'];
+      if (ownerArg0.indexOf(functionName) !== -1 && String(args[0] || '').trim() !== username) {
+        return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Identitas pengawas tidak sesuai dengan sesi login.' });
+      }
+      if (functionName === 'getDataMonitoringPengawas') args[2] = false;
+      if (['getRiwayatSiswa','lockSiswa','bukaKunciServer'].indexOf(functionName) !== -1) {
+        if (!_pengawasCanAccessSiswa_(username, args[0])) {
+          return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Siswa tersebut tidak berada di ruang pengawasan Anda hari ini.' });
+        }
+        if (functionName === 'lockSiswa') args[2] = 'Pengawas';
+      }
+    }
+    if (role === 'admin' && functionName === 'getDataMonitoringPengawas') args[2] = true;
+
+    // Server authoritative identity: do not trust usernames embedded in teacher form payloads.
+    if (role === 'guru' && functionName === 'simpanSoalDariExcel') args[1] = username;
+    if (role === 'guru' && functionName === 'simpanSoalDenganGambarBase64' && args[0] && typeof args[0] === 'object') {
+      args[0].pembuat = username;
+    }
+    if (role === 'guru' && ['getSiswaKelas12', 'submitNilaiPkl', 'getRekapNilaiPkl'].indexOf(functionName) !== -1 && !checkIsPengujiPkl(username)) {
+      return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Akun ini tidak terdaftar sebagai penguji PKL.' });
+    }
+    if (role === 'guru' && functionName === 'getSiswaKelas12') args[0] = String(args[0] || '');
+    if (role === 'guru' && functionName === 'submitNilaiPkl' && args[0] && typeof args[0] === 'object') {
+      const form = args[0];
+      const nisPkl = String(form.nis || '').trim();
+      const listSiswa = getSiswaKelas12(String(form.program || ''));
+      const siswaValid = listSiswa.some(function (s) {
+        return String(s.nis || '').trim() === nisPkl &&
+          String(s.kelas || '').trim() === String(form.kelas || '').trim() &&
+          String(s.nama || '').trim() === String(form.nama_siswa || '').trim();
+      });
+      if (!siswaValid) return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Siswa PKL tidak sesuai dengan daftar siswa yang sah.' });
+      const nilai = form.nilai || {};
+      const nilaiAngka = ['sistematika', 'isi', 'pemahaman', 'presentasi', 'tanya_jawab'];
+      for (let i = 0; i < nilaiAngka.length; i++) {
+        const n = Number(nilai[nilaiAngka[i]]);
+        if (!Number.isFinite(n) || n < 0 || n > 25) return _jsonApiResponse_({ ok: false, code: 'BAD_REQUEST', message: 'Rentang nilai PKL tidak valid.' });
+      }
+      form.username_penguji = username;
+      form.nama_penguji = _getCbtDisplayName_(username, 'Akun_Guru');
+    }
+
+    // Sliding expiration: sesi aktif diperpanjang, maksimum 6 jam dari aktivitas terakhir.
+    cache.put(_vercelSessionKey_(sessionToken), JSON.stringify(session), 21600);
+    const fn = globalThis[functionName];
+    if (typeof fn !== 'function') return _jsonApiResponse_({ ok: false, code: 'NOT_FOUND', message: 'Fungsi server tidak ditemukan.' });
+    const result = fn.apply(null, args);
+    return _jsonApiResponse_({ ok: true, result: result });
+  } catch (err) {
+    console.error('Vercel API bridge error:', err);
+    return _jsonApiResponse_({ ok: false, code: 'SERVER_ERROR', message: 'Terjadi kesalahan pada server.' });
+  }
+}

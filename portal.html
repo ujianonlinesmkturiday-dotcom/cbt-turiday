@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Portal CBT - SMK Turiday</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{font-family:'Inter',system-ui,sans-serif;box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+:root{--card-pad:18px;--btn-pad:14px 10px;--icon:50px;--icon-font:25px;--title:21px;--sub:12.5px;--label:14px;--gap:10px;--rad:14px;--logo:44px;--head-pad:10px 14px}
+@media(min-width:1024px) and (pointer:fine){
+:root{--card-pad:44px;--btn-pad:26px 18px;--icon:64px;--icon-font:32px;--title:30px;--sub:15px;--label:16px;--gap:16px;--rad:20px;--logo:54px;--head-pad:12px 24px}
+}
+html{height:100%}
+body{min-height:100%;display:flex;flex-direction:column;background:linear-gradient(160deg,#667eea 0%,#764ba2 100%);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;border:0;background:none;cursor:pointer}
+button:active{transform:scale(.97)}
+header{background:rgba(255,255,255,.96);backdrop-filter:blur(8px);box-shadow:0 1px 6px rgba(0,0,0,.08);padding:var(--head-pad);display:flex;align-items:center;gap:10px}
+header .logo{width:var(--logo);height:var(--logo);border-radius:10px;object-fit:contain;background:#eef2ff;padding:4px;flex-shrink:0}
+header .logo.fallback{background:#4f46e5;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;padding:0}
+header h1{font-size:var(--label);font-weight:800;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header p{font-size:var(--sub);color:#64748b}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:16px 12px 22px}
+.card{width:100%;max-width:560px;background:#fff;border-radius:var(--rad);box-shadow:0 18px 45px rgba(30,20,60,.28);padding:var(--card-pad);text-align:center}
+@media(min-width:1024px) and (pointer:fine){.card{max-width:880px}}
+.hero{width:calc(var(--icon) + 18px);height:calc(var(--icon) + 18px);margin:0 auto 10px;background:#eef2ff;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.hero img,.hero svg{width:var(--icon);height:var(--icon);object-fit:contain;color:#4f46e5}
+h2{font-size:var(--title);font-weight:800;color:#1e293b;margin-bottom:2px}
+.sub{font-size:var(--sub);color:#64748b;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+@media(min-width:1024px) and (pointer:fine){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{border:2px solid #e2e8f0;border-radius:var(--rad);padding:var(--btn-pad);transition:border-color .15s,background .15s}
+.tile .ic{width:var(--icon);height:var(--icon);margin:0 auto 8px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:var(--icon-font);box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.tile .lb{font-weight:800;font-size:var(--label)}
+.tile .ds{font-size:var(--sub);margin-top:2px;display:none}
+@media(min-width:1024px) and (pointer:fine){.tile .ds{display:block}}
+.t-admin{border-color:#e2e8f0}.t-admin:hover{border-color:#94a3b8;background:#f8fafc}.t-admin .ic{background:linear-gradient(135deg,#475569,#1e293b)}.t-admin .lb{color:#334155}.t-admin .ds{color:#94a3b8}
+.t-pgw{border-color:#a7f3d0}.t-pgw:hover{border-color:#34d399;background:#ecfdf5}.t-pgw .ic{background:linear-gradient(135deg,#059669,#0d9488)}.t-pgw .lb{color:#047857}.t-pgw .ds{color:#6ee7b7}
+.t-guru{border-color:#c7d2fe}.t-guru:hover{border-color:#818cf8;background:#eef2ff}.t-guru .ic{background:linear-gradient(135deg,#4f46e5,#2563eb)}.t-guru .lb{color:#4338ca}.t-guru .ds{color:#a5b4fc}
+.t-siswa{border-color:#bfdbfe}.t-siswa:hover{border-color:#60a5fa;background:#eff6ff}.t-siswa .ic{background:linear-gradient(135deg,#2563eb,#7c3aed)}.t-siswa .lb{color:#1d4ed8}.t-siswa .ds{color:#93c5fd}
+footer{margin-top:16px;padding-top:10px;border-top:1px solid #f1f5f9;font-size:var(--sub);color:#94a3b8}
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" data-school-logo src="" alt="Logo sekolah" style="display:none">
+  <div style="min-width:0">
+    <h1 data-school-name>SMK Turiday</h1>
+    <p data-app-name>Computer Based Test</p>
+  </div>
+</header>
+<main>
+<div class="card">
+  <div class="hero">
+    <img data-school-logo alt="Logo SMK Tutwuri Handayani" src="" style="width:64px;height:64px;object-fit:contain;display:none">
+  </div>
+  <h2>Selamat Datang</h2>
+  <p class="sub">Pilih portal akses Anda</p>
+  <div class="grid">
+    <button class="tile t-admin" onclick="pindah('admin')"><div class="ic">⚙️</div><div class="lb">Admin</div><div class="ds">Pengaturan Sistem</div></button>
+    <button class="tile t-pgw" onclick="pindah('pengawas')"><div class="ic">👁️</div><div class="lb">Pengawas</div><div class="ds">Live Monitoring</div></button>
+    <button class="tile t-guru" onclick="pindah('guru')"><div class="ic">👨‍🏫</div><div class="lb">Guru</div><div class="ds">Bank Soal & Nilai</div></button>
+    <button class="tile t-siswa" onclick="pindah('siswa')"><div class="ic">🧑‍🎓</div><div class="lb">Siswa</div><div class="ds">Mulai Ujian</div></button>
+  </div>
+  <footer>© <span id="tahun"></span> <span data-school-name>SMK Turiday</span></footer>
+</div>
+</main>
+<script>
+let sedangPindah=false;
+document.getElementById('tahun').textContent=new Date().getFullYear();
+function pindah(role){
+  if(sedangPindah)return;
+  sedangPindah=true;
+  window.location.href='/login.html?role='+encodeURIComponent(role);
+}
+</script>
+<script src="/assets/branding.js"></script>
+</body>
+</html>

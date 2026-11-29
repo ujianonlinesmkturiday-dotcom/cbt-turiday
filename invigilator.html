@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<base href="/">
+<base href="/">
+<script>
+/* Compatibility bridge for legacy Google Apps Script UI calls. */
+(function () {
+  'use strict';
+  const API = '/api/gas';
+  const SESSION_KEY = 'cbt_api_session';
+  function fail(err, handler) {
+    const error = err instanceof Error ? err : new Error((err && err.message) || 'Permintaan gagal.');
+    if (typeof handler === 'function') handler({ message: error.message, stack: error.stack || '' });
+    else console.error('[CBT API]', error);
+  }
+  function createRunner(success, failure, userObject) {
+    return new Proxy({}, {
+      get(_target, property) {
+        if (property === 'withSuccessHandler') return function (fn) { return createRunner(fn, failure, userObject); };
+        if (property === 'withFailureHandler') return function (fn) { return createRunner(success, fn, userObject); };
+        if (property === 'withUserObject') return function (obj) { return createRunner(success, failure, obj); };
+        if (property === 'then') return undefined;
+        if (typeof property !== 'string') return undefined;
+        return function (...args) { invoke(property, args, success, failure, userObject); };
+      }
+    });
+  }
+  async function invoke(functionName, args, success, failure, userObject) {
+    const isLogin = functionName === 'cekLoginServer';
+    const sessionToken = sessionStorage.getItem(SESSION_KEY) || '';
+    try {
+      const response = await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ action: isLogin ? 'login' : 'rpc', functionName, args, sessionToken })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.ok) {
+        if (data.code === 'AUTH_EXPIRED') {
+          sessionStorage.removeItem(SESSION_KEY);
+          if (!isLogin && !location.pathname.endsWith('/login.html')) {
+            location.replace('/login.html?expired=1');
+          }
+        }
+        throw new Error(data.message || ('HTTP ' + response.status));
+      }
+      if (isLogin && data.sessionToken) sessionStorage.setItem(SESSION_KEY, data.sessionToken);
+      if (typeof success === 'function') success(data.result, userObject);
+    } catch (err) { fail(err, failure); }
+  }
+  window.google = window.google || {};
+  window.google.script = window.google.script || {};
+  window.google.script.run = createRunner(null, null, null);
+  window.google.script.url = window.google.script.url || {};
+  window.google.script.url.getLocation = function (callback) {
+    if (typeof callback !== 'function') return;
+    const parameter = {};
+    new URLSearchParams(location.search).forEach((value, key) => { parameter[key] = value; });
+    callback({ parameter, hash: location.hash, queryString: location.search.replace(/^\?/, '') });
+  };
+})();
+
+</script>
+<script data-roles="pengawas,admin">
+/* Page-level UX guard; authorization is enforced again by Apps Script on every API call. */
+(function () {
+  const session = sessionStorage.getItem('cbt_api_session');
+  const role = String(sessionStorage.getItem('cbt_role') || '').toLowerCase();
+  const allowed = String(document.currentScript && document.currentScript.dataset.roles || '')
+    .split(',').map(x => x.trim()).filter(Boolean);
+  if (!session || !allowed.includes(role)) {
+    sessionStorage.removeItem('cbt_api_session');
+    location.replace('/login.html');
+  }
+})();
+
+</script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Live Monitoring - SMK Turiday</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+
+    /* ============================================ */
+    /* TEXT STATES SWAP — GLOBAL (transitions.dev)  */
+    /* ============================================ */
+    .t-swap-wrap { overflow: hidden; }
+    .t-swap-text {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+      will-change: transform, opacity, filter;
+    }
+    @keyframes tSwapOut {
+      0%   { transform: translateY(0);     scale: 1;    opacity: 1; filter: blur(0);   }
+      100% { transform: translateY(-120%); scale: 0.92; opacity: 0; filter: blur(4px); }
+    }
+    @keyframes tSwapIn {
+      0%   { transform: translateY(120%); scale: 0.92; opacity: 0; filter: blur(4px); }
+      100% { transform: translateY(0);    scale: 1;    opacity: 1; filter: blur(0);   }
+    }
+    .t-swap-exit  { animation: tSwapOut 280ms cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    .t-swap-enter { animation: tSwapIn  380ms cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards; }
+
+
+    * { font-family: 'Inter', sans-serif; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { background: #f8fafc; color: #1e293b; }
+    
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    
+    /* Card Design */
+    .monitor-card { 
+      background: white; 
+      border-radius: 16px; 
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      border: 1px solid #e2e8f0;
+    }
+    
+    /* Live Indicator Animation */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.8); opacity: 1; }
+      100% { transform: scale(2); opacity: 0; }
+    }
+    .live-dot {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .live-dot::after {
+      content: '';
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+      animation: pulse-ring 2s infinite;
+    }
+    
+    /* Notification Badge */
+    .notif-badge {
+      position: relative;
+      cursor: pointer;
+    }
+    .notif-badge .badge-counter {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #ef4444;
+      color: white;
+      border-radius: 9999px;
+      padding: 0.125rem 0.375rem;
+      font-size: 0.625rem;
+      font-weight: 700;
+      animation: bounce 1s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+    
+    /* Status Badges */
+    .status-badge { 
+      display: inline-flex; 
+      align-items: center; 
+      gap: 0.375rem; 
+      padding: 0.375rem 0.875rem; 
+      border-radius: 9999px; 
+      font-size: 0.75rem; 
+      font-weight: 600;
+      border: 1px solid;
+    }
+    .status-locked { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+    .status-selesai { background: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
+    .status-proses { background: #f0fdf4; color: #16a34a; border-color: #bbf7d0; }
+    .status-belum { background: #f1f5f9; color: #64748b; border-color: #e2e8f0; }
+    
+    /* Timer Badge */
+    .timer-badge {
+      font-family: 'Courier New', monospace;
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 0.125rem 0.5rem;
+      border-radius: 0.25rem;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+    .timer-badge.warning {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #fecaca;
+      animation: pulse-timer 1s infinite;
+    }
+    @keyframes pulse-timer {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    
+    /* Table Styling */
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .table-row { transition: background-color 0.15s ease; cursor: pointer; }
+    .table-row:hover { background: #f8fafc; }
+    .table-row.highlight {
+      animation: flash 2s ease;
+    }
+    @keyframes flash {
+      0% { background: #fef3c7; }
+      100% { background: transparent; }
+    }
+    /* Freeze Table Header */
+    .table-scroll thead {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      z-index: 10;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .table-scroll thead th {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      z-index: 10;
+    }
+    
+    /* Pagination */
+    .pagination-btn {
+      padding: 0.375rem 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      background: white;
+      color: #475569;
+      transition: all 0.2s;
+    }
+    .pagination-btn:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
+    .pagination-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .pagination-active { background: #10b981; color: white; border-color: #10b981; }
+    
+    /* Modal Animation */
+    .modal-enter {
+      animation: modalSlideIn 0.3s ease;
+    }
+    @keyframes modalSlideIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Button Touch Feedback */
+    button:active { transform: scale(0.98); }
+    
+    /* Mobile Optimizations */
+    @media (max-width: 640px) {
+      .hide-mobile { display: none !important; }
+      .mobile-stack { flex-direction: column !important; align-items: stretch !important; }
+      .mobile-full { width: 100% !important; }
+      .monitor-card { border-radius: 12px; padding: 1rem !important; }
+    }
+    
+    /* Input Focus */
+    input:focus, select:focus {
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+      border-color: #10b981;
+    }
+
+    /* ============================================ */
+    /* TABS SLIDING — transitions.dev style         */
+    /* Motion tokens via CSS variables              */
+    /* ============================================ */
+    :root {
+      --tabs-duration: 380ms;
+      --tabs-easing: cubic-bezier(0.2, 0.9, 0.3, 1.1);
+      --tabs-distance: 28px;
+      --tabs-blur: 3px;
+      --tabs-scale: 0.985;
+      --tabs-indicator-color: linear-gradient(90deg, #3b82f6, #8b5cf6);
+    }
+    .t-tabs-nav { position: relative; }
+    .t-tabs-indicator {
+      position: absolute;
+      bottom: -2px; left: 0;
+      height: 3px; width: 0;
+      border-radius: 999px;
+      background: var(--tabs-indicator-color);
+      box-shadow: 0 1px 6px rgba(59, 130, 246, 0.45);
+      pointer-events: none;
+      z-index: 5;
+      transition:
+        transform var(--tabs-duration) var(--tabs-easing),
+        width     var(--tabs-duration) var(--tabs-easing);
+      will-change: transform, width;
+    }
+    /* Underline lama admin diganti indikator sliding */
+    .tab-btn.active::after { content: none !important; }
+
+    /* Konten slide masuk sesuai arah perpindahan tab */
+    @keyframes tTabSlideFromRight {
+      from { opacity: 0; transform: translateX(var(--tabs-distance)) scale(var(--tabs-scale)); filter: blur(var(--tabs-blur)); }
+      to   { opacity: 1; transform: translateX(0) scale(1);            filter: blur(0); }
+    }
+    @keyframes tTabSlideFromLeft {
+      from { opacity: 0; transform: translateX(calc(var(--tabs-distance) * -1)) scale(var(--tabs-scale)); filter: blur(var(--tabs-blur)); }
+      to   { opacity: 1; transform: translateX(0) scale(1);                  filter: blur(0); }
+    }
+    .t-slide-from-right { animation: tTabSlideFromRight var(--tabs-duration) var(--tabs-easing) both; }
+    .t-slide-from-left  { animation: tTabSlideFromLeft  var(--tabs-duration) var(--tabs-easing) both; }
+
+    :root { --tabs-indicator-color: #10b981; }
+
+    /* ============================================ */
+/* LOADER 4-BOLA — PENGGANTI SPINNER SWEETALERT */
+/* ============================================ */
+.swal2-popup.swal2-loading {
+  padding: 2rem 3rem !important;
+  border-radius: 20px !important;
+}
+.swal2-popup.swal2-loading .swal2-loader { display: none !important; }
+.swal2-popup.swal2-loading .swal2-title {
+  font-size: 1.125rem !important;
+  margin-bottom: 1.25rem !important;
+}
+.swal2-popup.swal2-loading .swal2-html-container { margin-bottom: 1rem !important; }
+
+.cbt-loader {
+  animation: cbtRotate 1s infinite;
+  height: 50px;
+  width: 50px;
+  margin: 0.5rem auto 0;
+}
+.cbt-loader:before,
+.cbt-loader:after {
+  border-radius: 50%;
+  content: '';
+  display: block;
+  height: 20px;
+  width: 20px;
+}
+.cbt-loader:before {
+  animation: cbtBall1 1s infinite;
+  background-color: #cb2025;
+  box-shadow: 30px 0 0 #f8b334;
+  margin-bottom: 10px;
+}
+.cbt-loader:after {
+  animation: cbtBall2 1s infinite;
+  background-color: #00a096;
+  box-shadow: 30px 0 0 #97bf0d;
+}
+@keyframes cbtRotate {
+  0%   { transform: rotate(0deg)   scale(0.8); }
+  50%  { transform: rotate(360deg) scale(1.2); }
+  100% { transform: rotate(720deg) scale(0.8); }
+}
+@keyframes cbtBall1 {
+  0%   { box-shadow: 30px 0 0 #f8b334; }
+  50%  { box-shadow: 0 0 0 #f8b334; margin-bottom: 0; transform: translate(15px, 15px); }
+  100% { box-shadow: 30px 0 0 #f8b334; margin-bottom: 10px; }
+}
+@keyframes cbtBall2 {
+  0%   { box-shadow: 30px 0 0 #97bf0d; }
+  50%  { box-shadow: 0 0 0 #97bf0d; margin-top: -20px; transform: translate(15px, 15px); }
+  100% { box-shadow: 30px 0 0 #97bf0d; margin-top: 0; }
+}
+  </style>
+</head>
+<body class="bg-slate-50">
+
+  <!-- NAVBAR -->
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex justify-between items-center h-16">
+        <!-- Logo & Title -->
+        <div class="flex items-center gap-3">
+          
+            <img data-school-logo src="" alt="Logo sekolah" class="w-10 h-10 object-contain rounded-lg flex-shrink-0" style="display:none">
+          
+          <div>
+            <h1 data-school-name class="text-base font-bold text-slate-800">SMK Turiday</h1>
+            <p class="text-xs text-emerald-600 font-medium">Live Monitoring</p>
+          </div>
+        </div>
+        
+        <!-- Right Side: Notif + Logout -->
+        <div class="flex items-center gap-3">
+          <!-- Notification Badge -->
+          <button onclick="showNotifications()" class="notif-badge p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition relative">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+            </svg>
+            <span id="notifBadge" class="badge-counter hidden">0</span>
+          </button>
+           
+          <!-- Logout Button -->
+          <button onclick="logout()" class="bg-red-50 text-red-600 px-4 py-2 rounded-lg font-bold text-sm hover:bg-red-100 transition flex items-center gap-2">
+            <span class="hidden sm:inline">🚪</span> Keluar
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto p-4 sm:p-6">
+    
+    <!-- Profil Pengawas Card -->
+    <!-- Di dalam card profil pengawas, tambahkan info ruang -->
+    <div class="monitor-card p-4 sm:p-5 mb-6">
+      <div class="flex items-center gap-4">
+        <div class="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center text-3xl shadow-lg">
+          👨‍🏫
+        </div>
+        <div class="flex-1">
+          <h2 class="text-lg font-bold text-slate-800" id="sapaanGuru">Halo, Pengawas!</h2>
+          <p class="text-sm text-slate-500 font-medium" id="waktuSapaan">☀️ Selamat pagi</p>
+          <!-- ✅ TAMBAH INFO RUANG -->
+          <p class="text-xs text-emerald-600 font-bold mt-1" id="infoRuangPengawas">📍 Ruang: Memuat...</p>
+        </div>
+      </div>
+</div>
+
+    <!-- ✅ BANNER JADWAL TUGAS PENGAWAS -->
+    <div id="jadwalPengawasBanner" class="monitor-card p-4 mb-6 hidden border-l-4 border-l-blue-500">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+        <div class="flex-shrink-0">
+          <p class="text-sm font-bold text-slate-800 flex items-center gap-2">📅 Jadwal Tugas Pengawas</p>
+          <p class="text-xs text-slate-500 mt-0.5" id="jadwalTanggalHariIni">-</p>
+        </div>
+        <div id="jadwalListContainer" class="flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+
+    <!-- STATISTIK CARD (NEW!) -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="monitor-card p-4 border-l-4 border-l-blue-500">
+        <p class="text-xs text-slate-500 font-bold uppercase mb-1">Total Siswa</p>
+        <h3 class="text-3xl font-black text-blue-600" id="statTotal">0</h3>
+      </div>
+      <div class="monitor-card p-4 border-l-4 border-l-emerald-500">
+        <p class="text-xs text-slate-500 font-bold uppercase mb-1">Sedang Ujian</p>
+        <h3 class="text-3xl font-black text-emerald-600" id="statProses">0</h3>
+      </div>
+      <div class="monitor-card p-4 border-l-4 border-l-amber-500">
+        <p class="text-xs text-slate-500 font-bold uppercase mb-1">Terkunci</p>
+        <h3 class="text-3xl font-black text-amber-600" id="statLocked">0</h3>
+      </div>
+      <div class="monitor-card p-4 border-l-4 border-l-purple-500">
+        <p class="text-xs text-slate-500 font-bold uppercase mb-1">Selesai</p>
+        <h3 class="text-3xl font-black text-purple-600" id="statSelesai">0</h3>
+      </div>
+    </div>
+
+    <!-- Monitoring Table Card -->
+    <div class="monitor-card">
+      
+      <!-- Header: Filter & Live Indicator -->
+      <div class="p-4 border-b border-slate-200">
+        <div class="flex flex-col sm:flex-row gap-4 sm:items-center justify-between">
+          
+          <!-- Filters -->
+          <div class="flex flex-col sm:flex-row gap-3 flex-1 mobile-stack">
+              <!-- Kelas Filter -->
+              <div class="flex items-center gap-2">
+                  <div class="p-2 bg-emerald-50 rounded-lg flex-shrink-0">
+                      <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                      </svg>
+                  </div>
+                  <!-- UBAH DARI refreshMonitor() MENJADI applyFilters() -->
+                  <select id="filterKelas" onchange="currentPage=1; applyFilters()" class="flex-1 bg-white border...">
+                      <option value="SEMUA">🌍 Semua Kelas</option>
+                      <option value="X RPL">X RPL</option> <option value="X TKR">X TKR</option> <option value="X TPM">X TPM</option>
+                      <option value="XI RPL">XI RPL</option> <option value="XI TKR">XI TKR</option> <option value="XI TPM">XI TPM</option>
+                      <option value="XII RPL">XII RPL</option> <option value="XII TKR">XII TKR</option> <option value="XII TPM">XII TPM</option>
+                  </select>
+              </div>
+
+              <!-- Ruangan Filter -->
+              <div class="flex items-center gap-2">
+                  <div class="p-2 bg-blue-50 rounded-lg flex-shrink-0">
+                      <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                      </svg>
+                  </div>
+                  <!-- PERUBAHAN DI SINI: Hapus opsi manual, biarkan kosong dulu -->
+                  <select id="filterRuang" onchange="applyFilters()" class="flex-1 bg-white border border-slate-300 text-slate-700 text-sm rounded-lg px-3 py-2.5 outline-none font-medium focus:ring-2 focus:ring-blue-500 w-full sm:w-auto">
+                      <option value="SEMUA">🏫 Memuat Ruangan...</option>
+                  </select>
+              </div>
+
+              <!-- Search Input -->
+              <div class="relative flex-1">
+                  <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                      </svg>
+                  </div>
+                  <input type="text" id="searchInput" onkeyup="handleSearch()" placeholder="Cari NIS / Nama..."
+                  class="block w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 outline-none focus:ring-2 focus:ring-emerald-500">
+              </div>
+          </div>
+          
+          <!-- Live Indicator -->
+          <div class="flex items-center gap-2 text-xs font-medium bg-emerald-50 text-emerald-700 px-3 py-2 rounded-lg border border-emerald-200">
+            <span class="live-dot w-2 h-2 bg-emerald-500 rounded-full"></span>
+            <span>Live Update</span>
+          </div>
+          <!-- Tambah di dekat Live Update -->
+          <button onclick="refreshMonitor(true)" id="btnRefreshPgw" class="bg-blue-50 text-blue-600 px-3 py-2 rounded-lg text-xs font-bold hover:bg-blue-100 transition ml-2">
+            🔄 Refresh
+          </button>
+          
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-scroll">
+        <table class="w-full text-left text-sm">
+        <!-- Di bagian thead tabel -->
+        <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-xs">
+        <tr>
+          <th class="px-4 py-3 whitespace-nowrap">NIS</th>
+          <th class="px-4 py-3 whitespace-nowrap">Nama Siswa</th>
+          <th class="px-4 py-3 whitespace-nowrap hide-mobile">Kelas</th>
+          <th class="px-4 py-3 whitespace-nowrap hide-mobile">Ruang</th> <!-- ✅ TAMBAH -->
+          <th class="px-4 py-3 whitespace-nowrap">Status</th>
+          <th class="px-4 py-3 whitespace-nowrap hide-mobile">Waktu</th>
+          <th class="px-4 py-3 whitespace-nowrap text-right">Aksi</th>
+        </tr>
+        </thead>
+          <tbody id="monitorBody" class="divide-y divide-slate-100">
+            <tr><td colspan="7" class="p-8 text-center text-slate-400">Memulai pemantauan...</td></tr>
+          </tbody>
+        </table>
+        <!-- Pagination Container -->
+        <div id="paginationContainer" class="pagination-controls"></div>
+      </div>
+      
+    </div>
+  </main>
+
+    <!-- MODAL DETAIL SISWA (COMPACT) -->
+    <div id="modalDetailSiswa" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-[100] backdrop-blur-sm p-4">
+      <div class="bg-white rounded-xl shadow-2xl w-full max-w-md modal-enter">
+        <!-- Header -->
+        <div class="px-5 py-4 border-b border-slate-200 flex justify-between items-center">
+          <h3 class="text-base font-bold text-slate-800">📋 Detail Siswa</h3>
+          <button onclick="closeModalDetail()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+        </div>
+        
+        <div class="p-5 space-y-3">
+          <!-- Info Siswa (Compact) -->
+          <div class="bg-slate-50 p-3 rounded-lg">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+                👤
+              </div>
+              <div class="flex-1 min-w-0">
+                <h4 class="font-bold text-slate-800 text-sm truncate" id="detailNama">-</h4>
+                <p class="text-xs text-slate-500" id="detailNis">-</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-2 text-xs">
+              <div>
+                <p class="text-slate-500">Kelas</p>
+                <p class="font-bold text-slate-700" id="detailKelas">-</p>
+              </div>
+              <div>
+                <p class="text-slate-500">Mapel</p>
+                <p class="font-bold text-slate-700 truncate" id="detailMapel">-</p>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Status Ujian (Compact) -->
+          <div class="bg-blue-50 p-3 rounded-lg border border-blue-200">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-blue-600 uppercase">Status</span>
+              <div id="detailTimer" class="timer-badge text-xs">00:00:00</div>
+            </div>
+            <div id="detailStatus" class="status-badge status-proses text-xs">🔥 Mengerjakan</div>
+            <p id="detailWaktuInfo" class="text-[10px] text-slate-500 font-medium mt-2 hidden"></p>
+          </div>
+          
+          <!-- Progress (Compact) -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-500">Progress</span>
+              <span class="font-bold text-slate-700" id="detailProgress">0/0 soal</span>
+            </div>
+              <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+              <div id="detailProgressBar" class="bg-blue-600 h-1.5 rounded-full transition-all" style="width: 0%; max-width: 100%"></div>
+              </div>
+          </div>
+          
+          <!-- Riwayat (Accordion Style - Compact) -->
+          <div class="space-y-2">
+            <!-- Pelanggaran -->
+            <div class="border border-amber-200 rounded-lg overflow-hidden">
+              <button onclick="toggleSection('pelanggaran')" class="w-full px-3 py-2 bg-amber-50 text-left text-xs font-bold text-amber-700 flex justify-between items-center">
+                <span>🔒 Pelanggaran</span>
+                <span id="pelanggaranIndicator" class="text-amber-600">▼</span>
+              </button>
+                <div id="sectionPelanggaran" class="hidden px-3 py-2 bg-white max-h-48 overflow-y-auto">
+                <p class="text-xs text-amber-800" id="detailLockHistory">Belum ada pelanggaran</p>
+              </div>
+            </div>
+            
+            <!-- Pengerjaan -->
+            <div class="border border-emerald-200 rounded-lg overflow-hidden">
+              <button onclick="toggleSection('pengerjaan')" class="w-full px-3 py-2 bg-emerald-50 text-left text-xs font-bold text-emerald-700 flex justify-between items-center">
+                <span>📚 Riwayat Pengerjaan</span>
+                <span id="pengerjaanIndicator" class="text-emerald-600">▼</span>
+              </button>
+              <div id="sectionPengerjaan" class="hidden px-3 py-2 bg-white max-h-32 overflow-y-auto">
+                <div id="riwayatPengerjaanContainer">
+                  <p class="text-center text-slate-400 py-2 text-xs">Memuat...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Footer Buttons (Compact) -->
+        <div class="px-5 py-3 border-t border-slate-200 flex gap-2">
+          <button onclick="closeModalDetail()" class="flex-1 py-2.5 bg-slate-100 rounded-lg font-bold text-slate-600 hover:bg-slate-200 transition text-sm">Tutup</button>
+          <button onclick="bukaKunciDariModal()" id="btnBukaKunciModal" class="flex-1 py-2.5 bg-orange-500 text-white rounded-lg font-bold hover:bg-orange-600 transition text-sm hidden">
+            🔓 Buka
+          </button>
+          <button onclick="kunciDariModal()" id="btnKunciModal" class="flex-1 py-2.5 bg-red-500 text-white rounded-lg font-bold hover:bg-red-600 transition text-sm hidden">
+          🔒 Kunci
+          </button>
+        </div>
+      </div>
+    </div>
+
+  <!-- MODAL NOTIFIKASI (NEW!) -->
+  <div id="modalNotifikasi" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-[100] backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md modal-enter">
+      <div class="p-6 border-b border-slate-200 flex justify-between items-center">
+        <h3 class="text-lg font-bold text-slate-800">🔔 Notifikasi</h3>
+        <button onclick="closeModalNotif()" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
+      </div>
+      <div class="p-4 max-h-96 overflow-y-auto" id="notifList">
+        <p class="text-center text-slate-400 py-8">Belum ada notifikasi</p>
+      </div>
+      <div class="p-4 border-t border-slate-200">
+        <button onclick="closeModalNotif(); clearNotifications()" class="w-full py-2 bg-slate-100 text-slate-600 rounded-lg font-bold text-sm hover:bg-slate-200 transition">
+          Tandai Sudah Dibaca
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const scriptUrl = "/portal.html";
+
+    // ============================================
+    // AUTO-INJECT LOADER 4-BOLA KE SEMUA POPUP LOADING SWEETALERT
+    // (Tidak perlu mengedit fungsi satu per satu)
+    // ============================================
+    (function initCbtLoader() {
+      function syncLoader() {
+        const popup = document.querySelector('.swal2-popup');
+        if (!popup) return;
+        const isLoading = popup.classList.contains('swal2-loading');
+        let loader = popup.querySelector('.cbt-loader');
+        if (isLoading && !loader) {
+          loader = document.createElement('div');
+          loader.className = 'cbt-loader';
+          popup.appendChild(loader);
+        } else if (!isLoading && loader) {
+          loader.remove();
+        }
+      }
+      // Pantau perubahan class (swal2-loading muncul/hilang) & keluar-masuknya popup
+      const obs = new MutationObserver(syncLoader);
+      obs.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class'],
+        childList: true,
+        subtree: true
+      });
+      document.addEventListener('DOMContentLoaded', syncLoader);
+    })();
+
+    let allData = [];
+    // Mencoba beberapa kemungkinan nama kunci username
+    let currentPgwUser = sessionStorage.getItem('cbt_user') || sessionStorage.getItem('username') || sessionStorage.getItem('user') || sessionStorage.getItem('cbt_nis') || '';
+    let currentPgwNama = sessionStorage.getItem('cbt_nama') || 'Pengawas';
+    let currentPage = 1;
+    const itemsPerPage = 10;
+    let timerIntervals = {};
+    let notifications = [];
+    let selectedSiswa = null;
+    let detailPollingInterval = null; // ✅ TAMBAHKAN INI DI SINI (global scope)
+    let detailTimerInterval = null;   // ✅ TAMBAHKAN JUGA INI  
+
+    // Sound effect untuk notifikasi
+    const alertSound = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE');
+
+    // --- PROFIL PENGAWAS ---
+    function loadProfilPgw() {
+      const namaLengkap = sessionStorage.getItem('cbt_nama') || 'Pengawas';
+      const nameEl = document.getElementById('sapaanGuru');
+      if (nameEl) {
+        nameEl.innerText = `Halo, ${namaLengkap}!`;
+      }
+      const timeEl = document.getElementById('waktuSapaan');
+      if (timeEl) {
+        const jam = new Date().getHours();
+        let sapaan = '';
+        if (jam >= 0 && jam < 10) sapaan = '☀️ Selamat Pagi';
+        else if (jam >= 10 && jam < 15) sapaan = '🌤️ Selamat Siang';
+        else if (jam >= 15 && jam < 18) sapaan = '🌇 Selamat Sore';
+        else sapaan = '🌙 Selamat Malam';
+        timeEl.innerText = sapaan;
+      }
+    }
+
+    // --- NOTIFIKASI SYSTEM ---
+    function addNotification(message, type = 'info') {
+      const notif = {
+        id: Date.now(),
+        message: message,
+        type: type,
+        time: new Date().toLocaleTimeString('id-ID')
+      };
+      notifications.unshift(notif);
+      updateNotifBadge();
+      
+      // Play sound jika urgent
+      if (type === 'urgent') {
+        alertSound.play().catch(() => {});
+      }
+      
+      // Show toast
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: type === 'urgent' ? 'warning' : 'info',
+        title: message,
+        showConfirmButton: false,
+        timer: 5000,
+        timerProgressBar: true
+      });
+    }
+
+    function updateNotifBadge() {
+      const badge = document.getElementById('notifBadge');
+      const count = notifications.filter(n => !n.read).length;
+      if (count > 0) {
+        badge.textContent = count;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function showNotifications() {
+      const listEl = document.getElementById('notifList');
+      if (notifications.length === 0) {
+        listEl.innerHTML = '<p class="text-center text-slate-400 py-8">Belum ada notifikasi</p>';
+      } else {
+        listEl.innerHTML = notifications.map(n => `
+          <div class="p-3 mb-2 bg-${n.type === 'urgent' ? 'red' : 'blue'}-50 rounded-lg border border-${n.type === 'urgent' ? 'red' : 'blue'}-200">
+            <p class="text-sm font-medium text-slate-800">${n.message}</p>
+            <p class="text-xs text-slate-500 mt-1">${n.time}</p>
+          </div>
+        `).join('');
+      }
+      document.getElementById('modalNotifikasi').classList.remove('hidden');
+      document.getElementById('modalNotifikasi').classList.add('flex');
+    }
+
+    function closeModalNotif() {
+      document.getElementById('modalNotifikasi').classList.add('hidden');
+      document.getElementById('modalNotifikasi').classList.remove('flex');
+    }
+
+    function clearNotifications() {
+      notifications = [];
+      updateNotifBadge();
+    }
+
+    // --- MONITORING ---
+function handleSearch() {
+  // Cukup panggil applyFilters, hapus sisa kode di bawahnya agar tidak double render
+  currentPage = 1; 
+  applyFilters(); 
+}
+function applyFilters() {
+  const kelasVal = document.getElementById('filterKelas').value;
+  const ruangVal = document.getElementById('filterRuang').value;
+  const keyword = document.getElementById('searchInput').value.toLowerCase().trim();
+
+  let filteredData = allData.filter(s => {
+    const matchKelas = kelasVal === 'SEMUA' || (s.kelas || '') === kelasVal;
+    const sRuang = (s.ruang || '').trim().replace(/\s+\)/g, ')');
+    const matchRuang = ruangVal === 'SEMUA' || sRuang === ruangVal;
+    const nisMatch = (s.nis || '').toString().toLowerCase().includes(keyword);
+    const namaMatch = (s.nama || '').toLowerCase().includes(keyword);
+    const matchSearch = keyword === '' || nisMatch || namaMatch;
+    return matchKelas && matchRuang && matchSearch;
+  });
+
+  renderTable(filteredData);
+  setupPaginationPengawas(filteredData); // ✅ WAJIB ADA AGAR PAGINATION SYNC
+}
+    function updateStats() {
+      const total = allData.length;
+      const proses = allData.filter(s => s.status === 'SEDANG UJIAN' || s.status === 'PROSES').length;
+      const locked = allData.filter(s => s.isLocked).length;
+      const selesai = allData.filter(s => s.status === 'SELESAI').length;
+      
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statProses').textContent = proses;
+      document.getElementById('statLocked').textContent = locked;
+      document.getElementById('statSelesai').textContent = selesai;
+    }
+
+function renderTable(data) {
+  const tbody = document.getElementById('monitorBody');
+  if (!data || data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400 font-medium">Tidak ada siswa di ruang Anda hari ini.</td></tr>';
+    return;
+  }
+  
+  let html = '';
+  data.forEach(s => {
+    const nis = s.nis || '-';
+    const nama = s.nama || '-';
+    const kelas = s.kelas || '-';
+    const ruang = s.ruang || '-'; // ✅ TAMBAH RUANG
+    const statusUjian = (s.status || 'BELUM').toUpperCase();
+    const isLocked = s.isLocked || false;
+    const hasWaktuMulai = s.waktuMulai && s.waktuMulai !== 'null' && s.waktuMulai !== '';
+    
+    let badgeStatus = '';
+    let statusClass = '';
+    if (isLocked) {
+      badgeStatus = '🔒 Terkunci';
+      statusClass = 'status-locked';
+    } else if (statusUjian === 'SELESAI') {
+      badgeStatus = '✅ Selesai';
+      statusClass = 'status-selesai';
+    } else if (statusUjian === 'SEDANG UJIAN' || statusUjian === 'PROSES') {
+      badgeStatus = '🔥 Mengerjakan';
+      statusClass = 'status-proses';
+    } else if (statusUjian === 'OFFLINE') {
+      badgeStatus = '📴 Offline';
+      statusClass = 'status-belum';
+    } else if (statusUjian === 'TIMEOUT') {
+      badgeStatus = '⏰ Timeout';
+      statusClass = 'status-locked';
+    } else {
+      badgeStatus = '⏳ Belum Mulai';
+      statusClass = 'status-belum';
+    }
+    badgeStatus = `<span class="status-badge ${statusClass}">${badgeStatus}</span>`;
+    
+    let timerDisplay = '-';
+    if ((statusUjian === 'SEDANG UJIAN' || statusUjian === 'PROSES') && hasWaktuMulai) {
+      const safeNis = String(nis).replace(/[^a-zA-Z0-9]/g, '-');
+      timerDisplay = `<div class="timer-badge" id="timer-${safeNis}">--:--</div>`;
+    }
+    
+    let rowClass = isLocked ? 'bg-red-50' : '';
+    html += `<tr class="table-row ${rowClass}" onclick="showDetailSiswa('${nis}')">
+      <td class="px-4 py-3 font-mono font-bold text-slate-600 text-xs">${nis}</td>
+      <td class="px-4 py-3 font-bold text-slate-800">${nama}</td>
+      <td class="px-4 py-3 text-slate-500 hide-mobile">${kelas}</td>
+      <td class="px-4 py-3 text-slate-500 hide-mobile font-bold">${ruang}</td>
+      <td class="px-4 py-3">${badgeStatus}</td>
+      <td class="px-4 py-3 hide-mobile">${timerDisplay}</td>
+      <td class="px-4 py-3 text-right" onclick="event.stopPropagation()">
+        <div class="flex justify-end gap-1">
+          ${isLocked
+            ? `<button onclick="aksiBukaKunci('${nis}')" class="bg-orange-50 text-orange-600 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-orange-100 transition border border-orange-200" title="Buka Kunci">🔓 Buka</button>`
+            : `<button onclick="kunciSiswaPgw('${nis}')" class="bg-red-50 text-red-600 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-100 transition border border-red-200" title="Kunci Siswa">🔒 Kunci</button>`}
+        </div>
+      </td>
+    </tr>`;
+  });
+  tbody.innerHTML = html;
+  startTimers(data);
+}
+
+  function refreshMonitor(isManual) {
+  // ✅ SWAP hanya saat klik manual (auto-refresh 5 detik tidak ikut bergetar)
+  if (isManual) {
+    const b = document.getElementById('btnRefreshPgw');
+    if (b) { setLoadingSwap(b, '⏳ Memuat...'); b.disabled = true; }
+  }
+
+  // 1. Ambil nilai filter yang SEDANG DIPILIH user saat ini
+  const kelasTerpilih = document.getElementById('filterKelas').value;
+  const ruangTerpilih = document.getElementById('filterRuang') ? document.getElementById('filterRuang').value : 'SEMUA';
+  const searchInputEl = document.getElementById('searchInput');
+  const keyword = searchInputEl ? searchInputEl.value.toLowerCase().trim() : '';
+
+  // 2. Minta data SEMUA siswa ke server
+  google.script.run
+    .withSuccessHandler(data => {
+      const oldData = [...allData];
+      allData = data || [];
+
+      // Cek notifikasi perubahan status
+      allData.forEach(siswa => {
+        const oldSiswa = oldData.find(o => o.nis === siswa.nis);
+        if (oldSiswa && !oldSiswa.isLocked && siswa.isLocked) {
+          addNotification(`🔒 ${siswa.nama} terkunci!`, 'urgent');
+        }
+        if (oldSiswa && oldSiswa.status !== 'SELESAI' && siswa.status === 'SELESAI') {
+          addNotification(`✅ ${siswa.nama} selesai ujian`, 'info');
+        }
+      });
+
+      // 3. Sorting: Terkunci > Selesai > Sedang Ujian > Belum
+      const priority = {
+        'TERKUNCI': 1,
+        'SELESAI': 2,
+        'SEDANG UJIAN': 3,
+        'PROSES': 3,
+        'OFFLINE': 3,
+        'BELUM': 4
+      };
+      allData.sort((a, b) => {
+        const prioA = priority[a.status] || 4;
+        const prioB = priority[b.status] || 4;
+        if (prioA !== prioB) return prioA - prioB;
+        return 0;
+      });
+
+      // 4. Terapkan filter client-side (agar filter tidak hilang saat refresh)
+      let filteredData = allData;
+      if (kelasTerpilih !== 'SEMUA') {
+        filteredData = filteredData.filter(s => (s.kelas || '') === kelasTerpilih);
+      }
+      if (ruangTerpilih !== 'SEMUA') {
+        filteredData = filteredData.filter(s => {
+          const sRuang = (s.ruang || '').trim().replace(/\s+\)/g, ')');
+          return sRuang === ruangTerpilih;
+        });
+      }
+      if (keyword !== '') {
+        filteredData = filteredData.filter(s =>
+          (s.nis || '').toString().toLowerCase().includes(keyword) ||
+          (s.nama || '').toLowerCase().includes(keyword)
+        );
+      }
+
+      // 5. Render tabel + pagination + statistik
+      renderTable(filteredData);
+      setupPaginationPengawas(filteredData);
+      updateStats();
+
+      // ✅ Kembalikan tombol refresh setelah data masuk
+      const bPgw = document.getElementById('btnRefreshPgw');
+      if (bPgw) { setIdleSwap(bPgw); bPgw.disabled = false; }
+    })
+    .withFailureHandler(function(err) {
+      const bPgw = document.getElementById('btnRefreshPgw');
+      if (bPgw) { setIdleSwap(bPgw); bPgw.disabled = false; }
+      console.error('Gagal refresh monitor:', err);
+    })
+    .getDataMonitoringPengawas(currentPgwUser, 'SEMUA');
+}
+
+ function startTimers(data) {
+  // Clear old timers
+  Object.values(timerIntervals).forEach(clearInterval);
+  timerIntervals = {};
+  
+  data.forEach(s => {
+    const statusUjian = (s.status || '').toUpperCase();
+    const hasWaktuMulai = s.waktuMulai && s.waktuMulai !== 'null' && s.waktuMulai !== '';
+    
+    // Hanya jalankan jika status mengerjakan DAN ada waktu mulai
+    if ((statusUjian === 'SEDANG UJIAN' || statusUjian === 'PROSES') && hasWaktuMulai) {
+      
+      let startTime = 0;
+      try {
+        // ✅ Handle berbagai format waktu dari Google Sheets
+        if (typeof s.waktuMulai === 'string') {
+          // ISO string atau format lain
+          startTime = new Date(s.waktuMulai).getTime();
+        } else if (s.waktuMulai instanceof Date) {
+          startTime = s.waktuMulai.getTime();
+        } else if (typeof s.waktuMulai === 'number') {
+          // Timestamp numeric
+          startTime = s.waktuMulai;
+        }
+        
+        // Validasi: startTime harus masuk akal (setelah tahun 2020)
+        if (isNaN(startTime) || startTime < 1577836800000) {
+          console.warn("⚠️ waktuMulai tidak valid untuk NIS", s.nis, ":", s.waktuMulai);
+          startTime = 0;
+        }
+      } catch(e) {
+        console.warn("⚠️ Gagal parse waktuMulai untuk NIS", s.nis, ":", s.waktuMulai, "Error:", e);
+        startTime = 0;
+      }
+      
+      if (startTime > 0) {
+        const duration = (s.durasi || 90) * 60 * 1000;
+        const endTime = startTime + duration;
+        
+        const safeNis = String(s.nis).replace(/\./g, '-');
+        const timerEl = document.getElementById(`timer-${safeNis}`);
+        
+        if (timerEl) {
+          updateTimer(timerEl, endTime);
+          timerIntervals[s.nis] = setInterval(() => {
+            updateTimer(timerEl, endTime);
+          }, 1000);
+        }
+      }
+    }
+  });
+}
+function updateTimer(timerEl, endTime) {
+  const now = Date.now();
+  let remaining = endTime - now;
+  
+  // Jika waktu habis
+  if (remaining <= 0) {
+    timerEl.textContent = "00:00";
+    timerEl.classList.add('warning');
+    return;
+  }
+
+  // Hitung MENIT dan DETIK saja (lebih rapi)
+  const minutes = Math.floor(remaining / 60000);
+  const seconds = Math.floor((remaining % 60000) / 1000);
+  
+  // Format MM:SS
+  const timeStr = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  timerEl.textContent = timeStr;
+  
+  // Ubah warna jika sisa < 10 menit
+  if (remaining < 600000) {
+    timerEl.classList.add('warning');
+  } else {
+    timerEl.classList.remove('warning');
+  }
+}
+
+// ==================== INFO WAKTU UJIAN REALTIME (MODAL DETAIL) ====================
+function updateDetailWaktuInfo(riwayat, siswa) {
+  const el = document.getElementById('detailWaktuInfo');
+  if (!el) return;
+  if (window.waktuInfoInterval) { clearInterval(window.waktuInfoInterval); window.waktuInfoInterval = null; }
+  const aktif = (siswa.status === 'SEDANG UJIAN' || siswa.status === 'PROSES') && riwayat.waktuMulai;
+  if (!aktif) { el.classList.add('hidden'); el.innerText = ''; return; }
+  const start = new Date(riwayat.waktuMulai).getTime();
+  const render = () => {
+    const diff = Math.max(0, Date.now() - start);
+    const h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
+    el.innerText = '🕐 Mulai ' + new Date(start).toLocaleTimeString('id-ID') +
+      ' • Berjalan ' + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    el.classList.remove('hidden');
+  };
+  render();
+  window.waktuInfoInterval = setInterval(render, 1000); // ✅ tick tiap detik
+}
+
+function showDetailSiswa(nis) {
+  const siswa = allData.find(s => s.nis === nis);
+  if (!siswa) {
+    console.error("❌ Siswa tidak ditemukan di allData!");
+    return;
+  }
+  
+  console.log("👁️ [showDetailSiswa] Membuka detail untuk:", siswa.nama, "NIS:", nis);
+  
+  selectedSiswa = siswa;
+  
+  // 1. ISI INFO DASAR
+  document.getElementById('detailNama').textContent = siswa.nama;
+  document.getElementById('detailNis').textContent = siswa.nis;
+  document.getElementById('detailKelas').textContent = siswa.kelas;
+  document.getElementById('detailMapel').textContent = siswa.mapel || '-';
+  
+  // 2. SET STATUS
+  const statusEl = document.getElementById('detailStatus');
+  const btnBuka = document.getElementById('btnBukaKunciModal');
+  
+  const btnKunci = document.getElementById('btnKunciModal');
+  if (siswa.isLocked) {
+    statusEl.innerHTML = '🔒 Terkunci';
+    statusEl.className = 'status-badge status-locked';
+    btnBuka.classList.remove('hidden');
+    btnKunci.classList.add('hidden');
+  } else if (siswa.status === 'SELESAI') {
+    statusEl.innerHTML = '✅ Selesai';
+    statusEl.className = 'status-badge status-selesai';
+    btnBuka.classList.add('hidden');
+    btnKunci.classList.add('hidden');
+  } else if ((siswa.status === 'SEDANG UJIAN' || siswa.status === 'PROSES') && siswa.waktuMulai) {
+    statusEl.innerHTML = '🔥 Mengerjakan';
+    statusEl.className = 'status-badge status-proses';
+    btnBuka.classList.add('hidden');
+    btnKunci.classList.remove('hidden');
+  } else {
+    statusEl.innerHTML = '⏳ Belum Mulai';
+    statusEl.className = 'status-badge status-belum';
+    btnBuka.classList.add('hidden');
+    btnKunci.classList.add('hidden');
+  }
+    
+  // 3. LOADING DENGAN TIMEOUT
+  Swal.fire({ 
+    title: 'Memuat Detail...', 
+    allowOutsideClick: false, 
+    didOpen: () => Swal.showLoading() 
+  });
+  
+  // Timeout 10 detik
+  const loadTimeout = setTimeout(() => {
+    Swal.close();
+    Swal.fire({
+      icon: 'warning',
+      title: 'Timeout',
+      text: 'Gagal memuat data detail. Silakan coba lagi.',
+      confirmButtonText: 'OK'
+    });
+  }, 10000);
+  
+  // 4. PANGGIL SERVER
+  google.script.run
+    .withSuccessHandler(function(riwayat) {
+      clearTimeout(loadTimeout);
+      Swal.close();
+      
+      console.log("📥 [SuccessHandler] Data diterima:", riwayat);
+      
+      // Validasi data
+      if (!riwayat || typeof riwayat !== 'object') {
+        console.error("Data tidak valid:", riwayat);
+        Swal.fire('Error', 'Data tidak valid', 'error');
+        return;
+      }
+      
+      // --- A. UPDATE PROGRESS ---
+      const answered = riwayat.progress?.answered || 0;
+      const total = riwayat.progress?.total || 0;
+      const percent = total > 0 ? Math.min(100, Math.round((answered / total) * 100)) : 0;
+      document.getElementById('detailProgress').textContent = `${answered}/${total} soal`;
+      document.getElementById('detailProgressBar').style.width = `${percent}%`;
+      
+      // --- B. UPDATE TIMER ---
+      if (window.detailTimerInterval) {
+        clearInterval(window.detailTimerInterval);
+        window.detailTimerInterval = null;
+      }
+      
+      const timerEl = document.getElementById('detailTimer');
+      if ((siswa.status === 'SEDANG UJIAN' || siswa.status === 'PROSES') && riwayat.waktuMulai) {
+        try {
+          const startTime = new Date(riwayat.waktuMulai).getTime();
+          const durationMinutes = riwayat.durasi || 90;
+          const endTime = startTime + (durationMinutes * 60 * 1000);
+          
+          const updateTimerDisplay = () => {
+            const now = Date.now();
+            let remaining = endTime - now;
+            
+            if (remaining <= 0) {
+              timerEl.textContent = "00:00";
+              timerEl.className = "timer-badge warning";
+              if (window.detailTimerInterval) {
+                clearInterval(window.detailTimerInterval);
+                window.detailTimerInterval = null;
+              }
+            } else {
+              const m = Math.floor(remaining / 60000);
+              const s = Math.floor((remaining % 60000) / 1000);
+              const timeStr = (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
+              timerEl.textContent = timeStr;
+              timerEl.className = remaining < 600000 ? "timer-badge warning" : "timer-badge";
+            }
+          };
+          
+          updateTimerDisplay();
+          window.detailTimerInterval = setInterval(updateTimerDisplay, 1000);
+          
+        } catch (e) {
+          console.error("❌ [Timer] Error:", e);
+          timerEl.textContent = "--:--";
+        }
+      } else {
+        timerEl.textContent = "00:00";
+        timerEl.className = "timer-badge";
+      }
+
+      // ✅ INFO WAKTU REALTIME (mulai jam berapa & sudah berjalan berapa lama)
+      updateDetailWaktuInfo(riwayat, siswa);
+      
+      // --- C. UPDATE RIWAYAT PELANGGARAN ---
+      const pelEl = document.getElementById('detailLockHistory');
+      if (!riwayat.pelanggaran || riwayat.pelanggaran.length === 0) {
+        pelEl.innerHTML = '<span class="text-emerald-600 text-xs">✅ Tidak ada catatan pelanggaran</span>';
+      } else {
+        pelEl.innerHTML = `
+      <div class="space-y-2">
+        ${riwayat.pelanggaran.map((p, idx) => `
+        <div class="text-xs border-l-2 border-red-500 pl-2 py-1 bg-red-50 rounded-r">
+        <p class="font-bold text-red-700">⚠️ Pelanggaran #${idx + 1} <span class="font-normal text-slate-500">• Oleh: ${p.sumber || 'Sistem'}</span></p>
+        <p class="text-slate-600">📅 ${p.tanggal} • ⏰ ${p.waktu}</p>
+        <p class="text-slate-600">📚 Mapel: ${p.mapel || '-'}</p>
+        <p class="text-red-600 font-semibold">🔒 ${p.alasan}</p>
+        </div>
+        `).join('')}
+      </div>
+      `;
+        // ✅ Auto-buka accordion jika ada pelanggaran agar langsung terlihat
+        const sec = document.getElementById('sectionPelanggaran');
+        const ind = document.getElementById('pelanggaranIndicator');
+        if (sec && sec.classList.contains('hidden')) {
+          sec.classList.remove('hidden');
+          if (ind) ind.textContent = '▲';
+        }
+      }
+      
+      // --- D. UPDATE RIWAYAT PENGERJAAN ---
+      const histEl = document.getElementById('riwayatPengerjaanContainer');
+      if (!histEl) {
+        console.error("Element riwayatPengerjaanContainer tidak ditemukan!");
+        return;
+      }
+      
+      if (!riwayat.pengerjaan || riwayat.pengerjaan.length === 0) {
+        histEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-2">Belum ada riwayat pengerjaan</p>';
+      } else {
+        try {
+          histEl.innerHTML = `
+            <div class="space-y-2">
+              ${riwayat.pengerjaan.map(p => `
+                <div class="flex items-center justify-between p-2 bg-emerald-50 rounded border border-emerald-100">
+                  <div><p class="text-xs font-bold text-emerald-800">${p.mapel || '-'}</p><p class="text-[10px] text-emerald-600">${p.tanggal || '-'}</p></div>
+                  <div class="text-right"><p class="text-xs font-bold text-emerald-700">${p.status || 'Selesai'}</p><p class="text-[10px] text-emerald-600">Nilai: ${p.nilai || 0}</p></div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        } catch (e) {
+          console.error("Error render riwayat:", e);
+          histEl.innerHTML = '<p class="text-xs text-red-500 text-center py-2">Error memuat data</p>';
+        }
+      }
+      
+    })
+    .withFailureHandler(function(err) {
+      clearTimeout(loadTimeout);
+      Swal.close();
+      console.error("❌ [FailureHandler] Error:", err);
+      Swal.fire('Error', 'Gagal memuat detail: ' + err.message, 'error');
+    })
+    .getRiwayatSiswa(nis);
+  
+  // ✅ AUTO-UPDATE DETAIL MODAL TIAP 5 DETIK (progress, status, pelanggaran)
+  if (detailPollingInterval) clearInterval(detailPollingInterval);
+  detailPollingInterval = setInterval(() => {
+    const modal = document.getElementById('modalDetailSiswa');
+    if (!modal || modal.classList.contains('hidden')) {
+      clearInterval(detailPollingInterval);
+      detailPollingInterval = null;
+      return;
+    }
+    loadDetailData(nis); // fungsi ini sudah ada di file pengawas Bapak
+  }, 5000);
+
+  // TAMPILKAN MODAL
+  document.getElementById('modalDetailSiswa').classList.remove('hidden');
+  document.getElementById('modalDetailSiswa').classList.add('flex');
+}
+
+// ==================== HELPER FUNCTIONS ====================
+
+function updateDetailStatus(siswa) {
+  const statusEl = document.getElementById('detailStatus');
+  const btnBuka = document.getElementById('btnBukaKunciModal');
+  
+  if (!statusEl || !btnBuka) return;
+  
+  if (siswa.isLocked) {
+    statusEl.innerHTML = '🔒 Terkunci';
+    statusEl.className = 'status-badge status-locked';
+    btnBuka.classList.remove('hidden');
+  } else if (siswa.status === 'SELESAI') {
+    statusEl.innerHTML = '✅ Selesai';
+    statusEl.className = 'status-badge status-selesai';
+    btnBuka.classList.add('hidden');
+  } else if ((siswa.status === 'SEDANG UJIAN' || siswa.status === 'PROSES') && siswa.waktuMulai) {
+    statusEl.innerHTML = '🔥 Mengerjakan';
+    statusEl.className = 'status-badge status-proses';
+    btnBuka.classList.add('hidden');
+  } else {
+    statusEl.innerHTML = '⏳ Belum Mulai';
+    statusEl.className = 'status-badge status-belum';
+    btnBuka.classList.add('hidden');
+  }
+}
+
+function updateDetailTimer(riwayat, siswa) {
+  if (window.detailTimerInterval) {
+    clearInterval(window.detailTimerInterval);
+    window.detailTimerInterval = null;
+  }
+  
+  const timerEl = document.getElementById('detailTimer');
+  if (!timerEl) return;
+  
+  if ((siswa.status === 'SEDANG UJIAN' || siswa.status === 'PROSES') && riwayat.waktuMulai) {
+    try {
+      const startTime = new Date(riwayat.waktuMulai).getTime();
+      const durationMinutes = riwayat.durasi || 90;
+      const endTime = startTime + (durationMinutes * 60 * 1000);
+      
+      const updateTimerDisplay = () => {
+        const now = Date.now();
+        let remaining = endTime - now;
+        
+        if (remaining <= 0) {
+          timerEl.textContent = "00:00";
+          timerEl.className = "timer-badge warning";
+          if (window.detailTimerInterval) {
+            clearInterval(window.detailTimerInterval);
+            window.detailTimerInterval = null;
+          }
+        } else {
+          const m = Math.floor(remaining / 60000);
+          const s = Math.floor((remaining % 60000) / 1000);
+          const timeStr = (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
+          
+          timerEl.textContent = timeStr;
+          timerEl.className = remaining < 600000 ? "timer-badge warning" : "timer-badge";
+        }
+      };
+      
+      updateTimerDisplay();
+      window.detailTimerInterval = setInterval(updateTimerDisplay, 1000);
+      
+    } catch (e) {
+      console.error("❌ [Timer] Error:", e);
+      timerEl.textContent = "--:--";
+    }
+  } else {
+    timerEl.textContent = "00:00";
+    timerEl.className = "timer-badge";
+  }
+}
+
+function updatePelanggaranUI(pelanggaran) {
+  const pelEl = document.getElementById('detailLockHistory');
+  if (!pelEl) return;
+  
+  if (!pelanggaran || pelanggaran.length === 0) {
+    pelEl.innerHTML = '<span class="text-emerald-600 text-xs">✅ Tidak ada catatan pelanggaran</span>';
+  } else {
+    pelEl.innerHTML = `
+      <div class="space-y-2">
+        ${pelanggaran.map((p, idx) => `
+          <div class="text-xs border-l-2 border-red-500 pl-2 py-1 bg-red-50 rounded-r">
+            <p class="font-bold text-red-700">⚠️ Pelanggaran #${idx + 1} <span class="font-normal text-slate-500">• Oleh: ${p.sumber || 'Sistem'}</span></p>
+            <p class="text-slate-600">📅 ${p.tanggal} • ⏰ ${p.waktu}</p>
+            <p class="text-slate-600">📚 Mapel: ${p.mapel || '-'}</p>
+            <p class="text-red-600 font-semibold">🔒 ${p.alasan}</p>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+}
+
+function updatePengerjaanUI(pengerjaan) {
+  const histEl = document.getElementById('riwayatPengerjaanContainer');
+  if (!histEl) return;
+  
+  if (!pengerjaan || pengerjaan.length === 0) {
+    histEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-2">Belum ada riwayat pengerjaan</p>';
+  } else {
+    histEl.innerHTML = `
+      <div class="space-y-2">
+        ${pengerjaan.map(p => `
+          <div class="flex items-center justify-between p-2 bg-emerald-50 rounded border border-emerald-100">
+            <div>
+              <p class="text-xs font-bold text-emerald-800">${p.mapel || '-'}</p>
+              <p class="text-[10px] text-emerald-600">${p.tanggal || '-'}</p>
+              <p class="text-[10px] text-slate-500">⏱️ Durasi: ${p.durasi || '-'}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-xs font-bold text-emerald-700">${p.status || 'Selesai'}</p>
+              <p class="text-[10px] text-emerald-600">Nilai: ${p.nilai || 0}</p>
+              <p class="text-[10px] text-slate-500">🏁 ${p.waktuSelesai || '-'}</p>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+}
+
+function loadDetailData(nis) {
+  google.script.run
+    .withSuccessHandler(function(riwayat) {
+      // Update progress
+      const answered = riwayat.progress.answered || 0;
+      const total = riwayat.progress.total || 0;
+      const percent = total > 0 ? Math.min(100, Math.round((answered / total) * 100)) : 0;
+      document.getElementById('detailProgress').textContent = `${answered}/${total} soal`;
+      document.getElementById('detailProgressBar').style.width = `${percent}%`;
+      
+      // Update status
+      const siswa = allData.find(s => s.nis === nis);
+      if (siswa) {
+        updateDetailStatus(siswa);
+        updateDetailTimer(riwayat, siswa);
+      }
+      
+      // Update waktu selesai
+      const statusContainer = document.querySelector('.bg-blue-50');
+      if (statusContainer) {
+        const waktuSelesaiEl = statusContainer.querySelector('#detailWaktuSelesai');
+        if (waktuSelesaiEl && riwayat.waktuSelesai) {
+          const tgl = new Date(riwayat.waktuSelesai);
+          waktuSelesaiEl.innerHTML = `⏰ Selesai: ${tgl.toLocaleDateString('id-ID')} ${tgl.toLocaleTimeString('id-ID')}`;
+        }
+        
+        // Update durasi pengerjaan
+        const durasiEl = statusContainer.querySelector('#detailDurasiPengerjaan');
+        if (durasiEl && riwayat.durasiPengerjaan) {
+          durasiEl.innerHTML = `⏱️ Durasi: ${riwayat.durasiPengerjaan.text}`;
+        }
+      }
+      
+      // Update riwayat
+      updatePelanggaranUI(riwayat.pelanggaran);
+      updatePengerjaanUI(riwayat.pengerjaan);
+      
+    })
+    .withFailureHandler(function(err) {
+      console.error("❌ Error load detail:", err);
+    })
+    .getRiwayatSiswa(nis);
+}
+
+function closeModalDetail() {
+  // Clear polling interval jika ada
+  if (typeof detailPollingInterval !== 'undefined' && detailPollingInterval) {
+    clearInterval(detailPollingInterval);
+    detailPollingInterval = null;
+  }
+  if (window.waktuInfoInterval) { clearInterval(window.waktuInfoInterval); window.waktuInfoInterval = null; }
+  if (window.detailTimerInterval) { clearInterval(window.detailTimerInterval); window.detailTimerInterval = null; }
+  
+  document.getElementById('modalDetailSiswa').classList.add('hidden');
+  document.getElementById('modalDetailSiswa').classList.remove('flex');
+  selectedSiswa = null;
+}
+
+function bukaKunciDariModal() {
+  if (selectedSiswa) {
+    aksiBukaKunci(selectedSiswa.nis);
+  }
+}
+
+    function setupPaginationPengawas(data) {
+      const container = document.getElementById('paginationContainer');
+      if (!container) return;
+      
+      const totalPages = Math.ceil(data.length / itemsPerPage);
+      if (totalPages <= 1) {
+        container.innerHTML = '';
+        return;
+      }
+      
+      const start = (currentPage - 1) * itemsPerPage;
+      const end = Math.min(start + itemsPerPage, data.length);
+      const paginatedData = data.slice(start, end);
+      
+      renderTable(paginatedData);
+      
+      let html = `
+        <div class="flex items-center justify-between px-4 py-3 border-t border-slate-200 bg-slate-50">
+          <div class="text-sm text-slate-500">
+            Menampilkan <span class="font-bold">${start + 1}</span> - <span class="font-bold">${end}</span> dari <span class="font-bold">${data.length}</span> siswa
+          </div>
+          <div class="flex gap-2">
+            <button onclick="changePagePengawas(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} 
+              class="pagination-btn ${currentPage === 1 ? 'opacity-50' : ''}">
+              ← Sebelumnya
+            </button>
+            <span class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-sm font-bold">
+              ${currentPage} / ${totalPages}
+            </span>
+            <button onclick="changePagePengawas(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} 
+              class="pagination-btn ${currentPage === totalPages ? 'opacity-50' : ''}">
+              Selanjutnya →
+            </button>
+          </div>
+        </div>
+      `;
+      
+      container.innerHTML = html;
+    }
+
+    function changePagePengawas(page) {
+      const totalPages = Math.ceil(allData.length / itemsPerPage);
+      if (page < 1 || page > totalPages) return;
+      currentPage = page;
+      refreshMonitor();
+      document.querySelector('.table-scroll').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function aksiBukaKunci(username) {
+      Swal.fire({
+        title: 'Buka Kunci Siswa?', 
+        text: "Siswa akan diizinkan login kembali.", 
+        icon: 'warning',
+        showCancelButton: true, 
+        confirmButtonColor: '#3085d6', 
+        cancelButtonColor: '#d33', 
+        confirmButtonText: 'Ya, Buka Kunci!'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          Swal.fire({ title: 'Proses...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+          google.script.run.withSuccessHandler(function(res) {
+            if (res && res.status === 'success') { 
+              Swal.fire('Berhasil!', res.message, 'success'); 
+              refreshMonitor();
+              closeModalDetail();
+            }
+            else Swal.fire('Gagal', res ? res.message : 'Terjadi kesalahan', 'error');
+          }).bukaKunciServer(username);
+        }
+      });
+    }
+
+    function kunciSiswaPgw(nis) {
+      const siswa = allData.find(s => s.nis === nis);
+      const nama = siswa ? siswa.nama : nis;
+      Swal.fire({
+        title: '🔒 Kunci Siswa?',
+        html: `
+          <div style="width: 100%; text-align: center;">
+            <p style="margin: 0 0 12px 0; font-size: 13px; color: #475569;">
+              Siswa <b>${nama}</b> (${nis}) akan dikunci karena pelanggaran.
+            </p>
+            <textarea id="alasanKunciPgw"
+                      placeholder="Alasan penguncian (wajib diisi)..."
+                      style="display: block;
+                            box-sizing: border-box;
+                            width: 100%;
+                            min-height: 80px;
+                            padding: 10px 12px;
+                            margin: 0 auto;
+                            border: 1.5px solid #e2e8f0;
+                            border-radius: 12px;
+                            background: #f8fafc;
+                            font-size: 13px;
+                            line-height: 1.5;
+                            resize: vertical;
+                            text-align: left;"></textarea>
+          </div>
+        `,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#ef4444',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: '🔒 Ya, Kunci!',
+        cancelButtonText: 'Batal',
+        preConfirm: () => {
+          const alasan = document.getElementById('alasanKunciPgw').value.trim();
+          if (!alasan) {
+            Swal.showValidationMessage('Alasan penguncian wajib diisi!');
+            return false;
+          }
+          return alasan;
+        }
+      }).then(r => {
+        if (!r.isConfirmed) return;
+        Swal.fire({ title: 'Mengunci...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        google.script.run
+          .withSuccessHandler(res => {
+            Swal.close();
+            if (res && res.status === 'success') {
+              Swal.fire({ icon: 'success', title: 'Siswa Terkunci', text: `${nama} telah dikunci`, timer: 1500, showConfirmButton: false });
+              refreshMonitor();
+            } else {
+              Swal.fire('Gagal', res ? res.message : 'Terjadi kesalahan', 'error');
+            }
+          })
+          .withFailureHandler(err => { Swal.close(); Swal.fire('Error', err.message, 'error'); })
+          .lockSiswa(nis, r.value, 'Pengawas');
+      });
+    }
+
+    function kunciDariModal() {
+      if (selectedSiswa) {
+        kunciSiswaPgw(selectedSiswa.nis);
+      }
+    }
+
+    function toggleSection(section) {
+    const el = document.getElementById(`section${section.charAt(0).toUpperCase() + section.slice(1)}`);
+    const indicator = document.getElementById(`${section}Indicator`);
+    
+    if (el.classList.contains('hidden')) {
+      el.classList.remove('hidden');
+      indicator.textContent = '▲';
+    } else {
+      el.classList.add('hidden');
+      indicator.textContent = '▼';
+    }
+  }
+
+    // ==================== HEARTBEAT PENGAWAS (STATUS REALTIME) ====================
+  let heartbeatPgwInterval = null;
+  function kirimHeartbeatPengawas() {
+    if (!currentPgwUser) return;
+    google.script.run
+      .withFailureHandler(function(err) { console.warn('❤️ Heartbeat pengawas gagal:', err); })
+      .logPengawasActivity(currentPgwUser);
+  }
+  function startHeartbeatPengawas() {
+    kirimHeartbeatPengawas(); // langsung saat halaman terbuka
+    if (heartbeatPgwInterval) clearInterval(heartbeatPgwInterval);
+    heartbeatPgwInterval = setInterval(kirimHeartbeatPengawas, 45000); // tiap 45 detik
+    document.addEventListener('visibilitychange', function() {
+      if (!document.hidden) kirimHeartbeatPengawas(); // aktif lagi saat tab dibuka
+    });
+  }
+  function tandaiPengawasOffline() {
+    if (heartbeatPgwInterval) { clearInterval(heartbeatPgwInterval); heartbeatPgwInterval = null; }
+    if (!currentPgwUser) return;
+    google.script.run.withFailureHandler(function() {}).setPengawasOffline(currentPgwUser);
+  }
+  window.addEventListener('beforeunload', function() { tandaiPengawasOffline(); });
+
+    function logout() {
+      Swal.fire({ 
+        title: 'Akhiri Sesi?', 
+        text: "Anda akan berhenti memantau ujian.", 
+        icon: 'warning', 
+        showCancelButton: true, 
+        confirmButtonText: 'Ya, Keluar', 
+        cancelButtonText: 'Batal', 
+        confirmButtonColor: '#ef4444' 
+      }).then((result) => {
+        if (result.isConfirmed) {
+        tandaiPengawasOffline(); // ✅ langsung Offline di dashboard admin
+        sessionStorage.clear();
+        window.top.location.href = scriptUrl + "?page=Portal";
+        }
+      });
+    }
+    // ==================== PEMBERITAHUAN JADWAL TUGAS PENGAWAS ====================
+    function loadJadwalPengawas() {
+      const username = currentPgwUser || sessionStorage.getItem('cbt_user') || '';
+      if (!username) return;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || res.status !== 'success') return;
+          const jadwal = res.jadwal || [];
+          const hariIniStr = res.hariIni || '';
+          const tugasHariIni = jadwal.filter(j => j.isHariIni);
+
+          // 1) Render banner chip jadwal
+          const banner = document.getElementById('jadwalPengawasBanner');
+          const listEl = document.getElementById('jadwalListContainer');
+          const tglEl  = document.getElementById('jadwalTanggalHariIni');
+          if (banner && listEl) {
+            if (jadwal.length === 0) {
+              banner.classList.add('hidden');
+            } else {
+              banner.classList.remove('hidden');
+              if (tglEl) tglEl.innerText = 'Hari ini: ' + hariIniStr;
+              listEl.innerHTML = jadwal.map(j => {
+                const chip = j.isHariIni
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                  : 'bg-slate-50 text-slate-600 border-slate-200';
+                const badge = j.isHariIni
+                  ? ' <span class="ml-1 text-[9px] font-black bg-emerald-600 text-white px-1.5 py-0.5 rounded-full">HARI INI</span>'
+                  : '';
+                return '<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold ' + chip + '">🗓️ ' + j.hari + ', ' + j.tanggal + ' • 🏫 ' + j.ruang + badge + '</span>';
+              }).join('');
+            }
+          }
+
+          // 2) Update baris info di kartu profil (tanggal + ruang)
+          const infoEl = document.getElementById('infoRuangPengawas');
+          if (infoEl) {
+            if (tugasHariIni.length > 0) {
+              infoEl.innerHTML = '📍 ' + hariIniStr + ' • Ruang: ' + tugasHariIni.map(j => j.ruang).join(', ');
+              infoEl.className = 'text-xs text-emerald-600 font-bold mt-1';
+            } else {
+              infoEl.innerHTML = '📍 Tidak ada jadwal tugas hari ini (' + hariIniStr + ')';
+              infoEl.className = 'text-xs text-red-500 font-bold mt-1';
+            }
+          }
+
+          // 3) Popup pemberitahuan — SEKALI per sesi login
+          if (tugasHariIni.length > 0 && !sessionStorage.getItem('cbt_pgw_notif_jadwal')) {
+            sessionStorage.setItem('cbt_pgw_notif_jadwal', '1');
+            Swal.fire({
+              icon: 'info',
+              title: '📅 Jadwal Tugas Hari Ini',
+              html:
+                '<div style="text-align:left;font-size:14px;line-height:1.7">' +
+                '<p>Hari/Tanggal: <b>' + hariIniStr + '</b></p>' +
+                '<p>Ruang diawasi: <b>' + tugasHariIni.map(j => j.ruang).join(', ') + '</b></p>' +
+                '</div>',
+              confirmButtonText: 'Siap Bertugas!',
+              confirmButtonColor: '#10b981',
+              timer: 10000,
+              timerProgressBar: true
+            });
+          }
+        })
+        .withFailureHandler(function(err) {
+          console.error('Gagal load jadwal pengawas:', err);
+        })
+        .getJadwalPengawas(username);
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      loadProfilPgw();
+      loadRuangDropdown();
+      refreshMonitor();
+      setInterval(refreshMonitor, 5000);
+      loadInfoRuangPengawas();
+      loadJadwalPengawas(); 
+      startHeartbeatPengawas(); // ✅ TAMBAHKAN BARIS INI
+    });
+
+  function loadInfoRuangPengawas() {
+  const username = currentPgwUser || sessionStorage.getItem('cbt_user') || '';
+  if (!username) return;
+  
+  google.script.run.withSuccessHandler(function(ruangList) {
+    const el = document.getElementById('infoRuangPengawas');
+    if (el) {
+      if (ruangList && ruangList.length > 0) {
+        el.innerHTML = '📍 Ruang: ' + ruangList.join(', ');
+        el.className = 'text-xs text-emerald-600 font-bold mt-1';
+      } else {
+        el.innerHTML = '📍 Tidak ada jadwal pengawas hari ini';
+        el.className = 'text-xs text-red-500 font-bold mt-1';
+      }
+    }
+  }).getRuangPengawasHariIni(username);
+}
+
+  function loadRuangDropdown() {
+      // ✅ AMBIL USERNAME DARI SESSION
+      const username = sessionStorage.getItem('cbt_user') || 
+                      sessionStorage.getItem('username') || 
+                      currentPgwUser || 
+                      '';
+      
+      console.log('🔑 Username untuk loadRuangDropdown:', username);
+      
+      if (!username) {
+        console.error('❌ Username kosong, tidak bisa load ruang');
+        return;
+      }
+
+      google.script.run.withSuccessHandler(function(ruangList) {
+          const select = document.getElementById('filterRuang');
+          select.innerHTML = '<option value="SEMUA"> Semua Ruangan</option>';
+
+          if (ruangList && ruangList.length > 0) {
+              ruangList.forEach(function(ruang) {
+                  const cleanRuang = ruang.trim().replace(/\s+\)/g, ')'); 
+                  const option = document.createElement('option');
+                  option.value = cleanRuang;
+                  option.text = cleanRuang;
+                  select.appendChild(option);
+              });
+              console.log('✅ Dropdown ruangan berhasil dimuat:', ruangList);
+          } else {
+              console.warn('⚠️ Tidak ada ruangan untuk username:', username);
+              select.innerHTML = '<option value="SEMUA">🏫 Tidak ada jadwal</option>';
+          }
+      }).getRuangPengawasHariIni(username);
+  }
+
+    // ============================================
+    // TEXT STATES SWAP — UTILITAS GLOBAL
+    // ============================================
+    function _ensureSwapWrap(el) {
+      if (el.dataset.swapReady) return el.querySelector('.t-swap-text');
+      el.dataset.swapReady = '1';
+      if (!el.dataset.origHtml) el.dataset.origHtml = el.innerHTML;
+      el.classList.add('t-swap-wrap');
+      const span = document.createElement('span');
+      span.className = 't-swap-text t-swap-enter';
+      span.innerHTML = el.innerHTML;
+      el.innerHTML = '';
+      el.appendChild(span);
+      return span;
+    }
+    function setLoadingSwap(el, loadingHtml) {
+      if (!el) return;
+      if (!el.dataset.origHtml) el.dataset.origHtml = el.innerHTML;
+      const span = _ensureSwapWrap(el);
+      if (span.innerHTML === loadingHtml) return;
+      span.classList.remove('t-swap-enter');
+      span.classList.add('t-swap-exit');
+      setTimeout(() => {
+        span.innerHTML = loadingHtml;
+        span.classList.remove('t-swap-exit');
+        void span.offsetWidth;
+        span.classList.add('t-swap-enter');
+      }, 280);
+    }
+    function setIdleSwap(el) {
+      if (!el || !el.dataset.origHtml) return;
+      const span = _ensureSwapWrap(el);
+      const orig = el.dataset.origHtml;
+      if (span.innerHTML === orig) return;
+      span.classList.remove('t-swap-enter');
+      span.classList.add('t-swap-exit');
+      setTimeout(() => {
+        span.innerHTML = orig;
+        span.classList.remove('t-swap-exit');
+        void span.offsetWidth;
+        span.classList.add('t-swap-enter');
+      }, 280);
+    }
+    // Swap masuk untuk container/tabel saat data selesai dimuat
+    function swapContainer(el, newHtml) {
+      if (!el) return;
+      el.classList.remove('t-swap-enter');
+      void el.offsetWidth;
+      el.innerHTML = newHtml;
+      el.classList.add('t-swap-enter');
+    }
+
+    // =========================================================
+// 🟦 TABS SLIDING ENGINE (transitions.dev "Tabs sliding")
+// Otomatis mendeteksi semua grup .tab-btn + panel konten.
+// TIDAK perlu mengubah fungsi switchTab() bawaan.
+// =========================================================
+(function () {
+  if (window.__tabsSlidingReady) return;
+  window.__tabsSlidingReady = true;
+  window.__tabsDir = 1; // 1 = slide dari kanan, -1 = dari kiri
+
+  const PANEL_SEL = '.tab-content, .panel-view, .state-container, .arsip-sub-content';
+  const currentIndexOf = new WeakMap();
+  const lastVisible = new WeakMap();
+
+  function btnsOf(nav) {
+    return Array.from(nav.children).filter(el => el.classList && el.classList.contains('tab-btn'));
+  }
+  function isVisible(el) {
+    return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+  }
+  function activeBtn(nav) {
+    const btns = btnsOf(nav);
+    return btns.find(b => b.classList.contains('active')) || btns[0];
+  }
+  function moveIndicator(nav, btn, instant) {
+    const ind = nav.querySelector('.t-tabs-indicator');
+    if (!ind || !btn) return;
+    if (instant) ind.style.transition = 'none';
+    ind.style.width = btn.offsetWidth + 'px';
+    ind.style.transform = 'translateX(' + btn.offsetLeft + 'px)';
+    if (instant) { void ind.offsetWidth; ind.style.transition = ''; }
+  }
+  function setupNav(nav) {
+    if (nav.dataset.tTabsReady) return;
+    nav.dataset.tTabsReady = '1';
+    nav.classList.add('t-tabs-nav');
+    const ind = document.createElement('span');
+    ind.className = 't-tabs-indicator';
+    nav.appendChild(ind);
+    const btns = btnsOf(nav);
+    currentIndexOf.set(nav, Math.max(0, btns.indexOf(activeBtn(nav))));
+    requestAnimationFrame(() => moveIndicator(nav, activeBtn(nav), true));
+    btns.forEach((btn, idx) => {
+      // capture:true → jalan SEBELUM switchTab() bawaan
+      btn.addEventListener('click', function () {
+        const prev = currentIndexOf.get(nav) || 0;
+        window.__tabsDir = idx > prev ? 1 : -1;
+        currentIndexOf.set(nav, idx);
+        moveIndicator(nav, btn, false);
+      }, true);
+    });
+  }
+  function scanNavs() {
+    const seen = new Set();
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      const nav = b.parentElement;
+      if (nav && !seen.has(nav) && btnsOf(nav).length >= 2) { seen.add(nav); setupNav(nav); }
+    });
+  }
+
+  // ---- Slide konten saat panel berubah tampil ----
+  function slideIn(el) {
+    const cls = window.__tabsDir === -1 ? 't-slide-from-left' : 't-slide-from-right';
+    el.classList.remove('t-slide-from-left', 't-slide-from-right');
+    void el.offsetWidth;
+    el.classList.add(cls);
+    setTimeout(() => el.classList.remove(cls), 450);
+  }
+  const obs = new MutationObserver(() => {
+    document.querySelectorAll(PANEL_SEL).forEach(el => {
+      const vis = isVisible(el);
+      if (lastVisible.get(el) === false && vis) slideIn(el);
+      lastVisible.set(el, vis);
+    });
+  });
+
+  function init() {
+    scanNavs();
+    document.querySelectorAll(PANEL_SEL).forEach(el => lastVisible.set(el, isVisible(el)));
+    obs.observe(document.body, { attributes: true, attributeFilter: ['class', 'style'], subtree: true });
+    window.addEventListener('resize', () => {
+      document.querySelectorAll('.t-tabs-nav').forEach(nav => moveIndicator(nav, activeBtn(nav), true));
+    });
+    setTimeout(scanNavs, 800); // tangkap tab yang muncul belakangan (mis. tab PKL)
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+  </script>
+<script src="/assets/branding.js"></script>
+</body>
+</html>
