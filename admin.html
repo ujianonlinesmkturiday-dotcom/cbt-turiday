@@ -866,12 +866,10 @@ tbody tr:hover{background:#f6f9ff!important}
 
 
 
-/* Header brand pair: school/Turiday mark beside CBT mark */
-.admin-brand-pair{display:flex;align-items:center;gap:7px;flex:0 0 auto}
-.admin-school-logo,.admin-cbt-logo{width:38px;height:38px;flex:0 0 38px;border-radius:11px}
-.admin-school-logo{object-fit:contain;background:#fff;border:1px solid #e8edf5;padding:3px}
-.admin-cbt-logo{display:flex!important;align-items:center;justify-content:center;background:linear-gradient(140deg,#2864d7,#6650c8);color:#fff;font-size:11px;font-weight:900;letter-spacing:.35px;box-shadow:0 4px 10px rgba(65,91,190,.18)}
-@media(max-width:480px){.admin-school-logo,.admin-cbt-logo{width:34px;height:34px;flex-basis:34px}.admin-brand-pair{gap:5px}}
+/* Header logo sekolah: hanya menampilkan logo yang diunggah Admin */
+.admin-brand-pair{display:flex;align-items:center;flex:0 0 auto}
+.admin-school-logo{width:38px;height:38px;flex:0 0 38px;object-fit:contain;border-radius:11px;background:#fff;border:1px solid #e8edf5;padding:3px}
+@media(max-width:480px){.admin-school-logo{width:34px;height:34px;flex-basis:34px}}
 
 /* ADMIN DASHBOARD — refined blue / indigo UI layer; layout and behavior remain unchanged */
 body.admin-dashboard{--admin-blue:#2864d7;--admin-indigo:#5946c8;--admin-ink:#172b4d;--admin-muted:#74839b;--admin-line:#e6ebf4;--admin-shadow:0 8px 26px rgba(35,59,105,.065);background:radial-gradient(ellipse at 8% 0%,rgba(213,228,255,.52),transparent 34%),radial-gradient(ellipse at 94% 8%,rgba(229,222,255,.34),transparent 30%),#f4f7fd!important;color:var(--admin-ink)!important}
@@ -926,9 +924,8 @@ body.admin-dashboard button:focus-visible,body.admin-dashboard a:focus-visible,b
       <div class="flex justify-between items-center h-16">
         <!-- Logo -->
         <div class="flex items-center gap-3">
-          <div class="admin-brand-pair" aria-label="Logo Turiday dan CBT">
-            <img id="adminLogoImage" data-school-logo src="" class="admin-school-logo" style="display:none" alt="Logo Turiday">
-            <div id="adminLogoFallback" class="admin-cbt-logo" aria-label="CBT">CBT</div>
+          <div class="admin-brand-pair" aria-label="Logo sekolah">
+            <img id="adminLogoImage" data-school-logo src="" class="admin-school-logo" style="display:none" alt="Logo sekolah">
           </div>
           <div>
             <h1 id="adminSchoolName" data-school-name class="text-base font-bold text-slate-800">SMK Turiday Handayani</h1>
@@ -4737,19 +4734,14 @@ function terapkanIdentitasHeader(appName, schoolName, logoData) {
     var navSchool = document.getElementById('adminSchoolName');
     if (navSchool && school) navSchool.textContent = school;
     var navLogo = document.getElementById('adminLogoImage');
-    var navFallback = document.getElementById('adminLogoFallback');
     if (navLogo && logo) {
-        navLogo.onload = function () { navLogo.style.display = 'block'; if (navFallback) navFallback.style.display = 'flex'; };
-        navLogo.onerror = function () { navLogo.style.display = 'none'; if (navFallback) navFallback.style.display = 'flex'; };
+        navLogo.onload = function () { navLogo.style.display = 'block'; };
+        navLogo.onerror = function () { navLogo.style.display = 'none'; };
         navLogo.src = logo;
-        if (navLogo.complete && navLogo.naturalWidth > 0) {
-            navLogo.style.display = 'block';
-            if (navFallback) navFallback.style.display = 'flex';
-        }
+        if (navLogo.complete && navLogo.naturalWidth > 0) navLogo.style.display = 'block';
     } else if (navLogo) {
         navLogo.removeAttribute('src');
         navLogo.style.display = 'none';
-        if (navFallback) navFallback.style.display = 'flex';
     }
 }
 
