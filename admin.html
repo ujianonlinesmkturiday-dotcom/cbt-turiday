@@ -864,9 +864,53 @@ tbody tr:hover{background:#f6f9ff!important}
 @media(max-width:640px){body>main{padding:16px 12px 34px!important}.glass-card,.monitor-card,.card-compact{border-radius:15px!important}.form-section{padding:16px!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+
+/* ADMIN DASHBOARD — refined blue / indigo UI layer; layout and behavior remain unchanged */
+body.admin-dashboard{--admin-blue:#2864d7;--admin-indigo:#5946c8;--admin-ink:#172b4d;--admin-muted:#74839b;--admin-line:#e6ebf4;--admin-shadow:0 8px 26px rgba(35,59,105,.065);background:radial-gradient(ellipse at 8% 0%,rgba(213,228,255,.52),transparent 34%),radial-gradient(ellipse at 94% 8%,rgba(229,222,255,.34),transparent 30%),#f4f7fd!important;color:var(--admin-ink)!important}
+body.admin-dashboard>nav{border-bottom:1px solid var(--admin-line)!important;background:rgba(255,255,255,.94)!important;box-shadow:0 4px 18px rgba(25,45,85,.055)!important;backdrop-filter:blur(16px)}
+body.admin-dashboard>nav>div{max-width:1380px}
+body.admin-dashboard>nav>div>div:first-child{min-height:68px}
+body.admin-dashboard #adminSchoolName{color:var(--admin-ink)!important;font-size:15px!important;font-weight:800;letter-spacing:-.025em}
+body.admin-dashboard #adminGreeting{font-size:11px!important;color:var(--admin-muted)!important}
+body.admin-dashboard>nav .tab-btn{padding:9px 15px!important;border:1px solid transparent!important;border-radius:11px!important;background:transparent!important;color:#63728b!important;font-size:12px!important;font-weight:700!important}
+body.admin-dashboard>nav .tab-btn:hover{background:#f1f5ff!important;color:var(--admin-blue)!important}
+body.admin-dashboard>nav .tab-btn.active{background:linear-gradient(110deg,var(--admin-blue),var(--admin-indigo))!important;color:#fff!important;box-shadow:0 5px 13px rgba(48,91,190,.19)!important}
+body.admin-dashboard>nav .tab-btn.active::after{display:none!important}
+body.admin-dashboard>main{max-width:1380px!important;padding:26px 24px 54px!important}
+body.admin-dashboard .glass-card,body.admin-dashboard .card-compact,body.admin-dashboard .form-section{border:1px solid rgba(226,233,245,.95)!important;border-radius:17px!important;background:#fff!important;box-shadow:var(--admin-shadow)!important}
+body.admin-dashboard .glass-card{transition:transform .2s ease,box-shadow .2s ease}
+body.admin-dashboard .glass-card:hover{transform:translateY(-2px);box-shadow:0 13px 30px rgba(35,59,105,.09)!important}
+body.admin-dashboard #tab-overview>div:first-child{padding:17px 19px;margin-bottom:20px!important;border-radius:16px;background:linear-gradient(112deg,#245fca 0%,#4b55c6 58%,#6750bd 100%);box-shadow:0 10px 24px rgba(47,79,177,.16)}
+body.admin-dashboard #tab-overview>div:first-child h2{color:#fff!important;font-size:16px!important;font-weight:800;letter-spacing:-.02em}
+body.admin-dashboard #overviewLastUpdate{color:rgba(255,255,255,.78)!important}
+body.admin-dashboard #btnRefreshOverview{background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.28)!important;box-shadow:none!important}
+body.admin-dashboard #btnRefreshOverview:hover{background:rgba(255,255,255,.25)!important}
+body.admin-dashboard .live-room-grid{gap:11px}
+body.admin-dashboard .student-card{border:1px solid var(--admin-line)!important;border-radius:13px!important;box-shadow:0 2px 8px rgba(25,45,85,.035);transition:transform .18s ease,box-shadow .18s ease}
+body.admin-dashboard .student-card:hover{transform:translateY(-2px);box-shadow:0 7px 16px rgba(25,45,85,.08)}
+body.admin-dashboard .progress-track{height:9px;background:#edf1f8}
+body.admin-dashboard .progress-fill{background:linear-gradient(90deg,#3478e5,#7256d6)}
+body.admin-dashboard .tab-content h2,body.admin-dashboard .tab-content h3{letter-spacing:-.02em}
+body.admin-dashboard input,body.admin-dashboard select,body.admin-dashboard textarea{border-color:#dfe6f1!important;background-color:#fff}
+body.admin-dashboard input:focus,body.admin-dashboard select:focus,body.admin-dashboard textarea:focus{border-color:#7198eb!important;box-shadow:0 0 0 3px rgba(55,105,210,.12)!important}
+body.admin-dashboard table thead th{background:#f6f8fd!important;color:#697992!important}
+body.admin-dashboard table tbody td{border-color:#edf1f7}
+body.admin-dashboard .pagination-btn{border-radius:9px!important}
+body.admin-dashboard button:focus-visible,body.admin-dashboard a:focus-visible,body.admin-dashboard input:focus-visible,body.admin-dashboard select:focus-visible,body.admin-dashboard textarea:focus-visible{outline:3px solid rgba(61,111,218,.35)!important;outline-offset:2px}
+@media(max-width:640px){
+ body.admin-dashboard>nav>div{padding-left:12px!important;padding-right:12px!important}
+ body.admin-dashboard>nav>div>div:first-child{min-height:62px}
+ body.admin-dashboard>nav .tab-btn{padding:8px 11px!important;font-size:11px!important}
+ body.admin-dashboard>main{padding:17px 13px 36px!important}
+ body.admin-dashboard #tab-overview>div:first-child{align-items:flex-start!important;padding:15px!important;gap:10px}
+ body.admin-dashboard #tab-overview>div:first-child>div{width:100%;justify-content:space-between}
+ body.admin-dashboard .glass-card{border-radius:14px!important}
+}
+@media(prefers-reduced-motion:reduce){body.admin-dashboard .glass-card,body.admin-dashboard .student-card{transition:none!important}body.admin-dashboard .glass-card:hover,body.admin-dashboard .student-card:hover{transform:none!important}}
+
 </style>
 </head>
-<body class="bg-slate-50">
+<body class="bg-slate-50 admin-dashboard">
 
   <!-- NAVBAR -->
   <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
