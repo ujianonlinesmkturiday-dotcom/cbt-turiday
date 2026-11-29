@@ -1349,6 +1349,162 @@ body.admin-dashboard #tab-akun table tbody td button:focus-visible{
 }
 </style>
 
+
+<style id="admin-account-workspace-v2">
+/* Account directory: switch from legacy header/table stack to a focused user-management workspace */
+body.admin-dashboard #tab-akun{display:block;color:#172b4d}
+body.admin-dashboard #tab-akun .account-workspace-hero{
+  display:grid;grid-template-columns:minmax(220px,.8fr) minmax(430px,1.2fr);
+  align-items:center;gap:26px;padding:25px 27px;margin:0 0 18px;
+  border:1px solid #dce6f5;border-radius:17px;
+  background:linear-gradient(120deg,#f4f7ff 0%,#edf3ff 55%,#eef8fb 100%);
+  box-shadow:0 8px 24px rgba(30,64,115,.055)
+}
+body.admin-dashboard #tab-akun .account-eyebrow{
+  display:block;margin-bottom:7px;color:#6680a6;font-size:9px;
+  font-weight:900;letter-spacing:.15em
+}
+body.admin-dashboard #tab-akun .account-workspace-copy h2{
+  margin:0;color:#1b3154;font-size:25px;font-weight:850;letter-spacing:-.045em;line-height:1.2
+}
+body.admin-dashboard #tab-akun .account-workspace-copy p{
+  margin:8px 0 0;color:#73839b;font-size:12px;line-height:1.55
+}
+body.admin-dashboard #tab-akun .account-role-switch{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px
+}
+body.admin-dashboard #tab-akun .account-role-switch button{
+  display:flex;align-items:center;gap:10px;min-width:0;min-height:66px;
+  padding:11px 12px;border:1px solid #dce5f1;border-radius:12px;
+  background:rgba(255,255,255,.82);color:#536782;text-align:left;
+  cursor:pointer;transition:border-color .18s,background .18s,box-shadow .18s,transform .18s
+}
+body.admin-dashboard #tab-akun .account-role-switch button:hover{
+  border-color:#a9c3eb;background:#fff;transform:translateY(-1px)
+}
+body.admin-dashboard #tab-akun .account-role-switch button[aria-pressed="true"]{
+  border-color:#3974d5;background:#fff;box-shadow:0 0 0 2px rgba(57,116,213,.12),0 6px 16px rgba(40,82,145,.08)
+}
+body.admin-dashboard #tab-akun .account-role-icon{
+  display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;
+  border-radius:10px;background:#eaf1ff;color:#2862bb;font-size:13px;font-weight:900
+}
+body.admin-dashboard #tab-akun #akunRolePengawas .account-role-icon{background:#e8f6f3;color:#16806e}
+body.admin-dashboard #tab-akun #akunRoleSiswa .account-role-icon{background:#f1edff;color:#7054bf}
+body.admin-dashboard #tab-akun .account-role-switch button[aria-pressed="true"] .account-role-icon{background:#245fc8;color:#fff}
+body.admin-dashboard #tab-akun .account-role-switch button strong{
+  display:block;color:#263b5a;font-size:12px;font-weight:850;line-height:1.25
+}
+body.admin-dashboard #tab-akun .account-role-switch button small{
+  display:block;margin-top:4px;color:#8795a9;font-size:9px;line-height:1.2
+}
+body.admin-dashboard #tab-akun .account-directory{
+  overflow:hidden;background:#fff;border:1px solid #e1e8f1;border-radius:16px;
+  box-shadow:0 8px 25px rgba(23,42,69,.05)
+}
+body.admin-dashboard #tab-akun .account-directory-header{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:20px 22px 17px;border-bottom:1px solid #e9eef5
+}
+body.admin-dashboard #tab-akun .account-directory-header .account-eyebrow{margin-bottom:5px}
+body.admin-dashboard #tab-akun .account-directory-header h3{
+  margin:0;color:#1d3150;font-size:17px;font-weight:850;letter-spacing:-.025em
+}
+body.admin-dashboard #tab-akun .account-directory-header p{
+  margin:5px 0 0;color:#8794a7;font-size:11px
+}
+body.admin-dashboard #tab-akun .account-add-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:40px;padding:9px 15px;border:0;border-radius:10px;
+  background:#245fc8;color:#fff;font-size:11px;font-weight:850;
+  box-shadow:0 5px 13px rgba(36,95,200,.18);cursor:pointer
+}
+body.admin-dashboard #tab-akun .account-add-button span{font-size:19px;font-weight:500;line-height:12px}
+body.admin-dashboard #tab-akun .account-add-button:hover{background:#194fae;transform:translateY(-1px)}
+body.admin-dashboard #tab-akun .account-directory-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:13px 22px;background:#fbfcfe;border-bottom:1px solid #edf1f6
+}
+body.admin-dashboard #tab-akun .account-search{
+  display:flex;align-items:center;gap:9px;width:min(100%,410px);min-height:39px;
+  padding:0 11px;border:1px solid #dfe6ef;border-radius:9px;background:#fff;color:#8a99ad
+}
+body.admin-dashboard #tab-akun .account-search:focus-within{
+  border-color:#76a0e4;box-shadow:0 0 0 3px rgba(59,116,205,.1)
+}
+body.admin-dashboard #tab-akun .account-search>span{font-size:21px;line-height:1}
+body.admin-dashboard #tab-akun .account-search input{
+  width:100%;min-width:0;height:36px;padding:0;border:0!important;outline:0!important;
+  background:transparent!important;box-shadow:none!important;color:#243954!important;
+  font-size:11px!important
+}
+body.admin-dashboard #tab-akun .account-search input::placeholder{color:#a0acbc}
+body.admin-dashboard #tab-akun .account-search button{
+  width:23px;height:23px;border:0;border-radius:6px;background:#edf2f8;color:#52647d;
+  font-size:17px;line-height:1;cursor:pointer
+}
+body.admin-dashboard #tab-akun .account-result-count{
+  color:#8290a4;font-size:10px;font-weight:750;white-space:nowrap
+}
+body.admin-dashboard #tab-akun .account-table-scroll{max-height:620px;overflow:auto}
+body.admin-dashboard #tab-akun .account-table{
+  width:100%;min-width:580px;border-collapse:separate;border-spacing:0;text-align:left;font-size:12px
+}
+body.admin-dashboard #tab-akun .account-table thead th{
+  position:sticky;top:0;z-index:2;padding:12px 19px;
+  background:#f5f8fc;color:#73839a;border-bottom:1px solid #e6ecf3;
+  font-size:9px;font-weight:900;letter-spacing:.11em;text-transform:uppercase;white-space:nowrap
+}
+body.admin-dashboard #tab-akun .account-table tbody td{
+  padding:13px 19px;border-bottom:1px solid #eef2f7;color:#43546d;
+  font-size:11px;vertical-align:middle
+}
+body.admin-dashboard #tab-akun .account-table tbody tr:nth-child(even){background:#fbfcfe}
+body.admin-dashboard #tab-akun .account-table tbody tr:hover{background:#f3f7ff}
+body.admin-dashboard #tab-akun .account-table tbody tr[hidden]{display:none}
+body.admin-dashboard #tab-akun .account-table tbody td:first-child{
+  color:#253c5f;font-weight:850;font-variant-numeric:tabular-nums
+}
+body.admin-dashboard #tab-akun .account-table tbody td button{
+  min-height:29px;padding:6px 10px;border-radius:7px;font-size:10px;font-weight:800;cursor:pointer
+}
+body.admin-dashboard #tab-akun .account-table tbody td button:focus-visible,
+body.admin-dashboard #tab-akun .account-role-switch button:focus-visible,
+body.admin-dashboard #tab-akun .account-add-button:focus-visible{
+  outline:3px solid rgba(52,120,229,.28);outline-offset:2px
+}
+body.admin-dashboard #tab-akun .account-empty-state{
+  padding:42px 18px!important;text-align:center;color:#8b98aa!important;font-size:12px!important
+}
+@media(max-width:1000px){
+ body.admin-dashboard #tab-akun .account-workspace-hero{grid-template-columns:1fr;gap:17px}
+}
+@media(max-width:640px){
+ body.admin-dashboard #tab-akun .account-workspace-hero{padding:19px 15px;gap:16px;border-radius:14px}
+ body.admin-dashboard #tab-akun .account-workspace-copy h2{font-size:22px}
+ body.admin-dashboard #tab-akun .account-role-switch{gap:6px}
+ body.admin-dashboard #tab-akun .account-role-switch button{min-height:60px;padding:8px 6px;gap:6px;flex-direction:column;align-items:flex-start}
+ body.admin-dashboard #tab-akun .account-role-icon{width:28px;height:28px;flex-basis:28px;border-radius:8px}
+ body.admin-dashboard #tab-akun .account-role-switch button strong{font-size:10px}
+ body.admin-dashboard #tab-akun .account-role-switch button small{font-size:8px}
+ body.admin-dashboard #tab-akun .account-directory-header{padding:15px 14px;align-items:flex-start}
+ body.admin-dashboard #tab-akun .account-directory-header h3{font-size:15px}
+ body.admin-dashboard #tab-akun .account-directory-header p{max-width:190px;line-height:1.4}
+ body.admin-dashboard #tab-akun .account-add-button{min-height:36px;padding:8px 10px;font-size:10px;white-space:nowrap}
+ body.admin-dashboard #tab-akun .account-directory-toolbar{padding:11px 13px;align-items:flex-start;flex-direction:column;gap:8px}
+ body.admin-dashboard #tab-akun .account-search{width:100%}
+ body.admin-dashboard #tab-akun .account-result-count{padding-left:2px}
+ body.admin-dashboard #tab-akun .account-table{min-width:560px}
+ body.admin-dashboard #tab-akun .account-table thead th,
+ body.admin-dashboard #tab-akun .account-table tbody td{padding:11px 12px}
+ body.admin-dashboard #tab-akun .account-table .hide-mobile{display:table-cell!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body.admin-dashboard #tab-akun .account-role-switch button,
+ body.admin-dashboard #tab-akun .account-add-button{transition:none}
+}
+</style>
+
 </head>
 <body class="bg-slate-50 admin-dashboard">
 
@@ -1631,39 +1787,60 @@ body.admin-dashboard #tab-akun table tbody td button:focus-visible{
 
     <!-- TAB 2: MANAJEMEN AKUN -->
     <div id="tab-akun" class="tab-content">
-      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
-        <h2 class="text-xl font-bold text-slate-800">Manajemen Akun</h2>
-        <div class="flex gap-2">
-          <button onclick="loadAkun('guru')" class="px-4 py-2 rounded-lg font-bold text-sm bg-white border border-blue-200 text-blue-600 hover:bg-blue-50 transition">👨‍🏫 Guru</button>
-          <button onclick="loadAkun('pengawas')" class="px-4 py-2 rounded-lg font-bold text-sm bg-white border border-emerald-200 text-emerald-600 hover:bg-emerald-50 transition">👁️ Pengawas</button>
-          <button onclick="loadAkun('siswa')" class="px-4 py-2 rounded-lg font-bold text-sm bg-white border border-purple-200 text-purple-600 hover:bg-purple-50 transition">🎓 Siswa</button>
+      <section class="account-workspace-hero" aria-label="Navigasi manajemen akun">
+        <div class="account-workspace-copy">
+          <span class="account-eyebrow">PUSAT PENGELOLAAN PENGGUNA</span>
+          <h2>Manajemen Akun</h2>
+          <p>Atur akses Guru, Pengawas, dan Siswa dari satu tempat.</p>
         </div>
-      </div>
-
-      <div class="glass-card">
-        <div class="p-4 border-b border-slate-200 flex justify-between items-center">
-          <h3 class="font-bold text-slate-800" id="akunTitle">Daftar Guru</h3>
-          <button onclick="bukaModalTambah()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-bold text-sm transition flex items-center gap-2">
-            <span>+</span> Tambah
+        <div class="account-role-switch" role="group" aria-label="Pilih jenis akun">
+          <button type="button" id="akunRoleGuru" data-role="guru" aria-pressed="false" onclick="loadAkun('guru')">
+            <span class="account-role-icon">G</span><span><strong>Guru</strong><small>Akun pengajar</small></span>
+          </button>
+          <button type="button" id="akunRolePengawas" data-role="pengawas" aria-pressed="false" onclick="loadAkun('pengawas')">
+            <span class="account-role-icon">P</span><span><strong>Pengawas</strong><small>Akun pengawas</small></span>
+          </button>
+          <button type="button" id="akunRoleSiswa" data-role="siswa" aria-pressed="false" onclick="loadAkun('siswa')">
+            <span class="account-role-icon">S</span><span><strong>Siswa</strong><small>Akun peserta</small></span>
           </button>
         </div>
-        
-        <div class="table-scroll">
-          <table class="w-full text-left text-sm">
-            <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-xs">
+      </section>
+
+      <section class="account-directory glass-card" aria-label="Daftar akun">
+        <header class="account-directory-header">
+          <div>
+            <span class="account-eyebrow">DIREKTORI AKUN</span>
+            <h3 id="akunTitle">Daftar Guru</h3>
+            <p>Kelola informasi dan status akses pengguna.</p>
+          </div>
+          <button type="button" onclick="bukaModalTambah()" class="account-add-button">
+            <span aria-hidden="true">+</span> Tambah Akun
+          </button>
+        </header>
+        <div class="account-directory-toolbar">
+          <label class="account-search" for="akunSearchInput">
+            <span aria-hidden="true">⌕</span>
+            <input type="search" id="akunSearchInput" oninput="filterAkunTable()" placeholder="Cari username, nama, atau status..." autocomplete="off">
+            <button type="button" id="akunSearchClear" onclick="clearAkunSearch()" aria-label="Hapus pencarian" hidden>×</button>
+          </label>
+          <span id="akunResultCount" class="account-result-count" aria-live="polite">Pilih kategori akun</span>
+        </div>
+        <div class="table-scroll account-table-scroll">
+          <table class="account-table">
+            <thead>
               <tr>
-                <th class="px-4 py-3">Username</th>
-                <th class="px-4 py-3 hide-mobile">Nama</th>
-                <th class="px-4 py-3">Status</th>
-                <th class="px-4 py-3 text-right">Aksi</th>
+                <th scope="col">Username / NIS</th>
+                <th scope="col" class="hide-mobile">Nama & Kelas</th>
+                <th scope="col">Status Akses</th>
+                <th scope="col" class="account-action-heading">Aksi</th>
               </tr>
             </thead>
-            <tbody id="akunBody" class="divide-y divide-slate-100">
-              <tr><td colspan="4" class="p-8 text-center text-slate-400">Pilih kategori akun...</td></tr>
+            <tbody id="akunBody">
+              <tr><td colspan="4" class="account-empty-state">Pilih kategori akun untuk melihat daftar pengguna.</td></tr>
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
     </div>
 
     <!-- TAB 3: MANAJEMEN TOKEN -->
@@ -3239,6 +3416,13 @@ function tutupDetailAdmin() {
     // --- MANAJEMEN AKUN ---
     function loadAkun(role) {
       currentRoleAkun = role;
+      document.querySelectorAll('#tab-akun .account-role-switch button').forEach(button => {
+        button.setAttribute('aria-pressed', button.dataset.role === role ? 'true' : 'false');
+      });
+      const akunSearch = document.getElementById('akunSearchInput');
+      if (akunSearch) akunSearch.value = '';
+      const akunClear = document.getElementById('akunSearchClear');
+      if (akunClear) akunClear.hidden = true;
       document.getElementById('akunTitle').innerText =
         role === 'guru' ? 'Daftar Guru' : role === 'pengawas' ? 'Daftar Pengawas' : 'Daftar Siswa';
       const grpKelas = document.getElementById('groupKelasSiswa');
@@ -3270,6 +3454,7 @@ function tutupDetailAdmin() {
           '</td></tr>';
       });
       tbody.innerHTML = html;
+      filterAkunTable();
     }
 
     // Helper escape tanda kutip untuk atribut onclick
@@ -3300,6 +3485,49 @@ function tutupDetailAdmin() {
           '</div></td></tr>';
       });
       tbody.innerHTML = html;
+      filterAkunTable();
+    }
+
+    // Pencarian lokal direktori akun; hanya menyaring baris yang sudah dimuat.
+    function filterAkunTable() {
+      const input = document.getElementById('akunSearchInput');
+      const tbody = document.getElementById('akunBody');
+      if (!input || !tbody) return;
+      const query = input.value.trim().toLocaleLowerCase('id-ID');
+      const clear = document.getElementById('akunSearchClear');
+      if (clear) clear.hidden = !query;
+      const rows = Array.from(tbody.querySelectorAll('tr')).filter(row => !row.querySelector('td[colspan]') && !row.hasAttribute('data-akun-no-results'));
+      let visible = 0;
+      rows.forEach(row => {
+        const match = !query || row.textContent.toLocaleLowerCase('id-ID').includes(query);
+        row.hidden = !match;
+        if (match) visible++;
+      });
+      let noResults = tbody.querySelector('[data-akun-no-results]');
+      if (query && rows.length && visible === 0) {
+        if (!noResults) {
+          noResults = document.createElement('tr');
+          noResults.setAttribute('data-akun-no-results', 'true');
+          noResults.innerHTML = '<td colspan="4" class="account-empty-state">Tidak ada akun yang cocok dengan pencarian.</td>';
+          tbody.appendChild(noResults);
+        }
+      } else if (noResults) {
+        noResults.remove();
+      }
+      const count = document.getElementById('akunResultCount');
+      if (count) {
+        count.textContent = rows.length
+          ? (query ? visible + ' dari ' + rows.length + ' akun cocok' : rows.length + ' akun ditampilkan')
+          : 'Belum ada data akun';
+      }
+    }
+
+    function clearAkunSearch() {
+      const input = document.getElementById('akunSearchInput');
+      if (!input) return;
+      input.value = '';
+      filterAkunTable();
+      input.focus();
     }
 
     // Toggle AKTIF / NON AKTIF dengan konfirmasi
