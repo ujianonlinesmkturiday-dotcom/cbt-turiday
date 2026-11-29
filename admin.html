@@ -1602,12 +1602,12 @@ body.admin-dashboard #tab-akun #panelAksesSementara>div:first-child>div:last-chi
       
       <!-- Tab Navigation -->
       <div class="flex gap-1 overflow-x-auto scrollbar-hide pb-3">
-        <button onclick="switchTab('overview', this)" class="tab-btn active px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">📊 Overview</button>
-        <button onclick="switchTab('monitoring', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">📊 Monitoring</button>
-        <button onclick="switchTab('akun', this); loadAkun('guru')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">👥 Akun</button>
-        <button onclick="switchTab('token', this); loadRiwayatToken()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">🎫 Token</button>
-        <button onclick="switchTab('settings', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">⚙️ Sekolah</button>
-        <button onclick="switchTab('arsip', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">🗄️ Arsip</button>
+        <button onclick="switchTab('overview', this)" class="tab-btn active px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Overview</button>
+        <button onclick="switchTab('monitoring', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Monitoring</button>
+        <button onclick="switchTab('akun', this); loadAkun('guru')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Akun</button>
+        <button onclick="switchTab('token', this); loadRiwayatToken()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Token</button>
+        <button onclick="switchTab('settings', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Sekolah</button>
+        <button onclick="switchTab('arsip', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Arsip</button>
       </div>
     </div>
   </nav>
@@ -1617,7 +1617,7 @@ body.admin-dashboard #tab-akun #panelAksesSementara>div:first-child>div:last-chi
   <div id="tab-overview" class="tab-content active">
   <!-- ✅ TOOLBAR REFRESH MANUAL -->
   <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
-    <h2 class="text-lg font-bold text-slate-800">📊 Overview Sistem</h2>
+    <h2 class="text-lg font-bold text-slate-800">Overview Sistem</h2>
     <div class="flex items-center gap-2">
       <span id="overviewLastUpdate" class="text-[11px] text-slate-400 font-medium">Belum dimuat</span>
       <button onclick="loadOverviewData(true)" id="btnRefreshOverview" class="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-bold transition shadow-sm active:scale-95">
@@ -1923,11 +1923,9 @@ body.admin-dashboard #tab-akun #panelAksesSementara>div:first-child>div:last-chi
       <!-- SUB-TAB NAVIGATION -->
       <div class="mb-6 border-b border-slate-200">
         <div class="flex gap-6">
-            <button onclick="switchTokenTab('aktif')" id="btn-tab-aktif" class="tab-btn pb-3 px-2 text-sm font-bold border-b-2 border-blue-600 text-blue-600 flex items-center gap-2">
-            🎫 Token Aktif
+            <button onclick="switchTokenTab('aktif')" id="btn-tab-aktif" class="tab-btn pb-3 px-2 text-sm font-bold border-b-2 border-blue-600 text-blue-600 flex items-center gap-2">Token Aktif
           </button>
-          <button onclick="switchTokenTab('riwayat')" id="btn-tab-riwayat" class="tab-btn pb-3 px-2 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2">
-            📋 Riwayat Penggunaan
+          <button onclick="switchTokenTab('riwayat')" id="btn-tab-riwayat" class="tab-btn pb-3 px-2 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2">Riwayat Penggunaan
           </button>
         </div>
       </div>
