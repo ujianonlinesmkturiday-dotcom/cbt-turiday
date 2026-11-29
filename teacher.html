@@ -847,12 +847,12 @@ body.teacher-dashboard .tab-content button.bg-indigo-600{
     <div class="bg-slate-50 border-t border-slate-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6">
         <div id="teacherMainNav" class="flex gap-1 py-2 overflow-x-auto scrollbar-hide" role="navigation" aria-label="Menu utama Guru">
-          <button type="button" onclick="switchTab('buatSoal', this)" data-tab-target="buatSoal" class="tab-btn active px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition">📝 <span class="hidden sm:inline">Bank Soal</span></button>
-          <button type="button" onclick="switchTab('koreksi', this)" data-tab-target="koreksi" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition">👁️ <span class="hidden sm:inline">Koreksi Esai</span></button>
-          <button type="button" onclick="switchTab('nilai', this)" data-tab-target="nilai" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition">📊 <span class="hidden sm:inline">Nilai Akhir</span></button>
-          <button type="button" onclick="switchTab('analisis', this)" data-tab-target="analisis" id="tabBtnAnalisis" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition">📈 <span class="hidden sm:inline">Analisis Butir Soal</span></button>
-          <button type="button" onclick="switchTab('pkl', this)" data-tab-target="pkl" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition hidden" id="tabPklDesktop">🎓 <span class="hidden sm:inline">Penilaian PKL</span></button>
-          <button type="button" onclick="switchTab('arsip', this)" data-tab-target="arsip" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition">🗄️ <span class="hidden sm:inline">Arsip</span></button>
+          <button type="button" onclick="switchTab('buatSoal', this)" data-tab-target="buatSoal" class="tab-btn active px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="hidden sm:inline">Bank Soal</span></button>
+          <button type="button" onclick="switchTab('koreksi', this)" data-tab-target="koreksi" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="hidden sm:inline">Koreksi Esai</span></button>
+          <button type="button" onclick="switchTab('nilai', this)" data-tab-target="nilai" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="hidden sm:inline">Nilai Akhir</span></button>
+          <button type="button" onclick="switchTab('analisis', this)" data-tab-target="analisis" id="tabBtnAnalisis" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="hidden sm:inline">Analisis Butir Soal</span></button>
+          <button type="button" onclick="switchTab('pkl', this)" data-tab-target="pkl" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition hidden" id="tabPklDesktop"><span class="hidden sm:inline">Penilaian PKL</span></button>
+          <button type="button" onclick="switchTab('arsip', this)" data-tab-target="arsip" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="hidden sm:inline">Arsip</span></button>
         </div>
       </div>
     </div>
@@ -869,9 +869,9 @@ body.teacher-dashboard .tab-content button.bg-indigo-600{
       <div class="mb-6">
         <div class="border-b border-slate-200">
           <nav class="flex gap-4">
-          <button onclick="switchBankView('input')" id="tabBtn-input" class="tab-btn px-6 py-3 font-semibold text-sm border-b-2 transition border-blue-600 text-blue-600 bg-blue-50">✏️ Input & Import</button>
-          <button onclick="switchBankView('bank')" id="tabBtn-bank" class="tab-btn px-6 py-3 font-semibold text-sm border-b-2 transition border-transparent text-slate-500 hover:text-slate-700">📚 Bank Soal Saya</button>
-          <button onclick="switchBankView('preview')" id="tabBtn-preview" class="tab-btn px-6 py-3 font-semibold text-sm border-b-2 transition border-transparent text-slate-500 hover:text-slate-700">👁️ Preview Tampilan Siswa</button>
+          <button onclick="switchBankView('input')" id="tabBtn-input" class="tab-btn px-6 py-3 font-semibold text-sm border-b-2 transition border-blue-600 text-blue-600 bg-blue-50">Input & Import</button>
+          <button onclick="switchBankView('bank')" id="tabBtn-bank" class="tab-btn px-6 py-3 font-semibold text-sm border-b-2 transition border-transparent text-slate-500 hover:text-slate-700">Bank Soal Saya</button>
+          <button onclick="switchBankView('preview')" id="tabBtn-preview" class="tab-btn px-6 py-3 font-semibold text-sm border-b-2 transition border-transparent text-slate-500 hover:text-slate-700">Preview Tampilan Siswa</button>
           </nav>
         </div>
       </div>
@@ -1113,7 +1113,7 @@ body.teacher-dashboard .tab-content button.bg-indigo-600{
       <div id="panel-bank" class="panel-view hidden">
         <div class="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
             <h3 class="font-bold text-slate-700 flex items-center gap-2">
-              📚 Bank Soal Saya
+              Bank Soal Saya
               <span class="text-xs font-normal text-slate-500 bg-white px-2 py-1 rounded border" id="jumlahSoal">(0 soal)</span>
             </h3>
             <div class="flex flex-wrap gap-2 items-center">
@@ -1552,9 +1552,9 @@ body.teacher-dashboard .tab-content button.bg-indigo-600{
 
         <!-- BAR SUBTAB (paling atas) -->
         <div id="pklSubtabBar" class="flex flex-wrap gap-2 mb-4 border-b border-slate-200 pb-2">
-            <button type="button" onclick="switchPklSub('input')" id="pklSubInput" class="px-4 py-2 rounded-lg text-sm font-bold bg-emerald-600 text-white transition">✏️ Input Nilai</button>
-            <button type="button" onclick="switchPklSub('perPenguji')" id="pklSubPerPenguji" class="px-4 py-2 rounded-lg text-sm font-bold bg-white text-slate-600 border transition">👤 Riwayat Penilaian Penguji</button>
-            <button type="button" onclick="switchPklSub('rekap')" id="pklSubRekap" class="px-4 py-2 rounded-lg text-sm font-bold bg-white text-slate-600 border transition">📊 Keseluruhan</button>
+            <button type="button" onclick="switchPklSub('input')" id="pklSubInput" class="px-4 py-2 rounded-lg text-sm font-bold bg-emerald-600 text-white transition">Input Nilai</button>
+            <button type="button" onclick="switchPklSub('perPenguji')" id="pklSubPerPenguji" class="px-4 py-2 rounded-lg text-sm font-bold bg-white text-slate-600 border transition">Riwayat Penilaian Penguji</button>
+            <button type="button" onclick="switchPklSub('rekap')" id="pklSubRekap" class="px-4 py-2 rounded-lg text-sm font-bold bg-white text-slate-600 border transition">Keseluruhan</button>
         </div>
 
 <!-- VIEW 1: INPUT NILAI -->
@@ -1783,9 +1783,9 @@ body.teacher-dashboard .tab-content button.bg-indigo-600{
           </div>
           <!-- Sub-tab -->
           <div class="flex gap-2 mt-4">
-            <button onclick="switchArsipSub('soal', this)" class="arsip-sub-btn px-4 py-2 rounded-lg text-sm font-bold bg-blue-600 text-white">📚 Soal</button>
-            <button onclick="switchArsipSub('nilai', this)" class="arsip-sub-btn px-4 py-2 rounded-lg text-sm font-bold bg-white text-slate-600 border">📊 Nilai</button>
-            <button onclick="switchArsipSub('koreksi', this)" class="arsip-sub-btn px-4 py-2 rounded-lg text-sm font-bold bg-white text-slate-600 border">✏️ Koreksi</button>
+            <button onclick="switchArsipSub('soal', this)" class="arsip-sub-btn px-4 py-2 rounded-lg text-sm font-bold bg-blue-600 text-white">Soal</button>
+            <button onclick="switchArsipSub('nilai', this)" class="arsip-sub-btn px-4 py-2 rounded-lg text-sm font-bold bg-white text-slate-600 border">Nilai</button>
+            <button onclick="switchArsipSub('koreksi', this)" class="arsip-sub-btn px-4 py-2 rounded-lg text-sm font-bold bg-white text-slate-600 border">Koreksi</button>
           </div>
         </div>
       </div>
@@ -3621,7 +3621,7 @@ function renderKoreksiList() {
       html +=   '<div class="flex-1 min-w-0"><p class="font-bold text-slate-800 text-sm truncate">' + s.nama + '</p><p class="text-xs text-slate-500">NIS: ' + s.username + '</p></div>';
       html +=   '<div class="flex items-center gap-2 flex-shrink-0">' + koreksiBadge(st);
       html +=     '<span class="text-xs text-slate-400 hidden sm:block">Rata²: ' + rata + '</span>';
-      html +=     '<button class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">✏️ Koreksi</button>';
+      html +=     '<button class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">Koreksi</button>';
       html +=   '</div>';
       html += '</div>';
     });
