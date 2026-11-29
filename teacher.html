@@ -542,8 +542,118 @@ tbody tr:hover{background:#f6f9ff!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 </style>
+
+<style id="teacher-workspace-redesign">
+/* GURU WORKSPACE — purposeful redesign, existing behavior kept */
+body.teacher-dashboard{
+  --guru-ink:#172b4d;--guru-muted:#718096;--guru-blue:#2864c8;--guru-indigo:#5546b8;
+  --guru-line:#e5eaf2;--guru-canvas:#f3f6fb;--guru-shadow:0 10px 30px rgba(23,43,77,.055);
+  background:var(--guru-canvas)!important;color:var(--guru-ink)!important
+}
+body.teacher-dashboard>nav{background:#fff!important;border:0!important;box-shadow:0 5px 24px rgba(25,45,80,.065)!important}
+body.teacher-dashboard>nav>div:first-of-type{background:linear-gradient(110deg,#14294b,#1d3b68 58%,#344b91)!important}
+body.teacher-dashboard>nav>div:first-of-type .max-w-7xl{max-width:1440px}
+body.teacher-dashboard>nav>div:first-of-type h1{color:#fff!important;background:none!important;-webkit-text-fill-color:#fff!important;font-size:15px!important;letter-spacing:-.02em}
+body.teacher-dashboard>nav>div:first-of-type p{color:#c9d8f2!important}
+body.teacher-dashboard>nav>div:first-of-type [class*="bg-slate-50"]{background:rgba(255,255,255,.11)!important;border:1px solid rgba(255,255,255,.15)!important;box-shadow:none!important}
+body.teacher-dashboard>nav>div:first-of-type #greetingName{color:#fff!important}
+body.teacher-dashboard>nav>div:first-of-type #greetingTime{color:#d2def2!important}
+body.teacher-dashboard>nav>div:first-of-type button[onclick*="bukaEditProfilGuru"]{color:#d9e5f7!important;background:rgba(255,255,255,.08)!important}
+body.teacher-dashboard>nav>div:first-of-type button[onclick*="bukaEditProfilGuru"]:hover{color:#fff!important;background:rgba(255,255,255,.16)!important}
+body.teacher-dashboard>nav>div:nth-of-type(2){background:#fff!important;border-top:1px solid #edf1f7!important}
+body.teacher-dashboard>nav>div:nth-of-type(2) .max-w-7xl{max-width:1440px}
+body.teacher-dashboard>nav>div:nth-of-type(2) .flex.gap-1{gap:7px!important;padding-top:10px!important;padding-bottom:10px!important}
+body.teacher-dashboard>nav .tab-btn{border:1px solid transparent!important;border-radius:10px!important;padding:10px 15px!important;background:transparent!important;color:#64748b!important;font-size:12px!important;font-weight:700!important;transition:background .18s ease,color .18s ease,border-color .18s ease!important}
+body.teacher-dashboard>nav .tab-btn:hover{background:#f1f5fb!important;color:#234a83!important}
+body.teacher-dashboard>nav .tab-btn.active{color:#245db6!important;background:#edf4ff!important;border-color:#dce9ff!important;box-shadow:inset 0 -2px 0 #3978df!important}
+.teacher-workspace-intro{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:24px;max-width:1408px;margin:26px auto 0;padding:26px 32px;border-radius:20px;background:linear-gradient(112deg,#17345f 0%,#244d86 58%,#5149a4 100%);color:#fff;box-shadow:0 16px 34px rgba(35,67,120,.16)}
+.teacher-workspace-intro:after{content:"";position:absolute;z-index:-1;width:280px;height:280px;right:9%;top:-190px;border:1px solid rgba(255,255,255,.15);border-radius:50%;box-shadow:0 0 0 34px rgba(255,255,255,.035),0 0 0 72px rgba(255,255,255,.025)}
+.teacher-intro-eyebrow{display:block;margin-bottom:9px;color:#c8dcff;font-size:10px;font-weight:800;letter-spacing:.15em}
+.teacher-intro-copy h2{margin:0;color:#fff;font-size:clamp(24px,3vw,31px);font-weight:800;letter-spacing:-.045em;line-height:1.15}
+.teacher-intro-copy p{margin:9px 0 0;color:#d8e4f7;font-size:13px;line-height:1.6}
+.teacher-intro-side{display:flex;align-items:center;gap:12px;padding:11px 15px;border:1px solid rgba(255,255,255,.17);border-radius:13px;background:rgba(255,255,255,.09);backdrop-filter:blur(8px)}
+.teacher-intro-mark{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#fff;color:#264f8c;font-size:12px;font-weight:900;letter-spacing:.04em}
+.teacher-intro-side strong,.teacher-intro-side small{display:block}
+.teacher-intro-side strong{font-size:12px;color:#fff}
+.teacher-intro-side small{margin-top:3px;font-size:10px;color:#d5e2f7}
+body.teacher-dashboard>main{max-width:1440px!important;padding:26px 32px 54px!important}
+body.teacher-dashboard .tab-content{animation:teacherPanelIn .22s ease both}
+@keyframes teacherPanelIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+body.teacher-dashboard .tab-content:before{display:block;margin:0 0 18px;color:#1d3558;font-size:19px;font-weight:800;letter-spacing:-.035em;line-height:1.3}
+body.teacher-dashboard #buatSoal:before{content:"Bank Soal"}
+body.teacher-dashboard #koreksi:before{content:"Koreksi Esai"}
+body.teacher-dashboard #nilai:before{content:"Nilai Akhir"}
+body.teacher-dashboard #analisis:before{content:"Analisis Butir Soal"}
+body.teacher-dashboard #pkl:before{content:"Penilaian PKL"}
+body.teacher-dashboard #arsip:before{content:"Arsip Pembelajaran"}
+body.teacher-dashboard .tab-content>div,body.teacher-dashboard .panel-view>div{min-width:0}
+body.teacher-dashboard .tab-content .bg-white{border-color:var(--guru-line)!important;box-shadow:var(--guru-shadow)!important}
+body.teacher-dashboard .tab-content .rounded-xl,body.teacher-dashboard .tab-content .rounded-2xl{border-radius:15px!important}
+body.teacher-dashboard .tab-content h2,body.teacher-dashboard .tab-content h3{letter-spacing:-.025em}
+body.teacher-dashboard .tab-content label{color:#40516b!important;font-size:12px!important;font-weight:700!important}
+body.teacher-dashboard .tab-content input:not([type=checkbox]):not([type=radio]),body.teacher-dashboard .tab-content select,body.teacher-dashboard .tab-content textarea{min-height:42px;border-color:#dce4ef!important;border-radius:9px!important;background-color:#fff!important;color:#243852!important;box-shadow:none!important;font-size:13px!important}
+body.teacher-dashboard .tab-content textarea{min-height:110px;padding:11px 13px!important}
+body.teacher-dashboard .tab-content input:focus,body.teacher-dashboard .tab-content select:focus,body.teacher-dashboard .tab-content textarea:focus{border-color:#6b9be2!important;box-shadow:0 0 0 3px rgba(57,120,223,.11)!important}
+body.teacher-dashboard .tab-content button{border-radius:9px;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+body.teacher-dashboard .tab-content button:focus-visible,body.teacher-dashboard>nav button:focus-visible{outline:3px solid rgba(59,130,246,.35)!important;outline-offset:2px}
+body.teacher-dashboard .tab-content table{border-collapse:separate;border-spacing:0}
+body.teacher-dashboard .tab-content table thead th{background:#f5f7fb!important;color:#60708a!important;font-size:10px!important;font-weight:800!important;letter-spacing:.055em;text-transform:uppercase;border-bottom:1px solid #e7edf5!important}
+body.teacher-dashboard .tab-content table tbody td{color:#34445d;border-bottom:1px solid #edf1f6;font-size:12px}
+body.teacher-dashboard .tab-content table tbody tr:hover td{background:#f8faff}
+body.teacher-dashboard #buatSoal>div:first-child nav{display:flex;gap:8px;overflow-x:auto;padding:5px 0 12px;border-bottom:1px solid #e8edf4}
+body.teacher-dashboard #buatSoal>div:first-child nav button{border:1px solid #e4eaf3!important;border-radius:10px!important;padding:10px 15px!important;background:#fff!important;color:#64748b!important;white-space:nowrap}
+body.teacher-dashboard #buatSoal>div:first-child nav button.bg-blue-50,body.teacher-dashboard #buatSoal>div:first-child nav button.text-blue-600{background:#edf4ff!important;color:#245db6!important;border-color:#d7e6ff!important}
+body.teacher-dashboard #soalForm{display:grid;gap:16px}
+body.teacher-dashboard #panel-input .grid>div.bg-white{padding:22px!important;border-radius:16px!important}
+body.teacher-dashboard #panel-input h3{color:#243b5b!important;font-size:14px!important;margin-bottom:17px!important}
+body.teacher-dashboard #panel-input .sticky-import-panel{top:112px;border-radius:16px!important;overflow:hidden}
+body.teacher-dashboard #panel-bank,body.teacher-dashboard #panel-preview,body.teacher-dashboard #bankSoalContainer,body.teacher-dashboard #previewContainer{min-width:0}
+body.teacher-dashboard #koreksi>.bg-white,body.teacher-dashboard #nilai>.bg-white,body.teacher-dashboard #analisis>.bg-white,body.teacher-dashboard #arsip>.bg-white{border:1px solid var(--guru-line)!important;border-radius:16px!important;box-shadow:var(--guru-shadow)!important}
+body.teacher-dashboard #koreksi>.bg-white>div:first-child{background:linear-gradient(110deg,#f5f8ff,#fff)!important}
+body.teacher-dashboard #koreksi .grid.grid-cols-3>div,body.teacher-dashboard #nilai .grid.grid-cols-3>div{border:1px solid #e4eaf3!important;border-radius:13px!important;padding:16px!important;min-height:92px;display:flex;flex-direction:column;justify-content:center}
+body.teacher-dashboard #koreksi .grid.grid-cols-3>div p:first-child{font-size:10px!important;letter-spacing:.07em}
+body.teacher-dashboard #koreksi .grid.grid-cols-3>div p:last-child{font-size:25px!important;line-height:1.2;margin-top:5px}
+body.teacher-dashboard #nilai>.bg-white{padding:26px!important}
+body.teacher-dashboard #nilai h2{font-size:20px!important;color:#1d3558}
+body.teacher-dashboard #nilai .grid.grid-cols-3>div p:last-child{font-size:28px!important}
+body.teacher-dashboard #analisis>.bg-white,body.teacher-dashboard #analisis>div{min-width:0}
+body.teacher-dashboard #analisis .grid{gap:14px!important}
+body.teacher-dashboard #analisis .bg-white{border-radius:14px!important}
+body.teacher-dashboard #analisis canvas{max-width:100%}
+body.teacher-dashboard #pkl #pklSubtabBar{display:flex;gap:8px;padding:0 0 13px;border-bottom:1px solid #e5ebf3}
+body.teacher-dashboard #pkl #pklSubtabBar button{min-height:42px;padding:10px 15px!important;border:1px solid #e1e8f1!important;background:#fff!important;color:#53647d!important}
+body.teacher-dashboard #pkl #pklSubtabBar button.bg-emerald-600{background:#eaf3ff!important;color:#245db6!important;border-color:#d5e5ff!important}
+body.teacher-dashboard #pkl #pklSubInputView>div:first-child{border-radius:16px!important;background:linear-gradient(112deg,#17345f,#2c5790 65%,#5149a4)!important;box-shadow:0 12px 28px rgba(35,67,120,.14)!important}
+body.teacher-dashboard #pkl #pklSubInputView .bg-white,body.teacher-dashboard #pkl #pklSubPerPengujiView .bg-white,body.teacher-dashboard #pkl #pklSubRekapView .bg-white{border:1px solid var(--guru-line)!important;border-radius:14px!important}
+body.teacher-dashboard #arsip>.bg-white>div:first-child{background:#f6f8fc!important;border-bottom:1px solid #e7edf5!important}
+body.teacher-dashboard #arsip .arsip-sub-btn{min-height:40px;padding:9px 14px!important;border-radius:9px!important}
+body.teacher-dashboard #arsip .arsip-sub-btn.bg-blue-600{background:#eaf2ff!important;color:#245db6!important;border:1px solid #d6e5ff!important}
+body.teacher-dashboard .overflow-x-auto{border-radius:12px;-webkit-overflow-scrolling:touch}
+@media(max-width:900px){.teacher-workspace-intro{margin:18px 16px 0;padding:22px 24px}body.teacher-dashboard>main{padding:22px 18px 42px!important}}
+@media(max-width:640px){
+ body.teacher-dashboard>nav>div:first-of-type .max-w-7xl{padding-left:14px!important;padding-right:14px!important}
+ body.teacher-dashboard>nav>div:first-of-type .h-16{height:62px!important}
+ body.teacher-dashboard>nav>div:nth-of-type(2) .max-w-7xl{padding-left:10px!important;padding-right:10px!important}
+ body.teacher-dashboard>nav .tab-btn{padding:9px 11px!important;font-size:11px!important}
+ .teacher-workspace-intro{display:block;margin:14px 12px 0;padding:21px 19px;border-radius:16px}
+ .teacher-intro-copy h2{font-size:24px}.teacher-intro-copy p{font-size:12px;max-width:34ch}.teacher-intro-side{display:none}
+ body.teacher-dashboard>main{padding:20px 12px 36px!important}
+ body.teacher-dashboard .tab-content:before{font-size:18px;margin-bottom:14px}
+ body.teacher-dashboard #panel-input .grid>div.bg-white{padding:16px!important}
+ body.teacher-dashboard #nilai>.bg-white{padding:17px!important}
+ body.teacher-dashboard #koreksi .grid.grid-cols-3>div,body.teacher-dashboard #nilai .grid.grid-cols-3>div{padding:11px!important;min-height:82px}
+ body.teacher-dashboard #koreksi .grid.grid-cols-3>div p:last-child,body.teacher-dashboard #nilai .grid.grid-cols-3>div p:last-child{font-size:22px!important}
+ body.teacher-dashboard #pkl #pklSubtabBar{overflow-x:auto;flex-wrap:nowrap}
+ body.teacher-dashboard #pkl #pklSubtabBar button{white-space:nowrap;flex-shrink:0}
+ body.teacher-dashboard #arsip .flex.gap-3{width:100%;flex-wrap:wrap}
+ body.teacher-dashboard #arsip .flex.gap-3 select{flex:1 1 140px;min-width:0}
+ body.teacher-dashboard .tab-content table{min-width:640px}
+}
+@media(prefers-reduced-motion:reduce){body.teacher-dashboard .tab-content,body.teacher-dashboard .tab-content *,body.teacher-dashboard>nav *{animation:none!important;transition:none!important}}
+</style>
+
 </head>
-<body class="text-slate-800 font-sans">
+<body class="teacher-dashboard text-slate-800 font-sans">
 
   <!-- NAVBAR -->
   <nav class="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-50">
@@ -590,6 +700,18 @@ tbody tr:hover{background:#f6f9ff!important}
       </div>
     </div>
   </nav>
+
+  <section class="teacher-workspace-intro" aria-label="Ringkasan ruang kerja guru">
+    <div class="teacher-intro-copy">
+      <span class="teacher-intro-eyebrow">SMK TURIDAY · PORTAL PENDIDIK</span>
+      <h2>Ruang Kerja Guru</h2>
+      <p>Kelola bank soal, penilaian, hasil belajar, dan arsip dalam satu tempat.</p>
+    </div>
+    <div class="teacher-intro-side">
+      <span class="teacher-intro-mark" aria-hidden="true">TG</span>
+      <div><strong>Teaching Workspace</strong><small>Ujian Online · SMK Turiday</small></div>
+    </div>
+  </section>
 
   <!-- MAIN CONTENT -->
   <main class="max-w-7xl mx-auto p-4 sm:p-6">
