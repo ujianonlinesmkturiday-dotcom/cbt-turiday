@@ -871,6 +871,37 @@ tbody tr:hover{background:#f6f9ff!important}
 .admin-school-logo{width:38px;height:38px;flex:0 0 38px;object-fit:contain;border-radius:11px;background:#fff;border:1px solid #e8edf5;padding:3px}
 @media(max-width:480px){.admin-school-logo{width:34px;height:34px;flex-basis:34px}}
 
+/* ADMIN OVERVIEW — visual analytics layer */
+body.admin-dashboard .overview-insight-grid{display:grid;grid-template-columns:1.05fr 1fr .9fr;gap:16px;margin-bottom:22px}
+body.admin-dashboard .overview-chart-card{padding:19px 20px;min-width:0}
+body.admin-dashboard .overview-card-heading,body.admin-dashboard .overview-section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+body.admin-dashboard .overview-card-heading h3,body.admin-dashboard .overview-section-heading h3{margin:3px 0 0;color:#172b4d;font-size:15px;font-weight:800;letter-spacing:-.025em}
+body.admin-dashboard .overview-eyebrow{display:block;color:#8492a8;font-size:9px;font-weight:800;letter-spacing:.12em}
+body.admin-dashboard .overview-live-dot{display:inline-flex;align-items:center;gap:6px;border-radius:99px;background:#eafaf2;color:#138653;padding:5px 9px;font-size:10px;font-weight:800}
+body.admin-dashboard .overview-live-dot:before{content:'';width:6px;height:6px;border-radius:50%;background:#18b878;box-shadow:0 0 0 3px #d8f5e7}
+body.admin-dashboard .overview-mini-icon{width:30px;height:30px;border-radius:10px;background:#eff4ff;color:#3769ce;display:grid;place-items:center;font-size:16px}
+body.admin-dashboard .overview-donut-wrap{height:178px;max-width:250px;margin:8px auto 0;position:relative}
+body.admin-dashboard .overview-donut-small{height:166px;max-width:210px}
+body.admin-dashboard .overview-chart-area{height:128px;margin-top:10px}
+body.admin-dashboard .overview-chart-summary{display:flex;align-items:baseline;gap:8px;margin-top:15px}
+body.admin-dashboard .overview-chart-summary strong{font-size:29px;line-height:1;font-weight:850;letter-spacing:-.05em;color:#1b3156}
+body.admin-dashboard .overview-chart-summary span{font-size:11px;color:#8290a5;font-weight:600}
+body.admin-dashboard .overview-chart-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #edf1f7;padding-top:11px;margin-top:9px;color:#8793a6;font-size:10px;font-weight:600}
+body.admin-dashboard .overview-chart-foot strong{color:#315fb7;font-size:11px;font-weight:800}
+body.admin-dashboard .overview-live-panel,body.admin-dashboard .overview-detail-card{padding:20px}
+body.admin-dashboard .overview-section-heading{margin-bottom:16px}
+body.admin-dashboard .overview-section-heading p{margin:4px 0 0;color:#8793a6;font-size:11px}
+body.admin-dashboard .overview-live-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:99px;background:#fff1f1;color:#d34a55;font-size:9px;font-weight:850;letter-spacing:.08em;white-space:nowrap}
+body.admin-dashboard .overview-live-pill i{width:6px;height:6px;border-radius:50%;background:#e45a63;box-shadow:0 0 0 3px #ffe0e2}
+body.admin-dashboard .overview-live-grid{max-height:310px;overflow:auto;padding:2px}
+body.admin-dashboard .overview-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+body.admin-dashboard .overview-refresh-btn{padding:7px 11px;border-radius:9px;background:#eff4ff;border:1px solid #dce7fb;color:#3568c9;font-size:11px;font-weight:800;white-space:nowrap}
+body.admin-dashboard .overview-table-wrap{overflow:auto}
+body.admin-dashboard .overview-table-wrap thead th{font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:#8290a5;font-weight:800}
+body.admin-dashboard .overview-detail-card .student-card{min-width:0}
+@media(max-width:1000px){body.admin-dashboard .overview-insight-grid{grid-template-columns:1fr 1fr}body.admin-dashboard .overview-insight-grid .overview-chart-card:first-child{grid-column:1/-1}body.admin-dashboard .overview-detail-grid{grid-template-columns:1fr}}
+@media(max-width:600px){body.admin-dashboard .overview-insight-grid{grid-template-columns:1fr;gap:12px}body.admin-dashboard .overview-insight-grid .overview-chart-card:first-child{grid-column:auto}body.admin-dashboard .overview-chart-card,body.admin-dashboard .overview-live-panel,body.admin-dashboard .overview-detail-card{padding:15px!important}body.admin-dashboard .overview-donut-wrap{height:165px}body.admin-dashboard .overview-section-heading{gap:8px}body.admin-dashboard .overview-live-pill{font-size:8px}}
+
 /* ADMIN DASHBOARD — refined blue / indigo UI layer; layout and behavior remain unchanged */
 body.admin-dashboard{--admin-blue:#2864d7;--admin-indigo:#5946c8;--admin-ink:#172b4d;--admin-muted:#74839b;--admin-line:#e6ebf4;--admin-shadow:0 8px 26px rgba(35,59,105,.065);background:radial-gradient(ellipse at 8% 0%,rgba(213,228,255,.52),transparent 34%),radial-gradient(ellipse at 94% 8%,rgba(229,222,255,.34),transparent 30%),#f4f7fd!important;color:var(--admin-ink)!important}
 body.admin-dashboard>nav{border-bottom:1px solid var(--admin-line)!important;background:rgba(255,255,255,.94)!important;box-shadow:0 4px 18px rgba(25,45,85,.055)!important;backdrop-filter:blur(16px)}
@@ -986,61 +1017,66 @@ body.admin-dashboard button:focus-visible,body.admin-dashboard a:focus-visible,b
     </div>
   </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-    <!-- 2. Chart Distribusi Status -->
-    <div class="glass-card p-4 lg:col-span-1">
-      <h3 class="font-bold text-slate-700 mb-4">📊 Status Ujian</h3>
-      <canvas id="chartStatus"></canvas>
-    </div>
-    
-    <!-- 3. Live Monitoring Room (Simulasi Ruang Ujian) -->
-    <div class="glass-card p-4 lg:col-span-2">
-      <div class="flex justify-between items-center mb-4">
-        <h3 class="font-bold text-slate-700">🔴 Live Room Monitoring</h3>
-        <span class="text-xs bg-red-100 text-red-600 px-2 py-1 rounded animate-pulse">LIVE</span>
+  <section class="overview-insight-grid mb-6" aria-label="Analitik ujian">
+    <article class="glass-card overview-chart-card">
+      <div class="overview-card-heading">
+        <div><span class="overview-eyebrow">RINGKASAN PESERTA</span><h3>Status ujian saat ini</h3></div>
+        <span class="overview-live-dot">Live</span>
       </div>
-      <div id="liveRoomContainer" class="live-room-grid max-h-64 overflow-y-auto p-2 bg-slate-50 rounded-lg">
-        <!-- Kartu siswa akan muncul di sini -->
-        <p class="text-center text-slate-400 col-span-full py-4">Memuat data...</p>
+      <div class="overview-donut-wrap"><canvas id="chartStatus" aria-label="Grafik distribusi status ujian"></canvas></div>
+      <div class="overview-chart-foot"><span>Data peserta aktif</span><strong id="overviewParticipation">0 peserta</strong></div>
+    </article>
+    <article class="glass-card overview-chart-card">
+      <div class="overview-card-heading">
+        <div><span class="overview-eyebrow">KESIAPAN GURU</span><h3>Upload soal</h3></div>
+        <span class="overview-mini-icon">▤</span>
       </div>
-    </div>
-  </div>
+      <div class="overview-chart-summary"><strong id="overviewGuruUploaded">–</strong><span id="overviewGuruTotal">mapel terdata</span></div>
+      <div class="overview-chart-area"><canvas id="chartGuruUpload" aria-label="Grafik kelengkapan upload soal"></canvas></div>
+      <div class="overview-chart-foot"><span>Sudah tersedia</span><strong id="overviewGuruPercent">–</strong></div>
+    </article>
+    <article class="glass-card overview-chart-card">
+      <div class="overview-card-heading">
+        <div><span class="overview-eyebrow">PENGAWAS</span><h3>Status koneksi</h3></div>
+        <span class="overview-mini-icon">◉</span>
+      </div>
+      <div class="overview-donut-wrap overview-donut-small"><canvas id="chartPengawas" aria-label="Grafik status koneksi pengawas"></canvas></div>
+      <div class="overview-chart-foot"><span id="overviewPengawasOffline">0 offline</span><strong id="overviewPengawasOnline">0 online</strong></div>
+    </article>
+  </section>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- 4. Monitoring Mapel (Upload Soal Per Guru) -->
-    <div class="glass-card p-4 lg:col-span-1">
-      <div class="flex justify-between items-center mb-4">
-        <h3 class="font-bold text-slate-700">📚 Status Upload Soal</h3>
-        <button onclick="loadStatusUploadGuru(true)" id="btnRefreshGuru" class="text-xs bg-blue-50 text-blue-600 px-3 py-1.5 rounded hover:bg-blue-100 border border-blue-200 flex items-center gap-1 transition">
-          <span>🔄</span> Refresh
-        </button>
+  <section class="glass-card overview-live-panel mb-6">
+    <div class="overview-section-heading">
+      <div><span class="overview-eyebrow">PEMANTAUAN LANGSUNG</span><h3>Aktivitas peserta ujian</h3><p>Perubahan status diperbarui otomatis setiap 5 detik.</p></div>
+      <span class="overview-live-pill"><i></i> LIVE ROOM</span>
+    </div>
+    <div id="liveRoomContainer" class="live-room-grid overview-live-grid">
+      <p class="text-center text-slate-400 col-span-full py-4">Memuat data peserta...</p>
+    </div>
+  </section>
+
+  <section class="overview-detail-grid">
+    <article class="glass-card overview-detail-card">
+      <div class="overview-section-heading">
+        <div><span class="overview-eyebrow">KONTROL MATERI</span><h3>Kesiapan soal per guru</h3><p>Periksa mapel yang sudah tersedia dan yang masih kosong.</p></div>
+        <button onclick="loadStatusUploadGuru(true)" id="btnRefreshGuru" class="overview-refresh-btn">↻ Refresh</button>
       </div>
-      
       <div id="containerStatusGuru" class="space-y-3 max-h-[500px] overflow-y-auto pr-1 custom-scrollbar">
-        <!-- Data akan dimuat di sini via JS -->
-        <div class="text-center text-slate-400 text-sm py-8">Klik Refresh untuk memuat data...</div>
+        <div class="text-center text-slate-400 text-sm py-8">Memuat data guru...</div>
       </div>
-    </div>
-
-    <!-- 5. Monitoring Pengawas -->
-    <div class="glass-card p-4">
-      <h3 class="font-bold text-slate-700 mb-4">👁️ Status Pengawas</h3>
-      <div class="overflow-x-auto">
+    </article>
+    <article class="glass-card overview-detail-card">
+      <div class="overview-section-heading">
+        <div><span class="overview-eyebrow">PENGAWASAN RUANG</span><h3>Daftar pengawas</h3><p>Aktivitas koneksi pengawas yang terpantau sistem.</p></div>
+      </div>
+      <div class="overview-table-wrap">
         <table class="w-full text-sm text-left">
-          <thead class="bg-slate-50 text-slate-500">
-            <tr>
-              <th class="px-3 py-2">Nama Pengawas</th>
-              <th class="px-3 py-2">Username</th>
-              <th class="px-3 py-2 text-center">Koneksi</th>
-            </tr>
-          </thead>
-          <tbody id="tablePengawas" class="divide-y">
-            <!-- Data pengawas -->
-          </tbody>
+          <thead><tr><th class="px-3 py-3">Nama pengawas</th><th class="px-3 py-3">Username</th><th class="px-3 py-3 text-center">Koneksi</th></tr></thead>
+          <tbody id="tablePengawas" class="divide-y"><tr><td colspan="3" class="px-3 py-5 text-center text-slate-400">Memuat data pengawas...</td></tr></tbody>
         </table>
       </div>
-    </div>
-  </div>
+    </article>
+  </section>
 </div>
     <!-- TAB 2: MONITORING -->
     <div id="tab-monitoring" class="tab-content">
@@ -2008,6 +2044,8 @@ body.admin-dashboard button:focus-visible,body.admin-dashboard a:focus-visible,b
     let riwayatTokenData = [];
     let logoBaruBase64 = null;
     let chartStatusInstance = null;
+    let chartGuruUploadInstance = null;
+    let chartPengawasInstance = null;
     let overviewInterval = null;  
     let autoRefreshInterval = null;
     
@@ -2135,25 +2173,48 @@ function renderPengawasTable(pengawas) {
 }
 
 function updateChart(stats) {
-  const newData = [stats.sedangUjian, stats.selesai, stats.terkunci, stats.belum];
+  const newData = [Number(stats.sedangUjian)||0, Number(stats.selesai)||0, Number(stats.terkunci)||0, Number(stats.belum)||0];
+  const canvas = document.getElementById('chartStatus');
+  const participation = document.getElementById('overviewParticipation');
+  if (participation) participation.textContent = (Number(stats.total)||0).toLocaleString('id-ID') + ' peserta';
+  if (!canvas || typeof Chart === 'undefined') return;
   if (chartStatusInstance) {
-    // ✅ UPDATE IN-PLACE (tanpa destroy → tidak flicker & hemat CPU)
     chartStatusInstance.data.datasets[0].data = newData;
     chartStatusInstance.update('none');
     return;
   }
-  const ctx = document.getElementById('chartStatus').getContext('2d');
-  chartStatusInstance = new Chart(ctx, {
+  chartStatusInstance = new Chart(canvas.getContext('2d'), {
     type: 'doughnut',
-    data: {
-      labels: ['Sedang Ujian', 'Selesai', 'Terkunci', 'Belum Mulai'],
-      datasets: [{ data: newData, backgroundColor: ['#10b981', '#3b82f6', '#ef4444', '#cbd5e1'], borderWidth: 0 }]
-    },
-    options: {
-      responsive: true,
-      plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }
-    }
+    data: { labels: ['Sedang ujian', 'Selesai', 'Terkunci', 'Belum mulai'], datasets: [{ data: newData, backgroundColor: ['#18a875','#3977df','#e45b68','#d9e0eb'], borderWidth: 0, hoverOffset: 7 }] },
+    options: { maintainAspectRatio:false, cutout:'70%', plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',padding:14,boxWidth:7,font:{size:10,family:'Inter'}}},tooltip:{callbacks:{label:ctx=> ' '+ctx.label+': '+ctx.raw.toLocaleString('id-ID')}}} }
   });
+}
+function updateGuruOverviewChart(data) {
+  const mapel = (data||[]).reduce((all,g)=>all.concat(g.mapel||[]),[]);
+  const uploaded = mapel.filter(m=>m.status==='Ada Soal').length;
+  const empty = Math.max(0,mapel.length-uploaded);
+  const totalEl=document.getElementById('overviewGuruUploaded');
+  const totalLabel=document.getElementById('overviewGuruTotal');
+  const percentEl=document.getElementById('overviewGuruPercent');
+  if(totalEl) totalEl.textContent=uploaded.toLocaleString('id-ID');
+  if(totalLabel) totalLabel.textContent='dari '+mapel.length.toLocaleString('id-ID')+' mapel';
+  if(percentEl) percentEl.textContent=(mapel.length?Math.round(uploaded/mapel.length*100):0)+'% lengkap';
+  const canvas=document.getElementById('chartGuruUpload');
+  if(!canvas||typeof Chart==='undefined') return;
+  const values=[uploaded,empty];
+  if(chartGuruUploadInstance){chartGuruUploadInstance.data.datasets[0].data=values;chartGuruUploadInstance.update('none');return;}
+  chartGuruUploadInstance=new Chart(canvas.getContext('2d'),{type:'bar',data:{labels:['Ada soal','Belum ada'],datasets:[{data:values,backgroundColor:['#3977df','#e4eaf3'],borderRadius:7,borderSkipped:false,barThickness:24}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+ctx.raw+' mapel'}}},scales:{x:{beginAtZero:true,ticks:{precision:0,color:'#8996aa',font:{size:9}},grid:{color:'#eff2f7'}},y:{ticks:{color:'#62718a',font:{size:10}},grid:{display:false}}}}});
+}
+function updatePengawasOverviewChart(data) {
+  const list=data||[], online=list.filter(p=>p.status==='ONLINE').length, offline=Math.max(0,list.length-online);
+  const onlineEl=document.getElementById('overviewPengawasOnline'), offlineEl=document.getElementById('overviewPengawasOffline');
+  if(onlineEl) onlineEl.textContent=online+' online';
+  if(offlineEl) offlineEl.textContent=offline+' offline';
+  const canvas=document.getElementById('chartPengawas');
+  if(!canvas||typeof Chart==='undefined') return;
+  const values=[online,offline];
+  if(chartPengawasInstance){chartPengawasInstance.data.datasets[0].data=values;chartPengawasInstance.update('none');return;}
+  chartPengawasInstance=new Chart(canvas.getContext('2d'),{type:'doughnut',data:{labels:['Online','Offline'],datasets:[{data:values,backgroundColor:['#18a875','#e2e8f0'],borderWidth:0,hoverOffset:6}]},options:{maintainAspectRatio:false,cutout:'72%',plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',padding:13,boxWidth:7,font:{size:10,family:'Inter'}}}}}});
 }
     // --- NAVIGASI TAB ---
 function switchTab(tabId, btn) {
@@ -3651,6 +3712,7 @@ function hapusTokenRiwayat(nis, token) {
       google.script.run
         .withSuccessHandler(function(data) {
           setIdleSwap(document.getElementById('btnRefreshGuru'));
+          updateGuruOverviewChart(data);
           renderStatusUploadGuru(data);
         })
         .withFailureHandler(function(err) {
@@ -3749,6 +3811,7 @@ function loadStatusPengawas() {
   google.script.run
     .withSuccessHandler(function(data) {
       const tbody = document.getElementById('tablePengawas');
+      updatePengawasOverviewChart(data);
       if (!tbody) return;
       if (!data || data.length === 0) {
         tbody.innerHTML = '<tr><td colspan="3" class="px-3 py-2 text-center text-slate-400">Tidak ada data pengawas</td></tr>';
