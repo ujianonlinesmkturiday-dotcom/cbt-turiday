@@ -1244,6 +1244,111 @@ body.admin-dashboard #tab-monitoring .stat-card:nth-child(3) h3{color:#cf4052!im
 body.admin-dashboard #tab-monitoring .stat-card:nth-child(4) h3{color:#6554c7!important}
 </style>
 
+
+<style id="admin-account-workspace-redesign">
+/* Account management — clear light workspace, compact role switcher and readable roster */
+body.admin-dashboard #tab-akun{color:#17243b;padding-bottom:32px}
+body.admin-dashboard #tab-akun>.flex:first-child{
+  position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:18px;padding:22px 24px!important;margin:0 0 18px!important;
+  background:linear-gradient(115deg,#eef4ff 0%,#f5f7ff 58%,#f0f8fb 100%)!important;
+  border:1px solid #dce6f4;border-radius:16px;box-shadow:0 8px 22px rgba(31,65,112,.055)
+}
+body.admin-dashboard #tab-akun>.flex:first-child:before{
+  content:"PENGELOLAAN PENGGUNA";display:block;position:absolute;left:24px;top:9px;
+  color:#6d7f9b;font-size:9px;font-weight:900;letter-spacing:.16em
+}
+body.admin-dashboard #tab-akun>.flex:first-child h2{
+  color:#172b4d!important;font-size:23px;font-weight:850;letter-spacing:-.045em;
+  margin-top:8px
+}
+body.admin-dashboard #tab-akun>.flex:first-child>div{
+  display:flex;flex-wrap:wrap;gap:7px!important;padding:5px;
+  background:rgba(255,255,255,.78);border:1px solid #dce5f1;border-radius:12px
+}
+body.admin-dashboard #tab-akun>.flex:first-child>div button{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:38px;padding:9px 14px!important;border:1px solid transparent!important;
+  border-radius:8px!important;background:transparent!important;
+  color:#52637d!important;font-size:12px;font-weight:800;
+  box-shadow:none!important;transition:background .18s ease,color .18s ease,box-shadow .18s ease
+}
+body.admin-dashboard #tab-akun>.flex:first-child>div button:hover{
+  background:#edf3ff!important;color:#2458a6!important
+}
+body.admin-dashboard #tab-akun>.flex:first-child>div button:focus-visible{
+  outline:3px solid rgba(59,130,246,.25);outline-offset:2px
+}
+body.admin-dashboard #tab-akun>.glass-card{
+  overflow:hidden;background:#fff!important;border:1px solid #e1e8f1!important;
+  border-radius:15px!important;box-shadow:0 8px 24px rgba(23,42,69,.055)!important
+}
+body.admin-dashboard #tab-akun>.glass-card>div:first-child{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:17px 21px!important;background:#fff!important;border-bottom:1px solid #e9eef5
+}
+body.admin-dashboard #tab-akun #akunTitle{
+  color:#1d2d46!important;font-size:15px;font-weight:850;letter-spacing:-.02em
+}
+body.admin-dashboard #tab-akun>.glass-card>div:first-child button{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:38px;padding:9px 15px!important;border:0!important;border-radius:9px!important;
+  background:#245fd1!important;color:#fff!important;font-size:12px;font-weight:800;
+  box-shadow:0 5px 12px rgba(36,95,209,.18)
+}
+body.admin-dashboard #tab-akun>.glass-card>div:first-child button:hover{
+  background:#194eae!important;transform:translateY(-1px)
+}
+body.admin-dashboard #tab-akun .table-scroll{max-height:620px;overflow:auto}
+body.admin-dashboard #tab-akun table{width:100%;min-width:540px;border-collapse:separate;border-spacing:0}
+body.admin-dashboard #tab-akun table thead{background:#f6f8fc!important}
+body.admin-dashboard #tab-akun table thead th{
+  position:sticky;top:0;z-index:2;padding:12px 17px!important;
+  color:#718098!important;background:#f6f8fc!important;border-bottom:1px solid #e4eaf2;
+  font-size:10px!important;font-weight:900;letter-spacing:.1em;white-space:nowrap
+}
+body.admin-dashboard #tab-akun table tbody td{
+  padding:13px 17px!important;color:#33445e;font-size:12px;
+  border-bottom:1px solid #edf1f6;vertical-align:middle
+}
+body.admin-dashboard #tab-akun table tbody tr:last-child td{border-bottom:0}
+body.admin-dashboard #tab-akun table tbody tr:nth-child(even){background:#fbfcfe}
+body.admin-dashboard #tab-akun table tbody tr:hover{background:#f1f6ff}
+body.admin-dashboard #tab-akun table tbody td:first-child{
+  color:#243b60;font-weight:850;font-variant-numeric:tabular-nums
+}
+body.admin-dashboard #tab-akun table tbody td:nth-child(3) span{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 9px;
+  border-radius:999px;background:#eaf8f1;color:#137a50!important;
+  font-size:10px;font-weight:900;letter-spacing:.035em
+}
+body.admin-dashboard #tab-akun table tbody td:nth-child(3) span.text-red-600{
+  background:#fff0f1;color:#c33e4b!important
+}
+body.admin-dashboard #tab-akun table tbody td button{
+  min-height:29px;padding:6px 10px!important;border-radius:7px!important;
+  font-size:10px!important;font-weight:800
+}
+body.admin-dashboard #tab-akun table tbody td button:focus-visible{
+  outline:2px solid #3478e5;outline-offset:2px
+}
+@media(max-width:640px){
+ body.admin-dashboard #tab-akun>.flex:first-child{padding:25px 14px 14px!important;gap:12px}
+ body.admin-dashboard #tab-akun>.flex:first-child:before{left:15px;top:8px}
+ body.admin-dashboard #tab-akun>.flex:first-child h2{font-size:20px;margin-top:4px}
+ body.admin-dashboard #tab-akun>.flex:first-child>div{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ body.admin-dashboard #tab-akun>.flex:first-child>div button{padding:8px 5px!important;font-size:10px}
+ body.admin-dashboard #tab-akun>.glass-card>div:first-child{padding:13px 14px!important}
+ body.admin-dashboard #tab-akun #akunTitle{font-size:13px}
+ body.admin-dashboard #tab-akun>.glass-card>div:first-child button{min-height:35px;padding:8px 11px!important}
+ body.admin-dashboard #tab-akun table thead th,
+ body.admin-dashboard #tab-akun table tbody td{padding:11px 12px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body.admin-dashboard #tab-akun *{transition:none!important}
+}
+</style>
+
 </head>
 <body class="bg-slate-50 admin-dashboard">
 
