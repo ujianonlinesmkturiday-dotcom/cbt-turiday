@@ -56,6 +56,30 @@ footer{text-align:center;color:rgba(255,255,255,.82);font-size:11px;padding:22px
  .role-tile strong{font-size:12px}
  .role-tile small{font-size:9px}
 }
+
+/* Role cards — product-card inspired color-flood interaction */
+.role-grid{gap:16px;padding:27px 28px 32px}
+.role-tile{--role:#64748b;--role-soft:rgba(100,116,139,.16);position:relative;isolation:isolate;overflow:hidden;min-height:174px;padding:22px 14px;border:1px solid #e5eaf2;border-radius:20px;background:#fff;color:#1e293b;box-shadow:0 5px 14px rgba(30,41,59,.045);transition:transform .38s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .38s}
+.role-tile::before{content:"";position:absolute;z-index:-1;width:230px;height:230px;left:50%;top:100%;border-radius:50%;background:var(--role);transform:translate(-50%,0) scale(.12);opacity:.0;transition:transform .65s cubic-bezier(.16,1,.3,1),opacity .35s}
+.role-tile::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(145deg,rgba(255,255,255,.22),transparent 52%);pointer-events:none}
+.role-tile:hover,.role-tile:focus-visible{transform:translateY(-7px) scale(1.015);border-color:var(--role);box-shadow:0 18px 34px var(--role-soft),0 5px 12px rgba(15,23,42,.08);outline:none}
+.role-tile:hover::before,.role-tile:focus-visible::before{transform:translate(-50%,-50%) scale(1.65);opacity:1}
+.role-icon{position:relative;width:62px;height:62px;border-radius:19px;margin-bottom:13px;background:var(--role);color:#fff;box-shadow:0 9px 20px var(--role-soft);transition:transform .4s cubic-bezier(.2,.8,.2,1),background .3s,box-shadow .3s}
+.role-tile:hover .role-icon,.role-tile:focus-visible .role-icon{transform:translateY(-3px) rotate(-5deg) scale(1.06);background:rgba(255,255,255,.2);box-shadow:0 5px 16px rgba(15,23,42,.12)}
+.role-tile strong,.role-tile small{position:relative;transition:color .25s}
+.role-tile strong{font-size:15px;letter-spacing:-.2px}
+.role-tile small{font-size:11px;color:#64748b;margin-top:5px}
+.role-tile:hover strong,.role-tile:focus-visible strong{color:#fff}
+.role-tile:hover small,.role-tile:focus-visible small{color:rgba(255,255,255,.86)}
+.t-admin{--role:#475569;--role-soft:rgba(71,85,105,.22);background:#f8fafc;color:#334155}
+.t-pengawas{--role:#0f9f78;--role-soft:rgba(15,159,120,.2);background:#f0fdf9;color:#047857}
+.t-guru{--role:#5548d9;--role-soft:rgba(85,72,217,.2);background:#f2f1ff;color:#4338ca}
+.t-siswa{--role:#2474e8;--role-soft:rgba(36,116,232,.2);background:#eff6ff;color:#1d4ed8}
+.t-admin .role-icon,.t-pengawas .role-icon,.t-guru .role-icon,.t-siswa .role-icon{background:var(--role);color:#fff}
+.role-tile:active{transform:translateY(-2px) scale(.985)}
+@media(max-width:760px){.role-grid{gap:11px;padding:16px 14px 20px}.role-tile{min-height:128px;padding:15px 9px;border-radius:17px}.role-icon{width:48px;height:48px;border-radius:15px;font-size:23px;margin-bottom:8px}.role-tile:hover,.role-tile:focus-visible{transform:translateY(-3px)}}
+@media(max-width:380px){.role-grid{gap:8px;padding:12px 10px 15px}.role-tile{min-height:112px;padding:12px 6px}.role-icon{width:42px;height:42px;font-size:20px;margin-bottom:7px}}
+
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
