@@ -7158,6 +7158,14 @@ function simpanIdentitasSekolah(o) {
         put('school_name', schoolName);
         // Nama sekolah lama tetap disinkronkan agar halaman lama tetap kompatibel.
         put('sekolah', schoolName);
+        ['contact_phone', 'contact_whatsapp', 'contact_email', 'contact_address'].forEach(function (k) {
+            if (o[k] !== undefined) {
+                const value = String(o[k] || '').trim();
+                if (k === 'contact_email' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) throw new Error('Format email kontak tidak valid.');
+                if (value.length > 1000) throw new Error('Informasi kontak terlalu panjang.');
+                put(k, value);
+            }
+        });
         ['school_logo', 'pkl_kop'].forEach(function (k) {
             if (o[k] !== undefined) {
                 const value = String(o[k] || '');
@@ -7180,7 +7188,11 @@ function getPublicIdentitasSekolah() {
   return {
     app_name: String(identitas.app_name || 'Ujian Online SMK Turiday'),
     school_name: String(identitas.school_name || identitas.sekolah || 'SMK Turiday'),
-    school_logo: String(identitas.school_logo || '')
+    school_logo: String(identitas.school_logo || ''),
+    contact_phone: String(identitas.contact_phone || ''),
+    contact_whatsapp: String(identitas.contact_whatsapp || ''),
+    contact_email: String(identitas.contact_email || ''),
+    contact_address: String(identitas.contact_address || '')
   };
 }
 
@@ -7200,6 +7212,10 @@ function getIdentitasSekolah() {
         school_name: m.school_name || m.sekolah || '',
         school_logo: m.school_logo || '',
         pkl_kop: m.pkl_kop || '',
+        contact_phone: m.contact_phone || '',
+        contact_whatsapp: m.contact_whatsapp || '',
+        contact_email: m.contact_email || '',
+        contact_address: m.contact_address || '',
         // Data lama tetap dikembalikan untuk tanda tangan/penguji pada dokumen PKL.
         yayasan: m.yayasan || '', akreditasi: m.akreditasi || '', npsn: m.npsn || '', nss: m.nss || '', nds: m.nds || '',
         rumpun_teknik: m.rumpun_teknik || '', rumpun_info: m.rumpun_info || '',
