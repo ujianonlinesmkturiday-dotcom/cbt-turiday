@@ -472,6 +472,61 @@
 }
 @media (max-width: 360px) { .login-card { padding:27px 18px 19px;border-radius:24px; } .login-card #pageTitle { font-size:22px; } }
 
+
+    
+    /* PENYELARASAN LOGIN DENGAN DESAIN PORTAL */
+    body {
+      background:
+        radial-gradient(circle at 12% 12%, rgba(255,255,255,.18), transparent 28%),
+        radial-gradient(circle at 88% 88%, rgba(255,255,255,.13), transparent 30%),
+        linear-gradient(135deg, #596fe0 0%, #6f55b5 58%, #764ba2 100%);
+    }
+    .login-card {
+      border: 1px solid rgba(255,255,255,.72);
+      box-shadow: 0 24px 64px rgba(31, 35, 90, .24);
+    }
+    .login-card form { gap: 18px; }
+    .login-card form > div label {
+      color: #334155;
+      font-weight: 700;
+    }
+    .input-field {
+      min-height: 54px;
+      border-color: #e2e8f0;
+      border-radius: 14px;
+    }
+    .input-field:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 4px rgba(102,126,234,.13);
+    }
+    .btn-login {
+      min-height: 54px;
+      border-radius: 14px;
+      box-shadow: 0 8px 18px rgba(102,126,234,.22);
+    }
+    .btn-login:hover:not(:disabled) {
+      filter: brightness(1.04);
+      box-shadow: 0 11px 23px rgba(102,126,234,.28);
+    }
+    @media (max-width: 640px) {
+      body {
+        min-height: 100svh;
+        padding: max(18px, env(safe-area-inset-top)) 15px max(18px, env(safe-area-inset-bottom));
+      }
+      .login-card {
+        max-width: 440px;
+        padding: 26px 22px 22px;
+        border-radius: 24px;
+      }
+      .login-card form { gap: 16px; }
+      .input-field { min-height: 54px; }
+      .btn-login { min-height: 56px; }
+    }
+    @media (max-width: 360px) {
+      .login-card { padding: 22px 17px 19px; }
+      .login-card #pageTitle { font-size: 21px; }
+    }
+  
 </style>
 </head>
 <body>
