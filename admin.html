@@ -1441,6 +1441,15 @@
         <label class="set-lbl" for="setNamaSekolahBaru">Nama Sekolah</label>
         <input id="setNamaSekolahBaru" class="set-inp" type="text" maxlength="150" placeholder="Masukkan nama sekolah">
       </div>
+      <div class="rounded-xl border border-blue-100 bg-blue-50/50 p-4 space-y-3">
+ <div><h3 class="text-sm font-bold text-slate-800">Informasi Kontak Portal</h3><p class="text-xs text-slate-500 mt-1">Kontak ini akan ditampilkan pada menu Kontak di halaman portal.</p></div>
+ <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+  <div><label class="set-lbl" for="setKontakTelepon">Nomor Telepon</label><input id="setKontakTelepon" class="set-inp" type="tel" maxlength="40" placeholder="Contoh: 08xxxxxxxxxx"></div>
+  <div><label class="set-lbl" for="setKontakWA">Nomor WhatsApp</label><input id="setKontakWA" class="set-inp" type="tel" maxlength="40" placeholder="Contoh: 628xxxxxxxxxx"></div>
+  <div><label class="set-lbl" for="setKontakEmail">Email</label><input id="setKontakEmail" class="set-inp" type="email" maxlength="150" placeholder="sekolah@email.com"></div>
+  <div><label class="set-lbl" for="setKontakAlamat">Alamat Sekolah</label><textarea id="setKontakAlamat" class="set-inp" rows="2" maxlength="500" placeholder="Alamat lengkap sekolah"></textarea></div>
+ </div>
+</div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label class="set-lbl">Logo Website (JPG/PNG)</label>
@@ -4665,6 +4674,14 @@ function muatIdentitasUI(pakaiToast) {
         var school = document.getElementById('setNamaSekolahBaru');
         if (app) { app.value = d.app_name || 'Ujian Online SMK Turiday'; document.title = app.value + ' - Admin'; }
         if (school) school.value = d.sekolah || d.school_name || '';
+        var kontakTelp = document.getElementById('setKontakTelepon');
+        var kontakWa = document.getElementById('setKontakWA');
+        var kontakEmail = document.getElementById('setKontakEmail');
+        var kontakAlamat = document.getElementById('setKontakAlamat');
+        if (kontakTelp) kontakTelp.value = d.contact_phone || '';
+        if (kontakWa) kontakWa.value = d.contact_whatsapp || '';
+        if (kontakEmail) kontakEmail.value = d.contact_email || '';
+        if (kontakAlamat) kontakAlamat.value = d.contact_address || '';
         terapkanIdentitasHeader(d.app_name, d.sekolah || d.school_name, d.school_logo);
         SETTING_WEB_IMG.school_logo = d.school_logo || '';
         SETTING_WEB_IMG.pkl_kop = d.pkl_kop || '';
@@ -4678,6 +4695,10 @@ function muatIdentitasUI(pakaiToast) {
 function simpanIdentitasUI() {
     var app = (document.getElementById('setNamaWeb') || {}).value || '';
     var school = (document.getElementById('setNamaSekolahBaru') || {}).value || '';
+    var contactPhone = (document.getElementById('setKontakTelepon') || {}).value || '';
+    var contactWhatsapp = (document.getElementById('setKontakWA') || {}).value || '';
+    var contactEmail = (document.getElementById('setKontakEmail') || {}).value || '';
+    var contactAddress = (document.getElementById('setKontakAlamat') || {}).value || '';
     if (!app.trim()) return Swal.fire('Periksa', 'Nama web wajib diisi.', 'warning');
     if (!school.trim()) return Swal.fire('Periksa', 'Nama sekolah wajib diisi.', 'warning');
     var btn = document.getElementById('btnSimpanIdentitas');
@@ -4688,12 +4709,12 @@ function simpanIdentitasUI() {
             terapkanIdentitasHeader(app.trim(), school.trim(), SETTING_WEB_IMG.school_logo);
             var status = document.getElementById('setStatusIdentitas');
             if (status) status.textContent = 'Terakhir disimpan: ' + new Date().toLocaleString('id-ID');
-            Swal.fire({ icon: 'success', title: 'Pengaturan tersimpan', text: 'Nama web, nama sekolah, logo website, dan kop PKL berhasil disimpan.', timer: 1900, showConfirmButton: false });
+            Swal.fire({ icon: 'success', title: 'Pengaturan tersimpan', text: 'Identitas sekolah, logo, kop PKL, dan informasi kontak berhasil disimpan.', timer: 1900, showConfirmButton: false });
         } else Swal.fire('Gagal', (res && res.message) || 'Gagal menyimpan pengaturan.', 'error');
     }).withFailureHandler(function (e) {
         if (btn) { btn.disabled = false; btn.textContent = '💾 Simpan Pengaturan'; }
         Swal.fire('Error', e.message || 'Gagal menyimpan pengaturan.', 'error');
-    }).simpanIdentitasSekolah({ app_name: app.trim(), sekolah: school.trim(), school_logo: SETTING_WEB_IMG.school_logo, pkl_kop: SETTING_WEB_IMG.pkl_kop });
+    }).simpanIdentitasSekolah({ app_name: app.trim(), sekolah: school.trim(), school_logo: SETTING_WEB_IMG.school_logo, pkl_kop: SETTING_WEB_IMG.pkl_kop, contact_phone: contactPhone.trim(), contact_whatsapp: contactWhatsapp.trim(), contact_email: contactEmail.trim(), contact_address: contactAddress.trim() });
 }
 document.addEventListener('DOMContentLoaded', function () {
     if (document.getElementById('setNamaWeb')) muatIdentitasUI(false);
