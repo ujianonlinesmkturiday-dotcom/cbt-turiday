@@ -1687,6 +1687,7 @@ body *:not(#soalArea):not(#soalArea *):not(svg):not(svg *) {
             <svg class="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
             <span>🔒 Ujian sedang berjalan. Jangan keluar halaman!</span>
           </div>
+          <div id="draftSaveStatus" role="status" aria-live="polite" class="mt-2 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-semibold text-slate-600 bg-slate-50 border-slate-200">Penyimpanan otomatis aktif</div>
           
           <!-- Idle Warning -->
           <div id="idleWarning" class="hidden bg-amber-50 border border-amber-200 text-amber-700 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl flex items-center gap-2 text-xs sm:text-sm font-bold idle-warning">
@@ -2055,25 +2056,119 @@ body *:not(#soalArea):not(#soalArea *):not(svg):not(svg *) {
     }
 
     // ==================== SAVE STATE ====================
-    function saveState() {
+    function setDraftSaveStatus(state, message) {
+    const el = document.getElementById('draftSaveStatus');
+    if (!el) return;
+    const styles = {
+        saving: 'text-blue-700 bg-blue-50 border-blue-100',
+        saved: 'text-emerald-700 bg-emerald-50 border-emerald-100',
+        offline: 'text-amber-700 bg-amber-50 border-amber-100',
+        checking: 'text-slate-600 bg-slate-50 border-slate-200'
+    };
+    el.className = 'mt-2 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-semibold ' + (styles[state] || styles.checking);
+    el.textContent = message || 'Status penyimpanan jawaban';
+    el.style.display = 'inline-flex';
+}
+
+let draftSaveTimer = null;
+let draftSaveInFlight = false;
+let draftSaveQueued = false;
+
+function scheduleDraftAutosave(immediate) {
+    if (!antiCheatActive || !nis || !currentToken) return;
+    if (draftSaveTimer) clearTimeout(draftSaveTimer);
+    if (immediate) {
+        sendDraftAutosave();
+    } else {
+        draftSaveTimer = setTimeout(sendDraftAutosave, 1400);
+    }
+}
+
+function sendDraftAutosave() {
+    if (!antiCheatActive || !nis || !currentToken) return;
+    if (draftSaveInFlight) {
+        draftSaveQueued = true;
+        return;
+    }
+    draftSaveInFlight = true;
+    draftSaveQueued = false;
+    const snapshot = JSON.stringify(jawabanSiswa || {});
+    const updatedAt = Number(localStorage.getItem('cbt_jawaban_updated_' + nis)) || Date.now();
+    setDraftSaveStatus('saving', 'Menyimpan jawaban...');
+    google.script.run
+        .withSuccessHandler(function(res) {
+            draftSaveInFlight = false;
+            if (res && res.status === 'success') {
+                setDraftSaveStatus('saved', 'Jawaban tersimpan di server');
+            } else {
+                setDraftSaveStatus('offline', (res && res.message) || 'Belum tersimpan di server');
+            }
+            if (draftSaveQueued) {
+                draftSaveQueued = false;
+                scheduleDraftAutosave(true);
+            }
+        })
+        .withFailureHandler(function() {
+            draftSaveInFlight = false;
+            setDraftSaveStatus('offline', 'Koneksi terganggu — jawaban tersimpan di perangkat');
+            if (draftSaveQueued) {
+                draftSaveQueued = false;
+                scheduleDraftAutosave(true);
+            }
+        })
+        .saveDraftJawabanUjian(nis, currentToken, snapshot, updatedAt);
+}
+
+function restoreDraftFromServer() {
+    if (!nis || !currentToken) return;
+    setDraftSaveStatus('checking', 'Memeriksa cadangan jawaban...');
+    google.script.run
+        .withSuccessHandler(function(res) {
+            if (!res || res.status !== 'success') {
+                setDraftSaveStatus('offline', 'Cadangan server belum dapat diperiksa');
+                return;
+            }
+            const remote = res.jawaban && typeof res.jawaban === 'object' ? res.jawaban : {};
+            const remoteTime = Number(res.updatedAt) || 0;
+            const localTime = Number(localStorage.getItem('cbt_jawaban_updated_' + nis)) || 0;
+            if (remoteTime > localTime) {
+                jawabanSiswa = remote;
+                localStorage.setItem('cbt_jawaban_' + nis, JSON.stringify(jawabanSiswa));
+                localStorage.setItem('cbt_jawaban_updated_' + nis, String(remoteTime));
+                renderSoal();
+                renderNav();
+                updateProgress();
+                setDraftSaveStatus('saved', 'Jawaban dipulihkan dari server');
+            } else if (localTime > remoteTime && Object.keys(jawabanSiswa || {}).length) {
+                setDraftSaveStatus('checking', 'Menyinkronkan jawaban perangkat...');
+                scheduleDraftAutosave(true);
+            } else {
+                setDraftSaveStatus('saved', remoteTime ? 'Jawaban tersimpan di server' : 'Penyimpanan otomatis aktif');
+            }
+        })
+        .withFailureHandler(function() {
+            setDraftSaveStatus('offline', 'Server tidak terjangkau — jawaban lokal tetap aman');
+        })
+        .getDraftJawabanUjian(nis, currentToken);
+}
+
+function saveState() {
     if (!nis) return;
-    
-    // Simpan jawaban
+
     if (typeof jawabanSiswa !== 'undefined') {
         localStorage.setItem('cbt_jawaban_' + nis, JSON.stringify(jawabanSiswa));
+        localStorage.setItem('cbt_jawaban_updated_' + nis, String(Date.now()));
     }
-    // Simpan index soal
     if (typeof currentIndex !== 'undefined') {
         localStorage.setItem('cbt_index_' + nis, currentIndex);
     }
-    // ✅ FIX: Simpan data soal agar restore tanpa server
     if (typeof soalData !== 'undefined' && soalData.length > 0) {
         localStorage.setItem('cbt_soal_' + nis, JSON.stringify(soalData));
     }
-    // ✅ FIX: Simpan mapel aktif
     if (mapelAktif) {
         localStorage.setItem('cbt_mapel_' + nis, mapelAktif);
     }
+    scheduleDraftAutosave(false);
 }
 
     // ✅ HELPER: Tampilkan UI ujian
@@ -2094,6 +2189,7 @@ body *:not(#soalArea):not(#soalArea *):not(svg):not(svg *) {
         enableAntiCheat();
         enableFullscreenLock();
         startLockPolling(); // ✅ cek kunci dari server selama ujian
+        restoreDraftFromServer();
       }
 
  function mulaiUjian() {
@@ -3163,6 +3259,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('visibilitychange', function() {
         if (document.hidden && antiCheatActive) {
             saveState();
+            scheduleDraftAutosave(true);
             console.log('💾 State saved on visibility change');
         }
     });
