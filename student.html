@@ -3001,10 +3001,17 @@ function startLockPolling() {
       .withSuccessHandler(res => {
         const locked = (res && typeof res === 'object') ? res.locked : (res === true);
         const alasan = (res && typeof res === 'object') ? res.alasan : '';
+        if (res && res.kicked) {
+          stopLockPolling();
+          if (timerInterval) clearInterval(timerInterval);
+          antiCheatActive = false;
+          Swal.fire({ icon: 'warning', title: 'Sesi Ujian Diakhiri', text: 'Sesi ujian Anda telah diakhiri oleh admin/pengawas karena melewati jadwal token. Draft jawaban disimpan selama 7 hari. Hubungi pengawas untuk tindak lanjut.', allowOutsideClick: false, allowEscapeKey: false, confirmButtonText: 'Kembali ke halaman awal' }).then(() => location.reload());
+          return;
+        }
         if (locked) triggerLockFromServer(alasan);
       })
       .withFailureHandler(() => {})
-      .checkSiswaLocked(nis);
+      .checkSiswaLocked(nis, currentToken);
   }, 5000);
 }
 
@@ -3032,7 +3039,7 @@ function startUnlockCheck() {
         } else if (alasan) {
           setLockReason(alasan); // alasan terbaru dari admin/pengawas
         }
-      }).checkSiswaLocked(nis);
+      }).checkSiswaLocked(nis, currentToken);
     }
   }, 5000);
 }
