@@ -679,6 +679,63 @@ body.teacher-dashboard #teacherMainNav .tab-btn:not(.active){
   body.teacher-dashboard #teacherMainNav .tab-btn span{display:inline!important;font-size:12px!important;line-height:1.2!important;font-weight:700!important}
   body.teacher-dashboard #teacherMainNav #tabPklDesktop[hidden],body.teacher-dashboard #teacherMainNav #tabPklDesktop.hidden{display:none!important}
 }
+
+/* Samakan header, navigasi, canvas, dan komponen Guru dengan dashboard Admin */
+body.teacher-dashboard{
+  --guru-ink:#172b4d!important;
+  --guru-muted:#74839b!important;
+  --guru-blue:#2864d7!important;
+  --guru-indigo:#5946c8!important;
+  --guru-line:#e6ebf4!important;
+  --guru-canvas:#f4f7fd!important;
+  --guru-shadow:0 8px 26px rgba(35,59,105,.065)!important;
+}
+body.teacher-dashboard>nav{
+  background:rgba(255,255,255,.94)!important;
+  border-bottom:1px solid var(--guru-line)!important;
+  box-shadow:0 4px 18px rgba(25,45,85,.055)!important;
+  backdrop-filter:blur(16px)!important;
+}
+body.teacher-dashboard>nav>div:first-of-type,
+body.teacher-dashboard>nav>div:nth-of-type(2){background:transparent!important}
+body.teacher-dashboard>nav>div:first-of-type h1,
+body.teacher-dashboard>nav>div:first-of-type #greetingName{
+  color:var(--guru-ink)!important;
+  -webkit-text-fill-color:var(--guru-ink)!important;
+}
+body.teacher-dashboard>nav>div:first-of-type p,
+body.teacher-dashboard>nav>div:first-of-type #greetingTime{color:var(--guru-muted)!important}
+body.teacher-dashboard>nav>div:first-of-type [class*="bg-slate-50"]{
+  background:#f8faff!important;border:1px solid var(--guru-line)!important;box-shadow:none!important
+}
+body.teacher-dashboard>nav>div:first-of-type button[onclick*="bukaEditProfilGuru"]{
+  color:#63728b!important;background:#f1f5ff!important
+}
+body.teacher-dashboard>nav>div:nth-of-type(2){border-top:1px solid #edf1f7!important}
+body.teacher-dashboard>nav .tab-btn{
+  border:1px solid transparent!important;border-radius:11px!important;
+  background:transparent!important;color:#63728b!important;
+}
+body.teacher-dashboard>nav .tab-btn:hover{background:#f1f5ff!important;color:#2864d7!important}
+body.teacher-dashboard>nav .tab-btn.active{
+  background:linear-gradient(110deg,#2864d7,#5946c8)!important;
+  color:#fff!important;border-color:transparent!important;
+  box-shadow:0 5px 13px rgba(48,91,190,.19)!important;
+}
+body.teacher-dashboard>main{max-width:1380px!important;padding:26px 24px 54px!important}
+body.teacher-dashboard .tab-content .bg-white{
+  border-color:rgba(226,233,245,.95)!important;
+  box-shadow:var(--guru-shadow)!important;background:#fff!important
+}
+body.teacher-dashboard .tab-content button[class*="bg-blue-"],
+body.teacher-dashboard .tab-content button.bg-indigo-600{
+  background:linear-gradient(110deg,#2864d7,#5946c8)!important;color:#fff!important
+}
+@media(max-width:640px){
+  body.teacher-dashboard>main{padding:20px 12px 36px!important}
+  body.teacher-dashboard>nav>div:first-of-type{background:transparent!important}
+}
+
 </style>
 </head>
 <body class="teacher-dashboard text-slate-800 font-sans">
