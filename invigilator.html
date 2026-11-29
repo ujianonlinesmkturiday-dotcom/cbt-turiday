@@ -517,6 +517,15 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
   margin-left:auto!important;white-space:nowrap;
 }
 
+/* Sapaan Pengawas mengikuti pola header dashboard Admin/Guru */
+.invigilator-header-greeting{min-width:0}
+.invigilator-header-greeting #sapaanGuru{max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:639px){
+  .invigilator-header-greeting{display:flex!important;align-items:flex-start!important;min-width:0;margin-left:auto;margin-right:8px}
+  .invigilator-header-greeting #sapaanGuru{font-size:11px!important;max-width:34vw}
+  .invigilator-header-greeting #waktuSapaan{font-size:10px!important}
+}
+
 </style>
 </head>
 <body class="bg-slate-50 invigilator-dashboard">
@@ -536,6 +545,12 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
           </div>
         </div>
         
+        <!-- Sapaan Pengawas di Header -->
+        <div class="invigilator-header-greeting hidden sm:flex flex-col items-end justify-center text-right mr-2">
+          <p id="sapaanGuru" class="text-sm font-bold text-slate-800 leading-tight">Halo, Pengawas!</p>
+          <p id="waktuSapaan" class="text-xs font-medium text-slate-500 mt-1">Selamat pagi</p>
+        </div>
+
         <!-- Right Side: Notif + Logout -->
         <div class="flex items-center gap-3">
           <!-- Notification Badge -->
@@ -562,21 +577,6 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
   <main id="monitoring-top" class="max-w-7xl mx-auto p-4 sm:p-6">
     <section id="pengawasOverviewPanel" role="tabpanel" aria-labelledby="pengawasTabOverview">
     
-    <!-- Profil Pengawas Card -->
-    <!-- Di dalam card profil pengawas, tambahkan info ruang -->
-    <div class="monitor-card p-4 sm:p-5 mb-6">
-      <div class="flex items-center gap-4">
-        <div class="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center text-3xl shadow-lg">
-          👨‍🏫
-        </div>
-        <div class="flex-1">
-          <h2 class="text-lg font-bold text-slate-800" id="sapaanGuru">Halo, Pengawas!</h2>
-          <p class="text-sm text-slate-500 font-medium" id="waktuSapaan">☀️ Selamat pagi</p>
-          <!-- ✅ TAMBAH INFO RUANG -->
-        </div>
-      </div>
-</div>
-
     <!-- ✅ BANNER JADWAL TUGAS PENGAWAS -->
     <section id="jadwalPengawasBanner" class="monitor-card p-5 sm:p-6 mb-6 hidden" aria-labelledby="jadwalPengawasTitle">
       <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
