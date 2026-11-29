@@ -1168,6 +1168,57 @@ body.admin-dashboard #modalNonAktif>div{border:1px solid var(--adm-line);border-
  body.admin-dashboard #tab-monitoring *,body.admin-dashboard #tab-akun *,body.admin-dashboard #tab-token *,body.admin-dashboard #tab-settings *,body.admin-dashboard #tab-arsip *{scroll-behavior:auto!important;transition:none!important}
 }
 </style>
+<style id="admin-token-workspace-layout">
+/* Token workspace: compact two-column desktop layout, stacked on smaller screens */
+body.admin-dashboard #tab-token #panel-token-aktif.token-workspace-grid{
+  display:grid;grid-template-columns:minmax(285px,.78fr) minmax(0,1.45fr);
+  align-items:start;gap:16px
+}
+body.admin-dashboard #tab-token .token-create-column,
+body.admin-dashboard #tab-token .token-list-column{
+  min-width:0;background:#fff;border:1px solid #e2e8f0;border-radius:12px;
+  box-shadow:0 3px 12px rgba(20,36,61,.045);overflow:hidden
+}
+body.admin-dashboard #tab-token .token-create-column .form-section{
+  padding:17px!important;border:0!important;border-radius:0!important;box-shadow:none!important
+}
+body.admin-dashboard #tab-token .token-create-column .form-section-title{
+  margin-bottom:14px;padding-bottom:12px;font-size:11px
+}
+body.admin-dashboard #tab-token .token-create-column #formToken{gap:11px!important}
+body.admin-dashboard #tab-token .token-create-column .form-grid{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:10px
+}
+body.admin-dashboard #tab-token .token-create-column .form-group label{margin-bottom:5px}
+body.admin-dashboard #tab-token .token-create-column .input-field{min-height:39px;padding:8px 10px;font-size:12px}
+body.admin-dashboard #tab-token .token-create-column #btnSimpanToken{min-height:42px;margin-top:3px}
+body.admin-dashboard #tab-token .token-list-column .card-header-compact{
+  display:flex;align-items:center;gap:8px;padding:13px 14px!important;
+  border:0!important;border-bottom:1px solid #e8edf3!important;border-radius:0!important;
+  background:#f8fafc!important;flex-wrap:wrap
+}
+body.admin-dashboard #tab-token .token-list-column .card-title{
+  flex:1 1 100%;font-size:13px;color:#26364f
+}
+body.admin-dashboard #tab-token .token-list-column #tokenSearchWrap{flex:1 1 150px!important;min-width:120px!important;max-width:none!important}
+body.admin-dashboard #tab-token .token-list-column #tokenPageSize{min-height:36px;padding:7px 9px;font-size:11px}
+body.admin-dashboard #tab-token .token-list-column .btn-compact{min-height:36px;padding:7px 10px;font-size:11px}
+body.admin-dashboard #tab-token .token-list-column .at-count{padding:8px 13px;margin:0;font-size:10px}
+body.admin-dashboard #tab-token .token-list-column .overflow-x-auto{overflow-x:auto}
+body.admin-dashboard #tab-token .token-list-column .elegant-table{min-width:590px}
+body.admin-dashboard #tab-token .token-list-column .elegant-table thead th{padding:10px 9px;font-size:9px}
+body.admin-dashboard #tab-token .token-list-column .elegant-table tbody td{padding:9px;font-size:11px}
+body.admin-dashboard #tab-token .token-list-column #tokenPagination{padding:9px 12px}
+@media(max-width:1050px){
+ body.admin-dashboard #tab-token #panel-token-aktif.token-workspace-grid{grid-template-columns:minmax(255px,.72fr) minmax(0,1.28fr);gap:12px}
+ body.admin-dashboard #tab-token .token-create-column .form-section{padding:14px!important}
+}
+@media(max-width:760px){
+ body.admin-dashboard #tab-token #panel-token-aktif.token-workspace-grid{grid-template-columns:minmax(0,1fr);gap:13px}
+ body.admin-dashboard #tab-token .token-create-column .form-section{padding:16px!important}
+ body.admin-dashboard #tab-token .token-create-column .form-grid{grid-template-columns:minmax(0,1fr)!important}
+}
+</style>
 </head>
 <body class="bg-slate-50 admin-dashboard">
 
@@ -1501,7 +1552,8 @@ body.admin-dashboard #modalNonAktif>div{border:1px solid var(--adm-line);border-
       </div>
 
       <!-- PANEL 1: INPUT TOKEN (COMPACT LAYOUT) -->
-      <div id="panel-token-aktif" class="space-y-6">
+      <div id="panel-token-aktif" class="token-workspace-grid">
+        <section class="token-create-column" aria-label="Form pembuatan token">
         <!-- Form Buat Token Baru - COMPACT -->
         <div class="form-section">
           <div class="form-section-title">
@@ -1603,7 +1655,9 @@ body.admin-dashboard #modalNonAktif>div{border:1px solid var(--adm-line);border-
 
         </form>
         </div>
+        </section>
 
+        <section class="token-list-column" aria-label="Daftar token terdaftar">
         <!-- Tabel Token Terdaftar -->
         <div class="card-header-compact" style="flex-wrap: wrap; gap: 10px;">
             <div class="card-title"><span>📋</span><span>Daftar Token Terdaftar</span></div>
@@ -1651,6 +1705,7 @@ body.admin-dashboard #modalNonAktif>div{border:1px solid var(--adm-line);border-
             </table>
           </div>
         <div id="tokenPagination"></div>
+        </section>
       </div>
 
       <!-- PANEL 2: RIWAYAT PENGGUNAAN -->
