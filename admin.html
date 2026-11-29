@@ -946,6 +946,152 @@ body.admin-dashboard button:focus-visible,body.admin-dashboard a:focus-visible,b
 @media(prefers-reduced-motion:reduce){body.admin-dashboard .glass-card,body.admin-dashboard .student-card{transition:none!important}body.admin-dashboard .glass-card:hover,body.admin-dashboard .student-card:hover{transform:none!important}}
 
 </style>
+<style id="admin-secondary-menus-refresh">
+/* Admin secondary menus — consistent, readable and responsive; Overview intentionally excluded */
+body.admin-dashboard #tab-monitoring,
+body.admin-dashboard #tab-akun,
+body.admin-dashboard #tab-token,
+body.admin-dashboard #tab-settings,
+body.admin-dashboard #tab-arsip{color:#26364f}
+body.admin-dashboard #tab-monitoring> .grid,
+body.admin-dashboard #tab-arsip>.grid{gap:18px}
+body.admin-dashboard #tab-monitoring .glass-card,
+body.admin-dashboard #tab-akun .glass-card,
+body.admin-dashboard #tab-token .glass-card,
+body.admin-dashboard #tab-arsip .glass-card,
+body.admin-dashboard #tab-settings .set-card{
+  background:#fff;border:1px solid #e8edf5;border-radius:17px;
+  box-shadow:0 8px 24px rgba(30,55,100,.045);overflow:hidden
+}
+body.admin-dashboard #tab-monitoring .stat-card{padding:19px!important;border-left:0!important;position:relative}
+body.admin-dashboard #tab-monitoring .stat-card:before{content:'';position:absolute;left:0;top:15px;bottom:15px;width:3px;border-radius:0 5px 5px 0;background:#4c78d4}
+body.admin-dashboard #tab-monitoring .stat-card:nth-child(2):before{background:#18a875}
+body.admin-dashboard #tab-monitoring .stat-card:nth-child(3):before{background:#e15c6b}
+body.admin-dashboard #tab-monitoring .stat-card:nth-child(4):before{background:#8b72d8}
+body.admin-dashboard #tab-monitoring .stat-card p{font-size:10px;letter-spacing:.09em;color:#8390a5}
+body.admin-dashboard #tab-monitoring .stat-card h3{margin-top:7px;letter-spacing:-.04em}
+body.admin-dashboard #tab-monitoring .progress-track{height:10px;border-radius:99px;background:#edf1f7;overflow:hidden}
+body.admin-dashboard #tab-monitoring .progress-fill{border-radius:99px;background:linear-gradient(90deg,#3977df,#7568d8)}
+body.admin-dashboard #tab-monitoring .glass-card> .p-4.border-b{padding:20px!important}
+body.admin-dashboard #tab-monitoring .table-scroll,
+body.admin-dashboard #tab-akun .table-scroll,
+body.admin-dashboard #tab-token .table-scroll,
+body.admin-dashboard #tab-arsip .overflow-x-auto{overflow:auto;max-width:100%}
+body.admin-dashboard #tab-monitoring table,
+body.admin-dashboard #tab-akun table,
+body.admin-dashboard #tab-token table,
+body.admin-dashboard #tab-arsip table{border-collapse:separate;border-spacing:0;min-width:620px}
+body.admin-dashboard #tab-monitoring thead,
+body.admin-dashboard #tab-akun thead,
+body.admin-dashboard #tab-token thead,
+body.admin-dashboard #tab-arsip thead{background:#f7f9fc!important}
+body.admin-dashboard #tab-monitoring thead th,
+body.admin-dashboard #tab-akun thead th,
+body.admin-dashboard #tab-token thead th,
+body.admin-dashboard #tab-arsip thead th{padding:13px 15px!important;color:#7b899e;font-size:10px;letter-spacing:.07em;font-weight:800;border-bottom:1px solid #e9eef5;white-space:nowrap}
+body.admin-dashboard #tab-monitoring tbody td,
+body.admin-dashboard #tab-akun tbody td,
+body.admin-dashboard #tab-token tbody td,
+body.admin-dashboard #tab-arsip tbody td{padding:13px 15px!important;border-bottom:1px solid #eff2f7;color:#43516a;font-size:12px;vertical-align:middle}
+body.admin-dashboard #tab-monitoring tbody tr:hover,
+body.admin-dashboard #tab-akun tbody tr:hover,
+body.admin-dashboard #tab-token tbody tr:hover,
+body.admin-dashboard #tab-arsip tbody tr:hover{background:#f8faff}
+body.admin-dashboard #tab-monitoring select,
+body.admin-dashboard #tab-monitoring input,
+body.admin-dashboard #tab-token input,
+body.admin-dashboard #tab-token select,
+body.admin-dashboard #tab-arsip input,
+body.admin-dashboard #tab-arsip select,
+body.admin-dashboard #tab-settings .set-inp,
+body.admin-dashboard #tab-settings textarea{
+  min-height:42px;border:1px solid #dfe6f0;border-radius:10px;background:#fff;
+  color:#26364f;font-size:13px;box-shadow:none;transition:border-color .18s,box-shadow .18s
+}
+body.admin-dashboard #tab-monitoring select:focus,
+body.admin-dashboard #tab-monitoring input:focus,
+body.admin-dashboard #tab-token input:focus,
+body.admin-dashboard #tab-token select:focus,
+body.admin-dashboard #tab-arsip input:focus,
+body.admin-dashboard #tab-arsip select:focus,
+body.admin-dashboard #tab-settings .set-inp:focus,
+body.admin-dashboard #tab-settings textarea:focus{border-color:#6b8fe0;box-shadow:0 0 0 3px rgba(74,116,210,.12);outline:0}
+body.admin-dashboard #tab-monitoring button,
+body.admin-dashboard #tab-akun button,
+body.admin-dashboard #tab-token button,
+body.admin-dashboard #tab-settings button,
+body.admin-dashboard #tab-arsip button{border-radius:10px}
+body.admin-dashboard #tab-akun> .flex:first-child{padding:2px 1px 15px;border-bottom:1px solid #e9eef5;margin-bottom:18px}
+body.admin-dashboard #tab-akun> .flex:first-child h2{font-size:20px;font-weight:800;letter-spacing:-.035em;color:#1d3152}
+body.admin-dashboard #tab-akun .glass-card>div:first-child{padding:17px 19px;border-bottom:1px solid #edf1f6}
+body.admin-dashboard #tab-akun .glass-card>div:first-child h3{font-size:14px;font-weight:800;color:#263a5a}
+body.admin-dashboard #tab-akun .glass-card>div:first-child button{min-height:39px;padding:9px 15px}
+body.admin-dashboard #tab-token>.mb-6{border:0;border-bottom:1px solid #e8edf5;padding-bottom:0}
+body.admin-dashboard #tab-token>.mb-6>div{gap:8px}
+body.admin-dashboard #tab-token #btn-tab-aktif,
+body.admin-dashboard #tab-token #btn-tab-riwayat{padding:12px 15px;border:1px solid #e6ebf3;border-bottom:0;border-radius:11px 11px 0 0;background:#f7f9fc;font-size:12px}
+body.admin-dashboard #tab-token #btn-tab-aktif.border-blue-600,
+body.admin-dashboard #tab-token #btn-tab-riwayat.border-blue-600{background:#fff;color:#315fb7}
+body.admin-dashboard #tab-token .form-section{padding:22px!important;background:#fff;border:1px solid #e8edf5;border-radius:17px;box-shadow:0 8px 24px rgba(30,55,100,.045)}
+body.admin-dashboard #tab-token .form-section-title{font-size:11px;letter-spacing:.1em;color:#536987;margin-bottom:18px}
+body.admin-dashboard #tab-token .form-group label{display:block;margin-bottom:7px;color:#78869b;font-size:10px;letter-spacing:.06em}
+body.admin-dashboard #tab-token .input-field{width:100%;min-height:43px;padding:10px 12px;border:1px solid #dfe6f0;border-radius:10px;background:#fbfcfe;color:#26364f;font-size:13px}
+body.admin-dashboard #tab-token #btnSimpanToken{min-height:46px;border-radius:11px;box-shadow:0 7px 16px rgba(57,105,207,.16);font-size:12px;letter-spacing:.04em}
+body.admin-dashboard #tab-token .card-header-compact{display:flex;align-items:center;justify-content:space-between;padding:16px 18px!important;background:#fff;border:1px solid #e8edf5;border-bottom:0;border-radius:16px 16px 0 0}
+body.admin-dashboard #tab-token .card-title{font-size:13px;font-weight:800;color:#263a5a}
+body.admin-dashboard #tab-token .elegant-table{width:100%;border-collapse:separate;border-spacing:0;min-width:680px}
+body.admin-dashboard #tab-token .elegant-table thead th{background:#f7f9fc;color:#7b899e;padding:13px 14px;font-size:10px;letter-spacing:.06em}
+body.admin-dashboard #tab-token .elegant-table tbody td{padding:13px 14px;border-bottom:1px solid #edf1f6;font-size:12px}
+body.admin-dashboard #tab-token #panel-token-riwayat .glass-card>div:first-child{padding:18px!important}
+body.admin-dashboard #tab-settings .max-w-3xl{max-width:900px}
+body.admin-dashboard #tab-settings .set-card{overflow:hidden}
+body.admin-dashboard #tab-settings .set-card>div:first-child{padding:20px 24px!important;background:linear-gradient(110deg,#244f9a,#4778ca)!important}
+body.admin-dashboard #tab-settings .set-card>div:first-child h2{font-size:16px;letter-spacing:-.02em}
+body.admin-dashboard #tab-settings .set-card>div:first-child p{font-size:11px;color:#dce8ff}
+body.admin-dashboard #tab-settings .set-card>.p-5{padding:24px!important;gap:22px}
+body.admin-dashboard #tab-settings .set-lbl{font-size:10px;letter-spacing:.07em;color:#728198}
+body.admin-dashboard #tab-settings .set-drop{min-height:160px;border:1.5px dashed #c8d5e8;border-radius:13px;background:#f8faff;transition:.18s}
+body.admin-dashboard #tab-settings .set-drop:hover{border-color:#6b8fe0;background:#f1f5ff}
+body.admin-dashboard #tab-settings .set-card button{min-height:40px;padding-left:15px;padding-right:15px}
+body.admin-dashboard #tab-arsip>.glass-card:first-child{padding:21px!important}
+body.admin-dashboard #tab-arsip>.glass-card:first-child h2{font-size:17px;font-weight:850;letter-spacing:-.03em}
+body.admin-dashboard #tab-arsip>.grid>.glass-card{padding:21px!important}
+body.admin-dashboard #tab-arsip>.grid>.glass-card h3{font-size:14px;font-weight:800;color:#263a5a}
+body.admin-dashboard #tab-arsip .bg-amber-50{border-radius:12px}
+body.admin-dashboard #tab-arsip #btnArsipkan,
+body.admin-dashboard #tab-arsip #btnAktifkanUlang{min-height:46px;font-size:11px;letter-spacing:.04em;box-shadow:none}
+body.admin-dashboard #tab-arsip>.glass-card.mt-6>div:first-child{padding:17px 20px}
+body.admin-dashboard #tab-monitoring .at-search,
+body.admin-dashboard #tab-token .at-search{min-height:42px;border:1px solid #dfe6f0;border-radius:10px;background:#fff}
+body.admin-dashboard #tab-monitoring .at-search input,
+body.admin-dashboard #tab-token .at-search input{border:0;box-shadow:none;min-height:38px}
+body.admin-dashboard #tab-monitoring .at-count,
+body.admin-dashboard #tab-token .at-count{padding:10px 16px;color:#8492a7;font-size:11px}
+body.admin-dashboard #tab-monitoring .pagination-controls,
+body.admin-dashboard #tab-token #tokenPagination{padding:12px 16px}
+body.admin-dashboard #modalAkun>div,
+body.admin-dashboard #modalNonAktif>div{border:1px solid #e7edf5;border-radius:18px;box-shadow:0 24px 70px rgba(17,34,68,.22)}
+@media(max-width:760px){
+ body.admin-dashboard #tab-monitoring .stat-card{padding:14px!important}
+ body.admin-dashboard #tab-monitoring .stat-card h3{font-size:25px}
+ body.admin-dashboard #tab-akun> .flex:first-child{align-items:flex-start}
+ body.admin-dashboard #tab-akun> .flex:first-child>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+ body.admin-dashboard #tab-akun> .flex:first-child>div button{padding:9px 7px;font-size:11px;justify-content:center}
+ body.admin-dashboard #tab-token .form-section{padding:16px!important}
+ body.admin-dashboard #tab-token .form-grid{grid-template-columns:minmax(0,1fr)!important;gap:12px}
+ body.admin-dashboard #tab-token .card-header-compact{align-items:stretch;flex-direction:column}
+ body.admin-dashboard #tab-settings .set-card>.p-5{padding:16px!important}
+ body.admin-dashboard #tab-settings .set-card>div:first-child{padding:17px!important}
+ body.admin-dashboard #tab-arsip>.glass-card:first-child{padding:16px!important}
+ body.admin-dashboard #tab-arsip>.glass-card:first-child>div{align-items:flex-start}
+ body.admin-dashboard #tab-arsip>.glass-card:first-child>div>div:last-child{width:100%;flex-wrap:wrap}
+ body.admin-dashboard #tab-arsip #inputTahunAjaranAktif{flex:1;min-width:0}
+ body.admin-dashboard #tab-monitoring .flex.gap-2{flex-wrap:wrap}
+ body.admin-dashboard #tab-monitoring #searchWrapAdmin{flex:1 1 100%;max-width:none}
+ body.admin-dashboard #tab-monitoring #pageSizeAdmin{flex:1}
+}
+@media(prefers-reduced-motion:reduce){body.admin-dashboard #tab-monitoring *,body.admin-dashboard #tab-akun *,body.admin-dashboard #tab-token *,body.admin-dashboard #tab-settings *,body.admin-dashboard #tab-arsip *{scroll-behavior:auto!important;transition:none!important}}
+</style>
 </head>
 <body class="bg-slate-50 admin-dashboard">
 
