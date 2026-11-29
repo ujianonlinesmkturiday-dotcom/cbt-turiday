@@ -967,6 +967,102 @@ function applyFilters() {
   renderTable(filteredData);
   setupPaginationPengawas(filteredData); // ✅ WAJIB ADA AGAR PAGINATION SYNC
 }
+
+    let lastViolationOverviewFetch = 0;
+
+    function switchPengawasView(view, button) {
+      const overview = view === 'overview';
+      const overviewPanel = document.getElementById('pengawasOverviewPanel');
+      const monitoringPanel = document.getElementById('pengawasMonitoringPanel');
+      if (!overviewPanel || !monitoringPanel) return;
+      overviewPanel.hidden = !overview;
+      monitoringPanel.hidden = overview;
+      ['overview','monitoring'].forEach(function(key) {
+        const tab = document.getElementById(key === 'overview' ? 'pengawasTabOverview' : 'pengawasTabMonitoring');
+        if (!tab) return;
+        const active = key === view;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      if (overview) {
+        renderRoomOverview();
+        loadViolationOverview(false);
+      }
+    }
+
+    function escapeOverviewText(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, function(ch) {
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+      });
+    }
+
+    function renderRoomOverview() {
+      const host = document.getElementById('overviewRoomStats');
+      if (!host) return;
+      const rooms = new Map();
+      allData.forEach(function(student) {
+        const name = String(student.ruang || 'Belum ditentukan').trim() || 'Belum ditentukan';
+        if (!rooms.has(name)) rooms.set(name, {total:0,online:0,locked:0,finished:0,offline:0,notStarted:0});
+        const item = rooms.get(name);
+        item.total++;
+        const status = String(student.status || '').toUpperCase();
+        if (student.isLocked || status === 'TERKUNCI') item.locked++;
+        else if (status === 'SELESAI') item.finished++;
+        else if (student.isOnline || status === 'SEDANG UJIAN' || status === 'PROSES') item.online++;
+        else if (status === 'OFFLINE') item.offline++;
+        else item.notStarted++;
+      });
+      if (!rooms.size) {
+        host.innerHTML = '<p class="text-sm text-slate-400 py-3">Belum ada peserta pada ruang tugas Anda.</p>';
+        return;
+      }
+      host.innerHTML = Array.from(rooms.entries()).sort(function(a,b) {
+        return a[0].localeCompare(b[0],'id');
+      }).map(function(entry) {
+        const name = entry[0], v = entry[1];
+        const pct = v.total ? Math.round((v.online / v.total) * 100) : 0;
+        return '<div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3">' +
+          '<div class="flex items-center justify-between gap-3 mb-2"><strong class="text-sm text-slate-800">' + escapeOverviewText(name) + '</strong><span class="text-xs font-bold text-slate-500">' + v.total + ' peserta</span></div>' +
+          '<div class="h-2 rounded-full bg-slate-200 overflow-hidden mb-3"><div class="h-full rounded-full bg-gradient-to-r from-blue-500 to-indigo-500" style="width:' + pct + '%"></div></div>' +
+          '<div class="grid grid-cols-4 gap-2 text-center">' +
+          '<div><b class="block text-sm text-emerald-600">' + v.online + '</b><small class="text-[10px] text-slate-500">Online</small></div>' +
+          '<div><b class="block text-sm text-amber-600">' + v.locked + '</b><small class="text-[10px] text-slate-500">Terkunci</small></div>' +
+          '<div><b class="block text-sm text-blue-600">' + v.finished + '</b><small class="text-[10px] text-slate-500">Selesai</small></div>' +
+          '<div><b class="block text-sm text-slate-600">' + (v.offline + v.notStarted) + '</b><small class="text-[10px] text-slate-500">Lainnya</small></div>' +
+          '</div></div>';
+      }).join('');
+    }
+
+    function loadViolationOverview(force) {
+      const now = Date.now();
+      if (!force && now - lastViolationOverviewFetch < 60000) return;
+      lastViolationOverviewFetch = now;
+      const count = document.getElementById('overviewViolationCount');
+      const host = document.getElementById('overviewViolationList');
+      if (!host) return;
+      google.script.run
+        .withSuccessHandler(function(result) {
+          const items = result && Array.isArray(result.items) ? result.items : [];
+          if (count) count.textContent = (result && result.total || 0) + ' catatan hari ini';
+          if (!items.length) {
+            host.innerHTML = '<p class="rounded-xl bg-emerald-50 px-3 py-4 text-sm font-medium text-emerald-700">Tidak ada catatan pelanggaran hari ini.</p>';
+            return;
+          }
+          host.innerHTML = items.slice(0,6).map(function(item) {
+            return '<div class="flex gap-3 rounded-xl border border-amber-100 bg-amber-50/60 p-3">' +
+              '<span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">!</span>' +
+              '<div class="min-w-0 flex-1"><div class="flex flex-wrap justify-between gap-2"><strong class="text-xs text-slate-800">' + escapeOverviewText(item.nama || item.nis || 'Siswa') + '</strong><small class="text-[10px] text-slate-500">' + escapeOverviewText(item.waktu || '') + '</small></div>' +
+              '<p class="mt-1 text-xs font-semibold text-amber-800">' + escapeOverviewText(item.alasan || 'Pelanggaran tercatat') + '</p>' +
+              '<p class="mt-1 text-[11px] text-slate-500">' + escapeOverviewText(item.ruang || '-') + ' · ' + escapeOverviewText(item.mapel || '-') + '</p></div></div>';
+          }).join('') + (items.length > 6 ? '<p class="text-xs text-slate-400 text-center">+' + (items.length - 6) + ' catatan lainnya hari ini</p>' : '');
+        })
+        .withFailureHandler(function(err) {
+          if (count) count.textContent = 'Tidak tersedia';
+          host.innerHTML = '<p class="text-sm text-rose-600">Ringkasan pelanggaran gagal dimuat. ' + escapeOverviewText(err && err.message || '') + '</p>';
+        })
+        .getRingkasanPelanggaranPengawas(currentPgwUser);
+    }
+
     function updateStats() {
       const total = allData.length;
       const proses = allData.filter(s => s.status === 'SEDANG UJIAN' || s.status === 'PROSES').length;
@@ -977,6 +1073,8 @@ function applyFilters() {
       document.getElementById('statProses').textContent = proses;
       document.getElementById('statLocked').textContent = locked;
       document.getElementById('statSelesai').textContent = selesai;
+      renderRoomOverview();
+      loadViolationOverview(false);
     }
 
 function renderTable(data) {
