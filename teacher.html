@@ -698,12 +698,12 @@ body.teacher-dashboard>main,body.teacher-dashboard>main button{position:relative
     <div class="bg-slate-50 border-t border-slate-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6">
         <div id="teacherMainNav" class="flex gap-1 py-2 overflow-x-auto scrollbar-hide" role="navigation" aria-label="Menu utama Guru">
-          <button type="button" data-tab-target="buatSoal" class="tab-btn active px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition">📝 <span class="hidden sm:inline">Bank Soal</span></button>
-          <button type="button" data-tab-target="koreksi" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition">👁️ <span class="hidden sm:inline">Koreksi Esai</span></button>
-          <button type="button" data-tab-target="nilai" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition">📊 <span class="hidden sm:inline">Nilai Akhir</span></button>
-          <button type="button" data-tab-target="analisis" id="tabBtnAnalisis" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition">📈 <span class="hidden sm:inline">Analisis Butir Soal</span></button>
-          <button type="button" data-tab-target="pkl" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition hidden" id="tabPklDesktop">🎓 <span class="hidden sm:inline">Penilaian PKL</span></button>
-          <button type="button" data-tab-target="arsip" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition">🗄️ <span class="hidden sm:inline">Arsip</span></button>
+          <button type="button" onclick="switchTab('buatSoal', this)" data-tab-target="buatSoal" class="tab-btn active px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition">📝 <span class="hidden sm:inline">Bank Soal</span></button>
+          <button type="button" onclick="switchTab('koreksi', this)" data-tab-target="koreksi" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition">👁️ <span class="hidden sm:inline">Koreksi Esai</span></button>
+          <button type="button" onclick="switchTab('nilai', this)" data-tab-target="nilai" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition">📊 <span class="hidden sm:inline">Nilai Akhir</span></button>
+          <button type="button" onclick="switchTab('analisis', this)" data-tab-target="analisis" id="tabBtnAnalisis" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition">📈 <span class="hidden sm:inline">Analisis Butir Soal</span></button>
+          <button type="button" onclick="switchTab('pkl', this)" data-tab-target="pkl" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition hidden" id="tabPklDesktop">🎓 <span class="hidden sm:inline">Penilaian PKL</span></button>
+          <button type="button" onclick="switchTab('arsip', this)" data-tab-target="arsip" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition">🗄️ <span class="hidden sm:inline">Arsip</span></button>
         </div>
       </div>
     </div>
@@ -2138,13 +2138,6 @@ function switchTab(tabId, btn) {
   if (tabId === 'arsip') loadArsipGuru();
   if (tabId === 'analisis') initAnalisisTab();
 }
-document.addEventListener('click', function (event) {
-  const button = event.target.closest('#teacherMainNav [data-tab-target]');
-  if (!button) return;
-  event.preventDefault();
-  switchTab(button.dataset.tabTarget, button);
-});
-
 // Fungsi untuk export Excel
 function exportToExcel() {
     Swal.fire('Info', 'Fitur export sedang dalam pengembangan', 'info');
