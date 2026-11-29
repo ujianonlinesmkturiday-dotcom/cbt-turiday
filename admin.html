@@ -1371,7 +1371,7 @@ body.admin-dashboard #tab-akun .account-workspace-copy p{
   margin:8px 0 0;color:#73839b;font-size:12px;line-height:1.55
 }
 body.admin-dashboard #tab-akun .account-role-switch{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px
 }
 body.admin-dashboard #tab-akun .account-role-switch button{
   display:flex;align-items:center;gap:10px;min-width:0;min-height:66px;
@@ -1505,6 +1505,59 @@ body.admin-dashboard #tab-akun .account-empty-state{
 }
 </style>
 
+
+<style id="admin-account-access-tab">
+body.admin-dashboard #tab-akun .account-role-switch button[data-role="akses"] .account-role-icon{
+  background:#fff3df;color:#b66a12
+}
+body.admin-dashboard #tab-akun .account-role-switch button[data-role="akses"][aria-pressed="true"] .account-role-icon{
+  background:#b66a12;color:#fff
+}
+body.admin-dashboard #tab-akun #panelAksesSementara[hidden],
+body.admin-dashboard #tab-akun .account-directory[hidden]{display:none!important}
+body.admin-dashboard #tab-akun #panelAksesSementara{
+  margin-top:0;background:#fff;border:1px solid #e4eaf2;border-radius:16px;
+  box-shadow:0 8px 25px rgba(23,42,69,.05);overflow:hidden
+}
+body.admin-dashboard #tab-akun #panelAksesSementara>div:first-child>div:first-child{
+  background:linear-gradient(110deg,#243d63,#315b8c)!important;
+  padding:20px 22px;border-bottom:0
+}
+body.admin-dashboard #tab-akun #panelAksesSementara>div:first-child>div:first-child h2{
+  font-size:16px;letter-spacing:-.02em
+}
+body.admin-dashboard #tab-akun #panelAksesSementara>div:first-child>div:first-child p{
+  margin-top:5px;font-size:11px;line-height:1.5;color:#d6e4f7
+}
+body.admin-dashboard #tab-akun #panelAksesSementara>div:first-child>div:nth-child(2){
+  padding:14px 18px;background:#fbfcfe;gap:9px
+}
+body.admin-dashboard #tab-akun #panelAksesSementara input:not([type="checkbox"]),
+body.admin-dashboard #tab-akun #panelAksesSementara select{
+  min-height:38px;border:1px solid #dce5f0;border-radius:9px;background:#fff;
+  color:#334965;padding:8px 11px;font-size:11px!important
+}
+body.admin-dashboard #tab-akun #panelAksesSementara button{
+  min-height:34px;border-radius:8px;font-size:10px;font-weight:800
+}
+body.admin-dashboard #tab-akun #panelAksesSementara table{font-size:11px}
+body.admin-dashboard #tab-akun #panelAksesSementara thead th{
+  padding:12px 11px;background:#f4f7fb;color:#71829a;font-size:9px;letter-spacing:.08em
+}
+body.admin-dashboard #tab-akun #panelAksesSementara tbody td{
+  padding:12px 11px;color:#40536d;border-bottom:1px solid #edf1f6
+}
+body.admin-dashboard #tab-akun #panelAksesSementara>div:first-child>div:last-child{
+  background:#f8fafc;color:#8290a4;padding:12px 18px;font-size:10px;line-height:1.5
+}
+@media(max-width:640px){
+ body.admin-dashboard #tab-akun .account-role-switch{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.admin-dashboard #tab-akun #panelAksesSementara>div:first-child>div:first-child{padding:16px}
+ body.admin-dashboard #tab-akun #panelAksesSementara>div:first-child>div:nth-child(2){padding:12px;align-items:stretch}
+ body.admin-dashboard #tab-akun #panelAksesSementara>div:first-child>div:nth-child(2)>input,
+ body.admin-dashboard #tab-akun #panelAksesSementara>div:first-child>div:nth-child(2)>select{width:100%;flex:1 1 100%}
+}
+</style>
 </head>
 <body class="bg-slate-50 admin-dashboard">
 
@@ -1802,6 +1855,9 @@ body.admin-dashboard #tab-akun .account-empty-state{
           </button>
           <button type="button" id="akunRoleSiswa" data-role="siswa" aria-pressed="false" onclick="loadAkun('siswa')">
             <span class="account-role-icon">S</span><span><strong>Siswa</strong><small>Akun peserta</small></span>
+          </button>
+          <button type="button" id="akunRoleAkses" data-role="akses" aria-pressed="false" onclick="bukaTabAkses()">
+            <span class="account-role-icon">A</span><span><strong>Akses Sementara</strong><small>Siswa belum bayar</small></span>
           </button>
         </div>
       </section>
@@ -3416,6 +3472,10 @@ function tutupDetailAdmin() {
     // --- MANAJEMEN AKUN ---
     function loadAkun(role) {
       currentRoleAkun = role;
+      const accessPanel = document.getElementById('panelAksesSementara');
+      const accountDirectory = document.querySelector('#tab-akun .account-directory');
+      if (accessPanel) accessPanel.hidden = true;
+      if (accountDirectory) accountDirectory.hidden = false;
       document.querySelectorAll('#tab-akun .account-role-switch button').forEach(button => {
         button.setAttribute('aria-pressed', button.dataset.role === role ? 'true' : 'false');
       });
@@ -5513,7 +5573,8 @@ function pasangPanelAkses() {
     if (!host) return;
     var wrap = document.createElement('div');
     wrap.id = 'panelAksesSementara';
-    wrap.className = 'mb-6';
+    wrap.className = 'account-access-panel';
+    wrap.hidden = true;
     wrap.innerHTML =
         '<div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">' +
         '<div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center gap-3" style="background:linear-gradient(90deg,#b45309,#d97706)">' +
@@ -5539,7 +5600,20 @@ function pasangPanelAkses() {
         '<tbody id="aksesBody" class="divide-y divide-slate-100"></tbody></table></div>' +
         '<div class="px-4 py-2 text-[11px] text-slate-500 border-t border-slate-100">Aturan: berlaku sampai 23:59 tanggal yang tertera · siswa tetap bisa login &amp; melihat nilai · sesi yang sedang berjalan tidak dihentikan · semua perubahan tercatat di sheet <b>Log_Approve_Akses</b>.</div>' +
         '</div>';
-    host.insertBefore(wrap, host.firstChild);
+    var directory = host.querySelector('.account-directory');
+    if (directory) host.insertBefore(wrap, directory);
+    else host.appendChild(wrap);
+}
+function bukaTabAkses() {
+    var panel = document.getElementById('panelAksesSementara');
+    var directory = document.querySelector('#tab-akun .account-directory');
+    if (!panel) { pasangPanelAkses(); panel = document.getElementById('panelAksesSementara'); }
+    if (!panel) return;
+    document.querySelectorAll('#tab-akun .account-role-switch button').forEach(function (button) {
+        button.setAttribute('aria-pressed', button.dataset.role === 'akses' ? 'true' : 'false');
+    });
+    if (directory) directory.hidden = true;
+    panel.hidden = false;
     loadAkses();
 }
 function loadAkses() {
