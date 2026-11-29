@@ -18,3 +18,182 @@ table thead{background:#f5f8ff!important}
  nav{box-shadow:0 3px 14px rgba(30,55,110,.07)!important}
  .glass-card,.monitor-card,.card-token{border-radius:16px!important}
 }
+
+
+/* =========================================================
+   STUDENT ENTRY — visual refresh only
+   Scoped to the pre-exam state; exam workspace is untouched.
+   ========================================================= */
+body:has(#stateBelumMulai.active) {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(129,140,248,.16), transparent 34rem),
+    #f3f5ff !important;
+  color: #172554;
+}
+body:has(#stateBelumMulai.active) > header.header-modern {
+  background: linear-gradient(112deg, #1d4ed8 0%, #4338ca 54%, #6d28d9 100%) !important;
+  border: 0 !important;
+  border-radius: 0 0 24px 24px;
+  box-shadow: 0 12px 30px rgba(49,46,129,.18) !important;
+  color: #fff;
+  padding: 15px 18px;
+}
+body:has(#stateBelumMulai.active) > header.header-modern > div {
+  max-width: 720px;
+}
+body:has(#stateBelumMulai.active) > header.header-modern h1 {
+  color: #fff !important;
+  font-size: 14px !important;
+  letter-spacing: -.02em;
+}
+body:has(#stateBelumMulai.active) > header.header-modern p {
+  color: rgba(255,255,255,.76) !important;
+}
+body:has(#stateBelumMulai.active) > header.header-modern img[data-school-logo] {
+  background: rgba(255,255,255,.14);
+  border: 1px solid rgba(255,255,255,.24);
+  padding: 4px;
+}
+body:has(#stateBelumMulai.active) > main.main-content {
+  max-width: 760px !important;
+  padding: 28px 18px 48px !important;
+}
+body:has(#stateBelumMulai.active) #stateBelumMulai {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible;
+}
+body:has(#stateBelumMulai.active) #stateBelumMulai .card-token {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: min(100%, 620px);
+  margin: 0 auto;
+  padding: 30px clamp(18px, 4vw, 34px) 28px !important;
+  border: 1px solid rgba(219,226,247,.95) !important;
+  border-radius: 28px !important;
+  background: #fff !important;
+  box-shadow: 0 22px 60px rgba(48,63,130,.12) !important;
+  text-align: center;
+}
+body:has(#stateBelumMulai.active) #stateBelumMulai .card-token::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 205px;
+  background:
+    radial-gradient(circle at 88% 22%, rgba(255,255,255,.16) 0 52px, transparent 53px),
+    radial-gradient(circle at 10% 100%, rgba(129,140,248,.25) 0 90px, transparent 91px),
+    linear-gradient(118deg, #1d4ed8, #5145cd 62%, #6d28d9);
+}
+body:has(#stateBelumMulai.active) #stateBelumMulai .card-token::after {
+  content: "RUANG UJIAN SISWA";
+  display: block;
+  position: absolute;
+  top: 17px;
+  right: 20px;
+  color: rgba(255,255,255,.76);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+body:has(#stateBelumMulai.active) #stateBelumMulai .card-token > div:first-child {
+  width: 58px;
+  height: 58px;
+  margin: 10px auto 14px !important;
+  border: 1px solid rgba(255,255,255,.32);
+  border-radius: 18px !important;
+  background: rgba(255,255,255,.16) !important;
+  color: #fff !important;
+  box-shadow: 0 8px 22px rgba(20,30,90,.12);
+  backdrop-filter: blur(8px);
+}
+body:has(#stateBelumMulai.active) #stateBelumMulai .card-token h2 {
+  color: #fff !important;
+  font-size: clamp(22px, 4vw, 28px) !important;
+  letter-spacing: -.045em;
+  line-height: 1.2;
+  margin-bottom: 8px !important;
+}
+body:has(#stateBelumMulai.active) #stateBelumMulai .card-token > p {
+  color: rgba(255,255,255,.82) !important;
+  margin-bottom: 28px !important;
+}
+body:has(#stateBelumMulai.active) #stateBelumMulai .card-token > div:nth-of-type(2) {
+  margin: 0 0 22px !important;
+  padding: 16px 17px !important;
+  border: 1px solid #e6e9fb !important;
+  border-left: 3px solid #818cf8 !important;
+  border-radius: 16px !important;
+  background: #f7f8ff !important;
+  color: #475569 !important;
+}
+body:has(#stateBelumMulai.active) #stateBelumMulai .card-token > div:nth-of-type(2) h3 {
+  color: #3730a3 !important;
+  font-size: 12px !important;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+body:has(#stateBelumMulai.active) #stateBelumMulai .card-token > div:nth-of-type(2) ul {
+  display: grid;
+  gap: 7px;
+  padding-left: 2px;
+  color: #475569 !important;
+  line-height: 1.55;
+}
+body:has(#stateBelumMulai.active) #stateBelumMulai .card-token input#tokenInput {
+  min-height: 54px;
+  margin-bottom: 12px !important;
+  border: 1.5px solid #dbe3f5 !important;
+  border-radius: 14px !important;
+  background: #f8faff !important;
+  color: #172554;
+  letter-spacing: .08em;
+}
+body:has(#stateBelumMulai.active) #stateBelumMulai .card-token input#tokenInput:focus {
+  border-color: #6366f1 !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 4px rgba(99,102,241,.12) !important;
+}
+body:has(#stateBelumMulai.active) #stateBelumMulai #btnMulai {
+  min-height: 54px;
+  border: 0;
+  border-radius: 14px !important;
+  background: linear-gradient(110deg, #2563eb, #5b45d6) !important;
+  box-shadow: 0 10px 22px rgba(67,56,202,.22) !important;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .045em;
+}
+body:has(#stateBelumMulai.active) #stateBelumMulai #btnMulai:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 13px 26px rgba(67,56,202,.28) !important;
+}
+@media (max-width: 640px) {
+  body:has(#stateBelumMulai.active) > header.header-modern {
+    border-radius: 0 0 19px 19px;
+    padding: 13px 14px;
+  }
+  body:has(#stateBelumMulai.active) > main.main-content {
+    padding: 22px 13px 36px !important;
+  }
+  body:has(#stateBelumMulai.active) #stateBelumMulai .card-token {
+    border-radius: 23px !important;
+    padding: 25px 17px 21px !important;
+  }
+  body:has(#stateBelumMulai.active) #stateBelumMulai .card-token::before {
+    height: 198px;
+  }
+  body:has(#stateBelumMulai.active) #stateBelumMulai .card-token > div:nth-of-type(2) {
+    padding: 13px 14px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:has(#stateBelumMulai.active) #stateBelumMulai .card-token,
+  body:has(#stateBelumMulai.active) #stateBelumMulai #btnMulai {
+    animation: none !important;
+    transition: none !important;
+  }
+}
