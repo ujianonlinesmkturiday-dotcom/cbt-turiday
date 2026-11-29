@@ -1592,7 +1592,7 @@ body.force-landscape #soalArea, body.force-landscape #soalArea * {
   <meta name="googlebot" content="noindex, nofollow, noarchive">
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
-  <link rel="stylesheet" href="/assets/ui-refresh.css?v=2">
+  <link rel="stylesheet" href="/assets/ui-refresh.css?v=3">
 </head>
 <body class="flex flex-col min-h-screen">
 
@@ -1647,31 +1647,37 @@ body.force-landscape #soalArea, body.force-landscape #soalArea * {
          STATE 1: BELUM MULAI
          ============================================ -->
     <div id="stateBelumMulai" class="state-container active">
-      <div class="card-token">
-        <div class="w-14 h-14 sm:w-16 sm:h-16 bg-blue-50 text-blue-600 rounded-2xl mx-auto mb-3 sm:mb-4 flex items-center justify-center">
-          <svg class="w-7 h-7 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
-        </div>
-        <h2 class="text-xl sm:text-2xl font-black text-slate-800 mb-2">Halo, <span id="welcomeName">Siswa</span>!</h2>
-        <p class="text-slate-500 mb-4 sm:mb-6 text-sm">Masukkan token ujian dari pengawas</p>
-        
-        <div class="bg-amber-50 border-l-4 border-amber-500 p-2.5 sm:p-3 text-left rounded-r-lg mb-4 sm:mb-6">
-          <h3 class="text-amber-800 font-bold text-xs sm:text-sm mb-1 flex items-center gap-1">⚠️ Peraturan:</h3>
-          <ul class="text-amber-700 text-xs space-y-0.5 sm:space-y-1 list-disc list-inside">
-            <li>Jangan buka tab/aplikasi lain</li>
-            <li>Jangan tekan F12 / DevTools</li>
-            <li>Jangan screenshot / copy paste</li>
-            <li>Sistem terkunci otomatis jika melanggar</li>
-            <li class="text-purple-700 font-bold">💡 Gunakan tombol "Landscape" untuk tampilan lebih luas di HP</li>
-          </ul>
+      <section class="card-token token-entry-card" aria-labelledby="tokenEntryTitle">
+        <div class="token-card-heading">
+          <span class="token-card-eyebrow">PERSIAPAN UJIAN</span>
+          <h2 id="tokenEntryTitle">Halo, <span id="welcomeName">Siswa</span>!</h2>
+          <p>Silakan masukkan token yang diberikan oleh pengawas untuk masuk ke ruang ujian.</p>
         </div>
 
-        <input type="text" id="tokenInput" placeholder="Masukkan Token" class="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50 border-2 border-slate-200 rounded-xl focus:border-blue-500 outline-none font-bold text-center text-base sm:text-lg mb-3 sm:mb-4 transition" autocomplete="off" maxlength="50">
-        
-        <button onclick="mulaiUjian()" class="btn btn-primary w-full" id="btnMulai">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-          MULAI UJIAN
-        </button>
-      </div>
+        <section class="token-rules" aria-labelledby="tokenRulesTitle">
+          <div class="token-rules-heading">
+            <span class="token-rules-mark" aria-hidden="true">i</span>
+            <h3 id="tokenRulesTitle">Sebelum memulai</h3>
+          </div>
+          <ul>
+            <li>Jangan membuka tab atau aplikasi lain selama ujian.</li>
+            <li>Jangan menggunakan F12 atau DevTools.</li>
+            <li>Jangan mengambil tangkapan layar atau menyalin soal.</li>
+            <li>Sistem dapat mengunci ujian jika terjadi pelanggaran.</li>
+            <li>Gunakan mode Landscape di HP agar soal lebih nyaman dibaca.</li>
+          </ul>
+        </section>
+
+        <div class="token-entry-form">
+          <label for="tokenInput">Token ujian</label>
+          <input type="text" id="tokenInput" placeholder="Masukkan token dari pengawas" autocomplete="off" maxlength="50" spellcheck="false">
+          <button onclick="mulaiUjian()" class="btn btn-primary w-full" id="btnMulai">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            MULAI UJIAN
+          </button>
+          <p class="token-entry-note">Pastikan token sudah benar sebelum menekan tombol mulai.</p>
+        </div>
+      </section>
     </div>
 
     <!-- ============================================
