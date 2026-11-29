@@ -92,7 +92,7 @@ const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches
 if(!reduceMotion && window.gsap && window.ScrollTrigger){
  gsap.registerPlugin(ScrollTrigger);
  const lenis=window.Lenis?new Lenis({duration:1.05,smoothWheel:true,gestureOrientation:'vertical'}):null;window.portalLenis=lenis;
- if(lenis){lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);document.querySelectorAll('a[href^="#"]').forEach(link=>link.addEventListener('click',e=>{const target=document.querySelector(link.getAttribute('href'));if(target){e.preventDefault();lenis.scrollTo(target,{offset:-86});}}));}
+ if(lenis){lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);}
  gsap.from('.portal-intro > *',{y:22,opacity:0,duration:.75,stagger:.1,ease:'power3.out'});
  gsap.from('.role-tile',{y:24,opacity:0,duration:.6,stagger:.09,delay:.25,ease:'power2.out'});
  gsap.utils.toArray('.content-section').forEach(section=>gsap.from(section,{y:34,opacity:0,duration:.7,ease:'power2.out',scrollTrigger:{trigger:section,start:'top 86%',once:true}}));
