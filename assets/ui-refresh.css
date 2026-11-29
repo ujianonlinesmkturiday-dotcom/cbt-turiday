@@ -197,3 +197,33 @@ body:has(#stateBelumMulai.active) #stateBelumMulai #btnMulai:hover {
     transition: none !important;
   }
 }
+
+
+/* STUDENT TOKEN VISIBILITY FIX — keep all entry text above decorative layers */
+body:has(#stateBelumMulai.active) #stateBelumMulai .card-token > * {
+  position: relative;
+  z-index: 1;
+}
+body:has(#stateBelumMulai.active) #stateBelumMulai .card-token input#tokenInput {
+  color: #172554 !important;
+  -webkit-text-fill-color: #172554 !important;
+  background: #f8faff !important;
+  opacity: 1 !important;
+}
+body:has(#stateBelumMulai.active) #stateBelumMulai .card-token input#tokenInput::placeholder {
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+  opacity: 1 !important;
+  letter-spacing: .015em;
+  font-weight: 600;
+}
+body:has(#stateBelumMulai.active) #stateBelumMulai .card-token h2,
+body:has(#stateBelumMulai.active) #stateBelumMulai .card-token > p {
+  position: relative;
+  z-index: 2;
+  text-shadow: 0 1px 2px rgba(20,30,80,.12);
+}
+body:has(#stateBelumMulai.active) #stateBelumMulai .card-token::after {
+  z-index: 2;
+  pointer-events: none;
+}
