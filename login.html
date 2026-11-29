@@ -334,6 +334,85 @@
     }
     .swap-spinner-in { animation: spinnerFadeIn 300ms cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards; }
   
+/* Redesain visual login mobile */
+@media (max-width: 640px) {
+  body {
+    min-height:100svh;
+    align-items:center;
+    justify-content:center;
+    padding:26px 16px max(24px, env(safe-area-inset-bottom));
+    background:
+      radial-gradient(circle at 100% 0%, rgba(255,255,255,.16), transparent 34%),
+      radial-gradient(circle at 0% 100%, rgba(255,255,255,.12), transparent 30%),
+      linear-gradient(145deg,#596fe0 0%,#6f55b5 58%,#764ba2 100%);
+  }
+  .login-card {
+    position:relative;
+    overflow:hidden;
+    width:100%;
+    max-width:440px;
+    padding:30px 23px 23px;
+    border:1px solid rgba(255,255,255,.7);
+    border-radius:28px;
+    box-shadow:0 24px 60px rgba(25,25,75,.25);
+  }
+  .login-card::before {
+    content:"";
+    position:absolute;
+    top:0;left:0;right:0;height:6px;
+    background:linear-gradient(90deg,#667eea,#8b5cf6,#764ba2);
+  }
+  .login-card > .text-center:first-child { margin-bottom:26px; }
+  .login-card > .text-center:first-child > div:first-child {
+    width:78px !important;height:78px !important;
+    margin-bottom:16px !important;
+    border-radius:23px;
+    background:#eef2ff;
+    box-shadow:0 9px 22px rgba(79,70,229,.12);
+  }
+  .login-card > .text-center:first-child img,
+  .login-card > .text-center:first-child #loginLogoFallback {
+    width:64px !important;height:64px !important;
+    border-radius:17px !important;
+  }
+  .login-card #pageTitle { font-size:24px;letter-spacing:-.6px; }
+  .login-card .text-subtitle { font-size:13px; }
+  .login-card form { display:flex;flex-direction:column;gap:17px; }
+  .login-card form > div label { display:block;margin-bottom:8px;font-size:12px;letter-spacing:.1px; }
+  .input-field {
+    min-height:56px;
+    padding:15px 16px;
+    background:#f8faff;
+    border:1.5px solid #e4e8f2;
+    border-radius:15px;
+    font-size:16px !important;
+  }
+  .input-field:focus { background:#fff; }
+  .btn-login {
+    min-height:58px;
+    margin-top:3px;
+    border-radius:16px;
+    box-shadow:0 9px 18px rgba(102,126,234,.24);
+    font-size:15px;
+    letter-spacing:.1px;
+  }
+  .login-card > .mt-6 { margin-top:19px; }
+  .btn-back-portal {
+    min-height:48px;
+    width:100%;
+    justify-content:center;
+    border-radius:14px;
+    background:#f8faff;
+    border:1px solid #e6eaf2;
+    font-size:13px;
+  }
+  .alert-box { border-radius:13px;font-size:13px; }
+}
+@media (max-width: 360px) {
+  .login-card { padding:27px 18px 19px;border-radius:24px; }
+  .login-card #pageTitle { font-size:22px; }
+}
+
 /* Penyempurnaan pengalaman login di layar sentuh */
 @media (max-width: 640px) {
   body {
