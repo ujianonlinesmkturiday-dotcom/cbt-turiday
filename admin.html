@@ -2138,7 +2138,8 @@ body.admin-dashboard #tab-akun #panelAksesSementara>div:first-child>div:last-chi
 .set-lbl{display:block;font-size:11px;font-weight:800;letter-spacing:.04em;color:#475467;margin-bottom:6px}
 .set-inp{width:100%;padding:10px 12px;border:1px solid #d0d5dd;border-radius:9px;font-size:14px;background:#fbfcfd;color:#101828;outline:none}
 .set-inp:focus{border-color:#0b4ea2;box-shadow:0 0 0 3px rgba(11,78,162,.12);background:#fff}
-.set-drop{border:2px dashed #cbd5e1;border-radius:12px;padding:16px;text-align:center;cursor:pointer;background:#fbfcfd;min-height:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px}
+.set-drop{border:2px dashed #cbd5e1;border-radius:12px;padding:16px;text-align:center;cursor:pointer;background-color:#f8fafc;background-image:linear-gradient(45deg,#edf1f6 25%,transparent 25%),linear-gradient(-45deg,#edf1f6 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#edf1f6 75%),linear-gradient(-45deg,transparent 75%,#edf1f6 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0;min-height:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px}
+#setPrevLogoWeb,#setPrevKopPkl{background:rgba(255,255,255,.88);border:1px solid #dce3ec;border-radius:8px;padding:8px;box-sizing:content-box}
 .set-drop:hover{border-color:#0b4ea2;background:#f2f7fd}
 
     
@@ -5477,32 +5478,43 @@ function setUploadSettingImage(input, key) {
             var h = Math.max(1, Math.round(img.height * scale));
             var canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
             var ctx = canvas.getContext('2d');
-            // Pertahankan transparansi PNG; JPEG diberi latar putih.
-            if (file.type.toLowerCase() === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
+            var isPng = file.type.toLowerCase() === 'image/png';
+            // JPEG memang tidak memiliki transparansi; PNG harus tetap PNG.
+            if (!isPng) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
             ctx.drawImage(img, 0, 0, w, h);
             var result = '';
-            if (file.type.toLowerCase() === 'image/png') {
-                var png = canvas.toDataURL('image/png');
-                if (png.length <= 45000) result = png;
-            }
-            if (!result) {
+            if (isPng) {
+                // Jika PNG terlalu besar, kecilkan resolusinya bertahap tanpa mengubah format.
+                var pngCanvas = canvas;
+                for (var step = 0; step < 9; step++) {
+                    var pngCandidate = pngCanvas.toDataURL('image/png');
+                    if (pngCandidate.length <= 45000) { result = pngCandidate; break; }
+                    var nextW = Math.max(96, Math.round(pngCanvas.width * 0.82));
+                    var nextH = Math.max(96, Math.round(pngCanvas.height * 0.82));
+                    if (nextW === pngCanvas.width && nextH === pngCanvas.height) break;
+                    var smaller = document.createElement('canvas');
+                    smaller.width = nextW; smaller.height = nextH;
+                    smaller.getContext('2d').drawImage(pngCanvas, 0, 0, nextW, nextH);
+                    pngCanvas = smaller;
+                }
+            } else {
                 var qualities = [0.88, 0.78, 0.68, 0.58, 0.48];
                 for (var i = 0; i < qualities.length; i++) {
                     var jpg = canvas.toDataURL('image/jpeg', qualities[i]);
                     if (jpg.length <= 45000) { result = jpg; break; }
                 }
-            }
-            if (!result) {
-                // Turunkan resolusi bertahap untuk kop yang sangat lebar/besar.
-                for (var factor = 0.85; factor >= 0.35 && !result; factor -= 0.1) {
-                    var cw = Math.max(1, Math.round(w * factor)), ch = Math.max(1, Math.round(h * factor));
-                    var c2 = document.createElement('canvas'); c2.width = cw; c2.height = ch;
-                    var c2x = c2.getContext('2d'); c2x.fillStyle = '#fff'; c2x.fillRect(0, 0, cw, ch); c2x.drawImage(img, 0, 0, cw, ch);
-                    var candidate = c2.toDataURL('image/jpeg', 0.62);
-                    if (candidate.length <= 45000) result = candidate;
+                if (!result) {
+                    // Turunkan resolusi bertahap untuk kop JPG yang sangat besar.
+                    for (var factor = 0.85; factor >= 0.35 && !result; factor -= 0.1) {
+                        var cw = Math.max(1, Math.round(w * factor)), ch = Math.max(1, Math.round(h * factor));
+                        var c2 = document.createElement('canvas'); c2.width = cw; c2.height = ch;
+                        var c2x = c2.getContext('2d'); c2x.fillStyle = '#fff'; c2x.fillRect(0, 0, cw, ch); c2x.drawImage(img, 0, 0, cw, ch);
+                        var candidate = c2.toDataURL('image/jpeg', 0.62);
+                        if (candidate.length <= 45000) result = candidate;
+                    }
                 }
             }
-            if (!result) { Swal.fire('Gagal', 'Ukuran gambar masih terlalu besar. Silakan gunakan gambar yang lebih sederhana.', 'error'); return; }
+            if (!result) { Swal.fire('Gagal', isPng ? 'Logo PNG tetap terlalu besar setelah diperkecil. Coba gunakan dimensi gambar yang lebih kecil.' : 'Ukuran gambar masih terlalu besar. Silakan gunakan gambar yang lebih sederhana.', 'error'); return; }
             SETTING_WEB_IMG[key] = result;
             setSettingPreview(key, result);
             Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Gambar siap digunakan', showConfirmButton: false, timer: 1500 });
