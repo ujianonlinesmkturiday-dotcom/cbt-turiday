@@ -1543,6 +1543,44 @@ body.force-landscape #soalArea, body.force-landscape #soalArea * {
 .mtx table { border-collapse: collapse; }
 .mtx td { padding: 1px 7px; text-align: center; }
 
+
+
+    /* UI/UX polish Siswa — visual only; alur ujian dan navigasi soal dipertahankan */
+    body { background-color: #f3f6ff; }
+    .header-modern { background: rgba(255,255,255,.96); border-bottom-color: #e5eaf5; box-shadow: 0 5px 18px rgba(30,41,59,.055); }
+    .glass-card, .question-card, .card-token { border-color: #e6eaf4; box-shadow: 0 5px 18px rgba(35,48,85,.045); }
+    .glass-card { border-radius: 18px; }
+    .question-card { border-radius: 16px; }
+    .question-number { box-shadow: 0 3px 9px rgba(59,130,246,.18); }
+    .option-card { border-radius: 13px; border-width: 1.5px; background: #fbfcff; }
+    .option-card:hover { border-color: #a5b4fc; background: #f5f7ff; }
+    .option-card.selected { background: #eef2ff; border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.12); }
+    .option-card.selected .option-letter { background: #4f46e5; border-color: #4f46e5; }
+    .btn-primary { background: linear-gradient(120deg,#3b82f6,#7c3aed); box-shadow: 0 5px 14px rgba(79,70,229,.2); }
+    .btn-submit { box-shadow: 0 5px 14px rgba(16,185,129,.18); }
+    .badge { padding: .28rem .7rem; }
+    input:not([type="radio"]):not([type="checkbox"]), select, textarea { border-radius: 11px; }
+    button:focus-visible, .option-card:focus-visible { outline: 3px solid rgba(99,102,241,.28); outline-offset: 2px; }
+    .nav-panel { border-color: #e6eaf4; box-shadow: 0 -6px 24px rgba(30,41,59,.09); padding-bottom: max(.875rem, env(safe-area-inset-bottom)); }
+    .nav-btn { border-radius: 10px; }
+    .nav-btn.active { background: #4f46e5; border-color: #4f46e5; }
+    .nav-btn.answered { background: #059669; border-color: #059669; }
+    .timer-badge { border-radius: 11px; }
+    .swal2-popup { border-radius: 20px !important; }
+    @media (max-width: 640px) {
+      .header-modern { padding: .55rem .7rem; }
+      .glass-card { border-radius: 15px; padding: .9rem; }
+      .question-card { padding: .9rem; border-radius: 14px; }
+      .option-card { min-height: 50px; padding: .7rem; gap: .65rem; }
+      .btn { min-height: 46px; }
+      .nav-panel { max-height:  min(34dvh, 230px); }
+      .nav-grid { gap: .4rem; }
+      .nav-btn { min-height: 38px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+
   </style>
   <!-- Anti Screenshot Meta Tags -->
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
