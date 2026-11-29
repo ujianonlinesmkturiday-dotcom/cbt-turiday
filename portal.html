@@ -154,6 +154,14 @@ footer{text-align:center;color:rgba(255,255,255,.82);font-size:11px;padding:22px
  .role-tile{min-height:126px}
 }
 </style>
+<style id="role-illustration-sizing">
+/* Standalone role portraits */
+a.role-tile .role-icon{width:88px;height:108px;flex:0 0 auto;margin:0 0 9px;background:transparent!important;border-radius:0;box-shadow:none!important;display:flex;align-items:center;justify-content:center}
+a.role-tile .role-icon img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 5px 7px rgba(15,23,42,.12))}
+a.role-tile{min-height:205px}
+@media(max-width:760px){a.role-tile .role-icon{width:68px;height:82px;margin-bottom:6px}a.role-tile{min-height:150px}}
+@media(max-width:380px){a.role-tile .role-icon{width:58px;height:70px}a.role-tile{min-height:140px}}
+</style>
 <style id="sf-pro-interface-font">
 /* SF Pro system font stack for the website interface. */
 html, body, body *:not(svg):not(svg *) {
