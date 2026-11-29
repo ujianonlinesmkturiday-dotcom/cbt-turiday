@@ -594,6 +594,13 @@ html, body, body *:not(svg):not(svg *) {
         </div>
       </div>
 
+      <div class="flex items-center justify-between -mt-1 mb-1">
+        <label for="rememberMe" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 cursor-pointer select-none">
+          <input type="checkbox" id="rememberMe" class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+          <span>Ingat saya</span>
+        </label>
+      </div>
+
       <button type="submit" id="btnLogin" class="btn-login">
         <span class="btn-text-swap">
           <svg id="btnSpinner" class="hidden animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
@@ -630,8 +637,19 @@ html, body, body *:not(svg):not(svg *) {
         currentRole = roleParam;
         const titles = { 'admin': 'Login Administrator', 'guru': 'Login Guru', 'pengawas': 'Login Pengawas', 'siswa': 'Login Siswa' };
         document.getElementById('pageTitle').innerText = titles[currentRole];
+        loadRememberedUsername();
       }
     });
+
+    const REMEMBER_PREFIX = 'cbt_remember_username_';
+    function rememberStorageKey() { return REMEMBER_PREFIX + currentRole; }
+    function loadRememberedUsername() {
+      try {
+        const saved = localStorage.getItem(rememberStorageKey()) || '';
+        document.getElementById('username').value = saved;
+        document.getElementById('rememberMe').checked = !!saved;
+      } catch (e) { console.warn('Remember Me tidak tersedia:', e); }
+    }
 
     function togglePassword() {
       const pwd = document.getElementById('password');
@@ -777,6 +795,7 @@ html, body, body *:not(svg):not(svg *) {
     const username = document.getElementById('username').value.trim();
     const password = document.getElementById('password').value.trim();
     const role = currentRole;
+    const rememberMe = document.getElementById('rememberMe').checked;
 
     // ❌ VALIDASI KOSONG → shake HANYA field yang kosong
     if (!username && !password) {
@@ -802,6 +821,11 @@ html, body, body *:not(svg):not(svg *) {
     google.script.run
       .withSuccessHandler(function(res) {
         if (res.status === 'success') {
+          // Ingat hanya username; password tidak pernah disimpan di browser.
+          try {
+            if (rememberMe) localStorage.setItem(rememberStorageKey(), username);
+            else localStorage.removeItem(rememberStorageKey());
+          } catch (e) { console.warn('Remember Me tidak dapat disimpan:', e); }
           // 1. Simpan data sesi
           sessionStorage.setItem('cbt_nis', res.nis || res.username);
           sessionStorage.setItem('cbt_username', res.username || res.nis || '');
