@@ -7696,3 +7696,81 @@ function doPost(e) {
     return _jsonApiResponse_({ ok: false, code: 'SERVER_ERROR', message: 'Terjadi kesalahan pada server.' });
   }
 }
+
+
+
+/**
+ * Ringkasan pelanggaran hari ini untuk dashboard pengawas.
+ * Cakupan siswa mengikuti ruang tugas pengawas yang sama dengan monitoring.
+ */
+function getRingkasanPelanggaranPengawas(username) {
+  try {
+    const monitored = getDataMonitoringPengawas(username, 'SEMUA');
+    const siswaMap = {};
+    (monitored || []).forEach(function(s) {
+      const nis = String(s.nis || '').trim();
+      if (nis) siswaMap[nis] = s;
+    });
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Log_Pelanggaran');
+    const now = new Date();
+    const todayKey = Utilities.formatDate(now, Session.getScriptTimeZone(), 'yyyyMMdd');
+    const items = [];
+    if (sheet && sheet.getLastRow() > 1) {
+      const rows = sheet.getDataRange().getValues();
+      for (let i = 1; i < rows.length; i++) {
+        const nis = String(rows[i][1] || '').trim();
+        const siswa = siswaMap[nis];
+        if (!siswa || !rows[i][0]) continue;
+        const timestamp = new Date(rows[i][0]);
+        if (isNaN(timestamp.getTime())) continue;
+        if (Utilities.formatDate(timestamp, Session.getScriptTimeZone(), 'yyyyMMdd') !== todayKey) continue;
+        items.push({
+          nis: nis,
+          nama: siswa.nama || nis,
+          kelas: siswa.kelas || '-',
+          ruang: siswa.ruang || '-',
+          tanggal: Utilities.formatDate(timestamp, Session.getScriptTimeZone(), 'dd/MM/yyyy'),
+          waktu: Utilities.formatDate(timestamp, Session.getScriptTimeZone(), 'HH:mm:ss'),
+          mapel: String(rows[i][3] || '-').trim(),
+          alasan: String(rows[i][4] || 'Melanggar peraturan').trim(),
+          sumber: String(rows[i][5] || 'Sistem').trim(),
+          timestamp: timestamp.getTime()
+        });
+      }
+    }
+    // Alasan kunci aktif dari kolom K Akun_Siswa, bila belum masuk Log_Pelanggaran.
+    const akun = ss.getSheetByName('Akun_Siswa');
+    if (akun && akun.getLastRow() > 1) {
+      const data = akun.getDataRange().getValues();
+      Object.keys(siswaMap).forEach(function(nis) {
+        const siswa = siswaMap[nis];
+        if (!siswa.isLocked) return;
+        for (let i = 1; i < data.length; i++) {
+          if (String(data[i][0] || '').trim() !== nis) continue;
+          const alasan = String(data[i][10] || '').trim();
+          if (alasan && !items.some(function(x) { return x.nis === nis && x.alasan === alasan; })) {
+            items.push({
+              nis: nis,
+              nama: siswa.nama || nis,
+              kelas: siswa.kelas || '-',
+              ruang: siswa.ruang || '-',
+              tanggal: Utilities.formatDate(now, Session.getScriptTimeZone(), 'dd/MM/yyyy'),
+              waktu: Utilities.formatDate(now, Session.getScriptTimeZone(), 'HH:mm:ss'),
+              mapel: siswa.mapel || '-',
+              alasan: alasan,
+              sumber: 'Sesi berjalan',
+              timestamp: now.getTime()
+            });
+          }
+          break;
+        }
+      });
+    }
+    items.sort(function(a,b) { return b.timestamp - a.timestamp; });
+    return { total: items.length, items: items.slice(0,30) };
+  } catch (err) {
+    console.error('getRingkasanPelanggaranPengawas:', err);
+    return { total: 0, items: [], error: err.message };
+  }
+}
