@@ -2112,5 +2112,29 @@ body:has(.kinby-sidebar) > main{margin-left:246px!important;max-width:none!impor
 }
 </style>
 
+
+<script>
+/* Single-screen Pengawas navigation shell; the monitoring workflow itself is untouched. */
+(function(){
+ const nav=document.querySelector('body>nav');if(!nav||document.querySelector('.kinby-sidebar'))return;
+ const aside=document.createElement('aside');aside.className='kinby-sidebar';
+ const brand=document.createElement('div');brand.className='kinby-side-brand';
+ const logo=nav.querySelector('[data-school-logo]');
+ if(logo){const clone=logo.cloneNode(true);clone.removeAttribute('style');brand.appendChild(clone);}
+ const copy=document.createElement('div');copy.innerHTML='<strong>SMK Turiday</strong><small>Ujian Online</small>';brand.appendChild(copy);
+ const label=document.createElement('p');label.className='kinby-side-label';label.textContent='MENU UTAMA';
+ const menu=document.createElement('div');menu.className='kinby-side-menu';
+ const item=document.createElement('a');item.className='kinby-side-link active';item.href='#monitoring-top';item.textContent='◉  Live Monitoring';menu.appendChild(item);
+ const foot=document.createElement('div');foot.className='kinby-side-foot';foot.textContent='Ruang Pengawas';
+ aside.append(brand,label,menu,foot);document.body.prepend(aside);
+ const target=document.querySelector('body>main');if(target)target.id='monitoring-top';
+ const toggle=document.createElement('button');toggle.type='button';toggle.className='kinby-menu-toggle';toggle.setAttribute('aria-label','Buka menu navigasi');toggle.textContent='☰';
+ toggle.addEventListener('click',()=>{aside.classList.toggle('is-open');document.body.classList.toggle('kinby-menu-open',aside.classList.contains('is-open'));});
+ const row=nav.querySelector('.max-w-7xl > div > .flex');if(row)row.prepend(toggle);
+ const shade=document.createElement('button');shade.type='button';shade.className='kinby-sidebar-shade';shade.setAttribute('aria-label','Tutup menu');shade.addEventListener('click',()=>{aside.classList.remove('is-open');document.body.classList.remove('kinby-menu-open');});document.body.appendChild(shade);
+ item.addEventListener('click',()=>{aside.classList.remove('is-open');document.body.classList.remove('kinby-menu-open');});
+})();
+</script>
+
 </body>
 </html>
