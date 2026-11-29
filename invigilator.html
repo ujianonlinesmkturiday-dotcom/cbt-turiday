@@ -1152,7 +1152,7 @@ function renderTable(data) {
         <div class="flex justify-end gap-1">
           ${isLocked
             ? `<button onclick="aksiBukaKunci('${nis}')" class="bg-orange-50 text-orange-600 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-orange-100 transition border border-orange-200" title="Buka Kunci">🔓 Buka</button>`
-            : `<button onclick="kunciSiswaPgw('${nis}')" class="bg-red-50 text-red-600 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-100 transition border border-red-200" title="Kunci Siswa">🔒 Kunci</button>`}
+            : `${(statusUjian === 'SEDANG UJIAN' || statusUjian === 'PROSES' || statusUjian === 'OFFLINE') ? `<button onclick="kickSesiPengawas('${nis}')" class="bg-amber-50 text-amber-700 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-amber-100 transition border border-amber-200" title="Akhiri sesi setelah jadwal token">⏏ Kick</button>` : ''}<button onclick="kunciSiswaPgw('${nis}')" class="bg-red-50 text-red-600 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-100 transition border border-red-200" title="Kunci Siswa">🔒 Kunci</button>`}
         </div>
       </td>
     </tr>`;
@@ -1813,7 +1813,23 @@ function bukaKunciDariModal() {
       });
     }
 
-    function kunciSiswaPgw(nis) {
+    function kickSesiPengawas(nis) {
+  const siswa = allData.find(s => String(s.nis) === String(nis));
+  if (!siswa) return;
+  const token = String(siswa.token || '').trim();
+  if (!token || token === '-') return Swal.fire('Tidak dapat di-kick', 'Token aktif siswa tidak ditemukan.', 'warning');
+  Swal.fire({ title: 'Akhiri sesi ujian?', html: `Sesi <b>${siswa.nama}</b> akan dihentikan jika jadwal token sudah berakhir. Status menjadi <b>Belum mengerjakan</b>. Draft dipertahankan selama 7 hari.`, icon: 'warning', showCancelButton: true, confirmButtonText: 'Ya, Kick Sesi', cancelButtonText: 'Batal', confirmButtonColor: '#d97706' }).then(r => {
+    if (!r.isConfirmed) return;
+    Swal.fire({ title: 'Mengakhiri sesi...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    google.script.run.withSuccessHandler(res => {
+      Swal.close();
+      if (res && res.status === 'success') { Swal.fire('Sesi diakhiri', res.message, 'success'); refreshMonitor(); }
+      else Swal.fire('Gagal', res ? res.message : 'Terjadi kesalahan', 'error');
+    }).withFailureHandler(err => { Swal.close(); Swal.fire('Error', err.message, 'error'); }).kickSesiUjian(nis, token, 'Pengawas');
+  });
+}
+
+function kunciSiswaPgw(nis) {
       const siswa = allData.find(s => s.nis === nis);
       const nama = siswa ? siswa.nama : nis;
       Swal.fire({
