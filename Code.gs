@@ -1880,7 +1880,7 @@ function getUjianSekaligus(tokenInput, username) {
       // Parse Opsi (Kode lama Anda tetap sama)
       let opsiArray = [];
       const rawOpsi = currentRow[4]; 
-      if (typeof rawOpsi === 'string' && rawOpsi.trim().startsWith('{')) {
+      if (typeof rawOpsi === 'string' && rawOpsi.trim().startsWith('{') && rawOpsi.includes('"teks"')) {
         try {
           const parsed = JSON.parse(rawOpsi);
           opsiArray = [
