@@ -1687,7 +1687,7 @@ body *:not(#soalArea):not(#soalArea *):not(svg):not(svg *) {
             <svg class="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
             <span>🔒 Ujian sedang berjalan. Jangan keluar halaman!</span>
           </div>
-          <div id="draftSaveStatus" role="status" aria-live="polite" class="mt-2 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-semibold text-slate-600 bg-slate-50 border-slate-200">Penyimpanan otomatis aktif</div>
+          <div id="draftSaveStatus" role="status" aria-live="polite" class="mt-2 ml-auto flex w-fit items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-semibold text-slate-600 bg-slate-50 border-slate-200">Penyimpanan otomatis aktif</div>
           
           <!-- Idle Warning -->
           <div id="idleWarning" class="hidden bg-amber-50 border border-amber-200 text-amber-700 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl flex items-center gap-2 text-xs sm:text-sm font-bold idle-warning">
@@ -2066,7 +2066,7 @@ body *:not(#soalArea):not(#soalArea *):not(svg):not(svg *) {
         offline: 'text-amber-700 bg-amber-50 border-amber-100',
         checking: 'text-slate-600 bg-slate-50 border-slate-200'
     };
-    el.className = 'mt-2 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-semibold ' + (styles[state] || styles.checking);
+    el.className = 'mt-2 ml-auto flex w-fit items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-semibold ' + (styles[state] || styles.checking);
     el.textContent = message || 'Status penyimpanan jawaban';
     el.style.display = 'inline-flex';
 }
