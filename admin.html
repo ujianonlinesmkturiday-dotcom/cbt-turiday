@@ -2859,17 +2859,24 @@ function updatePengawasOverviewChart(data) {
     // --- NAVIGASI TAB ---
 function switchTab(tabId, btn) {
   if (autoRefreshInterval) { clearInterval(autoRefreshInterval); autoRefreshInterval = null; }
-  stopOverviewIntervals(); // ✅ STOP polling pengawas saat pindah tab
-  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  stopOverviewIntervals(); // Hentikan polling saat berpindah menu
+
+  // Tutup semua panel utama secara eksplisit agar konten tab sebelumnya
+  // tidak terbawa ketika navigasi berubah.
+  document.querySelectorAll('main > .tab-content').forEach(function (el) {
+    const isTarget = el.id === 'tab-' + tabId;
+    el.classList.toggle('active', isTarget);
+    el.hidden = !isTarget;
+    el.style.display = isTarget ? 'block' : 'none';
+  });
   document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-  document.getElementById('tab-' + tabId).classList.add('active');
   if (btn) btn.classList.add('active');
 
   if (tabId === 'overview') loadOverviewData();
   else if (tabId === 'monitoring') startMonitoringAutoRefresh();
   else if (tabId === 'akun') loadAkun('guru');
-  else if (tabId === 'token') { loadDaftarToken(); loadRiwayatToken(); }  
-  else if (tabId === 'arsip') loadArsipAdmin();  // ✅ BARU
+  else if (tabId === 'token') { loadDaftarToken(); loadRiwayatToken(); }
+  else if (tabId === 'arsip') loadArsipAdmin();
 }
 
     // --- LOGOUT ---
