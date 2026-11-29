@@ -3441,7 +3441,7 @@ function tutupDetailAdmin() {
 
     function renderAkun(data) {
       const tbody = document.getElementById('akunBody');
-      if(!data || !data.length) { tbody.innerHTML = '<tr><td colspan="4" class="p-8 text-center text-slate-400">Belum ada akun.</td></tr>'; return; }
+      if(!data || !data.length) { tbody.innerHTML = '<tr><td colspan="4" class="account-empty-state">Belum ada akun.</td></tr>'; filterAkunTable(); return; }
       let html = '';
       data.forEach(d => {
         html += '<tr>' +
@@ -3464,7 +3464,8 @@ function tutupDetailAdmin() {
     function renderAkunSiswa(data) {
       const tbody = document.getElementById('akunBody');
       if (!data || !data.length) {
-        tbody.innerHTML = '<tr><td colspan="4" class="p-8 text-center text-slate-400">Belum ada data siswa.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" class="account-empty-state">Belum ada data siswa.</td></tr>';
+        filterAkunTable();
         return;
       }
       let html = '';
