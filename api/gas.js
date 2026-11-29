@@ -1,0 +1,120 @@
+const ALLOWED_FUNCTIONS = new Set([
+  'cekLoginServer', 'logoutCbtSession', 'cekToken', 'checkSiswaLocked', 'getAksesSiswa', 'getUjianSekaligus', 'lockSiswa',
+  'submitUjian', 'updateStudentActivity', 'uploadJawabanGambar',
+  'checkIsPengujiPkl', 'getAnalisisButirSoal', 'getArsipKoreksi', 'getArsipSoal', 'getDaftarTahunAjaran',
+  'getDiaksesGuru', 'getIdentitasSekolah', 'getListKoreksi', 'getMapelAksesGuru', 'getMasterMapel',
+  'getRekapArsipNilai', 'getRekapNilai', 'getRekapNilaiPkl', 'getRiwayatAnalisis', 'getSiswaKelas12',
+  'getSoalById', 'getBankSoal', 'hapusRiwayatAnalisis', 'hapusSoalBulk', 'hapusSoalById',
+  'simpanRiwayatAnalisis', 'simpanSoalDariExcel', 'simpanSoalDenganGambarBase64', 'submitNilaiPkl',
+  'updateAkun', 'updateNilaiEsai', 'updateSoalDenganGambar',
+  'aktifkanUlangArsip', 'arsipkanPeriode', 'aturAksesSiswa', 'bersihkanUjianSalahKelas', 'bukaKunciServer',
+  'enableTokenUlang', 'getAkunData', 'getAkunSiswa', 'getArsipAdminPage', 'getDaftarToken', 'getDataMonitoring',
+  'getListAksesSementara', 'getMapelList', 'getOverviewRealtime', 'getRiwayatPenggunaanToken',
+  'getRiwayatSiswa', 'getSiswaNonAktif', 'getStatusPengawasRealtime', 'getStatusUploadPerGuru', 'hapusAkun',
+  'hapusToken', 'hapusTokenMaster', 'hapusTokenRiwayat', 'resetTokenSiswa', 'setStatusSiswa',
+  'setTahunAjaranAktif', 'simpanAkunBaru', 'simpanAkunBaruSiswa', 'simpanIdentitasSekolah',
+  'simpanPengaturan', 'simpanToken', 'toggleStatusToken', 'updateAkunSiswa', 'updateToken',
+  'getDataMonitoringPengawas', 'getJadwalPengawas', 'getRuangPengawasHariIni', 'logPengawasActivity', 'setPengawasOffline'
+]);
+
+module.exports = async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store, max-age=0');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+
+  if (req.method !== 'POST') {
+    return res.status(405).json({ ok: false, message: 'Method not allowed.' });
+  }
+
+  const gasUrl = process.env.GAS_WEBAPP_URL;
+  const secret = process.env.GAS_API_SECRET;
+  if (!gasUrl || !secret) {
+    return res.status(503).json({
+      ok: false,
+      code: 'BACKEND_NOT_CONFIGURED',
+      message: 'Backend Apps Script belum dikonfigurasi. Atur GAS_WEBAPP_URL dan GAS_API_SECRET di Vercel Environment Variables.'
+    });
+  }
+
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(gasUrl)) {
+    return res.status(500).json({
+      ok: false,
+      code: 'BAD_BACKEND_URL',
+      message: 'GAS_WEBAPP_URL harus berupa URL Web App Apps Script yang berakhiran /exec.'
+    });
+  }
+
+  let body;
+  try {
+    body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+  } catch (_err) {
+    return res.status(400).json({ ok: false, code: 'BAD_JSON', message: 'Format JSON tidak valid.' });
+  }
+
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return res.status(400).json({ ok: false, code: 'BAD_REQUEST', message: 'Format permintaan tidak valid.' });
+  }
+
+  const action = String(body.action || 'rpc');
+  const functionName = String(body.functionName || '');
+  const args = Array.isArray(body.args) ? body.args : [];
+
+  if (!['login', 'logout', 'rpc', 'public_identity'].includes(action)) {
+    return res.status(400).json({ ok: false, code: 'BAD_ACTION', message: 'Jenis permintaan tidak dikenal.' });
+  }
+  if (action === 'public_identity' && (functionName !== 'getPublicIdentitasSekolah' || args.length !== 0)) {
+    return res.status(400).json({ ok: false, code: 'BAD_PUBLIC_IDENTITY_REQUEST', message: 'Permintaan identitas publik tidak valid.' });
+  }
+  if (action !== 'public_identity' && !ALLOWED_FUNCTIONS.has(functionName)) {
+    return res.status(400).json({ ok: false, code: 'FUNCTION_NOT_ALLOWED', message: 'Fungsi tidak tersedia melalui API.' });
+  }
+  if (action === 'login' && (functionName !== 'cekLoginServer' || args.length !== 3)) {
+    return res.status(400).json({ ok: false, code: 'BAD_LOGIN_REQUEST', message: 'Permintaan login tidak valid.' });
+  }
+  if (action === 'logout' && (functionName !== 'logoutCbtSession' || !body.sessionToken)) {
+    return res.status(400).json({ ok: false, code: 'BAD_LOGOUT_REQUEST', message: 'Permintaan logout tidak valid.' });
+  }
+  if (action === 'rpc' && !body.sessionToken) {
+    return res.status(401).json({ ok: false, code: 'AUTH_EXPIRED', message: 'Silakan login kembali.' });
+  }
+
+  try {
+    const payload = {
+      action,
+      functionName,
+      args,
+      sessionToken: String(body.sessionToken || ''),
+      secret
+    };
+    const upstream = await fetch(gasUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload),
+      redirect: 'follow',
+      signal: AbortSignal.timeout(28000)
+    });
+    const raw = await upstream.text();
+    let data;
+    try {
+      data = JSON.parse(raw);
+    } catch (_err) {
+      return res.status(502).json({
+        ok: false,
+        code: 'BAD_GAS_RESPONSE',
+        message: 'Respons Apps Script bukan JSON. Pastikan versi Web App terbaru sudah dipublikasikan.'
+      });
+    }
+    if (!upstream.ok && data.ok !== false) {
+      return res.status(502).json({ ok: false, code: 'GAS_UPSTREAM_ERROR', message: 'Apps Script mengembalikan HTTP ' + upstream.status });
+    }
+    return res.status(200).json(data);
+  } catch (err) {
+    const timeout = err && (err.name === 'TimeoutError' || err.name === 'AbortError');
+    return res.status(timeout ? 504 : 502).json({
+      ok: false,
+      code: timeout ? 'GAS_TIMEOUT' : 'GAS_CONNECTION_ERROR',
+      message: timeout ? 'Apps Script tidak merespons dalam batas waktu.' : 'Tidak dapat menghubungi backend Apps Script.'
+    });
+  }
+};
+
+module.exports.config = { api: { bodyParser: { sizeLimit: '4mb' } } };
