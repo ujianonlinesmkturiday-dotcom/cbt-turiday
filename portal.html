@@ -1,71 +1,108 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Ujian Online SMK Turiday</title><style>
-:root{--blue:#2563eb;--indigo:#4f46e5;--purple:#7048b8;--ink:#101d55;--muted:#64748b;--line:#e4eaf7;--bg:#f3f6ff}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--ink);overflow-x:hidden}
-button,a{font:inherit}a{text-decoration:none}.top{height:72px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,22px);box-shadow:0 2px 14px #18356c12;position:relative;z-index:2}
-.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:19px}.brandmark{width:42px;height:42px;border-radius:12px;background:#eaf1ff;display:grid;place-items:center;color:#2563eb}.brandmark svg{width:30px}
-.menu{display:flex;align-items:center;gap:32px;font-size:14px;font-weight:600}.menu a{color:#172554}.menu a:first-child{background:var(--blue);color:white;padding:10px 17px;border-radius:30px}
-.hero{min-height:390px;background:linear-gradient(115deg,#2164df 0%,#477ee9 54%,#8bb7ff 100%);position:relative;overflow:hidden;color:white;display:flex;align-items:center;padding:54px max(5vw,22px)}
-.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:#ffffff12}.hero:before{width:470px;height:470px;right:-100px;top:-240px}.hero:after{width:620px;height:230px;left:25%;bottom:-175px;background:#dce8ff55}
-.hero-inner{max-width:1250px;width:100%;margin:auto;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:30px;position:relative;z-index:1}
-.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#dbeafe}.hero h1{font-size:clamp(34px,4.3vw,58px);line-height:1.08;letter-spacing:-1.7px;margin:14px 0}.hero p{font-size:21px;font-weight:600;color:#eff6ff;margin:0 0 25px}
-.role-grid{display:grid;grid-template-columns:repeat(2,minmax(150px,1fr));gap:12px;max-width:440px;margin-top:26px}.role-link{display:flex;align-items:center;gap:11px;background:#fff;color:#1746d1;border:1px solid #ffffff88;border-radius:14px;padding:14px 16px;font-weight:800;box-shadow:0 8px 22px #123a9633;transition:transform .18s,box-shadow .18s}.role-link:hover{transform:translateY(-2px);box-shadow:0 12px 25px #123a9655}.role-symbol{width:35px;height:35px;border-radius:10px;background:#eaf1ff;display:grid;place-items:center;font-size:19px;flex-shrink:0}.role-link small{display:block;font-size:11px;font-weight:500;color:#64748b;margin-top:3px}.role-link .arrow{margin-left:auto;font-size:18px}@media(max-width:700px){.role-grid{margin:24px auto 0;max-width:420px}.role-link{text-align:left;padding:12px}}.school-art{width:100%;max-width:470px;justify-self:end;filter:drop-shadow(0 14px 12px #143b8030)}
-.features{max-width:1250px;margin:-4px auto 0;padding:0 max(5vw,22px) 38px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;position:relative;z-index:1}
-.feature{background:white;border:1px solid var(--line);border-radius:17px;padding:22px;display:flex;gap:15px;align-items:center;box-shadow:0 7px 22px #244b9510}.feature-icon{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:#eaf2ff;color:#2563eb;font-size:27px;flex-shrink:0}.feature h3{font-size:16px;margin:0 0 5px}.feature p{font-size:13px;color:var(--muted);line-height:1.45;margin:0}
-footer{text-align:center;padding:0 15px 25px;color:#8290aa;font-size:12px}
-@media(max-width:700px){.top{height:66px;padding:0 18px}.menu{gap:15px;font-size:12px}.menu a:first-child{padding:9px 12px}.brand{font-size:15px}.brandmark{width:38px;height:38px}.hero{min-height:0;padding:44px 22px 52px;text-align:center}.hero-inner{grid-template-columns:1fr}.hero h1{font-size:32px;letter-spacing:-.8px}.hero p{font-size:16px}.school-art{display:none}.features{grid-template-columns:1fr;padding:0 16px 25px;margin-top:-20px;gap:10px}.feature{padding:15px;border-radius:15px}.feature-icon{width:46px;height:46px;font-size:23px}}
-@media(max-width:380px){.menu{gap:9px}.menu a{font-size:11px}.hero h1{font-size:28px}}
-</style>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ujian Online SMK Turiday</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--blue:#2463eb;--indigo:#4f46e5;--purple:#7954ed;--ink:#101d55;--muted:#64748b;--line:#dce6ff;--bg:#f3f6ff}
-body{background:var(--bg);color:var(--ink)}
-.top{height:76px;margin:22px auto 0;max-width:1428px;border:1px solid #e7edff;border-radius:22px 22px 0 0;padding:0 34px}
-.brand{font-size:20px;letter-spacing:-.5px}
-.hero{min-height:430px;padding:54px max(5vw,22px);background:linear-gradient(112deg,#eaf2ff 0%,#dceaff 48%,#a8c8ff 100%)}
-.hero:before{width:720px;height:720px;right:-190px;top:-420px;background:linear-gradient(145deg,#b9a4ff,#3c73f5);opacity:.9}
-.hero:after{left:-5%;right:-5%;height:140px;bottom:-90px;border-radius:50% 50% 0 0;background:linear-gradient(90deg,#8c72ff,#c5c9ff 50%,#5594ff)}
-.hero-inner{max-width:1280px;grid-template-columns:1.05fr .95fr;gap:28px}
-.eyebrow{color:#2459c6;font-size:12px;letter-spacing:1.8px}
-.hero h1{color:#101d55;font-size:clamp(38px,4.5vw,66px);line-height:1.04;letter-spacing:-2.5px}
-.hero h1 span{color:#2463eb}
-.hero-note{margin:20px 0 0;color:#344878;font-size:17px;line-height:1.7;max-width:450px}
-.school-art{max-width:570px;filter:drop-shadow(0 20px 18px rgba(30,68,139,.17))}
-.features{max-width:1120px;margin:28px auto 0;padding:16px 22px;border-radius:999px;background:linear-gradient(90deg,#eef3ff,#f4f3ff,#edf4ff);gap:10px}
-.feature{justify-content:center;border:0!important;padding:4px 12px}
-.feature+.feature{border-left:1px solid #c5d3f6!important}
-.feature-icon{width:40px;height:40px;border-radius:13px;box-shadow:0 4px 12px #2456a51a}
-.role-grid{max-width:1120px;gap:16px}
-.role-link{min-height:120px;padding:20px 22px;border:1px solid #d8e4ff;border-radius:20px;background:linear-gradient(125deg,#f9fbff 0%,#eaf2ff 72%,#dcecff 100%);box-shadow:0 8px 20px rgba(43,86,173,.08);color:#101d55}
-.role-link:hover{transform:translateY(-4px);border-color:#a9c5ff;box-shadow:0 16px 28px rgba(43,86,173,.15)}
-.role-symbol{width:66px;height:66px;flex:0 0 66px;border-radius:19px;background:linear-gradient(145deg,#4b8df8,#1755d7);color:white;font-size:30px}
-.role-link:nth-child(2) .role-symbol{background:linear-gradient(145deg,#4388f5,#2148bd)}
-.role-link:nth-child(3) .role-symbol{background:linear-gradient(145deg,#538df8,#2457d9)}
-.role-link:nth-child(4) .role-symbol{background:linear-gradient(145deg,#a18aff,#7045df)}
-.role-link span:nth-child(2){font-size:22px}
-.role-link small{font-size:13px;color:#52658f}
-.role-link .arrow{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:#2463eb;color:white}
-footer{background:white}
-@media(max-width:700px){
-.top{margin:0;height:66px;padding:0 18px;border-radius:0}
-.hero{padding:42px 22px 48px;text-align:left}
-.hero-inner{grid-template-columns:1fr;gap:14px}
-.hero h1{font-size:clamp(34px,8.5vw,48px);letter-spacing:-1.5px}
-.hero-note{font-size:15px;margin-top:14px}
-.school-art{display:block;width:min(100%,430px);justify-self:center;margin:-2px auto -12px}
-.features{border-radius:18px;padding:13px 8px;margin-top:20px;gap:4px}
-.feature{flex-direction:column;gap:6px;padding:4px 2px;text-align:center}
-.feature-icon{width:34px;height:34px}
-.feature strong{font-size:10px;line-height:1.3}
-.role-grid{grid-template-columns:1fr;gap:11px}
-.role-link{min-height:94px;padding:13px 15px;gap:14px;border-radius:17px}
-.role-symbol{width:58px;height:58px;flex-basis:58px;border-radius:17px;font-size:25px}
-.role-link span:nth-child(2){font-size:19px}
-.role-link small{font-size:12px}
-}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+:root{--blue:#2563eb;--indigo:#4f46e5;--ink:#1e293b;--muted:#64748b;--line:#e5eaf3;--surface:#fff;--bg:#f4f6fc}
+*{box-sizing:border-box}html{scroll-behavior:auto;scroll-padding-top:90px}body{margin:0;min-height:100vh;background:linear-gradient(160deg,#667eea 0%,#764ba2 100%);font-family:Inter,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}button,a{font:inherit}
+.site-header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);box-shadow:0 2px 12px rgba(20,35,75,.08)}
+.header-inner{max-width:1180px;min-height:76px;margin:auto;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:22px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}.brand-logo{width:46px;height:46px;object-fit:contain;border-radius:12px;background:#eef2ff;padding:4px;flex-shrink:0}.brand-fallback{width:46px;height:46px;border-radius:12px;background:#4f46e5;color:#fff;display:grid;place-items:center;font-weight:800}.brand-copy{min-width:0}.brand-copy strong{display:block;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brand-copy small{display:block;color:#64748b;font-size:11px;margin-top:3px}
+.main-nav{display:flex;align-items:center;gap:7px}.main-nav a{padding:10px 15px;border-radius:999px;color:#475569;font-size:13px;font-weight:700;transition:background .2s,color .2s}.main-nav a:hover,.main-nav a[aria-current=page]{background:#eef2ff;color:#3f51cf}
+main{max-width:1180px;margin:0 auto;padding:36px 24px 48px}.portal-card{background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 22px 60px rgba(30,20,60,.22);border:1px solid rgba(255,255,255,.55)}
+.portal-intro{padding:36px 32px 30px;text-align:center;background:linear-gradient(130deg,#2563eb 0%,#4f46e5 58%,#7048b8 100%);color:white}
+.portal-eyebrow{display:inline-flex;padding:6px 12px;border:1px solid rgba(255,255,255,.25);border-radius:999px;background:rgba(255,255,255,.13);font-size:10px;font-weight:800;letter-spacing:1.3px}
+.portal-intro h1{font-size:clamp(25px,4vw,36px);line-height:1.2;letter-spacing:-1px;margin:14px 0 7px;font-weight:800}.portal-intro p{margin:0;color:rgba(255,255,255,.84);font-size:13px}
+.role-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:24px 26px 30px}
+.role-tile{min-height:158px;padding:20px 12px;border:1.5px solid #e2e8f0;border-radius:18px;background:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .22s,border-color .22s,box-shadow .22s}
+.role-tile:hover{transform:translateY(-5px);border-color:#a5b4fc;box-shadow:0 12px 24px rgba(49,70,150,.12)}
+.role-icon{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;font-size:27px;margin-bottom:11px;box-shadow:0 5px 14px rgba(0,0,0,.1)}
+.role-tile strong{font-size:15px;font-weight:800}.role-tile small{font-size:11px;color:#64748b;margin-top:4px}
+.t-admin{background:#f8fafc;color:#334155}.t-admin .role-icon{background:linear-gradient(135deg,#64748b,#334155);color:white}
+.t-pengawas{background:#f0fdf9;color:#047857}.t-pengawas .role-icon{background:linear-gradient(135deg,#10b981,#0f766e);color:white}
+.t-guru{background:#eef2ff;color:#4338ca}.t-guru .role-icon{background:linear-gradient(135deg,#6366f1,#3730a3);color:white}
+.t-siswa{background:#eff6ff;color:#1d4ed8}.t-siswa .role-icon{background:linear-gradient(135deg,#3b82f6,#2563eb);color:white}
+.content-section{margin-top:24px;background:#fff;border:1px solid rgba(255,255,255,.65);border-radius:22px;padding:30px;box-shadow:0 14px 38px rgba(30,20,60,.13)}
+.section-head{margin-bottom:22px}.section-kicker{font-size:10px;letter-spacing:1.4px;font-weight:800;color:#4f46e5}.section-head h2{font-size:24px;letter-spacing:-.7px;margin:8px 0 6px}.section-head p{font-size:13px;color:#64748b;margin:0;line-height:1.65}
+.guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.guide-card{border:1px solid #e5eaf3;border-radius:16px;padding:20px;background:#fbfcff}.guide-card h3{display:flex;align-items:center;gap:9px;font-size:15px;margin:0 0 12px}.guide-card h3 span{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#eef2ff}.guide-card ol{margin:0;padding-left:19px;color:#526078;font-size:12px;line-height:1.9}.guide-card li{padding-left:3px}
+.contact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.contact-item{display:flex;align-items:flex-start;gap:12px;padding:15px;border:1px solid #e5eaf3;border-radius:14px;background:#fbfcff;min-width:0}.contact-icon{width:38px;height:38px;border-radius:11px;background:#eef2ff;color:#4054d6;display:grid;place-items:center;flex-shrink:0;font-size:18px}.contact-item small{display:block;color:#94a3b8;font-size:10px;font-weight:700;margin-bottom:4px}.contact-item strong,.contact-item a{font-size:13px;font-weight:700;overflow-wrap:anywhere}.contact-empty{font-size:13px;color:#64748b;padding:18px;background:#f8fafc;border-radius:12px}
+footer{text-align:center;color:rgba(255,255,255,.82);font-size:11px;padding:22px 12px 8px}
+@media(max-width:760px){.header-inner{min-height:68px;padding:9px 16px;gap:10px}.brand-logo,.brand-fallback{width:40px;height:40px}.brand-copy strong{font-size:12px}.brand-copy small{font-size:10px}.main-nav{gap:2px}.main-nav a{font-size:11px;padding:9px 10px}main{padding:22px 14px 36px}.portal-intro{padding:29px 18px 25px}.role-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:17px 14px 21px}.role-tile{min-height:136px}.role-icon{width:51px;height:51px;font-size:24px}.content-section{padding:22px 17px;margin-top:17px}.guide-grid{grid-template-columns:1fr}.contact-grid{grid-template-columns:1fr}.section-head h2{font-size:21px}}
+@media(max-width:380px){.header-inner{padding-inline:11px}.brand-copy strong{max-width:125px}.main-nav a{padding:8px 7px;font-size:10px}.role-tile{min-height:125px}.role-tile strong{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
-</head><body>
-<header class="top"><a class="brand" href="/portal.html"><img class="brandmark" data-school-logo data-school-logo-fallback="brandmark-fallback" alt="Logo sekolah" style="width:42px;height:42px;object-fit:contain;display:none"><span class="brandmark" id="brandmark-fallback"><svg viewBox="0 0 40 40" fill="none"><path d="M4 8c7-2 12 1 16 5v21C15 29 10 27 4 29V8Z" fill="currentColor"/><path d="M36 8c-7-2-12 1-16 5v21c5-5 10-7 16-5V8Z" fill="#5688f4"/><path d="M20 13v21" stroke="white" stroke-width="2"/></svg></span><span data-school-name>SMK Turiday</span></a><nav class="menu"><a href="#beranda">Beranda</a><a href="#panduan">Panduan</a><a href="#kontak">Kontak</a></nav></header>
-<main id="beranda"><section class="hero"><div class="hero-inner"><div><div class="eyebrow">PLATFORM UJIAN DIGITAL</div><h1>Selamat Datang di<br>Ujian Online SMK Turiday</h1><p class="hero-note">Satu ruang digital untuk kegiatan ujian, pembelajaran, dan pemantauan sekolah.</p><div class="role-grid" aria-label="Pilih ruang login"><a class="role-link" href="/login.html?role=siswa"><span class="role-symbol">🎓</span><span>Siswa<small>Masuk sebagai siswa</small></span><span class="arrow">›</span></a><a class="role-link" href="/login.html?role=admin"><span class="role-symbol">⚙️</span><span>Admin<small>Masuk sebagai admin</small></span><span class="arrow">›</span></a><a class="role-link" href="/login.html?role=guru"><span class="role-symbol">📘</span><span>Guru<small>Masuk sebagai guru</small></span><span class="arrow">›</span></a><a class="role-link" href="/login.html?role=pengawas"><span class="role-symbol">🛡️</span><span>Pengawas<small>Masuk sebagai pengawas</small></span><span class="arrow">›</span></a></div></div>
-<svg class="school-art" viewBox="0 0 500 330" role="img" aria-label="Ilustrasi gedung sekolah"><path d="M60 280h390" stroke="#eaf2ff" stroke-width="8" stroke-linecap="round"/><path d="M130 125 250 45l120 80v155H130V125Z" fill="#f8fbff" stroke="#173b83" stroke-width="7"/><path d="M110 128 250 30l140 98" fill="#dbeafe" stroke="#173b83" stroke-width="8" stroke-linejoin="round"/><path d="M215 72h70v-25h-70z" fill="#2563eb"/><circle cx="250" cy="60" r="13" fill="#fff"/><path d="M250 51v10l7 4" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/><g fill="#8bb7ff" stroke="#2563eb" stroke-width="4"><rect x="155" y="145" width="43" height="48" rx="4"/><rect x="225" y="145" width="50" height="48" rx="4"/><rect x="302" y="145" width="43" height="48" rx="4"/><rect x="155" y="211" width="43" height="42" rx="4"/><rect x="302" y="211" width="43" height="42" rx="4"/></g><path d="M230 280v-54q20-24 40 0v54" fill="#2563eb" stroke="#173b83" stroke-width="4"/><g fill="#21a66b"><circle cx="90" cy="235" r="31"/><circle cx="70" cy="252" r="25"/><circle cx="405" cy="230" r="34"/><circle cx="430" cy="250" r="24"/></g><g stroke="#17477e" stroke-width="7" stroke-linecap="round"><path d="M90 250v40M405 245v45"/></g><path d="M0 300q100-40 190-8t190-2q65-20 120 5v35H0Z" fill="#dbeafe" opacity=".75"/></svg></div></section>
-<section class="features" id="panduan"><article class="feature"><div class="feature-icon">✓</div><div><h3>Aman &amp; Terpercaya</h3><p>Data Anda aman dan terjaga.</p></div></article><article class="feature"><div class="feature-icon">ϟ</div><div><h3>Akses Mudah</h3><p>Ujian dapat diakses kapan saja.</p></div></article><article class="feature"><div class="feature-icon">▥</div><div><h3>Hasil Real-Time</h3><p>Nilai langsung setelah ujian.</p></div></article></section></main><footer id="kontak">© <span id="year"></span> <span data-school-name>SMK Turiday</span></footer><script>document.getElementById('year').textContent=new Date().getFullYear();</script><script src="/assets/branding.js"></script></body></html>
+</head>
+<body>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="#beranda" aria-label="Beranda portal"><img class="brand-logo" data-school-logo data-school-logo-fallback="brand-fallback" alt="Logo sekolah" style="display:none"><span class="brand-fallback" id="brand-fallback">ST</span><span class="brand-copy"><strong data-school-name>SMK Turiday</strong><small data-app-name>Ujian Online</small></span></a>
+<nav class="main-nav" aria-label="Navigasi utama"><a href="#beranda" aria-current="page">Beranda</a><a href="#panduan">Panduan</a><a href="#kontak">Kontak</a></nav>
+</div></header>
+<main>
+<section id="beranda" class="portal-card">
+<div class="portal-intro"><span class="portal-eyebrow">PLATFORM UJIAN DIGITAL</span><h1>Selamat Datang</h1><p>Silakan pilih ruang kerja untuk melanjutkan</p></div>
+<div class="role-grid" aria-label="Pilih ruang login">
+<a class="role-tile t-admin" href="/login.html?role=admin"><span class="role-icon">⚙️</span><strong>Admin</strong><small>Pengaturan Sistem</small></a>
+<a class="role-tile t-pengawas" href="/login.html?role=pengawas"><span class="role-icon">👁️</span><strong>Pengawas</strong><small>Live Monitoring</small></a>
+<a class="role-tile t-guru" href="/login.html?role=guru"><span class="role-icon">👨‍🏫</span><strong>Guru</strong><small>Bank Soal &amp; Nilai</small></a>
+<a class="role-tile t-siswa" href="/login.html?role=siswa"><span class="role-icon">🧑‍🎓</span><strong>Siswa</strong><small>Mulai Ujian</small></a>
+</div></section>
+<section id="panduan" class="content-section">
+<div class="section-head"><span class="section-kicker">ALUR PENGGUNAAN</span><h2>Panduan Portal</h2><p>Ikuti langkah sesuai peran masing-masing agar penggunaan platform ujian berjalan lancar.</p></div>
+<div class="guide-grid">
+<article class="guide-card"><h3><span>🧑‍🎓</span> Panduan Siswa</h3><ol><li>Pilih menu Siswa dan masuk menggunakan akun yang diberikan sekolah.</li><li>Periksa informasi ujian dan mata pelajaran yang tersedia.</li><li>Masuk ke ujian, baca petunjuk, lalu kerjakan soal.</li><li>Periksa kembali jawaban dan kirim ujian setelah selesai.</li><li>Lihat hasil atau nilai jika sudah tersedia.</li></ol></article>
+<article class="guide-card"><h3><span>⚙️</span> Panduan Admin</h3><ol><li>Masuk ke dashboard Admin.</li><li>Kelola data akun dan hak akses pengguna.</li><li>Atur kebutuhan ujian, jadwal, serta konfigurasi sistem yang tersedia.</li><li>Pantau pelaksanaan ujian dan periksa rekap data.</li><li>Perbarui identitas sekolah dan informasi kontak melalui pengaturan website.</li></ol></article>
+<article class="guide-card"><h3><span>👨‍🏫</span> Panduan Guru</h3><ol><li>Masuk ke dashboard Guru menggunakan akun yang terdaftar.</li><li>Pilih kelas, mata pelajaran, atau periode ujian yang akan dikelola.</li><li>Siapkan dan periksa bank soal sebelum digunakan.</li><li>Pantau hasil pekerjaan siswa dan lakukan koreksi jika diperlukan.</li><li>Periksa rekap nilai sesuai fitur yang tersedia.</li></ol></article>
+<article class="guide-card"><h3><span>👁️</span> Panduan Pengawas</h3><ol><li>Masuk ke dashboard Pengawas.</li><li>Pilih sesi atau ruang ujian yang menjadi tanggung jawab.</li><li>Pantau daftar peserta dan status pengerjaan secara langsung.</li><li>Perhatikan peserta yang mengalami kendala atau membutuhkan tindak lanjut.</li><li>Gunakan tindakan pengawasan sesuai kewenangan yang tersedia.</li></ol></article>
+</div></section>
+<section id="kontak" class="content-section">
+<div class="section-head"><span class="section-kicker">HUBUNGI SEKOLAH</span><h2>Kontak</h2><p>Informasi kontak resmi sekolah ditampilkan di bagian ini.</p></div>
+<div id="portalContact" class="contact-empty" aria-live="polite">Memuat informasi kontak sekolah…</div>
+</section>
+<footer>© <span id="year"></span> <span data-school-name>SMK Turiday</span></footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+<script type="module">
+import { animate, inView } from 'https://cdn.jsdelivr.net/npm/motion@12.23.24/+esm';
+const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!reduceMotion && window.gsap && window.ScrollTrigger){
+ gsap.registerPlugin(ScrollTrigger);
+ const lenis=window.Lenis?new Lenis({duration:1.05,smoothWheel:true,gestureOrientation:'vertical'}):null;
+ if(lenis){lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);document.querySelectorAll('a[href^="#"]').forEach(link=>link.addEventListener('click',e=>{const target=document.querySelector(link.getAttribute('href'));if(target){e.preventDefault();lenis.scrollTo(target,{offset:-86});}}));}
+ gsap.from('.portal-intro > *',{y:22,opacity:0,duration:.75,stagger:.1,ease:'power3.out'});
+ gsap.from('.role-tile',{y:24,opacity:0,duration:.6,stagger:.09,delay:.25,ease:'power2.out'});
+ gsap.utils.toArray('.content-section').forEach(section=>gsap.from(section,{y:34,opacity:0,duration:.7,ease:'power2.out',scrollTrigger:{trigger:section,start:'top 86%',once:true}}));
+}
+if(!reduceMotion){document.querySelectorAll('.guide-card,.contact-item').forEach(el=>inView(el,()=>animate(el,{opacity:[0,1],y:[14,0]},{duration:.45,easing:'ease-out'}),{once:true}));}
+document.getElementById('year').textContent=new Date().getFullYear();
+</script>
+<script>
+(function(){
+ const target=document.getElementById('portalContact');
+ function addItem(icon,label,value,href){
+  if(!value)return '';
+  const safe=String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  return '<div class="contact-item"><span class="contact-icon">'+icon+'</span><div><small>'+label+'</small>'+(href?'<a href="'+href+'" target="_blank" rel="noopener noreferrer">'+safe+'</a>':'<strong>'+safe+'</strong>')+'</div></div>';
+ }
+ function render(d){
+  const items=[
+   addItem('☎️','Telepon',d.contact_phone,d.contact_phone?'tel:'+d.contact_phone.replace(/[^+\d]/g,''):''),
+   addItem('✉️','Email',d.contact_email,d.contact_email?'mailto:'+d.contact_email:''),
+   addItem('💬','WhatsApp',d.contact_whatsapp,d.contact_whatsapp?'https://wa.me/'+d.contact_whatsapp.replace(/\D/g,''):''),
+   addItem('📍','Alamat',d.contact_address,'')
+  ].filter(Boolean);
+  target.innerHTML=items.length?'<div class="contact-grid">'+items.join('')+'</div>':'<div class="contact-empty">Informasi kontak belum diisi oleh Admin. Silakan hubungi pihak sekolah melalui saluran resmi yang tersedia.</div>';
+ }
+ fetch('/api/gas',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},cache:'no-store',body:JSON.stringify({action:'public_identity',functionName:'getPublicIdentitasSekolah',args:[]})})
+ .then(r=>r.json()).then(data=>{if(!data||!data.ok)throw new Error('Kontak belum tersedia');render(data.result||{});})
+ .catch(()=>{target.textContent='Informasi kontak belum dapat dimuat saat ini.';});
+})();
+</script>
+<script src="/assets/branding.js"></script>
+</body></html>
