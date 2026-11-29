@@ -660,6 +660,64 @@ body.teacher-dashboard .tab-content:before{pointer-events:none!important}
 body.teacher-dashboard>main,body.teacher-dashboard>main button{position:relative}
 </style>
 
+<style id="teacher-admin-theme-sync">
+/* Selaraskan palet Guru dengan dashboard Admin */
+body.teacher-dashboard{
+  --guru-ink:#172b4d;
+  --guru-muted:#74839b;
+  --guru-blue:#2864d7;
+  --guru-indigo:#5946c8;
+  --guru-line:#e6ebf4;
+  --guru-canvas:#f4f7fd;
+  --guru-shadow:0 8px 26px rgba(35,59,105,.065);
+  background:radial-gradient(ellipse at 8% 0%,rgba(213,228,255,.52),transparent 34%),radial-gradient(ellipse at 94% 8%,rgba(229,222,255,.34),transparent 30%),#f4f7fd!important;
+  color:var(--guru-ink)!important;
+}
+body.teacher-dashboard .teacher-workspace-intro{
+  background:linear-gradient(112deg,#245fca 0%,#4b55c6 58%,#6750bd 100%)!important;
+  box-shadow:0 10px 24px rgba(47,79,177,.16)!important;
+}
+body.teacher-dashboard #teacherMainNav .tab-btn.active{
+  background:linear-gradient(110deg,#2864d7,#5946c8)!important;
+  color:#fff!important;
+  box-shadow:0 5px 13px rgba(48,91,190,.19)!important;
+}
+body.teacher-dashboard #teacherMainNav .tab-btn:not(.active){
+  color:#63728b!important;
+}
+body.teacher-dashboard .teacher-workspace-intro,
+body.teacher-dashboard .glass-card,
+body.teacher-dashboard .monitor-card,
+body.teacher-dashboard .card-compact,
+body.teacher-dashboard .form-section,
+body.teacher-dashboard .tab-content .bg-white{
+  border-color:var(--guru-line)!important;
+}
+@media(max-width:640px){
+  body.teacher-dashboard #teacherMainNav{
+    display:flex!important;
+    justify-content:flex-start;
+    gap:8px!important;
+    padding:9px 12px!important;
+  }
+  body.teacher-dashboard #teacherMainNav .tab-btn{
+    display:inline-flex!important;
+    flex:0 0 44px!important;
+    width:44px!important;
+    min-width:44px!important;
+    height:42px!important;
+    padding:0!important;
+    align-items:center!important;
+    justify-content:center!important;
+    border-radius:12px!important;
+    font-size:19px!important;
+    line-height:1!important;
+  }
+  body.teacher-dashboard #teacherMainNav .tab-btn span{display:none!important}
+  body.teacher-dashboard #teacherMainNav #tabPklDesktop[hidden],
+  body.teacher-dashboard #teacherMainNav #tabPklDesktop.hidden{display:none!important}
+}
+</style>
 </head>
 <body class="teacher-dashboard text-slate-800 font-sans">
 
