@@ -227,3 +227,56 @@ body:has(#stateBelumMulai.active) #stateBelumMulai .card-token::after {
   z-index: 2;
   pointer-events: none;
 }
+
+
+/* STUDENT TOKEN CARD — restore clear vertical spacing */
+body:has(#stateBelumMulai.active) #stateBelumMulai .card-token {
+  padding-top: 34px !important;
+  padding-bottom: 30px !important;
+  overflow: visible !important;
+}
+body:has(#stateBelumMulai.active) #stateBelumMulai .card-token::before {
+  height: 245px !important;
+  border-radius: 27px 27px 0 0;
+}
+body:has(#stateBelumMulai.active) #stateBelumMulai .card-token > div:first-child {
+  position: relative;
+  z-index: 3;
+  margin-top: 28px !important;
+  margin-bottom: 18px !important;
+}
+body:has(#stateBelumMulai.active) #stateBelumMulai .card-token h2 {
+  position: relative;
+  z-index: 3;
+  margin-top: 0 !important;
+  margin-bottom: 10px !important;
+  padding: 0 4px;
+  line-height: 1.35 !important;
+  overflow-wrap: anywhere;
+}
+body:has(#stateBelumMulai.active) #stateBelumMulai .card-token > p {
+  position: relative;
+  z-index: 3;
+  margin-top: 0 !important;
+  margin-bottom: 30px !important;
+  line-height: 1.6;
+}
+body:has(#stateBelumMulai.active) #stateBelumMulai .card-token > div:nth-of-type(2) {
+  margin-top: 0 !important;
+}
+@media (max-width: 640px) {
+  body:has(#stateBelumMulai.active) #stateBelumMulai .card-token {
+    padding-top: 28px !important;
+    padding-bottom: 24px !important;
+  }
+  body:has(#stateBelumMulai.active) #stateBelumMulai .card-token::before {
+    height: 255px !important;
+  }
+  body:has(#stateBelumMulai.active) #stateBelumMulai .card-token > div:first-child {
+    margin-top: 28px !important;
+    margin-bottom: 17px !important;
+  }
+  body:has(#stateBelumMulai.active) #stateBelumMulai .card-token > p {
+    margin-bottom: 27px !important;
+  }
+}
