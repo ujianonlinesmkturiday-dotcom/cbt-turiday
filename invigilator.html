@@ -517,13 +517,10 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
   margin-left:auto!important;white-space:nowrap;
 }
 
-/* Sapaan menyatu dengan identitas sekolah di sisi kiri header */
-.invigilator-header-greeting{min-width:0}
-.invigilator-header-greeting #sapaanGuru{max-width:min(48vw,420px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:639px){
-  .invigilator-header-greeting #sapaanGuru{font-size:10px!important;max-width:42vw}
-  .invigilator-header-greeting #waktuSapaan{font-size:9px!important}
-}
+/* Sapaan Pengawas mengikuti format satu baris dashboard Admin */
+#adminGreeting{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(58vw,520px)}
+#adminGreeting b{font-weight:700;color:#172b4d}
+@media(max-width:639px){#adminGreeting{font-size:9px!important;max-width:48vw}}
 
 </style>
 </head>
@@ -540,10 +537,7 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
           
           <div class="min-w-0 flex flex-col justify-center">
             <h1 data-school-name class="text-base font-bold text-slate-800 leading-tight">SMK Turiday</h1>
-            <div class="invigilator-header-greeting flex flex-col items-start justify-center mt-1">
-              <p id="sapaanGuru" class="text-xs sm:text-sm font-bold text-slate-800 leading-tight">Halo, Pengawas!</p>
-              <p id="waktuSapaan" class="text-[10px] sm:text-xs font-medium text-slate-500 mt-0.5">Selamat pagi</p>
-            </div>
+            <p id="adminGreeting" class="text-[10px] sm:text-xs text-slate-500 font-medium mt-0.5">Memuat...</p>
           </div>
         </div>
 
@@ -883,19 +877,15 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
     // --- PROFIL PENGAWAS ---
     function loadProfilPgw() {
       const namaLengkap = sessionStorage.getItem('cbt_nama') || 'Pengawas';
-      const nameEl = document.getElementById('sapaanGuru');
-      if (nameEl) {
-        nameEl.innerText = `Halo, ${namaLengkap}!`;
-      }
-      const timeEl = document.getElementById('waktuSapaan');
-      if (timeEl) {
+      const greetingEl = document.getElementById('adminGreeting');
+      if (greetingEl) {
         const jam = new Date().getHours();
-        let sapaan = '';
-        if (jam >= 0 && jam < 10) sapaan = '☀️ Selamat Pagi';
-        else if (jam >= 10 && jam < 15) sapaan = '🌤️ Selamat Siang';
-        else if (jam >= 15 && jam < 18) sapaan = '🌇 Selamat Sore';
-        else sapaan = '🌙 Selamat Malam';
-        timeEl.innerText = sapaan;
+        let waktu = '🌙 Selamat Malam';
+        if (jam >= 4 && jam < 11) waktu = '☀️ Selamat Pagi';
+        else if (jam >= 11 && jam < 15) waktu = '🌤️ Selamat Siang';
+        else if (jam >= 15 && jam < 18) waktu = '🌇 Selamat Sore';
+        const safeName = String(namaLengkap).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+        greetingEl.innerHTML = `<b>Halo, ${safeName}</b> | ${waktu}`;
       }
     }
 
