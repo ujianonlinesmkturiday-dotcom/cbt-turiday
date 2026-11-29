@@ -2092,6 +2092,23 @@ body.force-landscape #soalArea, body.force-landscape #soalArea * {
  function mulaiUjian() {
     const token = document.getElementById('tokenInput').value.trim();
     if (!token) return Swal.fire('Warning', 'Token tidak boleh kosong!', 'warning');
+
+    // Minta fullscreen langsung dari klik tombol MULAI UJIAN.
+    // Browser mensyaratkan permintaan fullscreen berasal dari interaksi pengguna.
+    try {
+        const fsTarget = document.documentElement;
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            const fsRequest = fsTarget.requestFullscreen
+                ? fsTarget.requestFullscreen()
+                : (fsTarget.webkitRequestFullscreen ? fsTarget.webkitRequestFullscreen() : null);
+            if (fsRequest && typeof fsRequest.catch === 'function') {
+                fsRequest.catch(err => console.warn('Fullscreen belum aktif:', err));
+            }
+        }
+    } catch (err) {
+        console.warn('Fullscreen tidak dapat dimulai:', err);
+    }
+
     const btnMulai = document.getElementById('btnMulai');
     setLoadingSwap(btnMulai, '⏳ Memuat Soal...');
     btnMulai.disabled = true;
@@ -3190,9 +3207,14 @@ function loadState() {
 function enableFullscreenLock() {
     const elem = document.documentElement;
     const requestFullscreen = () => {
-        if (elem.requestFullscreen) elem.requestFullscreen().catch(err => console.log(err));
-        else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
-        else if (elem.msRequestFullscreen) elem.msRequestFullscreen();
+        if (document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement) return;
+        if (elem.requestFullscreen) {
+            elem.requestFullscreen().catch(err => console.log(err));
+        } else if (elem.webkitRequestFullscreen) {
+            elem.webkitRequestFullscreen();
+        } else if (elem.msRequestFullscreen) {
+            elem.msRequestFullscreen();
+        }
     };
 
     requestFullscreen();
