@@ -517,13 +517,12 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
   margin-left:auto!important;white-space:nowrap;
 }
 
-/* Sapaan Pengawas mengikuti pola header dashboard Admin/Guru */
+/* Sapaan menyatu dengan identitas sekolah di sisi kiri header */
 .invigilator-header-greeting{min-width:0}
-.invigilator-header-greeting #sapaanGuru{max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.invigilator-header-greeting #sapaanGuru{max-width:min(48vw,420px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:639px){
-  .invigilator-header-greeting{display:flex!important;align-items:flex-start!important;min-width:0;margin-left:auto;margin-right:8px}
-  .invigilator-header-greeting #sapaanGuru{font-size:11px!important;max-width:34vw}
-  .invigilator-header-greeting #waktuSapaan{font-size:10px!important}
+  .invigilator-header-greeting #sapaanGuru{font-size:10px!important;max-width:42vw}
+  .invigilator-header-greeting #waktuSapaan{font-size:9px!important}
 }
 
 </style>
@@ -539,16 +538,13 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
           
             <img data-school-logo src="" alt="Logo sekolah" class="w-10 h-10 object-contain rounded-lg flex-shrink-0" style="display:none">
           
-          <div>
-            <h1 data-school-name class="text-base font-bold text-slate-800">SMK Turiday</h1>
-            <p class="text-xs text-emerald-600 font-medium">Live Monitoring</p>
+          <div class="min-w-0 flex flex-col justify-center">
+            <h1 data-school-name class="text-base font-bold text-slate-800 leading-tight">SMK Turiday</h1>
+            <div class="invigilator-header-greeting flex flex-col items-start justify-center mt-1">
+              <p id="sapaanGuru" class="text-xs sm:text-sm font-bold text-slate-800 leading-tight">Halo, Pengawas!</p>
+              <p id="waktuSapaan" class="text-[10px] sm:text-xs font-medium text-slate-500 mt-0.5">Selamat pagi</p>
+            </div>
           </div>
-        </div>
-        
-        <!-- Sapaan Pengawas di Header -->
-        <div class="invigilator-header-greeting hidden sm:flex flex-col items-end justify-center text-right mr-2">
-          <p id="sapaanGuru" class="text-sm font-bold text-slate-800 leading-tight">Halo, Pengawas!</p>
-          <p id="waktuSapaan" class="text-xs font-medium text-slate-500 mt-1">Selamat pagi</p>
         </div>
 
         <!-- Right Side: Notif + Logout -->
