@@ -3005,6 +3005,8 @@ function startLockPolling() {
           stopLockPolling();
           if (timerInterval) clearInterval(timerInterval);
           antiCheatActive = false;
+          // Hapus penanda sesi lokal agar reload tidak bisa memulihkan sesi yang sudah di-kick.
+          ['cbt_exam_end_', 'cbt_token_', 'cbt_exam_start_', 'cbt_exam_duration_', 'cbt_soal_', 'cbt_mapel_', 'cbt_mode_'].forEach(key => localStorage.removeItem(key + nis));
           Swal.fire({ icon: 'warning', title: 'Sesi Ujian Diakhiri', text: 'Sesi ujian Anda telah diakhiri oleh admin/pengawas karena melewati jadwal token. Draft jawaban disimpan selama 7 hari. Hubungi pengawas untuk tindak lanjut.', allowOutsideClick: false, allowEscapeKey: false, confirmButtonText: 'Kembali ke halaman awal' }).then(() => location.reload());
           return;
         }
