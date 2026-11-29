@@ -1008,22 +1008,42 @@ function _getDraftUjianContext_(nis, token) {
   return { ss: ss, nis: cleanNis, token: cleanToken, allowed: allowed };
 }
 
+function _hapusDraftKedaluwarsa_(sheet) {
+  if (!sheet || sheet.getLastRow() < 2) return;
+  const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, Math.max(6, sheet.getLastColumn())).getValues();
+  const now = Date.now();
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const exp = rows[i][5] instanceof Date ? rows[i][5].getTime() : Number(rows[i][5]) || 0;
+    if (exp && exp <= now) sheet.deleteRow(i + 2);
+  }
+}
+
 function getDraftJawabanUjian(nis, token) {
   try {
     const ctx = _getDraftUjianContext_(nis, token);
     const sheet = ctx.ss.getSheetByName('Draft_Jawaban');
     if (!sheet || sheet.getLastRow() < 2) return { status: 'success', jawaban: {}, updatedAt: 0 };
+    _hapusDraftKedaluwarsa_(sheet);
     const rows = sheet.getDataRange().getValues();
+    let found = null;
     for (let i = rows.length - 1; i >= 1; i--) {
-      if (String(rows[i][0] || '').trim() === ctx.nis &&
-          String(rows[i][1] || '').trim().toUpperCase() === ctx.token) {
-        let jawaban = {};
-        try { jawaban = JSON.parse(String(rows[i][2] || '{}')); } catch (e) {}
+      if (String(rows[i][0] || '').trim() !== ctx.nis) continue;
+      const expiry = rows[i][5] instanceof Date ? rows[i][5].getTime() : Number(rows[i][5]) || 0;
+      if (expiry && expiry <= Date.now()) continue;
+      let jawaban = {};
+      try { jawaban = JSON.parse(String(rows[i][2] || '{}')); } catch (e) {}
+      const filtered = {};
+      Object.keys(jawaban || {}).forEach(function(key) {
+        const qid = key.endsWith('_file') ? key.slice(0, -5) : key;
+        if (ctx.allowed[qid]) filtered[key] = jawaban[key];
+      });
+      if (String(rows[i][1] || '').trim().toUpperCase() === ctx.token) {
         const updatedAt = rows[i][4] instanceof Date ? rows[i][4].getTime() : Number(rows[i][4]) || 0;
-        return { status: 'success', jawaban: jawaban, updatedAt: updatedAt };
+        return { status: 'success', jawaban: filtered, updatedAt: updatedAt };
       }
+      if (!found) found = { jawaban: filtered, updatedAt: rows[i][4] instanceof Date ? rows[i][4].getTime() : Number(rows[i][4]) || 0 };
     }
-    return { status: 'success', jawaban: {}, updatedAt: 0 };
+    return { status: 'success', jawaban: found ? found.jawaban : {}, updatedAt: found ? found.updatedAt : 0 };
   } catch (err) {
     return { status: 'error', message: err.message || 'Gagal memulihkan draft.' };
   }
@@ -1062,9 +1082,10 @@ function saveDraftJawabanUjian(nis, token, jawabanJson, clientUpdatedAt) {
     let sheet = ctx.ss.getSheetByName('Draft_Jawaban');
     if (!sheet) {
       sheet = ctx.ss.insertSheet('Draft_Jawaban');
-      sheet.getRange(1, 1, 1, 5).setValues([['NIS', 'Token_Ujian', 'Jawaban_JSON', 'Disimpan_Pada', 'Client_Updated_At']]);
+      sheet.getRange(1, 1, 1, 6).setValues([['NIS', 'Token_Ujian', 'Jawaban_JSON', 'Disimpan_Pada', 'Client_Updated_At', 'Expires_At']]);
       sheet.setFrozenRows(1);
     }
+    _hapusDraftKedaluwarsa_(sheet);
     const rows = sheet.getDataRange().getValues();
     let target = 0;
     for (let i = 1; i < rows.length; i++) {
@@ -1435,7 +1456,76 @@ function updateStatusSiswaServer(username, statusBaru) {
   }
 }
 
-function checkSiswaLocked(nis) {
+function kickSesiUjian(nis, token, sumber) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+    const cleanNis = String(nis || '').trim();
+    const cleanToken = String(token || '').trim().toUpperCase();
+    const actor = String(sumber || '').trim();
+    if (!cleanNis || !cleanToken) return { status: 'error', message: 'Identitas siswa/token tidak lengkap.' };
+    if (actor !== 'Admin' && actor !== 'Pengawas') return { status: 'error', message: 'Sumber tindakan tidak diizinkan.' };
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const shUse = ss.getSheetByName('Penggunaan_Token');
+    const shToken = ss.getSheetByName('Token');
+    const shSiswa = ss.getSheetByName('Akun_Siswa');
+    if (!shUse || !shToken || !shSiswa) return { status: 'error', message: 'Database sesi tidak lengkap.' };
+    const tokenRows = shToken.getDataRange().getValues();
+    let tokenRow = null;
+    for (let i = 1; i < tokenRows.length; i++) if (String(tokenRows[i][0] || '').trim().toUpperCase() === cleanToken) { tokenRow = tokenRows[i]; break; }
+    if (!tokenRow) return { status: 'error', message: 'Token tidak ditemukan.' };
+    const startDate = tokenRow[5] instanceof Date ? new Date(tokenRow[5]) : new Date(tokenRow[5]);
+    let endDate;
+    const endTimeRaw = tokenRow[7];
+    const endTime = endTimeRaw instanceof Date ? Utilities.formatDate(endTimeRaw, Session.getScriptTimeZone(), 'HH:mm') : String(endTimeRaw || '').trim();
+    const hm = endTime.split(':');
+    if (tokenRow[10]) {
+      const lastDate = tokenRow[10] instanceof Date ? new Date(tokenRow[10]) : new Date(tokenRow[10]);
+      endDate = new Date(lastDate.getFullYear(), lastDate.getMonth(), lastDate.getDate(), Number(hm[0]) || 23, Number(hm[1]) || 59, 59);
+    } else {
+      endDate = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate(), Number(hm[0]), Number(hm[1]), 59);
+    }
+    if (isNaN(endDate.getTime()) || Date.now() <= endDate.getTime()) return { status: 'error', message: 'Siswa hanya dapat di-kick setelah jam token ujian berakhir.' };
+    const useRows = shUse.getDataRange().getDisplayValues();
+    let useRow = 0;
+    for (let i = useRows.length - 1; i >= 1; i--) {
+      if (String(useRows[i][0] || '').trim() === cleanNis && String(useRows[i][1] || '').trim().toUpperCase() === cleanToken) {
+        if (String(useRows[i][3] || '').trim().toUpperCase() === 'PROSES') { useRow = i + 1; break; }
+        if (String(useRows[i][3] || '').trim().toUpperCase() === 'KICKED') return { status: 'success', message: 'Sesi siswa sudah diakhiri sebelumnya.' };
+      }
+    }
+    if (!useRow) return { status: 'error', message: 'Sesi aktif siswa untuk token ini tidak ditemukan.' };
+    shUse.getRange(useRow, 4).setValue('KICKED');
+    shUse.getRange(useRow, 6).setValue(new Date());
+    const siswaRows = shSiswa.getDataRange().getValues();
+    for (let i = 1; i < siswaRows.length; i++) {
+      if (String(siswaRows[i][0] || '').trim() === cleanNis) {
+        shSiswa.getRange(i + 1, 6).setValue('');
+        shSiswa.getRange(i + 1, 7).setValue(false);
+        shSiswa.getRange(i + 1, 8).setValue('');
+        shSiswa.getRange(i + 1, 9).setValue('');
+        shSiswa.getRange(i + 1, 11).setValue('');
+        break;
+      }
+    }
+    const draft = ss.getSheetByName('Draft_Jawaban');
+    if (draft && draft.getLastRow() > 1) {
+      if (draft.getLastColumn() < 6) draft.getRange(1, 6).setValue('Expires_At');
+      const drows = draft.getRange(2, 1, draft.getLastRow() - 1, 2).getDisplayValues();
+      for (let i = drows.length - 1; i >= 0; i--) {
+        if (String(drows[i][0] || '').trim() === cleanNis && String(drows[i][1] || '').trim().toUpperCase() === cleanToken) {
+          draft.getRange(i + 2, 6).setValue(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000));
+        }
+      }
+    }
+    SpreadsheetApp.flush();
+    return { status: 'success', message: 'Sesi diakhiri. Draft jawaban dipertahankan selama 7 hari.' };
+  } catch (err) {
+    return { status: 'error', message: err.message || 'Gagal mengakhiri sesi siswa.' };
+  } finally { try { lock.releaseLock(); } catch (e) {} }
+}
+
+function checkSiswaLocked(nis, token) {
   try {
     if (!nis) return { locked: false, alasan: '' };
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
@@ -1447,7 +1537,18 @@ function checkSiswaLocked(nis) {
         const isLocked = data[i][6]; // Kolom G
         const locked = (isLocked === true || String(isLocked).toUpperCase() === 'TRUE');
         const alasan = String(data[i][10] || '').trim(); // ✅ Kolom K: alasan
-        return { locked: locked, alasan: alasan };
+        let kicked = false;
+        if (token) {
+          const shUse = ss.getSheetByName('Penggunaan_Token');
+          const useRows = shUse ? shUse.getDataRange().getDisplayValues() : [];
+          for (let j = useRows.length - 1; j >= 1; j--) {
+            if (String(useRows[j][0] || '').trim() === String(nis).trim() && String(useRows[j][1] || '').trim().toUpperCase() === String(token).trim().toUpperCase()) {
+              kicked = String(useRows[j][3] || '').trim().toUpperCase() === 'KICKED';
+              break;
+            }
+          }
+        }
+        return { locked: locked, alasan: alasan, kicked: kicked };
       }
     }
     return { locked: false, alasan: '' };
@@ -4156,7 +4257,8 @@ function autoResetSesiBedaHari() {
       const status = String(dataPenggunaan[i][3] || '').trim().toUpperCase();
       const mapel = String(dataPenggunaan[i][4] || '').trim();
       if (!nis) continue;
-      if (status === 'PROSES' || status === 'SEDANG UJIAN') {
+      if (status === 'KICKED') { tokenMap[nis] = { status: 'KICKED', waktuMulai: dataPenggunaan[i][2], token, mapel }; }
+      else if (status === 'PROSES' || status === 'SEDANG UJIAN') {
         tokenMap[nis] = { status: 'PROSES', waktuMulai, token, mapel };
       } else if (status === 'SELESAI' && !tokenMap[nis]) {
         tokenMap[nis] = { status: 'SELESAI', waktuMulai, token, mapel };
@@ -5479,9 +5581,7 @@ function getDataMonitoringPengawas(username, kelasFilter = 'SEMUA', bypassRoomSc
       const status = String(dataPenggunaan[i][3] || '').trim().toUpperCase();
       const mapel = String(dataPenggunaan[i][4] || '').trim();
       const waktuMulai = dataPenggunaan[i][2];
-      if (!tokenMap[nis] || status === 'PROSES') {
-        tokenMap[nis] = { status, waktuMulai, mapel };
-      }
+      tokenMap[nis] = { status, waktuMulai, mapel };
     }
     
     // Filter siswa berdasarkan ruang pengawas
@@ -7636,7 +7736,7 @@ function _vercelRpcAllowlist_() {
       'resetTokenSiswa','setStatusSiswa','setTahunAjaranAktif','simpanAkunBaru',
       'simpanAkunBaruSiswa','simpanIdentitasSekolah','simpanPengaturan','simpanToken',
       'toggleStatusToken','updateAkun','updateAkunSiswa','updateToken',
-      'getDataMonitoringPengawas','getJadwalPengawas','getRuangPengawasHariIni'
+      'getDataMonitoringPengawas','getJadwalPengawas','getRuangPengawasHariIni','kickSesiUjian'
     ],
     guru: [
       'checkIsPengujiPkl','getAnalisisButirSoal','getArsipKoreksi','getArsipSoal',
@@ -7649,7 +7749,7 @@ function _vercelRpcAllowlist_() {
     ],
     pengawas: [
       'getIdentitasSekolah','bukaKunciServer','getDataMonitoringPengawas','getJadwalPengawas','getRiwayatSiswa',
-      'getRuangPengawasHariIni','lockSiswa','logPengawasActivity','setPengawasOffline'
+      'getRuangPengawasHariIni','kickSesiUjian','lockSiswa','logPengawasActivity','setPengawasOffline'
     ],
     siswa: [
       'getIdentitasSekolah','cekToken','checkSiswaLocked','getAksesSiswa','getUjianSekaligus','getDraftJawabanUjian','saveDraftJawabanUjian','lockSiswa',
