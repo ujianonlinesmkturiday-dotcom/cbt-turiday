@@ -1647,27 +1647,11 @@ body.force-landscape #soalArea, body.force-landscape #soalArea * {
          STATE 1: BELUM MULAI
          ============================================ -->
     <div id="stateBelumMulai" class="state-container active">
-      <section class="card-token token-entry-card" aria-labelledby="tokenEntryTitle">
+      <section class="card-token token-entry-card token-entry-compact" aria-labelledby="tokenEntryTitle">
         <div class="token-card-heading">
-          <span class="token-card-eyebrow">PERSIAPAN UJIAN</span>
           <h2 id="tokenEntryTitle">Halo, <span id="welcomeName">Siswa</span>!</h2>
-          <p>Silakan masukkan token yang diberikan oleh pengawas untuk masuk ke ruang ujian.</p>
+          <p>Masukkan token ujian untuk melanjutkan.</p>
         </div>
-
-        <section class="token-rules" aria-labelledby="tokenRulesTitle">
-          <div class="token-rules-heading">
-            <span class="token-rules-mark" aria-hidden="true">i</span>
-            <h3 id="tokenRulesTitle">Sebelum memulai</h3>
-          </div>
-          <ul>
-            <li>Jangan membuka tab atau aplikasi lain selama ujian.</li>
-            <li>Jangan menggunakan F12 atau DevTools.</li>
-            <li>Jangan mengambil tangkapan layar atau menyalin soal.</li>
-            <li>Sistem dapat mengunci ujian jika terjadi pelanggaran.</li>
-            <li>Gunakan mode Landscape di HP agar soal lebih nyaman dibaca.</li>
-          </ul>
-        </section>
-
         <div class="token-entry-form">
           <label for="tokenInput">Token ujian</label>
           <input type="text" id="tokenInput" placeholder="Masukkan token dari pengawas" autocomplete="off" maxlength="50" spellcheck="false">
@@ -1675,7 +1659,7 @@ body.force-landscape #soalArea, body.force-landscape #soalArea * {
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
             MULAI UJIAN
           </button>
-          <p class="token-entry-note">Pastikan token sudah benar sebelum menekan tombol mulai.</p>
+          <p class="token-entry-note">Selama ujian, jangan berpindah tab atau menyalin soal.</p>
         </div>
       </section>
     </div>
