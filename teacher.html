@@ -544,7 +544,6 @@ tbody tr:hover{background:#f6f9ff!important}
 </style>
 
 <style id="teacher-workspace-redesign">
-/* GURU WORKSPACE — purposeful redesign, existing behavior kept */
 body.teacher-dashboard{
   --guru-ink:#172b4d;--guru-muted:#718096;--guru-blue:#2864c8;--guru-indigo:#5546b8;
   --guru-line:#e5eaf2;--guru-canvas:#f3f6fb;--guru-shadow:0 10px 30px rgba(23,43,77,.055);
@@ -566,8 +565,6 @@ body.teacher-dashboard>nav>div:nth-of-type(2) .flex.gap-1{gap:7px!important;padd
 body.teacher-dashboard>nav .tab-btn{border:1px solid transparent!important;border-radius:10px!important;padding:10px 15px!important;background:transparent!important;color:#64748b!important;font-size:12px!important;font-weight:700!important;transition:background .18s ease,color .18s ease,border-color .18s ease!important}
 body.teacher-dashboard>nav .tab-btn:hover{background:#f1f5fb!important;color:#234a83!important}
 body.teacher-dashboard>nav .tab-btn.active{color:#245db6!important;background:#edf4ff!important;border-color:#dce9ff!important;box-shadow:inset 0 -2px 0 #3978df!important}
-.teacher-workspace-intro{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:24px;max-width:1408px;margin:26px auto 0;padding:26px 32px;border-radius:20px;background:linear-gradient(112deg,#17345f 0%,#244d86 58%,#5149a4 100%);color:#fff;box-shadow:0 16px 34px rgba(35,67,120,.16)}
-.teacher-workspace-intro:after{content:"";position:absolute;z-index:-1;width:280px;height:280px;right:9%;top:-190px;border:1px solid rgba(255,255,255,.15);border-radius:50%;box-shadow:0 0 0 34px rgba(255,255,255,.035),0 0 0 72px rgba(255,255,255,.025)}
 .teacher-intro-eyebrow{display:block;margin-bottom:9px;color:#c8dcff;font-size:10px;font-weight:800;letter-spacing:.15em}
 .teacher-intro-copy h2{margin:0;color:#fff;font-size:clamp(24px,3vw,31px);font-weight:800;letter-spacing:-.045em;line-height:1.15}
 .teacher-intro-copy p{margin:9px 0 0;color:#d8e4f7;font-size:13px;line-height:1.6}
@@ -629,13 +626,12 @@ body.teacher-dashboard #arsip>.bg-white>div:first-child{background:#f6f8fc!impor
 body.teacher-dashboard #arsip .arsip-sub-btn{min-height:40px;padding:9px 14px!important;border-radius:9px!important}
 body.teacher-dashboard #arsip .arsip-sub-btn.bg-blue-600{background:#eaf2ff!important;color:#245db6!important;border:1px solid #d6e5ff!important}
 body.teacher-dashboard .overflow-x-auto{border-radius:12px;-webkit-overflow-scrolling:touch}
-@media(max-width:900px){.teacher-workspace-intro{margin:18px 16px 0;padding:22px 24px}body.teacher-dashboard>main{padding:22px 18px 42px!important}}
+@media(max-width:900px){body.teacher-dashboard>main{padding:22px 18px 42px!important}}
 @media(max-width:640px){
  body.teacher-dashboard>nav>div:first-of-type .max-w-7xl{padding-left:14px!important;padding-right:14px!important}
  body.teacher-dashboard>nav>div:first-of-type .h-16{height:62px!important}
  body.teacher-dashboard>nav>div:nth-of-type(2) .max-w-7xl{padding-left:10px!important;padding-right:10px!important}
  body.teacher-dashboard>nav .tab-btn{padding:9px 11px!important;font-size:11px!important}
- .teacher-workspace-intro{display:block;margin:14px 12px 0;padding:21px 19px;border-radius:16px}
  .teacher-intro-copy h2{font-size:24px}.teacher-intro-copy p{font-size:12px;max-width:34ch}.teacher-intro-side{display:none}
  body.teacher-dashboard>main{padding:20px 12px 36px!important}
  body.teacher-dashboard .tab-content:before{font-size:18px;margin-bottom:14px}
@@ -650,14 +646,10 @@ body.teacher-dashboard .overflow-x-auto{border-radius:12px;-webkit-overflow-scro
  body.teacher-dashboard .tab-content table{min-width:640px}
 }
 @media(prefers-reduced-motion:reduce){body.teacher-dashboard .tab-content,body.teacher-dashboard .tab-content *,body.teacher-dashboard>nav *{animation:none!important;transition:none!important}}
-/* Keep the primary menu in the original top horizontal position and above page content. */
 body.teacher-dashboard>nav{position:sticky!important;top:0!important;z-index:100!important}
 body.teacher-dashboard>nav #teacherMainNav{position:relative;z-index:101;display:flex!important;align-items:center;min-height:52px;pointer-events:auto}
 body.teacher-dashboard>nav #teacherMainNav button{position:relative;z-index:102;pointer-events:auto;cursor:pointer}
-body.teacher-dashboard .teacher-workspace-intro:before,
-body.teacher-dashboard .teacher-workspace-intro:after,
-body.teacher-dashboard .tab-content:before{pointer-events:none!important}
-body.teacher-dashboard>main,body.teacher-dashboard>main button{position:relative}
+body.teacher-dashboard body.teacher-dashboard>main,body.teacher-dashboard>main button{position:relative}
 </style>
 
 <style id="teacher-admin-theme-sync">
@@ -749,17 +741,7 @@ body.teacher-dashboard .tab-content .bg-white{
     </div>
   </nav>
 
-  <section class="teacher-workspace-intro" aria-label="Ringkasan ruang kerja guru">
-    <div class="teacher-intro-copy">
-      <span class="teacher-intro-eyebrow">SMK TURIDAY · PORTAL PENDIDIK</span>
-      <h2>Ruang Kerja Guru</h2>
-      <p>Kelola bank soal, penilaian, hasil belajar, dan arsip dalam satu tempat.</p>
-    </div>
-    <div class="teacher-intro-side">
-      <span class="teacher-intro-mark" aria-hidden="true">TG</span>
-      <div><strong>Teaching Workspace</strong><small>Ujian Online · SMK Turiday</small></div>
-    </div>
-  </section>
+  
 
   <!-- MAIN CONTENT -->
   <main class="max-w-7xl mx-auto p-4 sm:p-6">
