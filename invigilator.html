@@ -2194,8 +2194,14 @@ body>main table{min-width:520px}
    if(nav){
      const logoWrap=nav.querySelector('.max-w-7xl > .flex > div:first-child, .max-w-7xl > div > .flex > div:first-child');
      if(logoWrap) {logoWrap.style.display='flex';logoWrap.style.alignItems='center';logoWrap.style.gap='10px';}
-     const profileHost=nav.querySelector('button[onclick*="logout"],button[onclick*="logoutAdmin"]')?.parentElement||nav.querySelector('.max-w-7xl > .flex');
-     if(profileHost)avatar(profileHost);
+     if('invigilator.html'==='teacher.html'){
+       const oldAvatar=nav.querySelector('.w-8.h-8.bg-gradient-to-br');
+       if(oldAvatar){oldAvatar.innerHTML='';oldAvatar.className='';avatar(oldAvatar);}
+       else {const host=nav.querySelector('button[onclick*="logout"]')?.parentElement;if(host)avatar(host);}
+     }else if('invigilator.html'==='admin.html'){
+       const host=nav.querySelector('button[onclick*="logoutAdmin"]')?.parentElement||nav.querySelector('.max-w-7xl > .flex');
+       if(host)avatar(host);
+     }
    }
    if('pengawas'==='pengawas'){
      const profile=document.querySelector('#sapaanGuru')?.closest('.monitor-card');
