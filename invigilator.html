@@ -487,6 +487,16 @@ body.invigilator-dashboard .monitor-card .border-b{border-color:var(--admin-line
 body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:focus-visible,body.invigilator-dashboard select:focus-visible,body.invigilator-dashboard input:focus-visible{outline:3px solid rgba(40,100,215,.22)!important;outline-offset:2px}
 @media(max-width:640px){body.invigilator-dashboard>nav .max-w-7xl{padding-left:14px;padding-right:14px}.invigilator-top-menu{padding-bottom:10px}.invigilator-top-link{padding:8px 12px;font-size:12px}body.invigilator-dashboard>main{padding:18px 14px 36px!important}}
 @media(prefers-reduced-motion:reduce){body.invigilator-dashboard *,body.invigilator-dashboard *:before,body.invigilator-dashboard *:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+.invigilator-top-menu{gap:8px;padding:0 0 12px}
+.invigilator-top-link{cursor:pointer;font:inherit}
+.invigilator-top-link:not(.active){background:#fff;border-color:#e6ebf4;color:#74839b}
+.invigilator-top-link.active{background:linear-gradient(110deg,#2864d7,#5946c8);color:#fff;border-color:transparent}
+#pengawasOverviewPanel[hidden],#pengawasMonitoringPanel[hidden]{display:none!important}
+#pengawasOverviewPanel .monitor-card{min-width:0}
+#overviewRoomStats{max-height:520px;overflow:auto;padding-right:2px}
+@media(max-width:640px){.invigilator-top-menu{display:flex}.invigilator-top-link{flex:0 0 auto}}
+
 </style>
 </head>
 <body class="bg-slate-50 invigilator-dashboard">
@@ -522,13 +532,15 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
           </button>
         </div>
       </div>
-      <div class="invigilator-top-menu">
-        <a class="invigilator-top-link active" href="#monitoring-top" aria-current="page"><span aria-hidden="true">◉</span> Live Monitoring</a>
+      <div class="invigilator-top-menu" role="tablist" aria-label="Menu dashboard pengawas">
+        <button type="button" class="invigilator-top-link active" id="pengawasTabOverview" role="tab" aria-selected="true" aria-controls="pengawasOverviewPanel" onclick="switchPengawasView('overview', this)"><span aria-hidden="true">▦</span> Overview</button>
+        <button type="button" class="invigilator-top-link" id="pengawasTabMonitoring" role="tab" aria-selected="false" aria-controls="pengawasMonitoringPanel" onclick="switchPengawasView('monitoring', this)"><span aria-hidden="true">◉</span> Monitoring</button>
       </div>
     </div>
   </nav>
 
   <main id="monitoring-top" class="max-w-7xl mx-auto p-4 sm:p-6">
+    <section id="pengawasOverviewPanel" role="tabpanel" aria-labelledby="pengawasTabOverview">
     
     <!-- Profil Pengawas Card -->
     <!-- Di dalam card profil pengawas, tambahkan info ruang -->
@@ -577,6 +589,26 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
       </div>
     </div>
 
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-5 mb-6">
+      <section class="monitor-card p-5" aria-labelledby="roomOverviewTitle">
+        <div class="flex items-start justify-between gap-3 mb-4">
+          <div><p class="text-xs font-bold uppercase tracking-wider text-slate-400">Sebaran peserta</p><h3 id="roomOverviewTitle" class="text-lg font-extrabold text-slate-800 mt-1">Statistik per Ruangan</h3></div>
+          <span class="rounded-full bg-blue-50 text-blue-700 px-3 py-1 text-xs font-bold">Live</span>
+        </div>
+        <div id="overviewRoomStats" class="space-y-3"><p class="text-sm text-slate-400">Menunggu data monitoring...</p></div>
+      </section>
+      <section class="monitor-card p-5" aria-labelledby="violationOverviewTitle">
+        <div class="flex items-start justify-between gap-3 mb-4">
+          <div><p class="text-xs font-bold uppercase tracking-wider text-slate-400">Integritas ujian</p><h3 id="violationOverviewTitle" class="text-lg font-extrabold text-slate-800 mt-1">Ringkasan Pelanggaran</h3></div>
+          <span id="overviewViolationCount" class="rounded-full bg-amber-50 text-amber-700 px-3 py-1 text-xs font-bold">Memuat...</span>
+        </div>
+        <div id="overviewViolationList" class="space-y-3"><p class="text-sm text-slate-400">Memuat catatan pelanggaran...</p></div>
+      </section>
+    </div>
+
+    </section>
+
+    <section id="pengawasMonitoringPanel" role="tabpanel" aria-labelledby="pengawasTabMonitoring" hidden>
     <!-- Monitoring Table Card -->
     <div class="monitor-card">
       
@@ -664,6 +696,7 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
       </div>
       
     </div>
+    </section>
   </main>
 
     <!-- MODAL DETAIL SISWA (COMPACT) -->
