@@ -938,6 +938,173 @@ function simpanJawabanSiswa(username, idSoal, jawaban) {
   return { status: 'saved' };
 }
 
+
+/**
+ * Autosave draft jawaban ujian. Identitas siswa diverifikasi oleh sesi RPC,
+ * sedangkan token harus memiliki sesi PROSES pada Penggunaan_Token.
+ */
+function _getDraftUjianContext_(nis, token) {
+  const cleanNis = String(nis || '').trim();
+  const cleanToken = String(token || '').trim().toUpperCase();
+  if (!cleanNis || !cleanToken) throw new Error('Identitas siswa atau token kosong.');
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const usage = ss.getSheetByName('Penggunaan_Token');
+  const tokenSheet = ss.getSheetByName('Token');
+  const soalSheet = ss.getSheetByName('Soal');
+  if (!usage || !tokenSheet || !soalSheet) throw new Error('Database sesi ujian belum lengkap.');
+  const usageRows = usage.getDataRange().getDisplayValues();
+  let active = false;
+  for (let i = 1; i < usageRows.length; i++) {
+    if (String(usageRows[i][0] || '').trim() === cleanNis &&
+        String(usageRows[i][1] || '').trim().toUpperCase() === cleanToken &&
+        String(usageRows[i][3] || '').trim().toUpperCase() === 'PROSES') {
+      active = true;
+      break;
+    }
+  }
+  if (!active) throw new Error('Sesi ujian tidak aktif atau sudah selesai.');
+  const tokenRows = tokenSheet.getDataRange().getDisplayValues();
+  let tokenInfo = null;
+  for (let i = 1; i < tokenRows.length; i++) {
+    if (String(tokenRows[i][0] || '').trim().toUpperCase() === cleanToken) {
+      tokenInfo = {
+        mapel: String(tokenRows[i][1] || '').trim(),
+        kelas: String(tokenRows[i][2] || '').trim(),
+        jurusan: String(tokenRows[i][3] || '').trim(),
+        jenis: String(tokenRows[i][8] || '').trim()
+      };
+      break;
+    }
+  }
+  if (!tokenInfo) throw new Error('Token ujian tidak ditemukan.');
+  const siswa = ss.getSheetByName('Akun_Siswa');
+  const siswaRows = siswa ? siswa.getDataRange().getDisplayValues() : [];
+  let studentClass = '';
+  for (let i = 1; i < siswaRows.length; i++) {
+    if (String(siswaRows[i][0] || '').trim() === cleanNis) {
+      if (String(siswaRows[i][3] || '').trim().toUpperCase() !== 'AKTIF') throw new Error('Akun siswa tidak aktif.');
+      studentClass = String(siswaRows[i][4] || '').trim();
+      break;
+    }
+  }
+  if (!studentClass) throw new Error('Akun siswa tidak ditemukan atau kelas belum diatur.');
+  if (tokenInfo.kelas && !_cbtClassMatches_(studentClass, tokenInfo.kelas)) throw new Error('Kelas siswa tidak sesuai dengan token ujian.');
+  const soalRows = soalSheet.getDataRange().getDisplayValues();
+  const taAktif = getTahunAjaranAktif();
+  const allowed = {};
+  for (let i = 1; i < soalRows.length; i++) {
+    const row = soalRows[i];
+    const id = String(row[0] || '').trim();
+    if (!id || String(row[22] || '').trim().toUpperCase() === 'ARSIP') continue;
+    if (String(row[10] || '').trim() !== tokenInfo.mapel ||
+        String(row[11] || '').trim() !== tokenInfo.kelas) continue;
+    const jurusan = String(row[12] || '').trim();
+    if (!(jurusan === tokenInfo.jurusan || jurusan === 'Semua' || jurusan === '')) continue;
+    if (row[21] && String(row[21]).trim() !== taAktif) continue;
+    const jenis = String(row[19] || '').trim();
+    if (tokenInfo.jenis && tokenInfo.jenis !== 'SEMUA' && jenis && jenis !== tokenInfo.jenis) continue;
+    allowed[id] = String(row[2] || 'pg').toLowerCase().trim();
+  }
+  return { ss: ss, nis: cleanNis, token: cleanToken, allowed: allowed };
+}
+
+function getDraftJawabanUjian(nis, token) {
+  try {
+    const ctx = _getDraftUjianContext_(nis, token);
+    const sheet = ctx.ss.getSheetByName('Draft_Jawaban');
+    if (!sheet || sheet.getLastRow() < 2) return { status: 'success', jawaban: {}, updatedAt: 0 };
+    const rows = sheet.getDataRange().getValues();
+    for (let i = rows.length - 1; i >= 1; i--) {
+      if (String(rows[i][0] || '').trim() === ctx.nis &&
+          String(rows[i][1] || '').trim().toUpperCase() === ctx.token) {
+        let jawaban = {};
+        try { jawaban = JSON.parse(String(rows[i][2] || '{}')); } catch (e) {}
+        const updatedAt = rows[i][4] instanceof Date ? rows[i][4].getTime() : Number(rows[i][4]) || 0;
+        return { status: 'success', jawaban: jawaban, updatedAt: updatedAt };
+      }
+    }
+    return { status: 'success', jawaban: {}, updatedAt: 0 };
+  } catch (err) {
+    return { status: 'error', message: err.message || 'Gagal memulihkan draft.' };
+  }
+}
+
+function saveDraftJawabanUjian(nis, token, jawabanJson, clientUpdatedAt) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    const ctx = _getDraftUjianContext_(nis, token);
+    const raw = String(jawabanJson || '{}');
+    if (raw.length > 150000) throw new Error('Ukuran draft jawaban terlalu besar.');
+    const incoming = JSON.parse(raw);
+    if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming) || Object.keys(incoming).length > 600) {
+      throw new Error('Format draft jawaban tidak valid.');
+    }
+    const clean = {};
+    Object.keys(incoming).forEach(function(key) {
+      if (key.endsWith('_filename')) return;
+      const isFile = key.endsWith('_file');
+      const questionId = isFile ? key.slice(0, -5) : key;
+      const type = ctx.allowed[questionId];
+      if (!type || typeof incoming[key] !== 'string') return;
+      const value = incoming[key];
+      if (isFile) {
+        if (type === 'esai' && value.length <= 500 &&
+            /^https:\/\/drive\.google\.com\/thumbnail\?id=[A-Za-z0-9_-]+(?:&sz=w\d{1,4})?$/.test(value)) clean[key] = value;
+      } else if (type === 'pg') {
+        const choice = value.trim().toUpperCase();
+        if (/^[A-E]$/.test(choice)) clean[key] = choice;
+      } else if (type === 'esai') {
+        clean[key] = value.slice(0, 10000);
+      }
+    });
+    const clientTime = Math.max(0, Number(clientUpdatedAt) || Date.now());
+    let sheet = ctx.ss.getSheetByName('Draft_Jawaban');
+    if (!sheet) {
+      sheet = ctx.ss.insertSheet('Draft_Jawaban');
+      sheet.getRange(1, 1, 1, 5).setValues([['NIS', 'Token_Ujian', 'Jawaban_JSON', 'Disimpan_Pada', 'Client_Updated_At']]);
+      sheet.setFrozenRows(1);
+    }
+    const rows = sheet.getDataRange().getValues();
+    let target = 0;
+    for (let i = 1; i < rows.length; i++) {
+      if (String(rows[i][0] || '').trim() === ctx.nis &&
+          String(rows[i][1] || '').trim().toUpperCase() === ctx.token) {
+        target = i + 1;
+        const oldClientTime = Number(rows[i][4]) || 0;
+        if (oldClientTime > clientTime) {
+          return { status: 'success', updatedAt: oldClientTime, stale: true };
+        }
+        break;
+      }
+    }
+    const record = [ctx.nis, ctx.token, JSON.stringify(clean), new Date(), clientTime];
+    if (target) sheet.getRange(target, 1, 1, 5).setValues([record]);
+    else sheet.appendRow(record);
+    return { status: 'success', updatedAt: clientTime };
+  } catch (err) {
+    return { status: 'error', message: err.message || 'Gagal menyimpan draft.' };
+  } finally {
+    try { lock.releaseLock(); } catch (e) {}
+  }
+}
+
+function _deleteDraftJawabanUjian_(nis, token) {
+  try {
+    const sheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName('Draft_Jawaban');
+    if (!sheet || sheet.getLastRow() < 2) return;
+    const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getDisplayValues();
+    for (let i = rows.length - 1; i >= 0; i--) {
+      if (String(rows[i][0] || '').trim() === String(nis || '').trim() &&
+          String(rows[i][1] || '').trim().toUpperCase() === String(token || '').trim().toUpperCase()) {
+        sheet.deleteRow(i + 2);
+      }
+    }
+  } catch (err) {
+    console.error('_deleteDraftJawabanUjian_:', err);
+  }
+}
+
 function submitUjian(nis, tokenUsed, jawabanSiswa) {
   const submitLock = LockService.getScriptLock();
   try {
@@ -1006,6 +1173,7 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
           }
         }
         SpreadsheetApp.flush();
+        _deleteDraftJawabanUjian_(cleanNis, cleanToken);
         return { status: 'success', skorAkhir: Number(existingJawaban[i][3]) || 0, message: 'Jawaban sudah tersimpan sebelumnya.' };
       }
     }
@@ -1137,6 +1305,7 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
     // 5. UPDATE STATUS TOKEN DI SHEET PENGGUNAAN_TOKEN
     sheetPenggunaan.getRange(usageRowNumber, 4).setValue('SELESAI');
     sheetPenggunaan.getRange(usageRowNumber, 6).setValue(new Date());
+    _deleteDraftJawabanUjian_(cleanNis, cleanToken);
     SpreadsheetApp.flush();
     
     return {
@@ -7479,7 +7648,7 @@ function _vercelRpcAllowlist_() {
       'getRuangPengawasHariIni','lockSiswa','logPengawasActivity','setPengawasOffline'
     ],
     siswa: [
-      'getIdentitasSekolah','cekToken','checkSiswaLocked','getAksesSiswa','getUjianSekaligus','lockSiswa',
+      'getIdentitasSekolah','cekToken','checkSiswaLocked','getAksesSiswa','getUjianSekaligus','getDraftJawabanUjian','saveDraftJawabanUjian','lockSiswa',
       'submitUjian','updateStudentActivity','uploadJawabanGambar'
     ]
   };
@@ -7603,7 +7772,7 @@ function doPost(e) {
     }
 
     // Ikat semua permintaan yang mengandung identitas ke identitas dalam sesi server.
-    const studentFirstArg = ['cekToken','checkSiswaLocked','getAksesSiswa','submitUjian','updateStudentActivity','lockSiswa'];
+    const studentFirstArg = ['cekToken','checkSiswaLocked','getAksesSiswa','submitUjian','updateStudentActivity','getDraftJawabanUjian','saveDraftJawabanUjian','lockSiswa'];
     if (role === 'siswa' && studentFirstArg.indexOf(functionName) !== -1 && String(args[0] || '').trim() !== username) {
       return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Siswa hanya dapat mengakses datanya sendiri.' });
     }
