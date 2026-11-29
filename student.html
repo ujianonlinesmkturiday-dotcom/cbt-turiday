@@ -2434,28 +2434,37 @@ function renderSoal() {
         return;
     }
     
-    // --- LOGIKA OPSI ---
+    // --- NORMALISASI OPSI: dukung format array dari GAS dan JSON A-E dari bank soal ---
     let opsiArray = [];
-    if (Array.isArray(soal.opsi)) {
-        opsiArray = soal.opsi;
-    } else if (typeof soal.opsi === 'string') {
+    const rawOpsi = soal.opsi;
+
+    if (Array.isArray(rawOpsi)) {
+        opsiArray = rawOpsi;
+    } else if (typeof rawOpsi === 'string' && rawOpsi.trim()) {
         try {
-            const parsed = JSON.parse(soal.opsi);
-            if (parsed.A && parsed.A.teks) {
-                opsiArray = [
-                    { teks: parsed.A.teks, gambar: parsed.A.gambar || '' },
-                    { teks: parsed.B.teks, gambar: parsed.B.gambar || '' },
-                    { teks: parsed.C.teks, gambar: parsed.C.gambar || '' },
-                    { teks: parsed.D.teks, gambar: parsed.D.gambar || '' },
-                    { teks: parsed.E.teks, gambar: parsed.E.gambar || '' }
-                ];
-            } else if (Array.isArray(parsed)) {
-                opsiArray = parsed.map(o => ({ teks: o.teks || o, gambar: o.gambar || '' }));
+            const parsed = JSON.parse(rawOpsi);
+            if (Array.isArray(parsed)) {
+                opsiArray = parsed;
+            } else if (parsed && typeof parsed === 'object') {
+                const labels = ['A', 'B', 'C', 'D', 'E'];
+                opsiArray = labels.map(label => parsed[label] || '');
+            } else {
+                opsiArray = [{ teks: String(parsed), gambar: '' }];
             }
         } catch (e) {
-            opsiArray = [{ teks: soal.opsi, gambar: '' }];
+            opsiArray = [{ teks: rawOpsi, gambar: '' }];
         }
     }
+
+    opsiArray = opsiArray.slice(0, 5).map(opt => {
+        if (opt && typeof opt === 'object' && !Array.isArray(opt)) {
+            return {
+                teks: opt.teks == null ? '' : String(opt.teks),
+                gambar: opt.gambar == null ? '' : String(opt.gambar)
+            };
+        }
+        return { teks: opt == null ? '' : String(opt), gambar: '' };
+    });
     
     // --- GENERATE HTML DENGAN ZOOM CONTROLS ---
     let html = `
@@ -2496,19 +2505,21 @@ function renderSoal() {
 
           opsiArray.forEach((opt, idx) => {
               // ✅ FIX: Tampilkan jika ada TEKS atau GAMBAR (salah satu cukup)
-              const hasTeks   = opt && opt.teks  && opt.teks.trim()  !== '';
-              const hasGambar = opt && opt.gambar && opt.gambar.trim() !== '';
+              const teksOpsi = opt && opt.teks != null ? String(opt.teks) : '';
+              const gambarOpsi = opt && opt.gambar != null ? String(opt.gambar) : '';
+              const hasTeks   = teksOpsi.trim() !== '';
+              const hasGambar = gambarOpsi.trim() !== '';
               
               if (!hasTeks && !hasGambar) return; // Skip kalau memang kosong
               
               adaOpsi = true;
               const isSelected  = jawabanSiswa[soal.id] === labels[idx] ? 'selected' : '';
-              const teksHtml    = hasTeks ? `<div class="option-text">${formatSoalText(opt.teks)}</div>` : '';
+              const teksHtml    = hasTeks ? `<div class="option-text">${formatSoalText(teksOpsi)}</div>` : '';
               
               // ✅ Gambar DI DALAM option-card agar klik gambar = pilih jawaban
               const gambarHtml  = hasGambar
-                  ? `<div class="mt-2 w-full" onclick="event.stopPropagation(); openImageZoom('${opt.gambar}')">
-                        <img src="${opt.gambar}" 
+                  ? `<div class="mt-2 w-full" onclick="event.stopPropagation(); openImageZoom('${gambarOpsi}')">
+                        <img src="${gambarOpsi}" 
                               class="max-h-[200px] max-w-full object-contain rounded-lg border border-slate-200 cursor-zoom-in"
                               loading="lazy"
                               onerror="this.style.display='none'">
