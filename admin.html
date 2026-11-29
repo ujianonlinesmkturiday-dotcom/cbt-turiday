@@ -2747,12 +2747,12 @@ function stopOverviewIntervals() {
       // 1) Stats + Live Room + Chart
       fetchOverviewRealtime(isManual);
       // ✅ REALTIME: auto-refresh setiap 5 detik selama tab Overview terbuka
-      overviewInterval = setInterval(() => fetchOverviewRealtime(false), 5000);
+      overviewInterval = setInterval(() => fetchOverviewRealtime(false), 15000);
       // 2) Status Upload Guru → SELALU FRESH (tanpa cache, tanpa polling)
       loadStatusUploadGuru(isManual);
       // 3) Status Pengawas → load sekali + auto 60 detik HANYA saat tab terbuka
       loadStatusPengawas();
-      overviewPengawasInterval = setInterval(loadStatusPengawas, 15000); // ✅ realtime: 15 detik
+      overviewPengawasInterval = setInterval(loadStatusPengawas, 60000); // Refresh pengawas tiap 60 detik agar tidak membebani GAS
     }
 
 function fetchOverviewRealtime(isManual) {
@@ -2944,12 +2944,17 @@ function switchTab(tabId, btn) {
         .getSiswaNonAktif();
       // ✅ Auto-refresh setiap 5 detik
       if (autoRefreshInterval) clearInterval(autoRefreshInterval);
-      autoRefreshInterval = setInterval(fetchMonitoringData, 5000);
+      autoRefreshInterval = setInterval(fetchMonitoringData, 15000); // Refresh tiap 15 detik untuk mengurangi beban GAS
     }
 
+    let isFetchingMonitoring = false;
+
     function fetchMonitoringData() {
+        if (isFetchingMonitoring) return;
+        isFetchingMonitoring = true;
         google.script.run
             .withSuccessHandler(function(data) {
+                isFetchingMonitoring = false;
                 allDataAdmin = data || [];
                 // ✅ Isi ulang dropdown ruang dari data monitoring (REMOTE ikut otomatis)
                 (function populateRuangFilter() {
@@ -2983,6 +2988,7 @@ function switchTab(tabId, btn) {
                 applyFilters();
             })
             .withFailureHandler(function(err) {
+                isFetchingMonitoring = false;
                 console.error('Gagal refresh monitoring:', err);
             })
             .getDataMonitoring('SEMUA');
