@@ -1867,7 +1867,10 @@ function getUjianSekaligus(tokenInput, username) {
     // 2. Ambil Soal
     const sheetSoal = ss.getSheetByName('Soal');
     if (!sheetSoal) throw new Error("Sheet Soal tidak ditemukan");
-    const allSoal = sheetSoal.getDataRange().getValues();
+    const allSoalRange = sheetSoal.getDataRange();
+    const allSoal = allSoalRange.getValues();
+    // Gunakan nilai tampilan khusus untuk teks soal/pilihan agar format seperti 00044 tetap utuh.
+    const allSoalDisplay = allSoalRange.getDisplayValues();
     let filtered = [];
     let examDuration = 90; // Default
     let durationFound = false;
@@ -1876,10 +1879,11 @@ function getUjianSekaligus(tokenInput, username) {
 
     for (let i = 1; i < allSoal.length; i++) {
       const currentRow = allSoal[i];
+      const displayRow = allSoalDisplay[i];
 
-      // Parse Opsi (Kode lama Anda tetap sama)
+      // Teks soal dan opsi memakai nilai tampilan Sheets agar nol di depan tidak hilang.
       let opsiArray = [];
-      const rawOpsi = currentRow[4]; 
+      const rawOpsi = displayRow[4]; 
       if (typeof rawOpsi === 'string' && rawOpsi.trim().startsWith('{') && rawOpsi.includes('"teks"')) {
         try {
           const parsed = JSON.parse(rawOpsi);
@@ -1895,11 +1899,11 @@ function getUjianSekaligus(tokenInput, username) {
         }
       } else {
         opsiArray = [
-          { teks: String(currentRow[4] || ''), gambar: convertDriveLink(String(currentRow[14] || '')) },
-          { teks: String(currentRow[5] || ''), gambar: convertDriveLink(String(currentRow[15] || '')) },
-          { teks: String(currentRow[6] || ''), gambar: convertDriveLink(String(currentRow[16] || '')) },
-          { teks: String(currentRow[7] || ''), gambar: convertDriveLink(String(currentRow[17] || '')) },
-          { teks: String(currentRow[8] || ''), gambar: convertDriveLink(String(currentRow[18] || '')) }
+          { teks: String(displayRow[4] || ''), gambar: convertDriveLink(String(currentRow[14] || '')) },
+          { teks: String(displayRow[5] || ''), gambar: convertDriveLink(String(currentRow[15] || '')) },
+          { teks: String(displayRow[6] || ''), gambar: convertDriveLink(String(currentRow[16] || '')) },
+          { teks: String(displayRow[7] || ''), gambar: convertDriveLink(String(currentRow[17] || '')) },
+          { teks: String(displayRow[8] || ''), gambar: convertDriveLink(String(currentRow[18] || '')) }
         ];
       }
 
@@ -1940,7 +1944,7 @@ function getUjianSekaligus(tokenInput, username) {
       filtered.push({
         id: soalId,
         tipe: String(currentRow[2] || 'pg').toLowerCase(),
-        tanya: String(currentRow[3]),
+        tanya: String(displayRow[3]),
         opsi: opsiArray,
         gambarSoal: convertDriveLink(String(currentRow[13] || ''))
       });
