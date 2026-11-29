@@ -475,7 +475,7 @@ body.invigilator-dashboard,body.invigilator-dashboard *{font-family:Inter,ui-san
 body.invigilator-dashboard>nav{background:rgba(255,255,255,.94)!important;border-color:var(--admin-line)!important;box-shadow:0 4px 22px rgba(28,45,76,.045)!important;backdrop-filter:blur(18px)}
 body.invigilator-dashboard>nav h1{color:var(--admin-ink)!important;letter-spacing:-.035em}
 body.invigilator-dashboard>nav p{color:var(--admin-muted)!important}
-.invigilator-top-menu{display:flex;align-items:center;gap:4px;overflow-x:auto;padding:0 0 12px;scrollbar-width:none}
+.invigilator-top-menu{display:flex;align-items:center;gap:4px;overflow-x:auto;padding:12px 0 12px;border-top:1px solid var(--admin-line);scrollbar-width:none}
 .invigilator-top-menu::-webkit-scrollbar{display:none}
 .invigilator-top-link{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:8px 16px;border-radius:12px;border:1px solid transparent;color:var(--admin-muted);font-size:14px;font-weight:500;line-height:20px;text-decoration:none;white-space:nowrap;transition:background .18s ease,color .18s ease,box-shadow .18s ease}
 .invigilator-top-link:hover{background:#f3f6fc;color:var(--admin-blue)}
@@ -488,14 +488,14 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
 @media(max-width:640px){body.invigilator-dashboard>nav .max-w-7xl{padding-left:14px;padding-right:14px}.invigilator-top-menu{padding-bottom:10px}.invigilator-top-link{padding:8px 12px;font-size:12px}body.invigilator-dashboard>main{padding:18px 14px 36px!important}}
 @media(prefers-reduced-motion:reduce){body.invigilator-dashboard *,body.invigilator-dashboard *:before,body.invigilator-dashboard *:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
 
-.invigilator-top-menu{gap:4px;padding:0 0 12px}
+.invigilator-top-menu{gap:4px;padding:12px 0 12px;border-top:1px solid var(--admin-line)}
 .invigilator-top-link{cursor:pointer;font-family:Inter,ui-sans-serif,system-ui,sans-serif;font-size:14px;font-weight:500;padding:8px 16px;border-radius:12px}
 .invigilator-top-link:not(.active){background:#fff;border-color:#e6ebf4;color:#74839b}
 .invigilator-top-link.active{background:#2864d7;color:#fff;border-color:transparent;font-weight:700}
 #pengawasOverviewPanel[hidden],#pengawasMonitoringPanel[hidden]{display:none!important}
 #pengawasOverviewPanel .monitor-card{min-width:0}
 #overviewRoomStats{max-height:520px;overflow:auto;padding-right:2px}
-@media(max-width:640px){.invigilator-top-menu{display:flex}.invigilator-top-link{flex:0 0 auto;font-size:14px;padding:8px 16px}}
+@media(max-width:640px){.invigilator-top-menu{display:flex;padding-top:10px}.invigilator-top-link{flex:0 0 auto;font-size:14px;padding:8px 16px}}
 
 
 /* Agenda pengawas ditampilkan khusus pada Overview */
