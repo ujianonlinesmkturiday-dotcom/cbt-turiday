@@ -1168,15 +1168,22 @@ body.admin-dashboard #modalNonAktif>div{border:1px solid var(--adm-line);border-
  body.admin-dashboard #tab-monitoring *,body.admin-dashboard #tab-akun *,body.admin-dashboard #tab-token *,body.admin-dashboard #tab-settings *,body.admin-dashboard #tab-arsip *{scroll-behavior:auto!important;transition:none!important}
 }
 
-/* Archive header contrast: make the active-year label distinct and readable */
-body.admin-dashboard #tab-arsip>.glass-card:first-child>div>div:last-child>span.text-slate-600{
-  color:#f4c76b!important;
-  font-weight:800!important;
-  letter-spacing:.01em;
+/* Archive header: light surface with crisp dark typography */
+body.admin-dashboard #tab-arsip>.glass-card:first-child{
+  background:#f8fafc!important;
+  border:1px solid #dce4ee!important;
+}
+body.admin-dashboard #tab-arsip>.glass-card:first-child h2{
+  color:#111827!important;
 }
 body.admin-dashboard #tab-arsip>.glass-card:first-child>div>div:first-child>p{
-  color:#dbe5f1!important;
+  color:#334155!important;
   opacity:1!important;
+}
+body.admin-dashboard #tab-arsip>.glass-card:first-child>div>div:last-child>span.text-slate-600{
+  color:#111827!important;
+  font-weight:800!important;
+  letter-spacing:.01em;
 }
 </style>
 <style id="admin-token-workspace-layout">
