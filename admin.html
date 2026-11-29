@@ -1167,6 +1167,17 @@ body.admin-dashboard #modalNonAktif>div{border:1px solid var(--adm-line);border-
 @media(prefers-reduced-motion:reduce){
  body.admin-dashboard #tab-monitoring *,body.admin-dashboard #tab-akun *,body.admin-dashboard #tab-token *,body.admin-dashboard #tab-settings *,body.admin-dashboard #tab-arsip *{scroll-behavior:auto!important;transition:none!important}
 }
+
+/* Archive header contrast: make the active-year label distinct and readable */
+body.admin-dashboard #tab-arsip>.glass-card:first-child>div>div:last-child>span.text-slate-600{
+  color:#f4c76b!important;
+  font-weight:800!important;
+  letter-spacing:.01em;
+}
+body.admin-dashboard #tab-arsip>.glass-card:first-child>div>div:first-child>p{
+  color:#dbe5f1!important;
+  opacity:1!important;
+}
 </style>
 <style id="admin-token-workspace-layout">
 /* Token workspace: compact two-column desktop layout, stacked on smaller screens */
