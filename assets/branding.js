@@ -1,6 +1,8 @@
 (function () {
   'use strict';
 
+  var CACHE_KEY = 'cbt_school_identity_cache_v1';
+
   function applyIdentity(data) {
     if (!data || typeof data !== 'object') return;
 
@@ -18,7 +20,6 @@
 
     if (app) document.title = app;
 
-    // Gunakan logo sekolah yang tersimpan di Pengaturan Sekolah sebagai favicon tab browser.
     if (logo) {
       var favicon = document.getElementById('school-favicon');
       if (!favicon) {
@@ -62,6 +63,15 @@
   }
 
   function loadIdentity() {
+    // Tampilkan identitas tersimpan lebih dulu agar logo tidak menunggu server.
+    try {
+      var cached = localStorage.getItem(CACHE_KEY);
+      if (cached) applyIdentity(JSON.parse(cached));
+    } catch (error) {
+      console.warn('[branding] Cache identitas tidak dapat dibaca.');
+    }
+
+    // Ambil identitas terbaru; hasilnya sekaligus memperbarui cache browser.
     fetch('/api/gas', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -78,7 +88,13 @@
     })
     .then(function (data) {
       if (!data || data.ok !== true) throw new Error((data && data.message) || 'Identitas sekolah tidak tersedia.');
-      applyIdentity(data.result || {});
+      var identity = data.result || {};
+      applyIdentity(identity);
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(identity));
+      } catch (error) {
+        console.warn('[branding] Cache identitas tidak dapat disimpan.');
+      }
     })
     .catch(function (error) {
       console.warn('[branding] Identitas sekolah belum dapat dimuat:', error.message);
