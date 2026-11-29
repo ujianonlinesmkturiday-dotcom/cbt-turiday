@@ -1364,6 +1364,65 @@
 .set-inp:focus{border-color:#0b4ea2;box-shadow:0 0 0 3px rgba(11,78,162,.12);background:#fff}
 .set-drop{border:2px dashed #cbd5e1;border-radius:12px;padding:16px;text-align:center;cursor:pointer;background:#fbfcfd;min-height:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px}
 .set-drop:hover{border-color:#0b4ea2;background:#f2f7fd}
+
+    
+    /* PENYEGARAN UI ADMIN - RESPONSIVE */
+    body { background:#f4f6fc; color:#1e293b; }
+    .glass-card, .card-compact, .form-section {
+      border:1px solid #e7eaf3;
+      border-radius:16px;
+      box-shadow:0 5px 18px rgba(35,45,90,.045);
+    }
+    .tab-btn {
+      border-radius:12px;
+      padding:10px 14px;
+      font-weight:600;
+      white-space:nowrap;
+    }
+    .tab-btn.active {
+      color:#5b63d8;
+      background:#eef0ff;
+    }
+    .tab-btn.active::after { display:none; }
+    button, input, select, textarea { touch-action:manipulation; }
+    button { transition:filter .18s ease, box-shadow .18s ease; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline:3px solid rgba(99,102,241,.28);
+      outline-offset:2px;
+    }
+    .card-header-compact {
+      background:linear-gradient(110deg,#f8f9ff,#f3f5ff);
+    }
+    @media (max-width:768px) {
+      body { overflow-x:hidden; }
+      .tab-btn { min-height:44px; padding:10px 12px; }
+      .table-scroll, .overflow-x-auto { max-width:100%; }
+      .glass-card, .card-compact, .form-section { border-radius:14px; }
+    }
+    @media (max-width:640px) {
+      body { font-size:14px; }
+      main, .container { max-width:100%; }
+      .glass-card { padding:14px !important; margin-bottom:14px; }
+      .stat-card { border-radius:14px; }
+      .card-header-compact { padding:13px 14px; gap:10px; }
+      .card-title { font-size:13px; }
+      .btn-compact, .btn-modal, .btn-submit-full { min-height:42px; justify-content:center; }
+      .form-section { padding:16px !important; margin-bottom:14px; }
+      .form-grid, .form-grid-3, .modal-grid { grid-template-columns:minmax(0,1fr); }
+      .modal-body-compact { padding:16px; }
+      .modal-footer-compact { padding:12px 16px; flex-wrap:wrap; }
+      .modal-footer-compact .btn-modal { flex:1 1 120px; }
+      .live-room-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+      .student-card { padding:12px; border-radius:12px; }
+      .elegant-table tbody td { padding:10px 12px; }
+      .action-buttons { flex-wrap:wrap; }
+      #panelAksesSementara { max-width:100%; }
+      #panelAksesSementara > div { border-radius:14px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
+    }
+  
 </style>
 <div class="max-w-3xl mx-auto space-y-5">
   <div class="set-card overflow-hidden">
