@@ -18,6 +18,29 @@
 
     if (app) document.title = app;
 
+    // Gunakan logo sekolah yang tersimpan di Pengaturan Sekolah sebagai favicon tab browser.
+    if (logo) {
+      var favicon = document.getElementById('school-favicon');
+      if (!favicon) {
+        favicon = document.createElement('link');
+        favicon.id = 'school-favicon';
+        favicon.rel = 'icon';
+        document.head.appendChild(favicon);
+      }
+      favicon.type = /^data:image\\/png/i.test(logo) ? 'image/png' :
+        (/^data:image\\/jpe?g/i.test(logo) ? 'image/jpeg' : '');
+      favicon.href = logo;
+
+      var touchIcon = document.getElementById('school-touch-icon');
+      if (!touchIcon) {
+        touchIcon = document.createElement('link');
+        touchIcon.id = 'school-touch-icon';
+        touchIcon.rel = 'apple-touch-icon';
+        document.head.appendChild(touchIcon);
+      }
+      touchIcon.href = logo;
+    }
+
     document.querySelectorAll('img[data-school-logo]').forEach(function (img) {
       if (!logo) {
         img.removeAttribute('src');
