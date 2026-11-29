@@ -3071,9 +3071,10 @@ function renderMonitoring(data) {
 
         const rowClass = isLocked ? 'bg-red-50' : '';
         const nisAman  = String(nis).replace(/'/g, "\\'");
+        const sedangAktif = statusUp === 'SEDANG UJIAN' || statusUp === 'PROSES' || statusUp === 'OFFLINE';
         const aksiBtn  = isLocked
             ? `<button onclick="bukaKunci('${nis}')" class="text-orange-600 font-bold text-xs bg-orange-50 px-3 py-1.5 rounded-lg hover:bg-orange-100 transition" title="Buka Kunci">🔓 Buka</button>`
-            : `<button onclick="kunciSiswa('${nis}')" class="text-red-600 font-bold text-xs bg-red-50 px-3 py-1.5 rounded-lg hover:bg-red-100 transition" title="Kunci Siswa">🔒 Kunci</button>`;
+            : `${sedangAktif ? `<button onclick="kickSesiAdmin('${nis}')" class="text-amber-700 font-bold text-xs bg-amber-50 px-3 py-1.5 rounded-lg hover:bg-amber-100 transition" title="Akhiri sesi setelah jadwal token">⏏ Kick</button>` : ''}<button onclick="kunciSiswa('${nis}')" class="text-red-600 font-bold text-xs bg-red-50 px-3 py-1.5 rounded-lg hover:bg-red-100 transition" title="Kunci Siswa">🔒 Kunci</button>`;
 
         html += `
         <tr class="${rowClass} cursor-pointer hover:bg-blue-50/40 transition" onclick="showDetailAdmin('${nisAman}')">
@@ -3434,7 +3435,23 @@ function tutupDetailAdmin() {
       });
     }
 
-    function kunciSiswa(nis) {
+    function kickSesiAdmin(nis) {
+  const siswa = allDataAdmin.find(s => String(s.nis) === String(nis));
+  if (!siswa) return;
+  const token = String(siswa.token || '').trim();
+  if (!token || token === '-') return Swal.fire('Tidak dapat di-kick', 'Token aktif siswa tidak ditemukan.', 'warning');
+  Swal.fire({ title: 'Akhiri sesi ujian?', html: `Sesi <b>${siswa.nama}</b> akan dihentikan jika jadwal token sudah berakhir. Status monitoring menjadi <b>Belum mengerjakan</b>. Draft jawaban dipertahankan selama 7 hari.`, icon: 'warning', showCancelButton: true, confirmButtonText: 'Ya, Kick Sesi', cancelButtonText: 'Batal', confirmButtonColor: '#d97706' }).then(r => {
+    if (!r.isConfirmed) return;
+    Swal.fire({ title: 'Mengakhiri sesi...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    google.script.run.withSuccessHandler(res => {
+      Swal.close();
+      if (res && res.status === 'success') { Swal.fire('Sesi diakhiri', res.message, 'success'); refreshData(); }
+      else Swal.fire('Gagal', res ? res.message : 'Terjadi kesalahan', 'error');
+    }).withFailureHandler(err => { Swal.close(); Swal.fire('Error', err.message, 'error'); }).kickSesiUjian(nis, token, 'Admin');
+  });
+}
+
+function kunciSiswa(nis) {
     const siswa = allDataAdmin.find(s => s.nis === nis);
     const nama = siswa ? siswa.nama : nis;
     Swal.fire({
