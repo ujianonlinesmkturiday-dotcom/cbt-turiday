@@ -658,6 +658,73 @@ body.teacher-dashboard body.teacher-dashboard>main,body.teacher-dashboard>main b
 </style>
 
 <style id="teacher-admin-theme-sync">
+
+/* Bank Soal: tab mandiri seperti tab PKL, tanpa bidang putih memanjang */
+body.teacher-dashboard #buatSoal>div:first-child{
+  margin:0 0 12px!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+body.teacher-dashboard #buatSoal>div:first-child>div{
+  padding:0!important;
+  margin:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+body.teacher-dashboard #buatSoal>div:first-child>div>nav{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:center!important;
+  gap:8px!important;
+  padding:0 0 12px!important;
+  margin:0!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+body.teacher-dashboard #buatSoal>div:first-child>div>nav .tab-btn{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:42px!important;
+  padding:10px 15px!important;
+  border:1px solid #e1e8f1!important;
+  border-radius:10px!important;
+  background:#fff!important;
+  color:#53647d!important;
+  box-shadow:none!important;
+  white-space:nowrap!important;
+}
+body.teacher-dashboard #buatSoal>div:first-child>div>nav .tab-btn:hover{
+  background:#f5f8ff!important;
+  color:#2864d7!important;
+  border-color:#d5e2f7!important;
+}
+body.teacher-dashboard #buatSoal>div:first-child>div>nav .tab-btn.bg-blue-50,
+body.teacher-dashboard #buatSoal>div:first-child>div>nav .tab-btn.text-blue-600{
+  background:#eaf3ff!important;
+  color:#245db6!important;
+  border-color:#d5e5ff!important;
+  box-shadow:0 2px 7px rgba(40,100,215,.08)!important;
+}
+@media(max-width:640px){
+  body.teacher-dashboard #buatSoal>div:first-child>div>nav{
+    flex-wrap:nowrap!important;
+    overflow-x:auto!important;
+    scrollbar-width:none;
+  }
+  body.teacher-dashboard #buatSoal>div:first-child>div>nav::-webkit-scrollbar{display:none}
+  body.teacher-dashboard #buatSoal>div:first-child>div>nav .tab-btn{
+    flex:0 0 auto!important;
+    min-height:40px!important;
+    padding:9px 12px!important;
+    font-size:11px!important;
+  }
+}
+
 /* Selaraskan palet Guru dengan dashboard Admin */
 body.teacher-dashboard{
   --guru-ink:#172b4d;
