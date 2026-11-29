@@ -88,6 +88,106 @@ footer{margin-top:16px;padding-top:10px;border-top:1px solid #f1f5f9;font-size:v
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
 
+
+/* MOCKUP MOBILE: header sekolah, banner sambutan, dan empat akses tetap tersedia */
+@media (max-width: 640px) {
+  body {
+    min-height:100svh;
+    background:#f3f6ff;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  body::before, body::after { display:none; }
+  header {
+    z-index:2;
+    min-height:76px;
+    padding:12px 18px;
+    background:#fff;
+    box-shadow:0 2px 12px rgba(30,41,59,.07);
+    gap:12px;
+  }
+  header .logo {
+    width:48px;height:48px;
+    padding:4px;
+    border-radius:12px;
+    background:#f1f5ff;
+    box-shadow:none;
+  }
+  header h1 { color:#172554;font-size:14px;font-weight:800; }
+  header p { color:#64748b;font-size:11px; }
+  main {
+    width:100%;
+    align-items:flex-start;
+    padding:18px 14px 28px;
+  }
+  .card {
+    max-width:520px;
+    padding:0 0 16px;
+    overflow:hidden;
+    border:1px solid #e5eaf5;
+    border-radius:24px;
+    background:#fff;
+    box-shadow:0 12px 32px rgba(36,57,112,.10);
+  }
+  .portal-intro {
+    margin:0 0 18px;
+    padding:24px 18px 23px;
+    color:#fff;
+    background:linear-gradient(130deg,#2563eb 0%,#4f46e5 58%,#7048b8 100%);
+    border-radius:0 0 22px 22px;
+  }
+  .hero {
+    width:64px;height:64px;
+    margin:0 auto 12px;
+    border-radius:18px;
+    background:rgba(255,255,255,.18);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);
+  }
+  .hero img,.hero svg { width:48px !important;height:48px !important; }
+  .portal-eyebrow {
+    display:inline-flex;
+    padding:5px 10px;
+    margin:0 0 9px;
+    border-radius:99px;
+    color:#fff;
+    background:rgba(255,255,255,.16);
+    font-size:9px;
+    font-weight:800;
+    letter-spacing:1px;
+  }
+  .portal-intro h2 { color:#fff;font-size:23px;letter-spacing:-.5px; }
+  .portal-intro .sub { color:rgba(255,255,255,.86);font-size:12px; }
+  .grid { padding:0 14px;gap:11px; }
+  .tile {
+    min-height:132px;
+    padding:15px 8px;
+    border:1px solid #e7ebf4;
+    border-radius:17px;
+    background:#fff;
+    box-shadow:0 4px 12px rgba(15,23,42,.045);
+  }
+  .tile .ic {
+    width:49px;height:49px;
+    margin-bottom:9px;
+    border-radius:15px;
+    font-size:24px;
+  }
+  .tile .lb { font-size:13px;font-weight:800; }
+  .tile .ds { display:block;font-size:10px;line-height:1.35;color:#64748b !important; }
+  footer {
+    margin:18px 14px 0;
+    padding:13px 0 0;
+    border-top:1px solid #edf0f6;
+    color:#94a3b8;
+    font-size:10px;
+  }
+}
+@media (max-width:360px) {
+  .portal-intro { padding:21px 14px; }
+  .grid { gap:9px;padding:0 11px; }
+  .tile { min-height:120px; }
+  .tile .lb { font-size:12px; }
+}
+
 </style>
 </head>
 <body>
