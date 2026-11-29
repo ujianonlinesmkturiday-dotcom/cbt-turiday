@@ -6723,13 +6723,9 @@ function resetFormPkl() {
         return h + '</tbody></table><div class="catatan">Total skor maksimum ' + tot + ' poin. Keterangan aspek: Sangat Baik ≥ 85% skor maks, Baik ≥ 70%, Cukup ≥ 55%, selain itu Perlu pembinaan.</div>';
     }
     function doc(judul, sub, isi, land, uid) {
-        return '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>' + esc(judul) + '</title><style>' + css(land) + '</style><style id="sf-pro-interface-font">
-/* SF Pro system font stack for the website interface. */
-html, body, body *:not(svg):not(svg *) {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Arial, sans-serif !important;
-}
-</style>
-</head><body>' +
+        return '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>' + esc(judul) + '</title><style>' + css(land) + '</style>' +
+            '<style id="sf-pro-interface-font">html,body,body *:not(svg):not(svg *){font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue","Segoe UI",Arial,sans-serif!important}</style>' +
+            '</head><body>' +
             '<div class="np" style="margin:8px 0"><button onclick="window.print()" style="padding:6px 14px;font:bold 12px Arial;cursor:pointer">🖨️ Cetak / Simpan PDF</button></div>' +
             kop(uid) + '<div class="judul">' + esc(judul) + '</div><div class="sub">' + esc(sub) + '</div>' + isi +
             '<div class="footer"><span>Dicetak dari Portal Guru: ' + esc(new Date().toLocaleString('id-ID')) + '</span><span>' + esc((IDENT && IDENT.sekolah) || '') + ' · ' + ta() + '</span></div></body></html>';
