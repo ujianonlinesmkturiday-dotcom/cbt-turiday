@@ -1219,6 +1219,31 @@ body.admin-dashboard #tab-token .token-list-column #tokenPagination{padding:9px 
  body.admin-dashboard #tab-token .token-create-column .form-grid{grid-template-columns:minmax(0,1fr)!important}
 }
 </style>
+
+<style id="admin-monitoring-stat-contrast-fix">
+/* Monitoring stats: restore strong text contrast on light statistic cards */
+body.admin-dashboard #tab-monitoring .stat-card{
+  background:#fff!important;
+  border:1px solid #e5eaf1!important;
+  box-shadow:0 5px 16px rgba(20,36,61,.055)!important;
+}
+body.admin-dashboard #tab-monitoring .stat-card:before{width:4px}
+body.admin-dashboard #tab-monitoring .stat-card:after{display:none}
+body.admin-dashboard #tab-monitoring .stat-card p{
+  color:#64748b!important;font-weight:800!important;letter-spacing:.08em;
+}
+body.admin-dashboard #tab-monitoring .stat-card h3{
+  color:#17243b!important;font-weight:850!important;
+}
+body.admin-dashboard #tab-monitoring .stat-card:nth-child(1):before{background:#3478e5}
+body.admin-dashboard #tab-monitoring .stat-card:nth-child(2):before{background:#16a085}
+body.admin-dashboard #tab-monitoring .stat-card:nth-child(3):before{background:#e05262}
+body.admin-dashboard #tab-monitoring .stat-card:nth-child(4):before{background:#7565d8}
+body.admin-dashboard #tab-monitoring .stat-card:nth-child(2) h3{color:#13856f!important}
+body.admin-dashboard #tab-monitoring .stat-card:nth-child(3) h3{color:#cf4052!important}
+body.admin-dashboard #tab-monitoring .stat-card:nth-child(4) h3{color:#6554c7!important}
+</style>
+
 </head>
 <body class="bg-slate-50 admin-dashboard">
 
