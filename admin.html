@@ -3066,12 +3066,12 @@ function renderMonitoring(data) {
         } else if (statusAman === 'offline') {
             btnStatus = '<span class="status-badge status-proses">📴 Offline (Sesi Berjalan)</span>';
         } else {
-            btnStatus = '<span class="status-badge status-belum">⏳ Belum Mulai</span>';
+            btnStatus = '<span class="status-badge status-belum">⏳ Belum mengerjakan</span>';
         }
 
         const rowClass = isLocked ? 'bg-red-50' : '';
         const nisAman  = String(nis).replace(/'/g, "\\'");
-        const sedangAktif = statusUp === 'SEDANG UJIAN' || statusUp === 'PROSES' || statusUp === 'OFFLINE';
+        const sedangAktif = statusUp === 'SEDANG UJIAN' || statusUp === 'PROSES' || statusUp === 'OFFLINE' || statusUp === 'TIMEOUT';
         const aksiBtn  = isLocked
             ? `<button onclick="bukaKunci('${nis}')" class="text-orange-600 font-bold text-xs bg-orange-50 px-3 py-1.5 rounded-lg hover:bg-orange-100 transition" title="Buka Kunci">🔓 Buka</button>`
             : `${sedangAktif ? `<button onclick="kickSesiAdmin('${nis}')" class="text-amber-700 font-bold text-xs bg-amber-50 px-3 py-1.5 rounded-lg hover:bg-amber-100 transition" title="Akhiri sesi setelah jadwal token">⏏ Kick</button>` : ''}<button onclick="kunciSiswa('${nis}')" class="text-red-600 font-bold text-xs bg-red-50 px-3 py-1.5 rounded-lg hover:bg-red-100 transition" title="Kunci Siswa">🔒 Kunci</button>`;
