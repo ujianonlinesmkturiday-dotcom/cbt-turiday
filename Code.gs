@@ -1058,7 +1058,7 @@ function saveDraftJawabanUjian(nis, token, jawabanJson, clientUpdatedAt) {
         clean[key] = value.slice(0, 10000);
       }
     });
-    const clientTime = Math.max(0, Number(clientUpdatedAt) || Date.now());
+    const clientTime = Math.min(Date.now() + 30000, Math.max(0, Number(clientUpdatedAt) || Date.now()));
     let sheet = ctx.ss.getSheetByName('Draft_Jawaban');
     if (!sheet) {
       sheet = ctx.ss.insertSheet('Draft_Jawaban');
