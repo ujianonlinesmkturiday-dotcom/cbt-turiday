@@ -597,9 +597,10 @@ body.teacher-dashboard .tab-content table{border-collapse:separate;border-spacin
 body.teacher-dashboard .tab-content table thead th{background:#f5f7fb!important;color:#60708a!important;font-size:10px!important;font-weight:800!important;letter-spacing:.055em;text-transform:uppercase;border-bottom:1px solid #e7edf5!important}
 body.teacher-dashboard .tab-content table tbody td{color:#34445d;border-bottom:1px solid #edf1f6;font-size:12px}
 body.teacher-dashboard .tab-content table tbody tr:hover td{background:#f8faff}
-body.teacher-dashboard #buatSoal>div:first-child{margin-bottom:8px!important} body.teacher-dashboard #buatSoal>div:first-child>div{padding-bottom:0!important} body.teacher-dashboard #buatSoal>div:first-child nav{display:flex;gap:8px;overflow-x:auto;padding:2px 0 5px;border-bottom:1px solid #e8edf4}
-body.teacher-dashboard #buatSoal>div:first-child nav button{border:1px solid #e4eaf3!important;border-radius:10px!important;padding:10px 15px!important;background:#fff!important;color:#64748b!important;white-space:nowrap}
-body.teacher-dashboard #buatSoal>div:first-child nav button.bg-blue-50,body.teacher-dashboard #buatSoal>div:first-child nav button.text-blue-600{background:#edf4ff!important;color:#245db6!important;border-color:#d7e6ff!important}
+body.teacher-dashboard #buatSoal>div:first-child{margin-bottom:8px!important} body.teacher-dashboard #buatSoal>div:first-child>div{padding-bottom:0!important;border:0!important} body.teacher-dashboard #buatSoal>div:first-child nav{display:flex;flex-wrap:wrap;gap:8px;overflow-x:auto;padding:0 0 10px;border-bottom:1px solid #e5ebf3}
+body.teacher-dashboard #buatSoal>div:first-child nav button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:10px 15px!important;border:1px solid #e1e8f1!important;border-radius:10px!important;background:#fff!important;color:#53647d!important;font-size:12px!important;font-weight:700!important;white-space:nowrap;box-shadow:0 1px 2px rgba(35,59,105,.025)!important;transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease!important}
+body.teacher-dashboard #buatSoal>div:first-child nav button:hover{background:#f5f8ff!important;border-color:#d5e2f7!important;color:#2864d7!important}
+body.teacher-dashboard #buatSoal>div:first-child nav button.bg-blue-50,body.teacher-dashboard #buatSoal>div:first-child nav button.text-blue-600{background:#eaf3ff!important;color:#245db6!important;border-color:#d5e5ff!important;box-shadow:0 2px 7px rgba(40,100,215,.08)!important}
 body.teacher-dashboard #soalForm{display:grid;gap:16px}
 body.teacher-dashboard #panel-input .grid>div.bg-white{padding:22px!important;border-radius:16px!important}
 body.teacher-dashboard #panel-input h3{color:#243b5b!important;font-size:14px!important;margin-bottom:17px!important}
@@ -628,6 +629,10 @@ body.teacher-dashboard #arsip .arsip-sub-btn.bg-blue-600{background:#eaf2ff!impo
 body.teacher-dashboard .overflow-x-auto{border-radius:12px;-webkit-overflow-scrolling:touch}
 @media(max-width:900px){body.teacher-dashboard>main{padding:22px 18px 42px!important}}
 @media(max-width:640px){
+  body.teacher-dashboard #buatSoal>div:first-child nav{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none;padding-bottom:9px!important}
+  body.teacher-dashboard #buatSoal>div:first-child nav::-webkit-scrollbar{display:none}
+  body.teacher-dashboard #buatSoal>div:first-child nav button{flex:0 0 auto;min-height:40px;padding:9px 12px!important;font-size:11px!important}
+
  body.teacher-dashboard>nav>div:first-of-type .max-w-7xl{padding-left:14px!important;padding-right:14px!important}
  body.teacher-dashboard>nav>div:first-of-type .h-16{height:62px!important}
  body.teacher-dashboard>nav>div:nth-of-type(2) .max-w-7xl{padding-left:10px!important;padding-right:10px!important}
