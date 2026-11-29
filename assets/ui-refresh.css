@@ -22,241 +22,28 @@ table thead{background:#f5f8ff!important}
 
 
 
-/* =========================================================
-   STUDENT TOKEN ENTRY — editorial, uncluttered layout
-   Scoped to the pre-exam state only.
-   ========================================================= */
-body:has(#stateBelumMulai.active) {
-  background: #f3f6fc !important;
-  color: #15233f;
-}
-body:has(#stateBelumMulai.active) > header.header-modern {
-  background: #fff !important;
-  color: #15233f;
-  border: 0 !important;
-  border-bottom: 1px solid #e7edf5 !important;
-  border-radius: 0 !important;
-  box-shadow: 0 2px 12px rgba(25,45,80,.045) !important;
-  padding: 15px 18px;
-}
-body:has(#stateBelumMulai.active) > header.header-modern h1 {
-  color: #15233f !important;
-  font-size: 14px !important;
-}
-body:has(#stateBelumMulai.active) > header.header-modern p {
-  color: #718096 !important;
-}
-body:has(#stateBelumMulai.active) > main.main-content {
-  max-width: 760px !important;
-  padding: 34px 18px 54px !important;
-}
-body:has(#stateBelumMulai.active) #stateBelumMulai {
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  overflow: visible !important;
-}
-body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-card {
-  position: relative;
-  display: block;
-  width: min(100%, 560px);
-  margin: 0 auto;
-  padding: 30px !important;
-  overflow: visible !important;
-  border: 1px solid #e3eaf3 !important;
-  border-top: 3px solid #2864c8 !important;
-  border-radius: 20px !important;
-  background: #fff !important;
-  box-shadow: 0 14px 38px rgba(26,48,83,.075) !important;
-  text-align: left;
-}
-body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-card::before,
-body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-card::after {
-  content: none !important;
-  display: none !important;
-}
-body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-card #aksesBanner {
-  margin: 0 0 18px !important;
-}
-body:has(#stateBelumMulai.active) #stateBelumMulai .token-card-heading {
-  display: block;
-  width: 100%;
-  padding: 0 0 23px;
-  border-bottom: 1px solid #edf1f6;
-  text-align: left;
-}
-body:has(#stateBelumMulai.active) #stateBelumMulai .token-card-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  margin: 0 0 12px;
-  color: #2864c8;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .14em;
-}
-body:has(#stateBelumMulai.active) #stateBelumMulai .token-card-heading h2 {
-  display: block;
-  width: 100%;
-  margin: 0 0 9px !important;
-  padding: 0 0 3px !important;
-  color: #14284a !important;
-  font-size: clamp(25px,4vw,31px) !important;
-  font-weight: 800 !important;
-  letter-spacing: -.04em;
-  line-height: 1.42 !important;
-  white-space: normal !important;
-  overflow: visible !important;
-  overflow-wrap: anywhere;
-  text-shadow: none !important;
-}
-body:has(#stateBelumMulai.active) #stateBelumMulai .token-card-heading h2 span {
-  color: #2864c8;
-}
-body:has(#stateBelumMulai.active) #stateBelumMulai .token-card-heading p {
-  max-width: 440px;
-  margin: 0 !important;
-  padding: 0 0 2px;
-  color: #68778d !important;
-  font-size: 13px !important;
-  font-weight: 400;
-  line-height: 1.7 !important;
-}
-body:has(#stateBelumMulai.active) #stateBelumMulai .token-rules {
-  margin: 22px 0 24px;
-  padding: 18px 18px 17px;
-  border: 1px solid #e8edf4;
-  border-radius: 14px;
-  background: #f8fafc;
-  color: #475569;
-}
-body:has(#stateBelumMulai.active) #stateBelumMulai .token-rules-heading {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin: 0 0 12px;
-}
-body:has(#stateBelumMulai.active) #stateBelumMulai .token-rules-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
-  border-radius: 50%;
-  background: #e8f0fc;
-  color: #2864c8;
-  font-size: 12px;
-  font-weight: 800;
-}
-body:has(#stateBelumMulai.active) #stateBelumMulai .token-rules-heading h3 {
-  margin: 0 !important;
-  color: #253a59 !important;
-  font-size: 13px !important;
-  font-weight: 750;
-}
-body:has(#stateBelumMulai.active) #stateBelumMulai .token-rules ul {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0 0 0 17px;
-  color: #5c6b80 !important;
-  font-size: 12px;
-  line-height: 1.6;
-  list-style: disc;
-}
-body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-form {
-  display: block;
-}
-body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-form label {
-  display: block;
-  margin: 0 0 9px;
-  color: #253a59;
-  font-size: 12px;
-  font-weight: 750;
-}
-body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-form input#tokenInput {
-  display: block;
-  width: 100%;
-  min-height: 54px;
-  margin: 0 0 13px !important;
-  padding: 0 16px !important;
-  border: 1.5px solid #d9e2ef !important;
-  border-radius: 12px !important;
-  background: #fff !important;
-  color: #14284a !important;
-  -webkit-text-fill-color: #14284a !important;
-  font-size: 15px !important;
-  font-weight: 650;
-  letter-spacing: .035em;
-  text-align: left !important;
-  opacity: 1 !important;
-  box-shadow: none;
-}
-body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-form input#tokenInput::placeholder {
-  color: #98a5b7 !important;
-  -webkit-text-fill-color: #98a5b7 !important;
-  opacity: 1 !important;
-  font-weight: 450;
-  letter-spacing: 0;
-}
-body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-form input#tokenInput:focus {
-  border-color: #3977d4 !important;
-  box-shadow: 0 0 0 3px rgba(57,119,212,.12) !important;
-}
-body:has(#stateBelumMulai.active) #stateBelumMulai #btnMulai {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 54px;
-  border: 0 !important;
-  border-radius: 12px !important;
-  background: #245fbd !important;
-  box-shadow: 0 7px 15px rgba(36,95,189,.17) !important;
-  color: #fff !important;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: .08em;
-}
-body:has(#stateBelumMulai.active) #stateBelumMulai #btnMulai:hover {
-  background: #1d529f !important;
-  transform: translateY(-1px);
-}
-body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-note {
-  margin: 12px 0 0;
-  color: #8996a8;
-  font-size: 11px;
-  line-height: 1.55;
-  text-align: center;
-}
-@media (max-width: 640px) {
-  body:has(#stateBelumMulai.active) > header.header-modern {
-    padding: 13px 14px;
-  }
-  body:has(#stateBelumMulai.active) > main.main-content {
-    padding: 22px 13px 36px !important;
-  }
-  body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-card {
-    padding: 22px 18px 20px !important;
-    border-radius: 17px !important;
-  }
-  body:has(#stateBelumMulai.active) #stateBelumMulai .token-card-heading {
-    padding-bottom: 19px;
-  }
-  body:has(#stateBelumMulai.active) #stateBelumMulai .token-card-heading h2 {
-    font-size: clamp(23px,6vw,28px) !important;
-    line-height: 1.45 !important;
-  }
-  body:has(#stateBelumMulai.active) #stateBelumMulai .token-rules {
-    margin: 18px 0 21px;
-    padding: 15px 14px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-card,
-  body:has(#stateBelumMulai.active) #stateBelumMulai #btnMulai {
-    animation: none !important;
-    transition: none !important;
-  }
-}
+
+/* STUDENT TOKEN ENTRY — compact & elegant */
+body:has(#stateBelumMulai.active){background:#f4f6fb!important;color:#172b4d}
+body:has(#stateBelumMulai.active)>header.header-modern{background:#fff!important;color:#172b4d;border:0!important;border-bottom:1px solid #e8edf4!important;border-radius:0!important;box-shadow:0 2px 10px rgba(25,45,80,.04)!important;padding:14px 18px}
+body:has(#stateBelumMulai.active)>header.header-modern h1{color:#172b4d!important;font-size:14px!important}
+body:has(#stateBelumMulai.active)>header.header-modern p{color:#7b8799!important}
+body:has(#stateBelumMulai.active)>main.main-content{max-width:680px!important;padding:clamp(24px,6vh,58px) 18px 42px!important}
+body:has(#stateBelumMulai.active) #stateBelumMulai{border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-compact{display:block;position:relative;width:min(100%,440px);margin:0 auto;padding:28px!important;overflow:visible!important;border:1px solid #e5eaf2!important;border-radius:18px!important;background:#fff!important;box-shadow:0 12px 32px rgba(26,48,83,.065)!important;text-align:left}
+body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-compact:before,body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-compact:after{content:none!important;display:none!important}
+body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-compact #aksesBanner{margin:0 0 14px!important}
+body:has(#stateBelumMulai.active) #stateBelumMulai .token-card-heading{display:block;width:100%;margin:0 0 23px;padding:0 0 18px;border-bottom:1px solid #eef1f6;text-align:left}
+body:has(#stateBelumMulai.active) #stateBelumMulai .token-card-heading h2{display:block;width:100%;margin:0 0 5px!important;padding:2px 0 4px!important;color:#1c3152!important;font-size:clamp(24px,4vw,28px)!important;font-weight:800!important;letter-spacing:-.04em;line-height:1.4!important;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere}
+body:has(#stateBelumMulai.active) #stateBelumMulai .token-card-heading h2 span{color:#2864c8}
+body:has(#stateBelumMulai.active) #stateBelumMulai .token-card-heading p{margin:0!important;padding:0 0 2px;color:#7b8799!important;font-size:13px!important;line-height:1.6!important}
+body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-form{display:block}
+body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-form label{display:block;margin:0 0 8px;color:#30425f;font-size:12px;font-weight:700}
+body:has(#stateBelumMulai.active) #stateBelumMulai input#tokenInput{display:block;width:100%;min-height:52px;margin:0 0 12px!important;padding:0 15px!important;border:1.5px solid #dce4ef!important;border-radius:11px!important;background:#fff!important;color:#172b4d!important;-webkit-text-fill-color:#172b4d!important;font-size:14px!important;font-weight:600;letter-spacing:.025em;text-align:left!important;opacity:1!important;box-shadow:none}
+body:has(#stateBelumMulai.active) #stateBelumMulai input#tokenInput::placeholder{color:#9aa6b7!important;-webkit-text-fill-color:#9aa6b7!important;opacity:1!important;font-weight:400;letter-spacing:0}
+body:has(#stateBelumMulai.active) #stateBelumMulai input#tokenInput:focus{border-color:#3977d4!important;box-shadow:0 0 0 3px rgba(57,119,212,.11)!important}
+body:has(#stateBelumMulai.active) #stateBelumMulai #btnMulai{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;border:0!important;border-radius:11px!important;background:#2864c8!important;box-shadow:0 5px 12px rgba(40,100,200,.15)!important;color:#fff!important;font-size:12px;font-weight:800;letter-spacing:.06em}
+body:has(#stateBelumMulai.active) #stateBelumMulai #btnMulai:hover{background:#2057b2!important;transform:translateY(-1px)}
+body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-note{margin:12px 0 0;color:#8b96a7;font-size:11px;line-height:1.5;text-align:center}
+@media(max-width:640px){body:has(#stateBelumMulai.active)>header.header-modern{padding:12px 14px}body:has(#stateBelumMulai.active)>main.main-content{padding:26px 14px 34px!important}body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-compact{padding:22px 19px!important;border-radius:16px!important}body:has(#stateBelumMulai.active) #stateBelumMulai .token-card-heading{margin-bottom:19px;padding-bottom:15px}body:has(#stateBelumMulai.active) #stateBelumMulai .token-card-heading h2{font-size:25px!important;line-height:1.45!important}}
+@media(prefers-reduced-motion:reduce){body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-compact,body:has(#stateBelumMulai.active) #stateBelumMulai #btnMulai{animation:none!important;transition:none!important}}
