@@ -27,8 +27,8 @@
         favicon.rel = 'icon';
         document.head.appendChild(favicon);
       }
-      favicon.type = /^data:image\\/png/i.test(logo) ? 'image/png' :
-        (/^data:image\\/jpe?g/i.test(logo) ? 'image/jpeg' : '');
+      favicon.type = /^data:image\/png/i.test(logo) ? 'image/png' :
+        (/^data:image\/jpe?g/i.test(logo) ? 'image/jpeg' : '');
       favicon.href = logo;
 
       var touchIcon = document.getElementById('school-touch-icon');
