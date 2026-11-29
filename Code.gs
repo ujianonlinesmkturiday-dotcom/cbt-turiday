@@ -1100,8 +1100,10 @@ function saveDraftJawabanUjian(nis, token, jawabanJson, clientUpdatedAt) {
       }
     }
     const record = [ctx.nis, ctx.token, JSON.stringify(clean), new Date(), clientTime];
-    if (target) sheet.getRange(target, 1, 1, 5).setValues([record]);
-    else sheet.appendRow(record);
+    if (target) {
+      sheet.getRange(target, 1, 1, 5).setValues([record]);
+      if (sheet.getLastColumn() >= 6) sheet.getRange(target, 6).clearContent();
+    } else sheet.appendRow(record);
     return { status: 'success', updatedAt: clientTime };
   } catch (err) {
     return { status: 'error', message: err.message || 'Gagal menyimpan draft.' };
