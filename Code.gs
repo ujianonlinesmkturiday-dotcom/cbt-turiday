@@ -8175,6 +8175,7 @@ function claimExamDeviceSession(nis, token, takeover, sessionToken) {
   const cleanToken = String(token || '').trim().toUpperCase();
   const owner = String(sessionToken || '');
   if (!cleanNis || !cleanToken || !owner) return { status:'error', message:'Identitas sesi perangkat tidak lengkap.' };
+  try { _getDraftUjianContext_(cleanNis, cleanToken); } catch (validationError) { return { status:'error', message:validationError.message || 'Sesi ujian tidak valid.' }; }
   const lock = LockService.getScriptLock();
   try {
     lock.waitLock(5000);
