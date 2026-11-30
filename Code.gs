@@ -3709,8 +3709,58 @@ function submitNilaiPkl(form) {
   }
 }
 
+/**
+ * Validasi cakupan bank soal guru terhadap Akses_Guru.
+ * Kolom Akses_Guru: A=username, B=mapel, C=kelas, D=jurusan.
+ * Semua target jurusan harus diizinkan; tidak cukup hanya salah satunya.
+ */
+function _guruCanManageSoalScope_(username, mapel, kelas, jurusan) {
+  const user = String(username || '').trim();
+  const subject = String(mapel || '').trim().toUpperCase();
+  const targetClass = String(kelas || '').trim();
+  const rawMajor = String(jurusan || '').trim();
+  if (!user || !subject || !targetClass || !rawMajor) return false;
+
+  const targets = rawMajor.split(',').map(function(v) { return v.trim().toUpperCase(); }).filter(Boolean);
+  if (!targets.length) return false;
+
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = ss.getSheetByName('Akses_Guru');
+  if (!sheet || sheet.getLastRow() < 2) return false;
+  const rows = sheet.getDataRange().getValues();
+  const rules = [];
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0] || '').trim() !== user) continue;
+    if (String(rows[i][1] || '').trim().toUpperCase() !== subject) continue;
+    const allowedClass = String(rows[i][2] || '').trim();
+    if (allowedClass && !_cbtClassMatches_(targetClass, allowedClass)) continue;
+    rules.push(String(rows[i][3] || '').trim().toUpperCase());
+  }
+  if (!rules.length) return false;
+
+  return targets.every(function(target) {
+    if (target === 'SEMUA') return rules.some(function(rule) { return !rule || rule === 'SEMUA'; });
+    return rules.some(function(rule) {
+      return !rule || rule === 'SEMUA' || rule.split(',').map(function(v) { return v.trim(); }).indexOf(target) !== -1;
+    });
+  });
+}
+
 function simpanSoalDariExcel(dataArray, pembuat) {
   try {
+    pembuat = String(pembuat || '').trim();
+    if (!pembuat || !Array.isArray(dataArray)) throw new Error('Identitas guru atau data impor tidak valid.');
+    // Validasi seluruh baris terlebih dahulu agar impor tidak menulis sebagian data.
+    for (let i = 0; i < dataArray.length; i++) {
+      const row = dataArray[i];
+      if (!row || !row[1]) continue;
+      const mapel = String(row[13] || '').trim();
+      const kelas = String(row[14] || '').trim();
+      const jurusan = String(row[15] || 'Semua').trim();
+      if (!_guruCanManageSoalScope_(pembuat, mapel, kelas, jurusan)) {
+        throw new Error('Impor dibatalkan: baris ' + (i + 1) + ' berada di luar akses mapel/kelas/jurusan akun guru.');
+      }
+    }
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     const sheet = ss.getSheetByName('Soal');
     if (!sheet) throw new Error('Sheet "Soal" tidak ditemukan!');
@@ -4764,7 +4814,14 @@ function autoResetSesiBedaHari() {
     // ✅ FUNGSI BARU: Simpan soal dengan opsi di kolom TERPISAH (bukan JSON)
 function simpanSoalDenganGambarBase64(data) {
   try {
-    if (!data) return { status: 'error', message: 'Data tidak diterima' };
+    if (!data || typeof data !== 'object') return { status: 'error', message: 'Data tidak diterima' };
+    const pembuat = String(data.pembuat || '').trim();
+    const mapel = String(data.mapel || '').trim();
+    const kelas = String(data.kelas || '').trim();
+    const jurusanValidasi = String(data.jurusan || 'Semua').trim();
+    if (!_guruCanManageSoalScope_(pembuat, mapel, kelas, jurusanValidasi)) {
+      return { status: 'error', message: 'Anda tidak memiliki akses untuk membuat soal pada mapel, kelas, atau jurusan tersebut.' };
+    }
 
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     const sheet = ss.getSheetByName('Soal');
@@ -4986,7 +5043,12 @@ function updateSoalDenganGambar(id, data, usernameGuru) {
     if (rowIndex === -1) return { status: 'error', message: 'ID Soal tidak ditemukan' };
 
     const oldRow = rows[rowIndex];
-    if (String(oldRow[1] || '').trim() !== String(usernameGuru || '').trim()) return { status: 'error', message: 'Anda hanya dapat mengubah soal yang dibuat oleh akun sendiri.' };
+    const trustedGuru = String(usernameGuru || '').trim();
+    if (!trustedGuru || String(oldRow[1] || '').trim() !== trustedGuru) return { status: 'error', message: 'Anda hanya dapat mengubah soal yang dibuat oleh akun sendiri.' };
+    // Hak akses dicek ulang saat edit, bukan hanya kepemilikan historis.
+    if (!_guruCanManageSoalScope_(trustedGuru, oldRow[10], oldRow[11], oldRow[12])) {
+      return { status: 'error', message: 'Akses Anda ke mapel, kelas, atau jurusan soal ini sudah tidak aktif.' };
+    }
 
     // ✅ Ambil gambar lama dari kolom O-S (index 14-18)
     let gambarLama = {
