@@ -39,14 +39,17 @@ function _buatBackupData_(jenis) {
 }
 
 function _rapikanBackupData_(folder, batas) {
-  const files = [];
+  const regular = [], safety = [];
   const iterator = folder.getFiles();
   while (iterator.hasNext()) {
-    const file = iterator.next();
-    if (/^CBT_BACKUP_(AUTO|MANUAL|PRE_RESTORE)_/.test(file.getName())) files.push(file);
+    const file = iterator.next(), name = file.getName();
+    if (/^CBT_BACKUP_(AUTO|MANUAL)_/.test(name)) regular.push(file);
+    else if (/^CBT_BACKUP_PRE_RESTORE_/.test(name)) safety.push(file);
   }
-  files.sort(function(a, b) { return b.getDateCreated().getTime() - a.getDateCreated().getTime(); });
-  for (let i = batas; i < files.length; i++) files[i].setTrashed(true);
+  const newestFirst = function(a, b) { return b.getDateCreated().getTime() - a.getDateCreated().getTime(); };
+  regular.sort(newestFirst); safety.sort(newestFirst);
+  for (let i = batas; i < regular.length; i++) regular[i].setTrashed(true);
+  for (let i = 5; i < safety.length; i++) safety[i].setTrashed(true);
 }
 
 function buatBackupDataManual() {
