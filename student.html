@@ -2182,7 +2182,7 @@ function scheduleDraftAutosave(immediate) {
 }
 
 function sendDraftAutosave() {
-    if (!antiCheatActive || !nis || !currentToken) return;
+    if (!antiCheatActive || !examLeaseActive || !nis || !currentToken) return;
     if (draftSaveInFlight) {
         draftSaveQueued = true;
         return;
