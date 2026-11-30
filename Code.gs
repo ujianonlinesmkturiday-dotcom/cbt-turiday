@@ -1377,11 +1377,11 @@ function getDraftJawabanUjian(nis, token) {
   }
 }
 
-function saveDraftJawabanUjian(nis, token, jawabanJson, clientUpdatedAt, sessionToken) {
+function saveDraftJawabanUjian(nis, token, jawabanJson, clientUpdatedAt) {
   const lock = LockService.getScriptLock();
   let lockHeld = false;
   try {
-    _examDeviceLeaseAssert_(nis, token, sessionToken);
+    
     const ctx = _getDraftUjianContext_(nis, token);
     const raw = String(jawabanJson || '{}');
     if (raw.length > 150000) throw new Error('Ukuran draft jawaban terlalu besar.');
@@ -1410,7 +1410,7 @@ function saveDraftJawabanUjian(nis, token, jawabanJson, clientUpdatedAt, session
     const clientTime = Math.min(Date.now() + 30000, Math.max(0, Number(clientUpdatedAt) || Date.now()));
     lock.waitLock(5000);
     lockHeld = true;
-    _examDeviceLeaseAssert_(nis, token, sessionToken);
+    
     let sheet = ctx.ss.getSheetByName('Draft_Jawaban');
     if (!sheet) {
       sheet = ctx.ss.insertSheet('Draft_Jawaban');
@@ -1459,12 +1459,12 @@ function _deleteDraftJawabanUjian_(nis, token) {
   }
 }
 
-function submitUjian(nis, tokenUsed, jawabanSiswa, sessionToken) {
+function submitUjian(nis, tokenUsed, jawabanSiswa) {
   const submitLock = LockService.getScriptLock();
   let submitLockHeld = false;
   try {
     console.log('=== SUBMIT UJIAN START ===');
-    _examDeviceLeaseAssert_(nis, tokenUsed, sessionToken);
+    
     
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     const sheetToken = ss.getSheetByName('Token');
@@ -1503,7 +1503,7 @@ function submitUjian(nis, tokenUsed, jawabanSiswa, sessionToken) {
     if (!tokenColumn) {
       submitLock.waitLock(5000);
       submitLockHeld = true;
-      _examDeviceLeaseAssert_(nis, tokenUsed, sessionToken);
+      
       try {
         const refreshedHeader = sheetJwb.getRange(1, 1, 1, Math.max(sheetJwb.getLastColumn(), 9)).getDisplayValues()[0];
         tokenColumn = refreshedHeader.findIndex(function (h) { return String(h || '').trim().toLowerCase() === 'token_ujian'; }) + 1;
@@ -1528,7 +1528,7 @@ function submitUjian(nis, tokenUsed, jawabanSiswa, sessionToken) {
         // Retry idempoten: kunci hanya selama rekonsiliasi singkat.
         submitLock.waitLock(10000);
         submitLockHeld = true;
-      _examDeviceLeaseAssert_(nis, tokenUsed, sessionToken);
+      
         const usageLastExisting = sheetPenggunaan.getLastRow();
         const usageRowsExisting = usageLastExisting > 1 ? sheetPenggunaan.getRange(2, 1, usageLastExisting - 1, 2).getDisplayValues() : [];
         for (let u = 0; u < usageRowsExisting.length; u++) {
@@ -1671,7 +1671,7 @@ function submitUjian(nis, tokenUsed, jawabanSiswa, sessionToken) {
     // Kunci global hanya pada pemeriksaan duplikasi terakhir dan penulisan final.
     submitLock.waitLock(10000);
     submitLockHeld = true;
-      _examDeviceLeaseAssert_(nis, tokenUsed, sessionToken);
+      
     const latestLast = sheetJwb.getLastRow();
     if (latestLast > 1) {
       const latestNis = sheetJwb.getRange(2, 2, latestLast - 1, 1).getDisplayValues();
@@ -8206,89 +8206,12 @@ function _vercelRpcAllowlist_() {
       'getRuangPengawasHariIni','kickSesiUjian','lockSiswa','logPengawasActivity','setPengawasOffline','getNotifikasiSaya','tandaiNotifikasiDibaca'
     ],
     siswa: [
-      'getIdentitasSekolah','cekToken','checkSiswaLocked','getAksesSiswa','getUjianSekaligus','getDraftJawabanUjian','saveDraftJawabanUjian','claimExamDeviceSession','heartbeatExamDeviceSession','releaseExamDeviceSession','lockSiswa','getNotifikasiSaya','tandaiNotifikasiDibaca',
+      'getIdentitasSekolah','cekToken','checkSiswaLocked','getAksesSiswa','getUjianSekaligus','getDraftJawabanUjian','saveDraftJawabanUjian','lockSiswa','getNotifikasiSaya','tandaiNotifikasiDibaca',
       'submitUjian','updateStudentActivity','uploadJawabanGambar'
     ]
   };
 }
 
-
-/** Lease perangkat ujian: hanya satu sesi login siswa yang boleh mengubah jawaban. */
-function _examDeviceLeaseKey_(nis, token) {
-  const raw = String(nis || '').trim() + '|' + String(token || '').trim().toUpperCase();
-  const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, raw, Utilities.Charset.UTF_8);
-  const hex = digest.map(function(b){ return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('');
-  return 'cbt_exam_device_' + hex.slice(0, 40);
-}
-function _examDeviceLeaseRead_(nis, token) {
-  const raw = CacheService.getScriptCache().get(_examDeviceLeaseKey_(nis, token));
-  if (!raw) return null;
-  try {
-    const lease = JSON.parse(raw);
-    if (!lease || !lease.owner || Number(lease.expiresAt) <= Date.now()) return null;
-    return lease;
-  } catch (e) { return null; }
-}
-function _examDeviceLeaseAssert_(nis, token, sessionToken) {
-  const lease = _examDeviceLeaseRead_(nis, token);
-  if (!lease || lease.owner !== String(sessionToken || '')) {
-    throw new Error('Sesi ujian telah berpindah perangkat. Perangkat ini tidak lagi dapat mengirim jawaban.');
-  }
-  return lease;
-}
-function claimExamDeviceSession(nis, token, takeover, sessionToken) {
-  const cleanNis = String(nis || '').trim();
-  const cleanToken = String(token || '').trim().toUpperCase();
-  const owner = String(sessionToken || '');
-  if (!cleanNis || !cleanToken || !owner) return { status:'error', message:'Identitas sesi perangkat tidak lengkap.' };
-  try { _getDraftUjianContext_(cleanNis, cleanToken); } catch (validationError) { return { status:'error', message:validationError.message || 'Sesi ujian tidak valid.' }; }
-  const lock = LockService.getScriptLock();
-  try {
-    lock.waitLock(5000);
-    const cache = CacheService.getScriptCache();
-    const key = _examDeviceLeaseKey_(cleanNis, cleanToken);
-    const current = _examDeviceLeaseRead_(cleanNis, cleanToken);
-    if (current && current.owner !== owner && takeover !== true) {
-      return { status:'conflict', message:'Ujian ini masih aktif di perangkat lain.' };
-    }
-    const lease = { owner:owner, updatedAt:Date.now(), expiresAt:Date.now()+120000 };
-    cache.put(key, JSON.stringify(lease), 120);
-    return { status:'success', expiresAt:lease.expiresAt, takenOver:!!(current && current.owner !== owner) };
-  } catch (err) {
-    return { status:'error', message:err.message || 'Gagal mengaktifkan sesi perangkat.' };
-  } finally { try { lock.releaseLock(); } catch(e) {} }
-}
-function heartbeatExamDeviceSession(nis, token, sessionToken) {
-  const cleanNis = String(nis || '').trim();
-  const cleanToken = String(token || '').trim().toUpperCase();
-  const owner = String(sessionToken || '');
-  if (!cleanNis || !cleanToken || !owner) return { status:'error' };
-  const lock = LockService.getScriptLock();
-  try {
-    lock.waitLock(3000);
-    const cache = CacheService.getScriptCache();
-    const key = _examDeviceLeaseKey_(cleanNis, cleanToken);
-    const current = _examDeviceLeaseRead_(cleanNis, cleanToken);
-    if (!current || current.owner !== owner) return { status:'lost', message:'Sesi ujian telah diambil alih perangkat lain.' };
-    const lease = { owner:owner, updatedAt:Date.now(), expiresAt:Date.now()+120000 };
-    cache.put(key, JSON.stringify(lease), 120);
-    return { status:'success', expiresAt:lease.expiresAt };
-  } catch (err) { return { status:'error', message:err.message || 'Heartbeat sesi gagal.' }; }
-  finally { try { lock.releaseLock(); } catch(e) {} }
-}
-function releaseExamDeviceSession(nis, token, sessionToken) {
-  const owner = String(sessionToken || '');
-  const lock = LockService.getScriptLock();
-  try {
-    lock.waitLock(3000);
-    const cache = CacheService.getScriptCache();
-    const key = _examDeviceLeaseKey_(nis, token);
-    const current = _examDeviceLeaseRead_(nis, token);
-    if (current && current.owner === owner) cache.remove(key);
-    return { status:'success' };
-  } catch (err) { return { status:'error' }; }
-  finally { try { lock.releaseLock(); } catch(e) {} }
-}
 
 function _vercelSessionKey_(token) { return 'vercel_session_' + String(token || ''); }
 
@@ -8411,7 +8334,7 @@ function doPost(e) {
     if (functionName === 'tandaiNotifikasiDibaca') { args[1] = role; args[2] = username; }
 
     // Ikat semua permintaan yang mengandung identitas ke identitas dalam sesi server.
-    const studentFirstArg = ['cekToken','checkSiswaLocked','getAksesSiswa','submitUjian','updateStudentActivity','getDraftJawabanUjian','saveDraftJawabanUjian','claimExamDeviceSession','heartbeatExamDeviceSession','releaseExamDeviceSession','lockSiswa'];
+    const studentFirstArg = ['cekToken','checkSiswaLocked','getAksesSiswa','submitUjian','updateStudentActivity','getDraftJawabanUjian','saveDraftJawabanUjian','lockSiswa'];
     if (role === 'siswa' && studentFirstArg.indexOf(functionName) !== -1 && String(args[0] || '').trim() !== username) {
       return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Siswa hanya dapat mengakses datanya sendiri.' });
     }
@@ -8500,7 +8423,7 @@ function doPost(e) {
       form.nama_penguji = _getCbtDisplayName_(username, 'Akun_Guru');
     }
 
-    if (role === 'siswa' && ['claimExamDeviceSession','heartbeatExamDeviceSession','releaseExamDeviceSession','saveDraftJawabanUjian','submitUjian'].indexOf(functionName) !== -1) {
+    if (role === 'siswa' && ['saveDraftJawabanUjian','submitUjian'].indexOf(functionName) !== -1) {
       args.push(sessionToken);
     }
 
