@@ -1875,6 +1875,7 @@ html, body, body *:not(svg):not(svg *) {
         <section class="glass-card p-5"><div class="flex items-center justify-between gap-3 mb-4"><div><p class="text-[10px] font-extrabold tracking-widest text-amber-600">PENANGANAN KEJADIAN</p><h2 class="text-lg font-bold text-slate-800">Insiden &amp; Pelanggaran</h2><p class="text-xs text-slate-500 mt-1">Catatan dari Log_Pelanggaran.</p></div><button onclick="loadPusatNotifikasiAdmin()" class="text-xs font-bold text-blue-700">Refresh</button></div><div id="insidenAdminList" class="space-y-2 max-h-[520px] overflow-y-auto"><p class="text-sm text-slate-400">Memuat insiden...</p></div></section>
       </div>
       <section class="glass-card p-5"><div class="flex items-center justify-between gap-3 mb-3"><div><h2 class="text-base font-bold text-slate-800">Riwayat Notifikasi</h2><p class="text-xs text-slate-500">Pengumuman dan informasi yang pernah dikirim.</p></div><button onclick="loadPusatNotifikasiAdmin()" class="text-xs font-bold text-blue-700">Muat Ulang</button></div><div id="notifikasiAdminList" class="space-y-2"><p class="text-sm text-slate-400">Memuat notifikasi...</p></div></section>
+      <section class="glass-card p-5 mt-5"><div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-base font-bold text-slate-800">Pengingat Jadwal Ujian</h2><p class="text-xs text-slate-500 mt-1">Kirim pengingat otomatis kepada siswa yang kelas dan jurusannya sesuai token, 30 menit sebelum ujian dan saat jadwal dimulai.</p><p id="jadwalNotifStatus" class="text-xs text-slate-500 mt-2">Memeriksa status pengingat...</p></div><button type="button" onclick="aktifkanJadwalNotifAdmin()" class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2.5 rounded-lg text-sm font-bold">Aktifkan Pengingat</button></div></section>
     </div>
     <div id="tab-health" class="tab-content">
       <section class="glass-card p-5 mb-5">
@@ -5949,6 +5950,8 @@ function loadPusatNotifikasiAdmin() {
     box.innerHTML=items.length?items.map(function(x){const action=x.status==='DITANGANI'?'<span class="text-xs font-bold text-emerald-700">Ditangani</span>':'<button type="button" onclick="tanganiInsidenAdmin('+Number(x.row)+')" class="text-xs font-bold text-blue-700 hover:underline">Tandai ditangani</button>';return '<article class="border border-amber-200 bg-amber-50/50 rounded-lg p-3"><div class="flex justify-between gap-2"><strong class="text-sm text-slate-800">'+esc(x.nama)+' • '+esc(x.nis)+'</strong>'+action+'</div><p class="text-xs text-slate-600 mt-1">'+esc(x.alasan)+'</p><p class="text-[10px] text-slate-400 mt-2">'+esc(x.waktu)+' • '+esc(x.sumber)+' • '+esc(x.mapel)+'</p></article>';}).join(''):'<p class="text-sm text-slate-400">Belum ada insiden tercatat.</p>';
   }).getInsidenAdmin(100);
 }
+  loadStatusJadwalNotifAdmin();
+
 function kirimNotifikasiAdmin() {
   const target=document.getElementById('notifTarget').value,priority=document.getElementById('notifPriority').value,title=document.getElementById('notifTitle').value.trim(),message=document.getElementById('notifMessage').value.trim();
   if(!title||!message){Swal.fire({icon:'warning',title:'Lengkapi notifikasi',text:'Judul dan pesan wajib diisi.'});return;}
@@ -5973,6 +5976,17 @@ function loadHealthAdmin() {
     if(latency)latency.textContent=(res.latencyMs||0)+' ms';if(drive)drive.textContent=res.drive||'-';if(checked)checked.textContent=res.checkedAt||'-';
     if(checks)checks.innerHTML=(res.checks||[]).map(function(x){const ok=x.status==='OK';return '<div class="flex justify-between items-center gap-3 py-3"><div><strong class="text-sm text-slate-700">'+x.name+'</strong><p class="text-[10px] text-slate-400">'+(x.optional?'Komponen opsional':'Komponen utama')+' • '+(x.rows||0)+' baris data</p></div><span class="text-xs font-bold '+(ok?'text-emerald-700':'text-amber-700')+'">'+x.status+'</span></div>';}).join('');
   }).withFailureHandler(function(err){if(summary)summary.textContent=err&&err.message?err.message:'Tidak dapat menghubungi backend.';}).getStatusKesehatanServer();
+}
+
+
+function aktifkanJadwalNotifAdmin() {
+  Swal.fire({title:'Aktifkan pengingat jadwal?',text:'Sistem memeriksa token aktif setiap 15 menit dan mengirim pengingat kepada siswa sesuai kelas/jurusan.',icon:'question',showCancelButton:true,confirmButtonText:'Aktifkan',cancelButtonText:'Batal'}).then(function(r){if(!r.isConfirmed)return;
+    google.script.run.withSuccessHandler(function(res){if(res&&res.status==='success'){Swal.fire({icon:'success',title:'Pengingat jadwal',text:res.message});loadPusatNotifikasiAdmin();}else Swal.fire({icon:'error',title:'Gagal',text:(res&&res.message)||'Tidak dapat mengaktifkan pengingat.'});}).withFailureHandler(function(err){Swal.fire({icon:'error',title:'Gagal',text:err&&err.message?err.message:'Terjadi kesalahan.'});}).aktifkanNotifikasiJadwal();
+  });
+  setTimeout(loadStatusJadwalNotifAdmin,1200);
+}
+function loadStatusJadwalNotifAdmin() {
+  google.script.run.withSuccessHandler(function(res){const el=document.getElementById('jadwalNotifStatus');if(!el)return;if(!res||res.status!=='success'){el.textContent='Status pengingat belum dapat dibaca.';return;}el.textContent=(res.active?'Aktif':'Belum aktif')+' • '+(res.totalSent||0)+' pengingat sudah dikirim.';}).getStatusNotifikasiJadwal();
 }
 
 </script>
