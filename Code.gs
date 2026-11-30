@@ -213,6 +213,15 @@ function tandaiNotifikasiDibaca(id,role,username) {
   try {
     const key=String(id||'').trim(),myRole=String(role||'').trim().toUpperCase(),myUser=String(username||'').trim();
     if(!key||!myUser||!['ADMIN','GURU','PENGAWAS','SISWA'].includes(myRole))return {status:'error',message:'Identitas notifikasi tidak valid.'};
+    const source=_sheetNotifikasiSistem_(),sourceRows=source.getLastRow()>1?source.getRange(2,1,source.getLastRow()-1,4).getDisplayValues():[];
+    let recipientAllowed=false;
+    for(let i=0;i<sourceRows.length;i++){
+      if(sourceRows[i][0]!==key)continue;
+      const targetRole=String(sourceRows[i][2]||'').toUpperCase(),targetUser=String(sourceRows[i][3]||'');
+      recipientAllowed=(targetRole==='SEMUA'||targetRole===myRole)&&(!targetUser||targetUser===myUser);
+      break;
+    }
+    if(!recipientAllowed)return {status:'error',message:'Notifikasi tidak ditujukan untuk akun ini.'};
     const sh=_sheetNotifikasiDibaca_(),rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,3).getDisplayValues():[];
     for(let i=0;i<rows.length;i++)if(rows[i][0]===key&&rows[i][1].toUpperCase()===myRole&&rows[i][2]===myUser)return {status:'success'};
     sh.appendRow([key,myRole,myUser,new Date()]);return {status:'success'};
