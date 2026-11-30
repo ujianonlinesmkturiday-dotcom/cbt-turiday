@@ -288,7 +288,7 @@ function notifikasiJadwalTerjadwal() {
     const now=new Date();let total=0;
     for(let i=1;i<tokens.length;i++){
       const t=tokens[i],token=String(t[0]||'').trim(),status=String(t[4]||'').trim().toUpperCase();
-      if(!token||status!=='AKTIF'||!t[5]||t[10])continue; // token fleksibel lintas hari tidak memakai pengingat waktu mulai
+      if(!token||status!=='AKTIF'||!t[5])continue; // pengingat juga berlaku untuk awal jendela token rentang
       const date=t[5] instanceof Date?new Date(t[5]):new Date(t[5]);
       let startText=t[6] instanceof Date?Utilities.formatDate(t[6],Session.getScriptTimeZone(),'HH:mm'):String(t[6]||'').trim();
       const hm=startText.split(':');if(isNaN(date.getTime())||hm.length<2)continue;
