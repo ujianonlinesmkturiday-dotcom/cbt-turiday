@@ -3202,7 +3202,9 @@ function renderBankSoal(data) {
     gi++;
   });
 
+  if (window.MathJax && typeof window.MathJax.typesetClear === 'function') window.MathJax.typesetClear([container]);
   container.innerHTML = html;
+  if (window.cbtTypesetMath) window.cbtTypesetMath(container);
   updateHitunganTerpilih();
 }
 
@@ -4958,7 +4960,9 @@ function loadArsipGuru() {
       html += '</div></div>';
       gi++;
     });
+    if (window.MathJax && typeof window.MathJax.typesetClear === 'function') window.MathJax.typesetClear([container]);
     container.innerHTML = html;
+    if (window.cbtTypesetMath) window.cbtTypesetMath(container);
   }).getArsipSoal(username, ta, jenis);
 
   // 3) Sub-tab NILAI (folder: Jenis+TA → Kelas → tabel siswa)
@@ -5035,7 +5039,9 @@ function loadArsipGuru() {
       html += '</div></div>';
       gi++;
     });
+    if (window.MathJax && typeof window.MathJax.typesetClear === 'function') window.MathJax.typesetClear([container]);
     container.innerHTML = html;
+    if (window.cbtTypesetMath) window.cbtTypesetMath(container);
   }).getArsipKoreksi(username, ta, jenis);
 }
 
@@ -5169,7 +5175,9 @@ function toggleArsipGroup(gi) {
       html += '</div></div>';
       gi++;
     });
+    if (window.MathJax && typeof window.MathJax.typesetClear === 'function') window.MathJax.typesetClear([container]);
     container.innerHTML = html;
+    if (window.cbtTypesetMath) window.cbtTypesetMath(container);
   }
 
   // Buka / tutup folder nilai arsip
@@ -9428,7 +9436,9 @@ function renderBankSoal(data) {
     gi++;
   });
 
+  if (window.MathJax && typeof window.MathJax.typesetClear === 'function') window.MathJax.typesetClear([container]);
   container.innerHTML = html;
+  if (window.cbtTypesetMath) window.cbtTypesetMath(container);
   updateHitunganTerpilih();
 }
 
@@ -10738,7 +10748,9 @@ function initPreviewFilters() {
       }
       
       html += '</div>';
+      if (window.MathJax && typeof window.MathJax.typesetClear === 'function') window.MathJax.typesetClear([container]);
       container.innerHTML = html;
+      if (window.cbtTypesetMath) window.cbtTypesetMath(container);
       
       // Update Tombol Navigasi
       document.getElementById('btnPrevPreview').disabled = indexPreviewSoal === 0;
@@ -11182,7 +11194,9 @@ function loadArsipGuru() {
       html += '</div></div>';
       gi++;
     });
+    if (window.MathJax && typeof window.MathJax.typesetClear === 'function') window.MathJax.typesetClear([container]);
     container.innerHTML = html;
+    if (window.cbtTypesetMath) window.cbtTypesetMath(container);
   }).getArsipSoal(username, ta, jenis);
 
   // 3) Sub-tab NILAI (folder: Jenis+TA → Kelas → tabel siswa)
@@ -11259,7 +11273,9 @@ function loadArsipGuru() {
       html += '</div></div>';
       gi++;
     });
+    if (window.MathJax && typeof window.MathJax.typesetClear === 'function') window.MathJax.typesetClear([container]);
     container.innerHTML = html;
+    if (window.cbtTypesetMath) window.cbtTypesetMath(container);
   }).getArsipKoreksi(username, ta, jenis);
 }
 
@@ -11393,7 +11409,9 @@ function toggleArsipGroup(gi) {
       html += '</div></div>';
       gi++;
     });
+    if (window.MathJax && typeof window.MathJax.typesetClear === 'function') window.MathJax.typesetClear([container]);
     container.innerHTML = html;
+    if (window.cbtTypesetMath) window.cbtTypesetMath(container);
   }
 
   // Buka / tutup folder nilai arsip
@@ -15650,7 +15668,9 @@ function renderBankSoal(data) {
     gi++;
   });
 
+  if (window.MathJax && typeof window.MathJax.typesetClear === 'function') window.MathJax.typesetClear([container]);
   container.innerHTML = html;
+  if (window.cbtTypesetMath) window.cbtTypesetMath(container);
   updateHitunganTerpilih();
 }
 
@@ -16960,7 +16980,9 @@ function initPreviewFilters() {
       }
       
       html += '</div>';
+      if (window.MathJax && typeof window.MathJax.typesetClear === 'function') window.MathJax.typesetClear([container]);
       container.innerHTML = html;
+      if (window.cbtTypesetMath) window.cbtTypesetMath(container);
       
       // Update Tombol Navigasi
       document.getElementById('btnPrevPreview').disabled = indexPreviewSoal === 0;
@@ -17404,7 +17426,9 @@ function loadArsipGuru() {
       html += '</div></div>';
       gi++;
     });
+    if (window.MathJax && typeof window.MathJax.typesetClear === 'function') window.MathJax.typesetClear([container]);
     container.innerHTML = html;
+    if (window.cbtTypesetMath) window.cbtTypesetMath(container);
   }).getArsipSoal(username, ta, jenis);
 
   // 3) Sub-tab NILAI (folder: Jenis+TA → Kelas → tabel siswa)
@@ -17481,7 +17505,9 @@ function loadArsipGuru() {
       html += '</div></div>';
       gi++;
     });
+    if (window.MathJax && typeof window.MathJax.typesetClear === 'function') window.MathJax.typesetClear([container]);
     container.innerHTML = html;
+    if (window.cbtTypesetMath) window.cbtTypesetMath(container);
   }).getArsipKoreksi(username, ta, jenis);
 }
 
@@ -17615,7 +17641,9 @@ function toggleArsipGroup(gi) {
       html += '</div></div>';
       gi++;
     });
+    if (window.MathJax && typeof window.MathJax.typesetClear === 'function') window.MathJax.typesetClear([container]);
     container.innerHTML = html;
+    if (window.cbtTypesetMath) window.cbtTypesetMath(container);
   }
 
   // Buka / tutup folder nilai arsip
