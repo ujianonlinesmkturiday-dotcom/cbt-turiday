@@ -1149,9 +1149,10 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
     if (!cleanNis || !cleanToken) return { status: 'error', message: 'Identitas siswa atau token kosong.' };
 
     // 1. AMBIL INFO TOKEN (Mapel, Kelas, Jurusan, Jenis)
-    const dataToken = sheetToken.getDataRange().getDisplayValues();
+    const tokenLastRow = sheetToken.getLastRow();
+    const dataToken = tokenLastRow > 1 ? sheetToken.getRange(2, 1, tokenLastRow - 1, 9).getDisplayValues() : [];
     let mapel = "", kelasToken = "", jurusanToken = "", jenisToken = "";
-    for (let i = 1; i < dataToken.length; i++) {
+    for (let i = 0; i < dataToken.length; i++) {
       if (String(dataToken[i][0]).trim().toUpperCase() === cleanToken &&
           String(dataToken[i][4]).trim().toUpperCase() === 'AKTIF') {
         mapel        = String(dataToken[i][1]).trim();
@@ -1171,55 +1172,62 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
       tokenColumn = Math.max(sheetJwb.getLastColumn() + 1, 10);
       sheetJwb.getRange(1, tokenColumn).setValue('Token_Ujian');
     }
-    const existingJawaban = sheetJwb.getDataRange().getValues();
-    for (let i = 1; i < existingJawaban.length; i++) {
-      if (String(existingJawaban[i][1] || '').trim() === cleanNis &&
-          String(existingJawaban[i][tokenColumn - 1] || '').trim().toUpperCase() === cleanToken &&
-          String(existingJawaban[i][8] || '').trim().toUpperCase() !== 'ARSIP') {
+    const jawabanLastRow = sheetJwb.getLastRow();
+    const existingNis = jawabanLastRow > 1 ? sheetJwb.getRange(2, 2, jawabanLastRow - 1, 1).getDisplayValues() : [];
+    const existingScores = jawabanLastRow > 1 ? sheetJwb.getRange(2, 4, jawabanLastRow - 1, 1).getValues() : [];
+    const existingStatus = jawabanLastRow > 1 ? sheetJwb.getRange(2, 9, jawabanLastRow - 1, 1).getDisplayValues() : [];
+    const existingTokens = jawabanLastRow > 1 ? sheetJwb.getRange(2, tokenColumn, jawabanLastRow - 1, 1).getDisplayValues() : [];
+    for (let i = 0; i < existingNis.length; i++) {
+      if (String(existingNis[i][0] || '').trim() === cleanNis &&
+          String(existingTokens[i][0] || '').trim().toUpperCase() === cleanToken &&
+          String(existingStatus[i][0] || '').trim().toUpperCase() !== 'ARSIP') {
         // Data sudah tersimpan sebelumnya; rekonsiliasi status dan balas sukses tanpa append ulang.
-        const usageRowsExisting = sheetPenggunaan.getDataRange().getDisplayValues();
-        for (let u = 1; u < usageRowsExisting.length; u++) {
+        const usageLastExisting = sheetPenggunaan.getLastRow();
+        const usageRowsExisting = usageLastExisting > 1 ? sheetPenggunaan.getRange(2, 1, usageLastExisting - 1, 2).getDisplayValues() : [];
+        for (let u = 0; u < usageRowsExisting.length; u++) {
           if (String(usageRowsExisting[u][0] || '').trim() === cleanNis &&
               String(usageRowsExisting[u][1] || '').trim().toUpperCase() === cleanToken) {
             sheetPenggunaan.getRange(u + 1, 4).setValue('SELESAI');
             sheetPenggunaan.getRange(u + 1, 6).setValue(new Date());
           }
         }
-        const siswaRowsExisting = sheetSiswa.getDataRange().getValues();
-        for (let u = 1; u < siswaRowsExisting.length; u++) {
+        const siswaLastExisting = sheetSiswa.getLastRow();
+        const siswaRowsExisting = siswaLastExisting > 1 ? sheetSiswa.getRange(2, 1, siswaLastExisting - 1, 1).getDisplayValues() : [];
+        for (let u = 0; u < siswaRowsExisting.length; u++) {
           if (String(siswaRowsExisting[u][0] || '').trim() === cleanNis) {
-            sheetSiswa.getRange(u + 1, 6).setValue('SELESAI');
-            sheetSiswa.getRange(u + 1, 7).setValue(false);
-            sheetSiswa.getRange(u + 1, 8).setValue('');
-            sheetSiswa.getRange(u + 1, 10).setValue(new Date());
+            sheetSiswa.getRange(u + 2, 6, 1, 3).setValues([['SELESAI', false, '']]);
+            sheetSiswa.getRange(u + 2, 10).setValue(new Date());
             break;
           }
         }
         SpreadsheetApp.flush();
         _deleteDraftJawabanUjian_(cleanNis, cleanToken);
-        return { status: 'success', skorAkhir: Number(existingJawaban[i][3]) || 0, message: 'Jawaban sudah tersimpan sebelumnya.' };
+        return { status: 'success', skorAkhir: Number(existingScores[i][0]) || 0, message: 'Jawaban sudah tersimpan sebelumnya.' };
       }
     }
 
-    const usageRows = sheetPenggunaan.getDataRange().getDisplayValues();
+    const usageLastRow = sheetPenggunaan.getLastRow();
+    const usageRows = usageLastRow > 1 ? sheetPenggunaan.getRange(2, 1, usageLastRow - 1, 4).getDisplayValues() : [];
     let usageRowNumber = 0;
     let usageFinished = false;
-    for (let i = 1; i < usageRows.length; i++) {
+    for (let i = 0; i < usageRows.length; i++) {
       const rowNis = String(usageRows[i][0] || '').trim();
       const rowToken = String(usageRows[i][1] || '').trim().toUpperCase();
       const rowStatus = String(usageRows[i][3] || '').trim().toUpperCase();
       if (rowNis === cleanNis && rowToken === cleanToken) {
         if (rowStatus === 'SELESAI') usageFinished = true;
-        if (rowStatus === 'PROSES') usageRowNumber = i + 1;
+        if (rowStatus === 'PROSES') usageRowNumber = i + 2;
       }
     }
     if (usageFinished) return { status: 'error', message: 'Jawaban untuk token ini sudah pernah dikumpulkan.' };
     if (!usageRowNumber) return { status: 'error', message: 'Token belum divalidasi atau sesi ujian sudah berakhir. Silakan validasi token kembali.' };
 
-    const dataSiswaAktif = sheetSiswa.getDataRange().getValues();
+    const siswaLastRow = sheetSiswa.getLastRow();
+    const dataSiswaAktif = siswaLastRow > 1 ? sheetSiswa.getRange(2, 1, siswaLastRow - 1, 5).getValues() : [];
     let studentRow = null;
-    for (let i = 1; i < dataSiswaAktif.length; i++) {
-      if (String(dataSiswaAktif[i][0] || '').trim() === cleanNis) { studentRow = dataSiswaAktif[i]; break; }
+    let studentRowNumber = 0;
+    for (let i = 0; i < dataSiswaAktif.length; i++) {
+      if (String(dataSiswaAktif[i][0] || '').trim() === cleanNis) { studentRow = dataSiswaAktif[i]; studentRowNumber = i + 2; break; }
     }
     if (!studentRow) return { status: 'error', message: 'Akun siswa tidak ditemukan.' };
     const statusAkun = String(studentRow[3] || '').trim().toUpperCase();
@@ -1231,14 +1239,15 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
     }
 
     // 2. HITUNG NILAI — FILTER IDENTIK DENGAN getUjianSekaligus
-    const dataSoal = sheetSoal.getDataRange().getDisplayValues();
+    const soalLastRow = sheetSoal.getLastRow();
+    const dataSoal = soalLastRow > 1 ? sheetSoal.getRange(2, 1, soalLastRow - 1, 23).getDisplayValues() : [];
     const taAktif = getTahunAjaranAktif();
     const idSeen = {};
     const activeQuestionTypes = {};
     let pgBenar = 0;
     let totalPG = 0;
 
-    for (let i = 1; i < dataSoal.length; i++) {
+    for (let i = 0; i < dataSoal.length; i++) {
       const r = dataSoal[i];
       const qId      = String(r[0] || '').trim();
       const qMapel   = String(r[10] || '').trim();
@@ -1292,7 +1301,7 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
     // Hitung ulang nilai dari jawaban yang sudah divalidasi di server.
     pgBenar = 0;
     totalPG = 0;
-    for (let i = 1; i < dataSoal.length; i++) {
+    for (let i = 0; i < dataSoal.length; i++) {
       const r = dataSoal[i];
       const qId = String(r[0] || '').trim();
       if (!activeQuestionTypes[qId] || activeQuestionTypes[qId] !== 'pg') continue;
@@ -1311,19 +1320,10 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
     while (answerRow.length < tokenColumn - 1) answerRow.push('');
     answerRow[tokenColumn - 1] = cleanToken;
     sheetJwb.appendRow(answerRow);
-    SpreadsheetApp.flush();
 
     // 4. UPDATE STATUS SISWA & CATAT WAKTU SELESAI setelah jawaban tersimpan.
-    const dataSiswa = sheetSiswa.getDataRange().getValues();
-    for (let i = 1; i < dataSiswa.length; i++) {
-      if (String(dataSiswa[i][0]).trim() === cleanNis) {
-        sheetSiswa.getRange(i + 1, 6).setValue('SELESAI');
-        sheetSiswa.getRange(i + 1, 7).setValue(false);
-        sheetSiswa.getRange(i + 1, 8).setValue('');
-        sheetSiswa.getRange(i + 1, 10).setValue(new Date());
-        break;
-      }
-    }
+    sheetSiswa.getRange(studentRowNumber, 6, 1, 3).setValues([['SELESAI', false, '']]);
+    sheetSiswa.getRange(studentRowNumber, 10).setValue(new Date());
 
     // 5. UPDATE STATUS TOKEN DI SHEET PENGGUNAAN_TOKEN
     sheetPenggunaan.getRange(usageRowNumber, 4).setValue('SELESAI');
