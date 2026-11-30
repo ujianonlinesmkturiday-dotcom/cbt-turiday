@@ -1214,8 +1214,8 @@ function renderTable(data) {
       }
       if (ruangTerpilih !== 'SEMUA') {
         filteredData = filteredData.filter(s => {
-          const sRuang = (s.ruang || '').trim().replace(/\s+\)/g, ')');
-          return sRuang === ruangTerpilih;
+          const normRuang = value => String(value || '').replace(/\u00a0/g, ' ').trim().replace(/\s*\(\s*/g, ' (').replace(/\s*\)/g, ')').replace(/\s+/g, ' ').toUpperCase();
+          return normRuang(s.ruang) === normRuang(ruangTerpilih);
         });
       }
       if (keyword !== '') {
