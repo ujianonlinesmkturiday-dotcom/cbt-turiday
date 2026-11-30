@@ -2219,6 +2219,28 @@ function kunciSiswaPgw(nis) {
   else init();
 })();
   </script>
+<script>
+(function(){
+ let serverItems=[];
+ const esc=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ window.loadPersistentInvigilatorNotifications=function(){
+  google.script.run.withSuccessHandler(res=>{
+   if(!res||res.status!=='success')return;serverItems=res.items||[];
+   const badge=document.getElementById('notifBadge'),localCount=(typeof notifications!=='undefined'?notifications.filter(n=>!n.read).length:0),count=localCount+(res.unread||0);
+   if(badge){badge.textContent=count;badge.classList.toggle('hidden',!count);}
+   const modal=document.getElementById('modalNotifikasi');if(modal&&!modal.classList.contains('hidden'))renderPersistentInvigilatorNotifications();
+  }).getNotifikasiSaya();
+ };
+ function renderPersistentInvigilatorNotifications(){
+  const box=document.getElementById('notifList');if(!box)return;
+  const unread=serverItems.filter(x=>!x.dibaca);
+  box.innerHTML=serverItems.length?serverItems.map(x=>'<article class="mb-2 rounded-lg border '+(x.dibaca?'border-slate-200':'border-blue-200 bg-blue-50/50')+' p-3"><div class="flex justify-between gap-2"><strong class="text-sm text-slate-800">'+esc(x.judul)+'</strong><span class="text-[9px] font-bold text-slate-500">'+esc(x.prioritas)+'</span></div><p class="mt-1 whitespace-pre-wrap text-xs text-slate-600">'+esc(x.pesan)+'</p><div class="mt-2 flex justify-between gap-2"><span class="text-[10px] text-slate-400">'+esc(x.dibuat)+'</span>'+(x.dibaca?'':'<button onclick="markPersistentInvigilatorRead(\''+esc(x.id)+'\')" class="text-[10px] font-bold text-blue-700">Tandai dibaca</button>')+'</div></article>').join(''):'<p class="text-center text-slate-400 py-8">Belum ada notifikasi.</p>';
+ }
+ window.showNotifications=function(){const modal=document.getElementById('modalNotifikasi');modal.classList.remove('hidden');modal.classList.add('flex');loadPersistentInvigilatorNotifications();};
+ window.markPersistentInvigilatorRead=function(id){google.script.run.withSuccessHandler(loadPersistentInvigilatorNotifications).tandaiNotifikasiDibaca(id);};
+ document.addEventListener('DOMContentLoaded',()=>{loadPersistentInvigilatorNotifications();setInterval(loadPersistentInvigilatorNotifications,60000);});
+})();
+</script>
 <script src="/assets/branding.js"></script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
