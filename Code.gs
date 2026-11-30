@@ -1499,8 +1499,19 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
     const jawabanHeader = sheetJwb.getRange(1, 1, 1, Math.max(sheetJwb.getLastColumn(), 9)).getDisplayValues()[0];
     let tokenColumn = jawabanHeader.findIndex(function (h) { return String(h || '').trim().toLowerCase() === 'token_ujian'; }) + 1;
     if (!tokenColumn) {
-      tokenColumn = Math.max(sheetJwb.getLastColumn() + 1, 10);
-      sheetJwb.getRange(1, tokenColumn).setValue('Token_Ujian');
+      submitLock.waitLock(5000);
+      submitLockHeld = true;
+      try {
+        const refreshedHeader = sheetJwb.getRange(1, 1, 1, Math.max(sheetJwb.getLastColumn(), 9)).getDisplayValues()[0];
+        tokenColumn = refreshedHeader.findIndex(function (h) { return String(h || '').trim().toLowerCase() === 'token_ujian'; }) + 1;
+        if (!tokenColumn) {
+          tokenColumn = Math.max(sheetJwb.getLastColumn() + 1, 10);
+          sheetJwb.getRange(1, tokenColumn).setValue('Token_Ujian');
+        }
+      } finally {
+        submitLock.releaseLock();
+        submitLockHeld = false;
+      }
     }
     const jawabanLastRow = sheetJwb.getLastRow();
     const existingNis = jawabanLastRow > 1 ? sheetJwb.getRange(2, 2, jawabanLastRow - 1, 1).getDisplayValues() : [];
@@ -1688,7 +1699,6 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
     // 5. UPDATE STATUS TOKEN DI SHEET PENGGUNAAN_TOKEN
     sheetPenggunaan.getRange(usageRowNumber, 4).setValue('SELESAI');
     sheetPenggunaan.getRange(usageRowNumber, 6).setValue(new Date());
-    _deleteDraftJawabanUjian_(cleanNis, cleanToken);
     SpreadsheetApp.flush();
     submitLock.releaseLock();
     submitLockHeld = false;
