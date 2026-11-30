@@ -1,6 +1,159 @@
 // =========================================================
 // 🗄️ ARSIP: INISIALISASI KOLOM (JALANKAN SEKALI SAJA)
 // =========================================================
+
+// =========================================================
+// BACKUP & PEMULIHAN DATA SPREADSHEET
+// Backup menyimpan salinan penuh spreadsheet ke Google Drive.
+// Restore menyalin kembali seluruh tab data ke spreadsheet aktif.
+// =========================================================
+function _cbtBackupFolder_() {
+  const props = PropertiesService.getScriptProperties();
+  const savedId = props.getProperty('CBT_BACKUP_FOLDER_ID');
+  if (savedId) {
+    try { return DriveApp.getFolderById(savedId); } catch (e) {}
+  }
+  const sourceFile = DriveApp.getFileById(SPREADSHEET_ID);
+  const parents = sourceFile.getParents();
+  const parent = parents.hasNext() ? parents.next() : DriveApp.getRootFolder();
+  const folder = parent.createFolder('CBT Turiday - Backup Data');
+  props.setProperty('CBT_BACKUP_FOLDER_ID', folder.getId());
+  return folder;
+}
+
+function _buatBackupData_(jenis) {
+  const folder = _cbtBackupFolder_();
+  const now = new Date();
+  const stamp = Utilities.formatDate(now, Session.getScriptTimeZone(), 'yyyyMMdd-HHmmss');
+  const label = jenis === 'OTOMATIS' ? 'AUTO' : (jenis || 'MANUAL');
+  const file = DriveApp.getFileById(SPREADSHEET_ID).makeCopy('CBT_BACKUP_' + label + '_' + stamp, folder);
+  file.setDescription('Backup spreadsheet Ujian Online SMK Turiday. Jenis: ' + label + '. Dibuat: ' + now.toISOString());
+  _rapikanBackupData_(folder, 30);
+  return {
+    status: 'success',
+    id: file.getId(),
+    nama: file.getName(),
+    dibuat: Utilities.formatDate(file.getDateCreated(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm:ss'),
+    jenis: label
+  };
+}
+
+function _rapikanBackupData_(folder, batas) {
+  const files = [];
+  const iterator = folder.getFiles();
+  while (iterator.hasNext()) {
+    const file = iterator.next();
+    if (/^CBT_BACKUP_(AUTO|MANUAL|PRE_RESTORE)_/.test(file.getName())) files.push(file);
+  }
+  files.sort(function(a, b) { return b.getDateCreated().getTime() - a.getDateCreated().getTime(); });
+  for (let i = batas; i < files.length; i++) files[i].setTrashed(true);
+}
+
+function buatBackupDataManual() {
+  try { return _buatBackupData_('MANUAL'); }
+  catch (e) { return { status: 'error', message: 'Backup gagal: ' + e.message }; }
+}
+
+function backupOtomatisTerjadwal() {
+  try { return _buatBackupData_('OTOMATIS'); }
+  catch (e) { console.error('Backup otomatis gagal:', e); return { status: 'error', message: e.message }; }
+}
+
+function aktifkanBackupOtomatis() {
+  try {
+    const triggers = ScriptApp.getProjectTriggers();
+    const exists = triggers.some(function(t) { return t.getHandlerFunction() === 'backupOtomatisTerjadwal'; });
+    if (!exists) {
+      ScriptApp.newTrigger('backupOtomatisTerjadwal')
+        .timeBased().everyDays(1).atHour(2)
+        .inTimezone(Session.getScriptTimeZone()).create();
+    }
+    return { status: 'success', message: exists ? 'Backup otomatis harian sudah aktif.' : 'Backup otomatis harian diaktifkan pukul 02.00 waktu proyek Apps Script.' };
+  } catch (e) { return { status: 'error', message: 'Gagal mengaktifkan backup otomatis: ' + e.message }; }
+}
+
+function getDaftarBackupData() {
+  try {
+    const folder = _cbtBackupFolder_();
+    const files = [];
+    const iterator = folder.getFiles();
+    while (iterator.hasNext()) {
+      const file = iterator.next();
+      if (!/^CBT_BACKUP_(AUTO|MANUAL|PRE_RESTORE)_/.test(file.getName())) continue;
+      files.push({
+        id: file.getId(),
+        nama: file.getName(),
+        dibuat: Utilities.formatDate(file.getDateCreated(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm:ss'),
+        jenis: file.getName().indexOf('_AUTO_') !== -1 ? 'Otomatis' : (file.getName().indexOf('_PRE_RESTORE_') !== -1 ? 'Pengaman Restore' : 'Manual')
+      });
+    }
+    files.sort(function(a, b) {
+      const pa = a.nama.match(/_(\d{8}-\d{6})$/), pb = b.nama.match(/_(\d{8}-\d{6})$/);
+      return pa && pb ? pb[1].localeCompare(pa[1]) : b.nama.localeCompare(a.nama);
+    });
+    return { status: 'success', backups: files.slice(0, 30), folderName: folder.getName() };
+  } catch (e) { return { status: 'error', message: 'Gagal membaca daftar backup: ' + e.message, backups: [] }; }
+}
+
+function pulihkanBackupData(backupId) {
+  const lock = LockService.getScriptLock();
+  try {
+    if (!backupId) return { status: 'error', message: 'Pilih file backup terlebih dahulu.' };
+    lock.waitLock(30000);
+    const folder = _cbtBackupFolder_();
+    const file = DriveApp.getFileById(String(backupId));
+    const parents = file.getParents();
+    let ownedBackup = false;
+    while (parents.hasNext()) if (parents.next().getId() === folder.getId()) ownedBackup = true;
+    if (!ownedBackup || !/^CBT_BACKUP_(AUTO|MANUAL|PRE_RESTORE)_/.test(file.getName())) {
+      return { status: 'error', message: 'File bukan backup resmi sistem ini.' };
+    }
+
+    // Buat titik pengaman sebelum data aktif ditimpa.
+    const safetyBackup = _buatBackupData_('PRE_RESTORE');
+    const source = SpreadsheetApp.openById(file.getId());
+    const target = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sourceSheets = source.getSheets();
+    if (!sourceSheets.length) throw new Error('Backup tidak memiliki sheet.');
+
+    const sourceNames = {};
+    sourceSheets.forEach(function(src) {
+      const name = src.getName();
+      sourceNames[name] = true;
+      let dst = target.getSheetByName(name);
+      if (!dst) dst = target.insertSheet(name);
+      dst.getMergedRanges().forEach(function(range) { try { range.breakApart(); } catch (e) {} });
+      dst.clear();
+      const rows = Math.max(1, src.getLastRow());
+      const cols = Math.max(1, src.getLastColumn());
+      if (dst.getMaxRows() < rows) dst.insertRowsAfter(dst.getMaxRows(), rows - dst.getMaxRows());
+      if (dst.getMaxColumns() < cols) dst.insertColumnsAfter(dst.getMaxColumns(), cols - dst.getMaxColumns());
+      src.getRange(1, 1, rows, cols).copyTo(dst.getRange(1, 1, rows, cols), { contentsOnly: false });
+      dst.setFrozenRows(src.getFrozenRows());
+      dst.setFrozenColumns(src.getFrozenColumns());
+      dst.setHiddenGridlines(src.hasHiddenGridlines());
+      try { dst.setTabColor(src.getTabColor()); } catch (e) {}
+    });
+
+    // Hapus tab tambahan yang tidak ada di snapshot terpilih.
+    target.getSheets().forEach(function(sheet) {
+      if (!sourceNames[sheet.getName()] && target.getSheets().length > 1) target.deleteSheet(sheet);
+    });
+    SpreadsheetApp.flush();
+    return {
+      status: 'success',
+      message: 'Data berhasil dipulihkan dari ' + file.getName() + '.',
+      safetyBackup: safetyBackup.nama,
+      jumlahSheet: sourceSheets.length
+    };
+  } catch (e) {
+    console.error('Restore backup gagal:', e);
+    return { status: 'error', message: 'Pemulihan gagal: ' + e.message + '. Backup pengaman sebelum restore tetap disimpan jika sudah berhasil dibuat.' };
+  } finally {
+    try { lock.releaseLock(); } catch (e) {}
+  }
+}
+
 function initArsipColumns() {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
 
@@ -7748,7 +7901,7 @@ function _vercelRpcAllowlist_() {
       'resetTokenSiswa','setStatusSiswa','setTahunAjaranAktif','simpanAkunBaru',
       'simpanAkunBaruSiswa','simpanIdentitasSekolah','simpanPengaturan','simpanToken',
       'toggleStatusToken','updateAkun','updateAkunSiswa','updateToken',
-      'getDataMonitoringPengawas','getJadwalPengawas','getRuangPengawasHariIni','kickSesiUjian'
+      'getDataMonitoringPengawas','getJadwalPengawas','getRuangPengawasHariIni','kickSesiUjian','buatBackupDataManual','aktifkanBackupOtomatis','getDaftarBackupData','pulihkanBackupData'
     ],
     guru: [
       'checkIsPengujiPkl','getAnalisisButirSoal','getArsipKoreksi','getArsipSoal',
