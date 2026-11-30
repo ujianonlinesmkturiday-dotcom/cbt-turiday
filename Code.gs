@@ -5564,9 +5564,7 @@ function getDataMonitoringPengawas(username, kelasFilter = 'SEMUA', bypassRoomSc
     const ruangMap = {};
     for (let i = 1; i < dataDataSiswa.length; i++) {
       const nisRaw = String(dataDataSiswa[i][1] || '').trim();
-      let ruang = String(dataDataSiswa[i][7] || '').trim();
-      // Bersihkan spasi aneh
-      ruang = ruang.replace(/\s+\)/g, ')');
+      const ruang = _normalisasiNamaRuang_(dataDataSiswa[i][7]);
       if (nisRaw && ruang) {
         const nisNorm = nisRaw.replace(/[\.\s\-]/g, '');
         ruangMap[nisNorm] = ruang;
