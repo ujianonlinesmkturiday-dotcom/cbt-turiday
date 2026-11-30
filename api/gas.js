@@ -14,7 +14,7 @@ const ALLOWED_FUNCTIONS = new Set([
   'hapusToken', 'hapusTokenMaster', 'hapusTokenRiwayat', 'resetTokenSiswa', 'setStatusSiswa',
   'setTahunAjaranAktif', 'simpanAkunBaru', 'simpanAkunBaruSiswa', 'simpanIdentitasSekolah',
   'simpanPengaturan', 'simpanToken', 'toggleStatusToken', 'updateAkunSiswa', 'updateToken',
-  'getDataMonitoringPengawas', 'getJadwalPengawas', 'getRuangPengawasHariIni', 'kickSesiUjian', 'logPengawasActivity', 'setPengawasOffline'
+  'getDataMonitoringPengawas', 'getJadwalPengawas', 'getRuangPengawasHariIni', 'kickSesiUjian', 'buatBackupDataManual', 'aktifkanBackupOtomatis', 'getDaftarBackupData', 'pulihkanBackupData', 'logPengawasActivity', 'setPengawasOffline'
 ]);
 
 module.exports = async function handler(req, res) {
