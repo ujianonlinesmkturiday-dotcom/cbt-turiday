@@ -1611,7 +1611,7 @@ html, body, body *:not(svg):not(svg *) {
       <!-- Tab Navigation -->
       <div class="flex gap-1 overflow-x-auto scrollbar-hide border-t border-slate-200 pt-3 pb-3">
         <button onclick="switchTab('overview', this)" class="tab-btn active px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Overview</button>
-        <button onclick="switchTab('monitoring', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Monitoring</button>
+        <button onclick="switchTab('monitoring', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Monitoring</button><button onclick="switchTab('notifikasi', this); loadPusatNotifikasiAdmin()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Notifikasi</button>
         <button onclick="switchTab('akun', this); loadAkun('guru')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Akun</button>
         <button onclick="switchTab('token', this); loadRiwayatToken()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Token</button>
         <button onclick="switchTab('settings', this); loadBackupAdmin()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Sekolah</button>
@@ -1864,6 +1864,18 @@ html, body, body *:not(svg):not(svg *) {
       </div>
     </div>
 
+    <div id="tab-notifikasi" class="tab-content">
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-5 mb-5">
+        <section class="glass-card p-5"><div class="mb-4"><p class="text-[10px] font-extrabold tracking-widest text-blue-600">PUSAT INFORMASI</p><h2 class="text-lg font-bold text-slate-800">Kirim Notifikasi</h2><p class="text-xs text-slate-500 mt-1">Kirim pengumuman ke dashboard berdasarkan peran.</p></div>
+          <div class="space-y-3"><div><label class="set-lbl" for="notifTarget">Penerima</label><select id="notifTarget" class="set-inp"><option value="SEMUA">Semua pengguna</option><option value="SISWA">Siswa</option><option value="GURU">Guru</option><option value="PENGAWAS">Pengawas</option><option value="ADMIN">Admin</option></select></div>
+          <div><label class="set-lbl" for="notifPriority">Prioritas</label><select id="notifPriority" class="set-inp"><option value="NORMAL">Normal</option><option value="TINGGI">Penting</option><option value="DARURAT">Darurat</option></select></div>
+          <div><label class="set-lbl" for="notifTitle">Judul</label><input id="notifTitle" class="set-inp" maxlength="120" placeholder="Judul pengumuman"></div>
+          <div><label class="set-lbl" for="notifMessage">Pesan</label><textarea id="notifMessage" class="set-inp" rows="4" maxlength="1500" placeholder="Isi informasi yang akan disampaikan"></textarea></div>
+          <button type="button" onclick="kirimNotifikasiAdmin()" class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2.5 rounded-lg text-sm font-bold">Kirim Notifikasi</button></div></section>
+        <section class="glass-card p-5"><div class="flex items-center justify-between gap-3 mb-4"><div><p class="text-[10px] font-extrabold tracking-widest text-amber-600">PENANGANAN KEJADIAN</p><h2 class="text-lg font-bold text-slate-800">Insiden &amp; Pelanggaran</h2><p class="text-xs text-slate-500 mt-1">Catatan dari Log_Pelanggaran.</p></div><button onclick="loadPusatNotifikasiAdmin()" class="text-xs font-bold text-blue-700">Refresh</button></div><div id="insidenAdminList" class="space-y-2 max-h-[520px] overflow-y-auto"><p class="text-sm text-slate-400">Memuat insiden...</p></div></section>
+      </div>
+      <section class="glass-card p-5"><div class="flex items-center justify-between gap-3 mb-3"><div><h2 class="text-base font-bold text-slate-800">Riwayat Notifikasi</h2><p class="text-xs text-slate-500">Pengumuman dan informasi yang pernah dikirim.</p></div><button onclick="loadPusatNotifikasiAdmin()" class="text-xs font-bold text-blue-700">Muat Ulang</button></div><div id="notifikasiAdminList" class="space-y-2"><p class="text-sm text-slate-400">Memuat notifikasi...</p></div></section>
+    </div>
     <!-- TAB 2: MANAJEMEN AKUN -->
     <div id="tab-akun" class="tab-content">
       <section class="account-workspace-hero" aria-label="Navigasi manajemen akun">
@@ -5910,6 +5922,35 @@ function pulihkanBackupAdmin(id, nama) {
       Swal.fire({icon:'error',title:'Pemulihan gagal',text:err && err.message ? err.message : 'Terjadi kesalahan.'});
     }).pulihkanBackupData(id);
   });
+}
+
+
+function loadPusatNotifikasiAdmin() {
+  google.script.run.withSuccessHandler(function(res) {
+    const box=document.getElementById('notifikasiAdminList');if(!box)return;
+    if(!res||res.status!=='success'){box.innerHTML='<p class="text-sm text-red-500">Gagal memuat notifikasi.</p>';return;}
+    const esc=function(v){return String(v||'').replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]);});};
+    const items=res.items||[];
+    box.innerHTML=items.length?items.map(function(x){return '<article class="border border-slate-200 rounded-lg p-3"><div class="flex flex-wrap justify-between gap-2"><strong class="text-sm text-slate-800">'+esc(x.judul)+'</strong><span class="text-[10px] font-bold text-slate-500">'+esc(x.targetRole)+' • '+esc(x.prioritas)+'</span></div><p class="text-xs text-slate-600 mt-1 whitespace-pre-wrap">'+esc(x.pesan)+'</p><p class="text-[10px] text-slate-400 mt-2">'+esc(x.dibuat)+' • '+esc(x.pembuat)+'</p></article>';}).join(''):'<p class="text-sm text-slate-400">Belum ada notifikasi yang dikirim.</p>';
+  }).getNotifikasiAdmin(100);
+  google.script.run.withSuccessHandler(function(res) {
+    const box=document.getElementById('insidenAdminList');if(!box)return;
+    if(!res||res.status!=='success'){box.innerHTML='<p class="text-sm text-red-500">Gagal memuat insiden.</p>';return;}
+    const esc=function(v){return String(v||'').replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]);});};
+    const items=res.items||[];
+    box.innerHTML=items.length?items.map(function(x){const action=x.status==='DITANGANI'?'<span class="text-xs font-bold text-emerald-700">Ditangani</span>':'<button type="button" onclick="tanganiInsidenAdmin('+Number(x.row)+')" class="text-xs font-bold text-blue-700 hover:underline">Tandai ditangani</button>';return '<article class="border border-amber-200 bg-amber-50/50 rounded-lg p-3"><div class="flex justify-between gap-2"><strong class="text-sm text-slate-800">'+esc(x.nama)+' • '+esc(x.nis)+'</strong>'+action+'</div><p class="text-xs text-slate-600 mt-1">'+esc(x.alasan)+'</p><p class="text-[10px] text-slate-400 mt-2">'+esc(x.waktu)+' • '+esc(x.sumber)+' • '+esc(x.mapel)+'</p></article>';}).join(''):'<p class="text-sm text-slate-400">Belum ada insiden tercatat.</p>';
+  }).getInsidenAdmin(100);
+}
+function kirimNotifikasiAdmin() {
+  const target=document.getElementById('notifTarget').value,priority=document.getElementById('notifPriority').value,title=document.getElementById('notifTitle').value.trim(),message=document.getElementById('notifMessage').value.trim();
+  if(!title||!message){Swal.fire({icon:'warning',title:'Lengkapi notifikasi',text:'Judul dan pesan wajib diisi.'});return;}
+  Swal.fire({title:'Kirim notifikasi?',text:'Pesan akan dikirim ke: '+target,icon:'question',showCancelButton:true,confirmButtonText:'Kirim',cancelButtonText:'Batal'}).then(function(r){if(!r.isConfirmed)return;
+    google.script.run.withSuccessHandler(function(res){if(res&&res.status==='success'){document.getElementById('notifTitle').value='';document.getElementById('notifMessage').value='';Swal.fire({icon:'success',title:'Notifikasi terkirim',text:res.message});loadPusatNotifikasiAdmin();}else Swal.fire({icon:'error',title:'Gagal mengirim',text:(res&&res.message)||'Terjadi kesalahan.'});})
+    .withFailureHandler(function(err){Swal.fire({icon:'error',title:'Gagal',text:err&&err.message?err.message:'Terjadi kesalahan.'});}).buatNotifikasiAdmin(target,title,message,priority,'PENGUMUMAN','');
+  });
+}
+function tanganiInsidenAdmin(row) {
+  google.script.run.withSuccessHandler(function(res){if(res&&res.status==='success')loadPusatNotifikasiAdmin();else Swal.fire({icon:'error',title:'Gagal',text:(res&&res.message)||'Insiden tidak dapat diperbarui.'});}).tandaiInsidenDitangani(row);
 }
 
 </script>
