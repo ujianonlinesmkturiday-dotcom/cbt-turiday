@@ -1614,7 +1614,7 @@ html, body, body *:not(svg):not(svg *) {
         <button onclick="switchTab('monitoring', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Monitoring</button>
         <button onclick="switchTab('akun', this); loadAkun('guru')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Akun</button>
         <button onclick="switchTab('token', this); loadRiwayatToken()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Token</button>
-        <button onclick="switchTab('settings', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Sekolah</button>
+        <button onclick="switchTab('settings', this); loadBackupAdmin()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Sekolah</button>
         <button onclick="switchTab('arsip', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Arsip</button>
       </div>
     </div>
@@ -2262,6 +2262,27 @@ html, body, body *:not(svg):not(svg *) {
       </div>
     </div>
   </div>
+      <div class="set-card overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200" style="background:linear-gradient(90deg,#12345b,#245b91)">
+          <h3 class="text-white font-bold text-base">Backup &amp; Pemulihan Data</h3>
+          <p class="text-blue-100 text-xs mt-1">Simpan salinan seluruh spreadsheet ke Google Drive dan pulihkan bila diperlukan.</p>
+        </div>
+        <div class="p-5 space-y-4">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="buatBackupAdmin()" class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2.5 rounded-lg text-sm font-bold">Buat Backup Sekarang</button>
+            <button type="button" onclick="aktifkanBackupAdmin()" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-bold">Aktifkan Backup Harian</button>
+            <button type="button" onclick="loadBackupAdmin()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-bold">Muat Ulang</button>
+          </div>
+          <p id="backupAdminStatus" class="text-xs text-slate-500" aria-live="polite">Backup harian dijadwalkan pukul 02.00 sesuai zona waktu proyek Apps Script. Sistem menyimpan maksimal 30 backup terbaru.</p>
+          <div class="overflow-x-auto border border-slate-200 rounded-lg">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-500 text-xs uppercase"><tr><th class="px-3 py-3">Waktu</th><th class="px-3 py-3">Jenis</th><th class="px-3 py-3 text-right">Aksi</th></tr></thead>
+              <tbody id="backupAdminBody"><tr><td colspan="3" class="px-3 py-6 text-center text-slate-400">Klik Muat Ulang untuk melihat backup.</td></tr></tbody>
+            </table>
+          </div>
+          <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">Pemulihan akan mengganti isi seluruh tab spreadsheet aktif sesuai snapshot yang dipilih. Sistem membuat backup pengaman terlebih dahulu. Gunakan hanya jika benar-benar diperlukan.</p>
+        </div>
+      </div>
 </div>
 </div>
 <!-- TAB ARSIP -->
@@ -5819,7 +5840,79 @@ function augmentAksesBadge() {
     setTimeout(init, 900);
     setInterval(refreshAksesExpired, 60000);
 })();
-  </script>
+  
+function loadBackupAdmin() {
+  const body = document.getElementById('backupAdminBody');
+  const status = document.getElementById('backupAdminStatus');
+  if (body) body.innerHTML = '<tr><td colspan="3" class="px-3 py-6 text-center text-slate-400">Memuat daftar backup...</td></tr>';
+  google.script.run.withSuccessHandler(function(res) {
+    if (!res || res.status !== 'success') {
+      if (body) body.innerHTML = '<tr><td colspan="3" class="px-3 py-6 text-center text-red-500">Gagal memuat daftar backup.</td></tr>';
+      if (status) status.textContent = (res && res.message) || 'Gagal memuat daftar backup.';
+      return;
+    }
+    const rows = res.backups || [];
+    if (body) body.innerHTML = rows.length ? rows.map(function(item) {
+      const safeId = String(item.id || '').replace(/[^A-Za-z0-9_-]/g, '');
+      const safeName = String(item.nama || '').replace(/[&<>"']/g, function(c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]); });
+      return '<tr class="border-t border-slate-100"><td class="px-3 py-3 text-slate-700 whitespace-nowrap">' + (item.dibuat || '-') + '</td><td class="px-3 py-3 text-slate-500">' + (item.jenis || '-') + '</td><td class="px-3 py-3 text-right"><button type="button" class="text-blue-700 font-bold hover:underline" onclick="pulihkanBackupAdmin(\'' + safeId + '\',\'' + safeName.replace(/'/g, '&#39;') + '\')">Pulihkan</button></td></tr>';
+    }).join('') : '<tr><td colspan="3" class="px-3 py-6 text-center text-slate-400">Belum ada backup. Buat backup pertama sekarang.</td></tr>';
+    if (status) status.textContent = 'Folder: ' + (res.folderName || 'Backup Data') + ' • ' + rows.length + ' backup terbaru tersedia.';
+  }).withFailureHandler(function(err) {
+    if (body) body.innerHTML = '<tr><td colspan="3" class="px-3 py-6 text-center text-red-500">Gagal memuat daftar backup.</td></tr>';
+    if (status) status.textContent = err && err.message ? err.message : 'Terjadi kesalahan.';
+  }).getDaftarBackupData();
+}
+
+function buatBackupAdmin() {
+  Swal.fire({title:'Buat backup sekarang?',text:'Sistem akan membuat salinan seluruh spreadsheet ke Google Drive.',icon:'question',showCancelButton:true,confirmButtonText:'Buat Backup',cancelButtonText:'Batal'}).then(function(result) {
+    if (!result.isConfirmed) return;
+    const status = document.getElementById('backupAdminStatus');
+    if (status) status.textContent = 'Sedang membuat backup...';
+    google.script.run.withSuccessHandler(function(res) {
+      if (res && res.status === 'success') {
+        Swal.fire({icon:'success',title:'Backup berhasil',text:res.nama});
+        loadBackupAdmin();
+      } else {
+        Swal.fire({icon:'error',title:'Backup gagal',text:(res && res.message) || 'Tidak dapat membuat backup.'});
+        if (status) status.textContent = (res && res.message) || 'Backup gagal.';
+      }
+    }).withFailureHandler(function(err) {
+      Swal.fire({icon:'error',title:'Backup gagal',text:err && err.message ? err.message : 'Terjadi kesalahan.'});
+    }).buatBackupDataManual();
+  });
+}
+
+function aktifkanBackupAdmin() {
+  Swal.fire({title:'Aktifkan backup harian?',text:'Backup otomatis dijalankan setiap hari sekitar pukul 02.00 mengikuti zona waktu proyek Apps Script.',icon:'question',showCancelButton:true,confirmButtonText:'Aktifkan',cancelButtonText:'Batal'}).then(function(result) {
+    if (!result.isConfirmed) return;
+    google.script.run.withSuccessHandler(function(res) {
+      if (res && res.status === 'success') Swal.fire({icon:'success',title:'Backup otomatis',text:res.message});
+      else Swal.fire({icon:'error',title:'Gagal',text:(res && res.message) || 'Tidak dapat mengaktifkan backup.'});
+    }).withFailureHandler(function(err) {
+      Swal.fire({icon:'error',title:'Gagal',text:err && err.message ? err.message : 'Terjadi kesalahan.'});
+    }).aktifkanBackupOtomatis();
+  });
+}
+
+function pulihkanBackupAdmin(id, nama) {
+  Swal.fire({title:'Pulihkan seluruh data?',html:'Snapshot <b>' + nama + '</b> akan menggantikan isi seluruh tab spreadsheet aktif. Backup pengaman akan dibuat terlebih dahulu.',icon:'warning',showCancelButton:true,confirmButtonText:'Ya, pulihkan data',cancelButtonText:'Batal',confirmButtonColor:'#b42318'}).then(function(result) {
+    if (!result.isConfirmed) return;
+    Swal.fire({title:'Memulihkan data...',text:'Jangan tutup halaman selama proses berlangsung.',allowOutsideClick:false,didOpen:function(){Swal.showLoading();}});
+    google.script.run.withSuccessHandler(function(res) {
+      if (res && res.status === 'success') {
+        Swal.fire({icon:'success',title:'Pemulihan selesai',text:res.message + ' Backup pengaman: ' + (res.safetyBackup || '-')});
+        loadBackupAdmin();
+      } else {
+        Swal.fire({icon:'error',title:'Pemulihan gagal',text:(res && res.message) || 'Data tidak berhasil dipulihkan.'});
+      }
+    }).withFailureHandler(function(err) {
+      Swal.fire({icon:'error',title:'Pemulihan gagal',text:err && err.message ? err.message : 'Terjadi kesalahan.'});
+    }).pulihkanBackupData(id);
+  });
+}
+
+</script>
   
  <script src="/assets/branding.js"></script>
 
