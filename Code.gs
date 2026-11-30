@@ -259,6 +259,65 @@ function getStatusKesehatanServer() {
   }
 }
 
+
+function _sheetLogNotifikasiJadwal_() {
+  const ss=SpreadsheetApp.openById(SPREADSHEET_ID);
+  let sh=ss.getSheetByName('Notifikasi_Jadwal_Log');
+  if(!sh){sh=ss.insertSheet('Notifikasi_Jadwal_Log');sh.appendRow(['Token','NIS','Jenis_Pengingat','Waktu_Dikirim','Waktu_Mulai']);}
+  return sh;
+}
+function notifikasiJadwalTerjadwal() {
+  try {
+    const ss=SpreadsheetApp.openById(SPREADSHEET_ID),shToken=ss.getSheetByName('Token'),shSiswa=ss.getSheetByName('Akun_Siswa');
+    if(!shToken||!shSiswa)return {status:'error',message:'Sheet Token atau Akun_Siswa tidak ditemukan.'};
+    const tokens=shToken.getDataRange().getValues(),students=shSiswa.getDataRange().getValues(),log=_sheetLogNotifikasiJadwal_();
+    const sentRows=log.getLastRow()>1?log.getRange(2,1,log.getLastRow()-1,3).getDisplayValues():[],sent={};
+    sentRows.forEach(function(r){sent[String(r[0])+'|'+String(r[1])+'|'+String(r[2])]=true;});
+    const now=new Date();let total=0;
+    for(let i=1;i<tokens.length;i++){
+      const t=tokens[i],token=String(t[0]||'').trim(),status=String(t[4]||'').trim().toUpperCase();
+      if(!token||status!=='AKTIF'||!t[5]||t[10])continue; // token fleksibel lintas hari tidak memakai pengingat waktu mulai
+      const date=t[5] instanceof Date?new Date(t[5]):new Date(t[5]);
+      let startText=t[6] instanceof Date?Utilities.formatDate(t[6],Session.getScriptTimeZone(),'HH:mm'):String(t[6]||'').trim();
+      const hm=startText.split(':');if(isNaN(date.getTime())||hm.length<2)continue;
+      const start=new Date(date);start.setHours(Number(hm[0]),Number(hm[1]),0,0);
+      const diff=start.getTime()-now.getTime();
+      const reminderType=diff>15*60000&&diff<=45*60000?'30_MENIT':(diff<=0&&diff>=-15*60000?'DIMULAI':'');
+      if(!reminderType)continue;
+      const kelasToken=String(t[2]||'').trim().toUpperCase(),jurToken=String(t[3]||'SEMUA').trim().toUpperCase();
+      for(let j=1;j<students.length;j++){
+        const siswa=students[j],nis=String(siswa[0]||'').trim(),access=String(siswa[3]||'AKTIF').trim().toUpperCase(),kelasSiswa=String(siswa[4]||'').trim().toUpperCase();
+        if(!nis||access==='NON AKTIF')continue;
+        const parts=kelasSiswa.split(/\s+/),kelasSiswaUtama=parts[0]||'';
+        if(kelasToken&&kelasSiswaUtama!==kelasToken)continue;
+        const jurSiswa=parts.slice(1).join(' ');
+        if(jurToken&&jurToken!=='SEMUA'&&jurSiswa!==jurToken&&!jurSiswa.includes(jurToken))continue;
+        const key=token+'|'+nis+'|'+reminderType;if(sent[key])continue;
+        const mapel=String(t[1]||'ujian').trim(),jam=Utilities.formatDate(start,Session.getScriptTimeZone(),'HH:mm'),tgl=Utilities.formatDate(start,Session.getScriptTimeZone(),'dd/MM/yyyy');
+        const title=reminderType==='30_MENIT'?'Ujian dimulai 30 menit lagi':'Jadwal ujian sudah dimulai';
+        const message='Ujian '+mapel+' dijadwalkan '+tgl+' pukul '+jam+'. Siapkan perangkat dan masuk ke portal ujian sesuai jadwal.';
+        _buatNotifikasiSistem_('SISWA',nis,'JADWAL','TINGGI',title,message,'/login.html?role=siswa','Sistem Jadwal');
+        log.appendRow([token,nis,reminderType,new Date(),start]);sent[key]=true;total++;
+      }
+    }
+    return {status:'success',terkirim:total,checkedAt:Utilities.formatDate(now,Session.getScriptTimeZone(),'dd/MM/yyyy HH:mm:ss')};
+  } catch(e) { console.error('Notifikasi jadwal gagal:',e);return {status:'error',message:e.message}; }
+}
+function aktifkanNotifikasiJadwal() {
+  try {
+    const exists=ScriptApp.getProjectTriggers().some(function(t){return t.getHandlerFunction()==='notifikasiJadwalTerjadwal';});
+    if(!exists)ScriptApp.newTrigger('notifikasiJadwalTerjadwal').timeBased().everyMinutes(15).create();
+    return {status:'success',message:exists?'Pengingat jadwal sudah aktif.':'Pengingat jadwal otomatis aktif dan berjalan setiap 15 menit.'};
+  } catch(e) { return {status:'error',message:e.message}; }
+}
+function getStatusNotifikasiJadwal() {
+  try {
+    const active=ScriptApp.getProjectTriggers().some(function(t){return t.getHandlerFunction()==='notifikasiJadwalTerjadwal';});
+    const sh=SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName('Notifikasi_Jadwal_Log');
+    return {status:'success',active:active,totalSent:sh&&sh.getLastRow()>1?sh.getLastRow()-1:0};
+  } catch(e) { return {status:'error',message:e.message,active:false,totalSent:0}; }
+}
+
 function initArsipColumns() {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
 
@@ -8008,7 +8067,7 @@ function _vercelRpcAllowlist_() {
       'resetTokenSiswa','setStatusSiswa','setTahunAjaranAktif','simpanAkunBaru',
       'simpanAkunBaruSiswa','simpanIdentitasSekolah','simpanPengaturan','simpanToken',
       'toggleStatusToken','updateAkun','updateAkunSiswa','updateToken',
-      'getDataMonitoringPengawas','getJadwalPengawas','getRuangPengawasHariIni','kickSesiUjian','buatBackupDataManual','aktifkanBackupOtomatis','getDaftarBackupData','pulihkanBackupData','buatNotifikasiAdmin','getNotifikasiAdmin','getInsidenAdmin','tandaiInsidenDitangani','getNotifikasiSaya','tandaiNotifikasiDibaca','getStatusKesehatanServer'
+      'getDataMonitoringPengawas','getJadwalPengawas','getRuangPengawasHariIni','kickSesiUjian','buatBackupDataManual','aktifkanBackupOtomatis','getDaftarBackupData','pulihkanBackupData','buatNotifikasiAdmin','getNotifikasiAdmin','getInsidenAdmin','tandaiInsidenDitangani','getNotifikasiSaya','tandaiNotifikasiDibaca','getStatusKesehatanServer','aktifkanNotifikasiJadwal','getStatusNotifikasiJadwal'
     ],
     guru: [
       'checkIsPengujiPkl','getAnalisisButirSoal','getArsipKoreksi','getArsipSoal',
