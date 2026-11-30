@@ -2083,9 +2083,96 @@ window.MathJax = {
 let draftSaveTimer = null;
 let draftSaveInFlight = false;
 let draftSaveQueued = false;
+let examLeaseActive = false;
+let examLeaseInterval = null;
+let draftHasUnsyncedChanges = false;
+let draftLastServerSaveAt = 0;
+
+function stopExamLeaseHeartbeat() {
+    if (examLeaseInterval) clearInterval(examLeaseInterval);
+    examLeaseInterval = null;
+}
+function loseExamDeviceLease(message) {
+    if (!examLeaseActive && isLockedGlobal) return;
+    examLeaseActive = false;
+    antiCheatActive = false;
+    isLockedGlobal = true;
+    stopExamLeaseHeartbeat();
+    if (draftSaveTimer) clearTimeout(draftSaveTimer);
+    if (timerInterval) clearInterval(timerInterval);
+    stopHeartbeat();
+    Swal.fire({
+        icon:'warning',
+        title:'Sesi Berpindah Perangkat',
+        text:message || 'Ujian ini telah diambil alih dari perangkat lain. Perangkat ini tidak dapat mengirim jawaban lagi.',
+        confirmButtonText:'Mengerti',
+        allowOutsideClick:false
+    });
+}
+function startExamLeaseHeartbeat() {
+    stopExamLeaseHeartbeat();
+    examLeaseInterval = setInterval(function() {
+        if (!examLeaseActive || !nis || !currentToken) return;
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || res.status !== 'success') loseExamDeviceLease((res && res.message) || 'Sesi perangkat tidak lagi aktif.');
+          })
+          .withFailureHandler(function() {
+            setDraftSaveStatus('offline','Koneksi terganggu — memeriksa sesi perangkat...');
+          })
+          .heartbeatExamDeviceSession(nis,currentToken);
+    },30000);
+}
+function requestExamDeviceLease(onReady) {
+    if (!nis || !currentToken) return;
+    examLeaseActive = false;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res && res.status === 'success') {
+          examLeaseActive = true;
+          startExamLeaseHeartbeat();
+          if (typeof onReady === 'function') onReady();
+          return;
+        }
+        if (res && res.status === 'conflict') {
+          Swal.fire({
+            icon:'warning',
+            title:'Ujian Aktif di Perangkat Lain',
+            text:'Untuk melanjutkan di perangkat ini, ambil alih sesi. Perangkat sebelumnya akan kehilangan akses mengirim jawaban.',
+            showCancelButton:true,
+            confirmButtonText:'Ambil Alih Sesi',
+            cancelButtonText:'Kembali',
+            allowOutsideClick:false
+          }).then(function(choice) {
+            if (!choice.isConfirmed) {
+              loseExamDeviceLease('Anda memilih tidak mengambil alih sesi ujian.');
+              return;
+            }
+            google.script.run
+              .withSuccessHandler(function(takeover) {
+                if (takeover && takeover.status === 'success') {
+                  examLeaseActive = true;
+                  startExamLeaseHeartbeat();
+                  if (typeof onReady === 'function') onReady();
+                  Swal.fire({toast:true,position:'top-end',icon:'success',title:'Sesi berhasil dipindahkan',showConfirmButton:false,timer:2200});
+                } else {
+                  loseExamDeviceLease((takeover && takeover.message) || 'Tidak dapat mengambil alih sesi.');
+                }
+              })
+              .withFailureHandler(function(){ loseExamDeviceLease('Koneksi gagal saat mengambil alih sesi.'); })
+              .claimExamDeviceSession(nis,currentToken,true);
+          });
+          return;
+        }
+        loseExamDeviceLease((res && res.message) || 'Sesi perangkat tidak dapat diaktifkan.');
+      })
+      .withFailureHandler(function(){ loseExamDeviceLease('Server tidak dapat memverifikasi sesi perangkat.'); })
+      .claimExamDeviceSession(nis,currentToken,false);
+}
+
 
 function scheduleDraftAutosave(immediate) {
-    if (!antiCheatActive || !nis || !currentToken) return;
+    if (!antiCheatActive || !examLeaseActive || !nis || !currentToken) return;
     if (draftSaveTimer) clearTimeout(draftSaveTimer);
     if (immediate) {
         sendDraftAutosave();
@@ -2109,8 +2196,11 @@ function sendDraftAutosave() {
         .withSuccessHandler(function(res) {
             draftSaveInFlight = false;
             if (res && res.status === 'success') {
+                draftHasUnsyncedChanges = false;
+                draftLastServerSaveAt = Number(res.updatedAt) || Date.now();
                 setDraftSaveStatus('saved', 'Jawaban tersimpan di server');
             } else {
+                if (res && /berpindah perangkat/i.test(String(res.message || ''))) { loseExamDeviceLease(res.message); return; }
                 setDraftSaveStatus('offline', (res && res.message) || 'Belum tersimpan di server');
             }
             if (draftSaveQueued) {
@@ -2173,6 +2263,7 @@ function saveState() {
     if (!nis) return;
 
     if (typeof jawabanSiswa !== 'undefined') {
+        draftHasUnsyncedChanges = true;
         localStorage.setItem('cbt_jawaban_' + nis, JSON.stringify(jawabanSiswa));
         localStorage.setItem('cbt_jawaban_updated_' + nis, String(Date.now()));
     }
@@ -2205,8 +2296,8 @@ function saveState() {
         document.getElementById('warningBar').classList.remove('hidden');
         enableAntiCheat();
         enableFullscreenLock();
-        startLockPolling(); // ✅ cek kunci dari server selama ujian
-        restoreDraftFromServer();
+        startLockPolling(); // cek kunci dari server selama ujian
+        requestExamDeviceLease(function(){ restoreDraftFromServer(); });
       }
 
  function mulaiUjian() {
@@ -3286,6 +3377,15 @@ document.addEventListener('DOMContentLoaded', () => {
         console.log('ℹ️ No saved exam session found');
     }
     
+    // Peringatan jika ada jawaban yang belum dikonfirmasi server.
+    window.addEventListener('beforeunload', function(e) {
+        if (antiCheatActive && draftHasUnsyncedChanges) {
+            e.preventDefault();
+            e.returnValue = 'Jawaban belum tersinkron ke server. Yakin ingin meninggalkan ujian?';
+            return e.returnValue;
+        }
+    });
+
     // Auto-save sebelum halaman ditutup
     window.addEventListener('beforeunload', function(e) {
         if (antiCheatActive && Object.keys(jawabanSiswa).length > 0) {
