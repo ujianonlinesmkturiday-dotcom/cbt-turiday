@@ -8310,7 +8310,7 @@ function doPost(e) {
         return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Identitas pengawas tidak sesuai dengan sesi login.' });
       }
       if (functionName === 'getDataMonitoringPengawas') args[2] = false;
-      if (['getRiwayatSiswa','lockSiswa','bukaKunciServer'].indexOf(functionName) !== -1) {
+      if (['getRiwayatSiswa','lockSiswa','bukaKunciServer','kickSesiUjian'].indexOf(functionName) !== -1) {
         if (!_pengawasCanAccessSiswa_(username, args[0])) {
           return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Siswa tersebut tidak berada di ruang pengawasan Anda hari ini.' });
         }
