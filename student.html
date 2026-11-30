@@ -2097,6 +2097,8 @@ function loseExamDeviceLease(message) {
     examLeaseActive = false;
     antiCheatActive = false;
     isLockedGlobal = true;
+    setLockReason(message || 'Sesi ujian telah berpindah perangkat.');
+    showLockOverlay();
     stopExamLeaseHeartbeat();
     if (draftSaveTimer) clearTimeout(draftSaveTimer);
     if (timerInterval) clearInterval(timerInterval);
@@ -2807,6 +2809,7 @@ function renderNav() {
 }
 
 function simpanJawaban(id, val) {
+    if (!examLeaseActive) return;
     jawabanSiswa[id] = val;
     saveState();
     renderSoal();
@@ -2814,6 +2817,7 @@ function simpanJawaban(id, val) {
 }
 
 function autoSaveEsai(id) {
+    if (!examLeaseActive) return;
     if (saveTimeout) clearTimeout(saveTimeout);
     saveTimeout = setTimeout(() => {
         const esaiInput = document.getElementById('esaiInput');
