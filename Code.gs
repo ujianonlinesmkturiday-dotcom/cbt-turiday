@@ -1187,8 +1187,8 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
         for (let u = 0; u < usageRowsExisting.length; u++) {
           if (String(usageRowsExisting[u][0] || '').trim() === cleanNis &&
               String(usageRowsExisting[u][1] || '').trim().toUpperCase() === cleanToken) {
-            sheetPenggunaan.getRange(u + 1, 4).setValue('SELESAI');
-            sheetPenggunaan.getRange(u + 1, 6).setValue(new Date());
+            sheetPenggunaan.getRange(u + 2, 4).setValue('SELESAI');
+            sheetPenggunaan.getRange(u + 2, 6).setValue(new Date());
           }
         }
         const siswaLastExisting = sheetSiswa.getLastRow();
@@ -1315,7 +1315,7 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
     // gagal, permintaan ulang akan mengenali marker dan tidak membuat duplikat.
     const answerRow = [
       new Date(), cleanNis, JSON.stringify(cleanAnswers), skorPG, mapel,
-      '', '', getTahunAjaranAktif(), 'AKTIF'
+      '', '', taAktif, 'AKTIF'
     ];
     while (answerRow.length < tokenColumn - 1) answerRow.push('');
     answerRow[tokenColumn - 1] = cleanToken;
