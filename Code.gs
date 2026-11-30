@@ -4243,8 +4243,7 @@ function autoResetSesiBedaHari() {
     const ruangMap = {};
     for (let i = 1; i < dataDataSiswa.length; i++) {
       const nisRaw = String(dataDataSiswa[i][1] || '').trim();
-      let ruang = String(dataDataSiswa[i][7] || '').trim();
-      ruang = ruang.replace(/\s+\)/g, ')');
+      const ruang = _normalisasiNamaRuang_(dataDataSiswa[i][7]);
       if (nisRaw && ruang) {
         const nisNorm = nisRaw.replace(/[\.\s\-]/g, '');
         ruangMap[nisNorm] = ruang;
@@ -5399,6 +5398,16 @@ function getCurrentUserInfo() {
 }
 // ==================== JADWAL PENGAWAS ====================
 
+function _normalisasiNamaRuang_(value) {
+  return String(value || '')
+    .replace(/\u00a0/g, ' ')
+    .trim()
+    .replace(/\s*\(\s*/g, ' (')
+    .replace(/\s*\)/g, ')')
+    .replace(/\s+/g, ' ')
+    .toUpperCase();
+}
+
 function _normalisasiHeaderJadwal_(value) {
   return String(value || '').toLowerCase().trim().replace(/[^a-z0-9]/g, '');
 }
@@ -5442,7 +5451,7 @@ function getRuangPengawasHariIni(username) {
     const ruangList = [];
     for (let i = 1; i < data.length; i++) {
       const rowUser = String(data[i][colUsername] || '').trim().toLowerCase();
-      const ruang = String(data[i][colRuang] || '').trim().replace(/\s+\)/g, ')');
+      const ruang = _normalisasiNamaRuang_(data[i][colRuang]);
       const tanggal = _tanggalJadwalString_(data[i][colTanggal]);
       if (rowUser === userKey && tanggal === todayStr && ruang && !ruangList.includes(ruang)) {
         ruangList.push(ruang);
@@ -5494,7 +5503,7 @@ function getRuangPengawasHariIni(username) {
 
     for (let i = 1; i < data.length; i++) {
       if (String(data[i][colUsername] || '').trim().toLowerCase() !== userKey) continue;
-      const ruang = String(data[i][colRuang] || '').trim().replace(/\s+\)/g, ')');
+      const ruang = _normalisasiNamaRuang_(data[i][colRuang]);
       if (!ruang) continue;
       const hari = colHari >= 0 ? String(data[i][colHari] || '').trim() : '';
       const tanggal = _tanggalJadwalString_(data[i][colTanggal]);
