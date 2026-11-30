@@ -233,6 +233,32 @@ function tandaiInsidenDitangani(rowNumber) {
   } catch(e) { return {status:'error',message:e.message}; }
 }
 
+
+function getStatusKesehatanServer() {
+  const started=Date.now();
+  const checks=[];
+  try {
+    const ss=SpreadsheetApp.openById(SPREADSHEET_ID);
+    const required=['Akun_Siswa','Soal','Jawaban','Token','Penggunaan_Token'];
+    required.forEach(function(name){
+      const sh=ss.getSheetByName(name);
+      checks.push({name:name,status:sh?'OK':'MISSING',rows:sh?Math.max(0,sh.getLastRow()-1):0});
+    });
+    const optional=['Draft_Jawaban','Log_Pelanggaran','Jadwal_Ujian','Notifikasi_Sistem'];
+    optional.forEach(function(name){
+      const sh=ss.getSheetByName(name);
+      checks.push({name:name,status:sh?'OK':'BELUM ADA',rows:sh?Math.max(0,sh.getLastRow()-1):0,optional:true});
+    });
+    let drive='OK';
+    try { DriveApp.getFolderById(FOLDER_ID_GAMBAR).getName(); } catch(e) { drive='ERROR'; }
+    const missing=checks.filter(function(x){return !x.optional&&x.status!=='OK';});
+    const status=missing.length||drive!=='OK'?'WARNING':'HEALTHY';
+    return {status:'success',health:status,latencyMs:Date.now()-started,checkedAt:Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'dd/MM/yyyy HH:mm:ss'),spreadsheet:ss.getName(),checks:checks,drive:drive,message:status==='HEALTHY'?'Layanan spreadsheet dan folder media dapat diakses.':'Ada komponen yang perlu diperiksa.'};
+  } catch(e) {
+    return {status:'error',health:'ERROR',latencyMs:Date.now()-started,checkedAt:new Date().toISOString(),message:e.message,checks:checks};
+  }
+}
+
 function initArsipColumns() {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
 
@@ -7982,7 +8008,7 @@ function _vercelRpcAllowlist_() {
       'resetTokenSiswa','setStatusSiswa','setTahunAjaranAktif','simpanAkunBaru',
       'simpanAkunBaruSiswa','simpanIdentitasSekolah','simpanPengaturan','simpanToken',
       'toggleStatusToken','updateAkun','updateAkunSiswa','updateToken',
-      'getDataMonitoringPengawas','getJadwalPengawas','getRuangPengawasHariIni','kickSesiUjian','buatBackupDataManual','aktifkanBackupOtomatis','getDaftarBackupData','pulihkanBackupData','buatNotifikasiAdmin','getNotifikasiAdmin','getInsidenAdmin','tandaiInsidenDitangani','getNotifikasiSaya','tandaiNotifikasiDibaca'
+      'getDataMonitoringPengawas','getJadwalPengawas','getRuangPengawasHariIni','kickSesiUjian','buatBackupDataManual','aktifkanBackupOtomatis','getDaftarBackupData','pulihkanBackupData','buatNotifikasiAdmin','getNotifikasiAdmin','getInsidenAdmin','tandaiInsidenDitangani','getNotifikasiSaya','tandaiNotifikasiDibaca','getStatusKesehatanServer'
     ],
     guru: [
       'checkIsPengujiPkl','getAnalisisButirSoal','getArsipKoreksi','getArsipSoal',
