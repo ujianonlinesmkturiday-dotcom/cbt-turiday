@@ -1380,8 +1380,8 @@ function getDraftJawabanUjian(nis, token) {
 
 function saveDraftJawabanUjian(nis, token, jawabanJson, clientUpdatedAt) {
   const lock = LockService.getScriptLock();
+  let lockHeld = false;
   try {
-    lock.waitLock(10000);
     const ctx = _getDraftUjianContext_(nis, token);
     const raw = String(jawabanJson || '{}');
     if (raw.length > 150000) throw new Error('Ukuran draft jawaban terlalu besar.');
@@ -1408,13 +1408,14 @@ function saveDraftJawabanUjian(nis, token, jawabanJson, clientUpdatedAt) {
       }
     });
     const clientTime = Math.min(Date.now() + 30000, Math.max(0, Number(clientUpdatedAt) || Date.now()));
+    lock.waitLock(5000);
+    lockHeld = true;
     let sheet = ctx.ss.getSheetByName('Draft_Jawaban');
     if (!sheet) {
       sheet = ctx.ss.insertSheet('Draft_Jawaban');
       sheet.getRange(1, 1, 1, 6).setValues([['NIS', 'Token_Ujian', 'Jawaban_JSON', 'Disimpan_Pada', 'Client_Updated_At', 'Expires_At']]);
       sheet.setFrozenRows(1);
     }
-    _hapusDraftKedaluwarsa_(sheet);
     const rows = sheet.getDataRange().getValues();
     let target = 0;
     for (let i = 1; i < rows.length; i++) {
@@ -1437,7 +1438,7 @@ function saveDraftJawabanUjian(nis, token, jawabanJson, clientUpdatedAt) {
   } catch (err) {
     return { status: 'error', message: err.message || 'Gagal menyimpan draft.' };
   } finally {
-    try { lock.releaseLock(); } catch (e) {}
+    if (lockHeld) { try { lock.releaseLock(); } catch (e) {} }
   }
 }
 
@@ -1459,8 +1460,8 @@ function _deleteDraftJawabanUjian_(nis, token) {
 
 function submitUjian(nis, tokenUsed, jawabanSiswa) {
   const submitLock = LockService.getScriptLock();
+  let submitLockHeld = false;
   try {
-    submitLock.waitLock(20000);
     console.log('=== SUBMIT UJIAN START ===');
     
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
@@ -1510,7 +1511,9 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
       if (String(existingNis[i][0] || '').trim() === cleanNis &&
           String(existingTokens[i][0] || '').trim().toUpperCase() === cleanToken &&
           String(existingStatus[i][0] || '').trim().toUpperCase() !== 'ARSIP') {
-        // Data sudah tersimpan sebelumnya; rekonsiliasi status dan balas sukses tanpa append ulang.
+        // Retry idempoten: kunci hanya selama rekonsiliasi singkat.
+        submitLock.waitLock(10000);
+        submitLockHeld = true;
         const usageLastExisting = sheetPenggunaan.getLastRow();
         const usageRowsExisting = usageLastExisting > 1 ? sheetPenggunaan.getRange(2, 1, usageLastExisting - 1, 2).getDisplayValues() : [];
         for (let u = 0; u < usageRowsExisting.length; u++) {
@@ -1530,6 +1533,8 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
           }
         }
         SpreadsheetApp.flush();
+        submitLock.releaseLock();
+        submitLockHeld = false;
         _deleteDraftJawabanUjian_(cleanNis, cleanToken);
         return { status: 'success', skorAkhir: Number(existingScores[i][0]) || 0, message: 'Jawaban sudah tersimpan sebelumnya.' };
       }
@@ -1648,6 +1653,32 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
     ];
     while (answerRow.length < tokenColumn - 1) answerRow.push('');
     answerRow[tokenColumn - 1] = cleanToken;
+    // Kunci global hanya pada pemeriksaan duplikasi terakhir dan penulisan final.
+    submitLock.waitLock(10000);
+    submitLockHeld = true;
+    const latestLast = sheetJwb.getLastRow();
+    if (latestLast > 1) {
+      const latestNis = sheetJwb.getRange(2, 2, latestLast - 1, 1).getDisplayValues();
+      const latestTokens = sheetJwb.getRange(2, tokenColumn, latestLast - 1, 1).getDisplayValues();
+      for (let i = 0; i < latestNis.length; i++) {
+        if (String(latestNis[i][0] || '').trim() === cleanNis &&
+            String(latestTokens[i][0] || '').trim().toUpperCase() === cleanToken) {
+          const savedScore = Number(sheetJwb.getRange(i + 2, 4).getValue()) || 0;
+          sheetPenggunaan.getRange(usageRowNumber, 4).setValue('SELESAI');
+          sheetPenggunaan.getRange(usageRowNumber, 6).setValue(new Date());
+          sheetSiswa.getRange(studentRowNumber, 6, 1, 3).setValues([['SELESAI', false, '']]);
+          sheetSiswa.getRange(studentRowNumber, 10).setValue(new Date());
+          SpreadsheetApp.flush();
+          submitLock.releaseLock();
+          submitLockHeld = false;
+          _deleteDraftJawabanUjian_(cleanNis, cleanToken);
+          return { status: 'success', skorAkhir: savedScore, message: 'Jawaban sudah tersimpan sebelumnya.' };
+        }
+      }
+    }
+    const liveUsageStatus = String(sheetPenggunaan.getRange(usageRowNumber, 4).getDisplayValue() || '').trim().toUpperCase();
+    if (liveUsageStatus !== 'PROSES') return { status: 'error', message: 'Sesi ujian sudah tidak aktif. Hubungi pengawas jika jawaban belum tercatat.' };
+
     sheetJwb.appendRow(answerRow);
 
     // 4. UPDATE STATUS SISWA & CATAT WAKTU SELESAI setelah jawaban tersimpan.
@@ -1659,6 +1690,9 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
     sheetPenggunaan.getRange(usageRowNumber, 6).setValue(new Date());
     _deleteDraftJawabanUjian_(cleanNis, cleanToken);
     SpreadsheetApp.flush();
+    submitLock.releaseLock();
+    submitLockHeld = false;
+    _deleteDraftJawabanUjian_(cleanNis, cleanToken);
     
     return {
       status: 'success',
@@ -1671,7 +1705,7 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
   } catch(err) {
     return { status: 'error', message: err && err.message ? err.message : 'Gagal mengumpulkan jawaban.' };
   } finally {
-    try { submitLock.releaseLock(); } catch (releaseError) {}
+    if (submitLockHeld) { try { submitLock.releaseLock(); } catch (releaseError) {} }
   }
 }
 function bukaKunciServer(nis) {
