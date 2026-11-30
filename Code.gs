@@ -1370,9 +1370,8 @@ function getDraftJawabanUjian(nis, token) {
         const updatedAt = rows[i][4] instanceof Date ? rows[i][4].getTime() : Number(rows[i][4]) || 0;
         return { status: 'success', jawaban: filtered, updatedAt: updatedAt };
       }
-      if (!found) found = { jawaban: filtered, updatedAt: rows[i][4] instanceof Date ? rows[i][4].getTime() : Number(rows[i][4]) || 0 };
     }
-    return { status: 'success', jawaban: found ? found.jawaban : {}, updatedAt: found ? found.updatedAt : 0 };
+    return { status: 'success', jawaban: {}, updatedAt: 0 };
   } catch (err) {
     return { status: 'error', message: err.message || 'Gagal memulihkan draft.' };
   }
@@ -8280,8 +8279,8 @@ function doPost(e) {
       }
       args[2] = username;
     }
-    if (functionName === 'lockSiswa') {
-      if (role === 'siswa') args[2] = 'Sistem';
+    if (functionName === 'lockSiswa' || functionName === 'kickSesiUjian') {
+      if (functionName === 'lockSiswa' && role === 'siswa') args[2] = 'Sistem';
       else if (role === 'admin') args[2] = 'Admin';
       else if (role === 'pengawas') args[2] = 'Pengawas';
     }
