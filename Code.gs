@@ -154,6 +154,85 @@ function pulihkanBackupData(backupId) {
   }
 }
 
+
+function _sheetNotifikasiSistem_() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  let sh = ss.getSheetByName('Notifikasi_Sistem');
+  if (!sh) { sh = ss.insertSheet('Notifikasi_Sistem'); sh.appendRow(['ID','Dibuat_Pada','Target_Role','Target_User','Kategori','Prioritas','Judul','Pesan','Link','Dibuat_Oleh']); }
+  return sh;
+}
+function _sheetNotifikasiDibaca_() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  let sh = ss.getSheetByName('Notifikasi_Dibaca');
+  if (!sh) { sh = ss.insertSheet('Notifikasi_Dibaca'); sh.appendRow(['Notifikasi_ID','Role','Username','Dibaca_Pada']); }
+  return sh;
+}
+function _buatNotifikasiSistem_(targetRole,targetUser,kategori,prioritas,judul,pesan,link,pembuat) {
+  const sh=_sheetNotifikasiSistem_(), id='NTF-'+Utilities.getUuid().replace(/-/g,'').slice(0,16).toUpperCase();
+  sh.appendRow([id,new Date(),String(targetRole||'SEMUA').toUpperCase(),String(targetUser||'').trim(),String(kategori||'INFO').toUpperCase(),String(prioritas||'NORMAL').toUpperCase(),String(judul||'').trim().slice(0,120),String(pesan||'').trim().slice(0,1500),String(link||'').trim().slice(0,300),String(pembuat||'Sistem').trim().slice(0,100)]);
+  return id;
+}
+function buatNotifikasiAdmin(targetRole,judul,pesan,prioritas,kategori,link) {
+  try {
+    const role=String(targetRole||'SEMUA').trim().toUpperCase(), title=String(judul||'').trim(), body=String(pesan||'').trim(), url=String(link||'').trim();
+    if(!['SEMUA','ADMIN','GURU','PENGAWAS','SISWA'].includes(role)) return {status:'error',message:'Target penerima tidak valid.'};
+    if(!title||!body) return {status:'error',message:'Judul dan pesan wajib diisi.'};
+    if(url&&!url.startsWith('/')&&!/^https:\/\//i.test(url)) return {status:'error',message:'Tautan harus berupa path internal atau HTTPS.'};
+    const id=_buatNotifikasiSistem_(role,'',kategori||'PENGUMUMAN',prioritas||'NORMAL',title,body,url,'Admin');
+    return {status:'success',id:id,message:'Notifikasi berhasil dikirim.'};
+  } catch(e) { return {status:'error',message:e.message}; }
+}
+function getNotifikasiAdmin(limit) {
+  try {
+    const sh=_sheetNotifikasiSistem_(),last=sh.getLastRow(); if(last<2)return {status:'success',items:[]};
+    const count=Math.max(1,Math.min(200,Number(limit)||100)),start=Math.max(2,last-count+1),rows=sh.getRange(start,1,last-start+1,10).getValues();
+    return {status:'success',items:rows.reverse().map(function(r){return {id:String(r[0]||''),dibuat:r[1] instanceof Date?Utilities.formatDate(r[1],Session.getScriptTimeZone(),'dd/MM/yyyy HH:mm:ss'):String(r[1]||''),targetRole:String(r[2]||''),targetUser:String(r[3]||''),kategori:String(r[4]||''),prioritas:String(r[5]||''),judul:String(r[6]||''),pesan:String(r[7]||''),link:String(r[8]||''),pembuat:String(r[9]||'')};})};
+  } catch(e) { return {status:'error',message:e.message,items:[]}; }
+}
+function getNotifikasiSaya(role,username) {
+  try {
+    const myRole=String(role||'').trim().toUpperCase(),myUser=String(username||'').trim();
+    if(!['ADMIN','GURU','PENGAWAS','SISWA'].includes(myRole)||!myUser)return {status:'error',message:'Identitas penerima tidak valid.',items:[]};
+    const sh=_sheetNotifikasiSistem_(),readSh=_sheetNotifikasiDibaca_(),last=sh.getLastRow();
+    if(last<2)return {status:'success',items:[],unread:0};
+    const rows=sh.getRange(2,1,last-1,10).getValues(),readMap={};
+    if(readSh.getLastRow()>1)readSh.getRange(2,1,readSh.getLastRow()-1,3).getDisplayValues().forEach(function(r){if(String(r[1]||'').toUpperCase()===myRole&&String(r[2]||'')===myUser)readMap[String(r[0]||'')]=true;});
+    const items=[];
+    for(let i=rows.length-1;i>=0&&items.length<50;i--){
+      const r=rows[i],tr=String(r[2]||'').toUpperCase(),tu=String(r[3]||'');
+      if(tr!=='SEMUA'&&tr!==myRole)continue;if(tu&&tu!==myUser)continue;
+      const id=String(r[0]||'');items.push({id:id,dibuat:r[1] instanceof Date?Utilities.formatDate(r[1],Session.getScriptTimeZone(),'dd/MM/yyyy HH:mm:ss'):String(r[1]||''),kategori:String(r[4]||''),prioritas:String(r[5]||''),judul:String(r[6]||''),pesan:String(r[7]||''),link:String(r[8]||''),dibaca:!!readMap[id]});
+    }
+    return {status:'success',items:items,unread:items.filter(function(x){return !x.dibaca;}).length};
+  } catch(e) { return {status:'error',message:e.message,items:[],unread:0}; }
+}
+function tandaiNotifikasiDibaca(id,role,username) {
+  try {
+    const key=String(id||'').trim(),myRole=String(role||'').trim().toUpperCase(),myUser=String(username||'').trim();
+    if(!key||!myUser||!['ADMIN','GURU','PENGAWAS','SISWA'].includes(myRole))return {status:'error',message:'Identitas notifikasi tidak valid.'};
+    const sh=_sheetNotifikasiDibaca_(),rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,3).getDisplayValues():[];
+    for(let i=0;i<rows.length;i++)if(rows[i][0]===key&&rows[i][1].toUpperCase()===myRole&&rows[i][2]===myUser)return {status:'success'};
+    sh.appendRow([key,myRole,myUser,new Date()]);return {status:'success'};
+  } catch(e) { return {status:'error',message:e.message}; }
+}
+function getInsidenAdmin(limit) {
+  try {
+    const sh=SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName('Log_Pelanggaran');
+    if(!sh||sh.getLastRow()<2)return {status:'success',items:[]};
+    if(sh.getLastColumn()<9)sh.getRange(1,7,1,3).setValues([['Status_Penanganan','Ditangani_Oleh','Ditangani_Pada']]);
+    const last=sh.getLastRow(),count=Math.max(1,Math.min(200,Number(limit)||100)),start=Math.max(2,last-count+1),rows=sh.getRange(start,1,last-start+1,9).getValues();
+    return {status:'success',items:rows.reverse().map(function(r,idx){return {row:last-idx,waktu:r[0] instanceof Date?Utilities.formatDate(r[0],Session.getScriptTimeZone(),'dd/MM/yyyy HH:mm:ss'):String(r[0]||''),nis:String(r[1]||''),nama:String(r[2]||''),mapel:String(r[3]||''),alasan:String(r[4]||''),sumber:String(r[5]||''),status:String(r[6]||'BARU'),ditanganiOleh:String(r[7]||'')};})};
+  } catch(e) { return {status:'error',message:e.message,items:[]}; }
+}
+function tandaiInsidenDitangani(rowNumber) {
+  try {
+    const row=Number(rowNumber),sh=SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName('Log_Pelanggaran');
+    if(!sh||!Number.isInteger(row)||row<2||row>sh.getLastRow())return {status:'error',message:'Data insiden tidak ditemukan.'};
+    if(sh.getLastColumn()<9)sh.getRange(1,7,1,3).setValues([['Status_Penanganan','Ditangani_Oleh','Ditangani_Pada']]);
+    sh.getRange(row,7,1,3).setValues([['DITANGANI','Admin',new Date()]]);return {status:'success',message:'Insiden ditandai sudah ditangani.'};
+  } catch(e) { return {status:'error',message:e.message}; }
+}
+
 function initArsipColumns() {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
 
@@ -1599,6 +1678,8 @@ function updateStatusSiswaServer(username, statusBaru) {
           sheetLog.appendRow(['Timestamp', 'NIS', 'Nama', 'Mapel', 'Alasan', 'Sumber']);
         }
         sheetLog.appendRow([new Date(), nis, namaSiswa, mapelSiswa, alasan || 'Melanggar peraturan', sumber || 'Sistem']);
+        try { _buatNotifikasiSistem_('ADMIN','','INSIDEN','TINGGI','Siswa terkunci: '+namaSiswa,'NIS '+nis+' • '+mapelSiswa+' • '+(alasan||'Melanggar peraturan'),'/admin.html?tab=monitoring',sumber||'Sistem'); }
+        catch(notificationError) { console.error('Notifikasi insiden gagal:',notificationError); }
         
         SpreadsheetApp.flush();
         return { status: 'success', message: 'Siswa berhasil dikunci' };
@@ -7901,7 +7982,7 @@ function _vercelRpcAllowlist_() {
       'resetTokenSiswa','setStatusSiswa','setTahunAjaranAktif','simpanAkunBaru',
       'simpanAkunBaruSiswa','simpanIdentitasSekolah','simpanPengaturan','simpanToken',
       'toggleStatusToken','updateAkun','updateAkunSiswa','updateToken',
-      'getDataMonitoringPengawas','getJadwalPengawas','getRuangPengawasHariIni','kickSesiUjian','buatBackupDataManual','aktifkanBackupOtomatis','getDaftarBackupData','pulihkanBackupData'
+      'getDataMonitoringPengawas','getJadwalPengawas','getRuangPengawasHariIni','kickSesiUjian','buatBackupDataManual','aktifkanBackupOtomatis','getDaftarBackupData','pulihkanBackupData','buatNotifikasiAdmin','getNotifikasiAdmin','getInsidenAdmin','tandaiInsidenDitangani','getNotifikasiSaya','tandaiNotifikasiDibaca'
     ],
     guru: [
       'checkIsPengujiPkl','getAnalisisButirSoal','getArsipKoreksi','getArsipSoal',
@@ -7910,14 +7991,14 @@ function _vercelRpcAllowlist_() {
       'getRekapNilaiPkl','getRiwayatAnalisis','getSiswaKelas12','getSoalById',
       'getBankSoal','hapusRiwayatAnalisis','hapusSoalBulk','hapusSoalById',
       'simpanRiwayatAnalisis','simpanSoalDariExcel','simpanSoalDenganGambarBase64',
-      'submitNilaiPkl','updateAkun','updateNilaiEsai','updateSoalDenganGambar'
+      'submitNilaiPkl','updateAkun','updateNilaiEsai','updateSoalDenganGambar','getNotifikasiSaya','tandaiNotifikasiDibaca'
     ],
     pengawas: [
       'getIdentitasSekolah','bukaKunciServer','getDataMonitoringPengawas','getJadwalPengawas','getRiwayatSiswa',
-      'getRuangPengawasHariIni','kickSesiUjian','lockSiswa','logPengawasActivity','setPengawasOffline'
+      'getRuangPengawasHariIni','kickSesiUjian','lockSiswa','logPengawasActivity','setPengawasOffline','getNotifikasiSaya','tandaiNotifikasiDibaca'
     ],
     siswa: [
-      'getIdentitasSekolah','cekToken','checkSiswaLocked','getAksesSiswa','getUjianSekaligus','getDraftJawabanUjian','saveDraftJawabanUjian','lockSiswa',
+      'getIdentitasSekolah','cekToken','checkSiswaLocked','getAksesSiswa','getUjianSekaligus','getDraftJawabanUjian','saveDraftJawabanUjian','lockSiswa','getNotifikasiSaya','tandaiNotifikasiDibaca',
       'submitUjian','updateStudentActivity','uploadJawabanGambar'
     ]
   };
@@ -8039,6 +8120,9 @@ function doPost(e) {
     if (allowed.indexOf(functionName) === -1) {
       return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Akun tidak memiliki izin menjalankan fungsi ini.' });
     }
+
+    if (functionName === 'getNotifikasiSaya') args.splice(0, args.length, role, username);
+    if (functionName === 'tandaiNotifikasiDibaca') { args[1] = role; args[2] = username; }
 
     // Ikat semua permintaan yang mengandung identitas ke identitas dalam sesi server.
     const studentFirstArg = ['cekToken','checkSiswaLocked','getAksesSiswa','submitUjian','updateStudentActivity','getDraftJawabanUjian','saveDraftJawabanUjian','lockSiswa'];
