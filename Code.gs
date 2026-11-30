@@ -8369,6 +8369,13 @@ function doPost(e) {
       else if (role === 'pengawas') args[2] = 'Pengawas';
     }
     if (role === 'guru') {
+      // Identitas pemilik bank soal selalu berasal dari sesi server, bukan parameter browser.
+      if (functionName === 'getSoalById' || functionName === 'hapusSoalById' || functionName === 'hapusSoalBulk') {
+        args[1] = username;
+      }
+      if (functionName === 'updateSoalDenganGambar') {
+        args[2] = username;
+      }
       if (functionName === 'checkIsPengujiPkl') args[0] = username;
       const ownerArg0 = ['getMapelAksesGuru','getListKoreksi','getRekapNilai','getArsipSoal','getRekapArsipNilai','getArsipKoreksi','getAnalisisButirSoal','getRiwayatAnalisis','getBankSoal','getRekapNilaiPkl','simpanRiwayatAnalisis'];
       if (ownerArg0.indexOf(functionName) !== -1 && String(args[0] || '').trim() !== username) {
