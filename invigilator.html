@@ -826,7 +826,7 @@ html, body, body *:not(svg):not(svg *) {
         <p class="text-center text-slate-400 py-8">Belum ada notifikasi</p>
       </div>
       <div class="p-4 border-t border-slate-200">
-        <button onclick="closeModalNotif(); clearNotifications()" class="w-full py-2 bg-slate-100 text-slate-600 rounded-lg font-bold text-sm hover:bg-slate-200 transition">
+        <button onclick="closeModalNotif(); markAllPersistentInvigilatorRead(); clearNotifications()" class="w-full py-2 bg-slate-100 text-slate-600 rounded-lg font-bold text-sm hover:bg-slate-200 transition">
           Tandai Sudah Dibaca
         </button>
       </div>
@@ -2236,8 +2236,10 @@ function kunciSiswaPgw(nis) {
   const unread=serverItems.filter(x=>!x.dibaca);
   box.innerHTML=serverItems.length?serverItems.map(x=>'<article class="mb-2 rounded-lg border '+(x.dibaca?'border-slate-200':'border-blue-200 bg-blue-50/50')+' p-3"><div class="flex justify-between gap-2"><strong class="text-sm text-slate-800">'+esc(x.judul)+'</strong><span class="text-[9px] font-bold text-slate-500">'+esc(x.prioritas)+'</span></div><p class="mt-1 whitespace-pre-wrap text-xs text-slate-600">'+esc(x.pesan)+'</p><div class="mt-2 flex justify-between gap-2"><span class="text-[10px] text-slate-400">'+esc(x.dibuat)+'</span>'+(x.dibaca?'':'<button onclick="markPersistentInvigilatorRead(\''+esc(x.id)+'\')" class="text-[10px] font-bold text-blue-700">Tandai dibaca</button>')+'</div></article>').join(''):'<p class="text-center text-slate-400 py-8">Belum ada notifikasi.</p>';
  }
+ window.updateNotifBadge=function(){const badge=document.getElementById('notifBadge');if(!badge)return;const localCount=(typeof notifications!=='undefined'?notifications.filter(n=>!n.read).length:0),remoteCount=serverItems.filter(x=>!x.dibaca).length,count=localCount+remoteCount;badge.textContent=count;badge.classList.toggle('hidden',!count);};
  window.showNotifications=function(){const modal=document.getElementById('modalNotifikasi');modal.classList.remove('hidden');modal.classList.add('flex');loadPersistentInvigilatorNotifications();};
  window.markPersistentInvigilatorRead=function(id){google.script.run.withSuccessHandler(loadPersistentInvigilatorNotifications).tandaiNotifikasiDibaca(id);};
+ window.markAllPersistentInvigilatorRead=function(){const pending=serverItems.filter(x=>!x.dibaca);if(!pending.length){loadPersistentInvigilatorNotifications();return;}let left=pending.length;pending.forEach(x=>google.script.run.withSuccessHandler(function(){left--;if(!left)loadPersistentInvigilatorNotifications();}).tandaiNotifikasiDibaca(x.id));};
  document.addEventListener('DOMContentLoaded',()=>{loadPersistentInvigilatorNotifications();setInterval(loadPersistentInvigilatorNotifications,60000);});
 })();
 </script>
