@@ -1410,6 +1410,7 @@ function saveDraftJawabanUjian(nis, token, jawabanJson, clientUpdatedAt, session
     const clientTime = Math.min(Date.now() + 30000, Math.max(0, Number(clientUpdatedAt) || Date.now()));
     lock.waitLock(5000);
     lockHeld = true;
+    _examDeviceLeaseAssert_(nis, token, sessionToken);
     let sheet = ctx.ss.getSheetByName('Draft_Jawaban');
     if (!sheet) {
       sheet = ctx.ss.insertSheet('Draft_Jawaban');
@@ -1502,6 +1503,7 @@ function submitUjian(nis, tokenUsed, jawabanSiswa, sessionToken) {
     if (!tokenColumn) {
       submitLock.waitLock(5000);
       submitLockHeld = true;
+      _examDeviceLeaseAssert_(nis, tokenUsed, sessionToken);
       try {
         const refreshedHeader = sheetJwb.getRange(1, 1, 1, Math.max(sheetJwb.getLastColumn(), 9)).getDisplayValues()[0];
         tokenColumn = refreshedHeader.findIndex(function (h) { return String(h || '').trim().toLowerCase() === 'token_ujian'; }) + 1;
@@ -1526,6 +1528,7 @@ function submitUjian(nis, tokenUsed, jawabanSiswa, sessionToken) {
         // Retry idempoten: kunci hanya selama rekonsiliasi singkat.
         submitLock.waitLock(10000);
         submitLockHeld = true;
+      _examDeviceLeaseAssert_(nis, tokenUsed, sessionToken);
         const usageLastExisting = sheetPenggunaan.getLastRow();
         const usageRowsExisting = usageLastExisting > 1 ? sheetPenggunaan.getRange(2, 1, usageLastExisting - 1, 2).getDisplayValues() : [];
         for (let u = 0; u < usageRowsExisting.length; u++) {
@@ -1668,6 +1671,7 @@ function submitUjian(nis, tokenUsed, jawabanSiswa, sessionToken) {
     // Kunci global hanya pada pemeriksaan duplikasi terakhir dan penulisan final.
     submitLock.waitLock(10000);
     submitLockHeld = true;
+      _examDeviceLeaseAssert_(nis, tokenUsed, sessionToken);
     const latestLast = sheetJwb.getLastRow();
     if (latestLast > 1) {
       const latestNis = sheetJwb.getRange(2, 2, latestLast - 1, 1).getDisplayValues();
