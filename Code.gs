@@ -5399,78 +5399,58 @@ function getCurrentUserInfo() {
 }
 // ==================== JADWAL PENGAWAS ====================
 
+function _normalisasiHeaderJadwal_(value) {
+  return String(value || '').toLowerCase().trim().replace(/[^a-z0-9]/g, '');
+}
+
+function _tanggalJadwalString_(value) {
+  if (value instanceof Date && !isNaN(value.getTime())) {
+    return Utilities.formatDate(value, Session.getScriptTimeZone(), 'dd/MM/yyyy');
+  }
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  let m = raw.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+  if (m) return m[1].padStart(2, '0') + '/' + m[2].padStart(2, '0') + '/' + m[3];
+  m = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return m[3].padStart(2, '0') + '/' + m[2].padStart(2, '0') + '/' + m[1];
+  return raw;
+}
+
 function getRuangPengawasHariIni(username) {
   try {
-    // ✅ VALIDASI USERNAME
-    if (!username || username === 'undefined' || username.trim() === '') {
-      return [];
-    }
-    
+    const userKey = String(username || '').trim().toLowerCase();
+    if (!userKey || userKey === 'undefined') return [];
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     const sheet = ss.getSheetByName('Jadwal_Pengawas');
-    
     if (!sheet) {
-      console.error('❌ Sheet Jadwal_Pengawas tidak ditemukan');
+      console.error('Sheet Jadwal_Pengawas tidak ditemukan');
       return [];
     }
-    
     const data = sheet.getDataRange().getValues();
-    if (data.length < 2) {
-      console.log('️ Sheet kosong (hanya header)');
-      return [];
-    }
-    
-    // ✅ Cari kolom berdasarkan header (fleksibel)
-    const headers = data[0].map(h => String(h).toLowerCase().trim());
-    const colUsername = headers.findIndex(h => h === 'username' || h === 'user' || h === 'pengawas');
-    const colRuang = headers.findIndex(h => h === 'ruang' || h === 'ruangan');
-    const colTanggal = headers.findIndex(h => h === 'tanggal' || h === 'tgl');
-    
+    if (data.length < 2) return [];
+
+    const headers = data[0].map(_normalisasiHeaderJadwal_);
+    const colUsername = headers.findIndex(h => ['username', 'user', 'pengawas', 'namapengawas', 'akunpengawas'].includes(h));
+    const colRuang = headers.findIndex(h => ['ruang', 'ruangan', 'namaruang'].includes(h));
+    const colTanggal = headers.findIndex(h => ['tanggal', 'tgl', 'tanggaltugas', 'tanggalujian'].includes(h));
     if (colUsername < 0 || colRuang < 0 || colTanggal < 0) {
-      console.error('❌ Kolom tidak ditemukan. Header:', headers);
+      console.error('Header Jadwal_Pengawas tidak dikenali:', headers);
       return [];
     }
-    
-    // ✅ Format tanggal hari ini (dd/MM/yyyy)
-    const today = new Date();
-    const todayStr = Utilities.formatDate(today, Session.getScriptTimeZone(), 'dd/MM/yyyy');
-    console.log('📅 Hari ini:', todayStr);
-    
+
+    const todayStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy');
     const ruangList = [];
     for (let i = 1; i < data.length; i++) {
-      const rowUsername = String(data[i][colUsername] || '').trim();
-      const rowRuang = String(data[i][colRuang] || '').trim();
-      const rowTanggal = data[i][colTanggal];
-      
-      // ✅ Handle berbagai format tanggal
-      let tanggalStr = '';
-      if (rowTanggal instanceof Date) {
-        tanggalStr = Utilities.formatDate(rowTanggal, Session.getScriptTimeZone(), 'dd/MM/yyyy');
-      } else {
-        // String: coba parse berbagai format
-        const s = String(rowTanggal).trim();
-        // Format dd/MM/yyyy
-        const m1 = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-        if (m1) {
-          tanggalStr = m1[1].padStart(2, '0') + '/' + m1[2].padStart(2, '0') + '/' + m1[3];
-        } else {
-          tanggalStr = s;
-        }
-      }
-      
-      // ✅ Cocokkan username & tanggal
-      if (rowUsername === username && tanggalStr === todayStr && rowRuang) {
-        if (!ruangList.includes(rowRuang)) {
-          ruangList.push(rowRuang);
-          console.log('✅ Match:', rowRuang, 'pada baris', i + 1);
-        }
+      const rowUser = String(data[i][colUsername] || '').trim().toLowerCase();
+      const ruang = String(data[i][colRuang] || '').trim().replace(/\s+\)/g, ')');
+      const tanggal = _tanggalJadwalString_(data[i][colTanggal]);
+      if (rowUser === userKey && tanggal === todayStr && ruang && !ruangList.includes(ruang)) {
+        ruangList.push(ruang);
       }
     }
-    
     return ruangList;
-    
   } catch (e) {
-    console.error('❌ Error getRuangPengawasHariIni:', e);
+    console.error('Error getRuangPengawasHariIni:', e);
     return [];
   }
 }
@@ -5488,43 +5468,57 @@ function getRuangPengawasHariIni(username) {
   }
 
   function getJadwalPengawas(username) {
-    try {
-      const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-      const sheet = ss.getSheetByName('Jadwal_Pengawas');
-      if (!sheet) return { status: 'error', message: 'Sheet Jadwal_Pengawas tidak ditemukan', jadwal: [] };
-      const data = sheet.getDataRange().getValues();
-      const today = new Date();
-      const hariList = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-      const hariIni = hariList[today.getDay()];
-      const tanggalHariIni = Utilities.formatDate(today, Session.getScriptTimeZone(), 'dd/MM/yyyy');
-      const jadwal = [];
-      for (let i = 1; i < data.length; i++) {
-        const dbUser = String(data[i][0] || '').trim();
-        if (dbUser !== String(username).trim()) continue;
-        const ruang = String(data[i][2] || '').trim();
-        if (!ruang) continue;
-        const hari = String(data[i][3] || '').trim();
-        let tanggal = '';
-        if (data[i][4] instanceof Date) {
-          tanggal = Utilities.formatDate(data[i][4], Session.getScriptTimeZone(), 'dd/MM/yyyy');
-        } else {
-          tanggal = String(data[i][4] || '').trim();
-        }
-        jadwal.push({
-          hari: hari,
-          tanggal: tanggal,
-          ruang: ruang,
-          isHariIni: (hari === hariIni && tanggal === tanggalHariIni)
-        });
-      }
-      jadwal.sort((a, b) => parseTanggalID(a.tanggal) - parseTanggalID(b.tanggal));
-      return { status: 'success', jadwal: jadwal, hariIni: hariIni + ', ' + tanggalHariIni };
-    } catch (e) {
-      console.error('Error getJadwalPengawas:', e);
-      return { status: 'error', message: e.message, jadwal: [] };
-    }
-  }
+  try {
+    const userKey = String(username || '').trim().toLowerCase();
+    if (!userKey) return { status: 'success', jadwal: [], hariIni: '' };
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Jadwal_Pengawas');
+    if (!sheet) return { status: 'error', message: 'Sheet Jadwal_Pengawas tidak ditemukan', jadwal: [] };
 
+    const data = sheet.getDataRange().getValues();
+    if (data.length < 2) return { status: 'success', jadwal: [], hariIni: '' };
+    const headers = data[0].map(_normalisasiHeaderJadwal_);
+    const colUsername = headers.findIndex(h => ['username', 'user', 'pengawas', 'namapengawas', 'akunpengawas'].includes(h));
+    const colRuang = headers.findIndex(h => ['ruang', 'ruangan', 'namaruang'].includes(h));
+    const colHari = headers.findIndex(h => h === 'hari' || h === 'haritugas');
+    const colTanggal = headers.findIndex(h => ['tanggal', 'tgl', 'tanggaltugas', 'tanggalujian'].includes(h));
+    if (colUsername < 0 || colRuang < 0 || colTanggal < 0) {
+      return { status: 'error', message: 'Header Jadwal_Pengawas tidak sesuai. Periksa kolom Username/Pengawas, Ruang, dan Tanggal.', jadwal: [] };
+    }
+
+    const today = new Date();
+    const hariList = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const hariIni = hariList[today.getDay()];
+    const tanggalHariIni = Utilities.formatDate(today, Session.getScriptTimeZone(), 'dd/MM/yyyy');
+    const jadwal = [];
+
+    for (let i = 1; i < data.length; i++) {
+      if (String(data[i][colUsername] || '').trim().toLowerCase() !== userKey) continue;
+      const ruang = String(data[i][colRuang] || '').trim().replace(/\s+\)/g, ')');
+      if (!ruang) continue;
+      const hari = colHari >= 0 ? String(data[i][colHari] || '').trim() : '';
+      const tanggal = _tanggalJadwalString_(data[i][colTanggal]);
+      jadwal.push({
+        hari: hari,
+        tanggal: tanggal,
+        ruang: ruang,
+        isHariIni: tanggal === tanggalHariIni
+      });
+    }
+
+    jadwal.sort((a, b) => {
+      const pa = a.tanggal.split('/');
+      const pb = b.tanggal.split('/');
+      const da = pa.length === 3 ? new Date(+pa[2], +pa[1] - 1, +pa[0]).getTime() : 0;
+      const db = pb.length === 3 ? new Date(+pb[2], +pb[1] - 1, +pb[0]).getTime() : 0;
+      return da - db;
+    });
+    return { status: 'success', jadwal: jadwal, hariIni: hariIni + ', ' + tanggalHariIni };
+  } catch (e) {
+    console.error('Error getJadwalPengawas:', e);
+    return { status: 'error', message: e.message, jadwal: [] };
+  }
+}
 
 function getDataMonitoringPengawas(username, kelasFilter = 'SEMUA', bypassRoomScope = false) {
   try {
