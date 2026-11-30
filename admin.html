@@ -1372,7 +1372,7 @@ body.admin-dashboard #tab-akun table tbody td button:focus-visible{
 
 <style id="admin-account-workspace-v2">
 /* Account directory: switch from legacy header/table stack to a focused user-management workspace */
-body.admin-dashboard #tab-akun{display:block;color:#172b4d}
+body.admin-dashboard #tab-akun{color:#172b4d}
 body.admin-dashboard #tab-akun .account-workspace-hero{
   display:grid;grid-template-columns:minmax(220px,.8fr) minmax(430px,1.2fr);
   align-items:center;gap:26px;padding:25px 27px;margin:0 0 18px;
@@ -1582,6 +1582,17 @@ body.admin-dashboard #tab-akun #panelAksesSementara>div:first-child>div:last-chi
 /* SF Pro system font stack for the website interface. */
 html, body, body *:not(svg):not(svg *) {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Arial, sans-serif !important;
+}
+</style>
+
+<style id="admin-tab-visibility-fix">
+/* Main dashboard tabs: only the active workspace may be visible. */
+body.admin-dashboard main > .tab-content:not(.active),
+body.admin-dashboard main > .tab-content[hidden]{
+  display:none!important;
+}
+body.admin-dashboard main > .tab-content.active:not([hidden]){
+  display:block!important;
 }
 </style>
 </head>
