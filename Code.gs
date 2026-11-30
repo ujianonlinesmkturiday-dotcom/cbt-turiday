@@ -8423,10 +8423,6 @@ function doPost(e) {
       form.nama_penguji = _getCbtDisplayName_(username, 'Akun_Guru');
     }
 
-    if (role === 'siswa' && ['saveDraftJawabanUjian','submitUjian'].indexOf(functionName) !== -1) {
-      args.push(sessionToken);
-    }
-
     // Sliding expiration: sesi aktif diperpanjang, maksimum 6 jam dari aktivitas terakhir.
     cache.put(_vercelSessionKey_(sessionToken), JSON.stringify(session), 21600);
     const fn = globalThis[functionName];
