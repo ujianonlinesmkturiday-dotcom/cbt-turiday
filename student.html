@@ -4941,20 +4941,20 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
 <style id="student-exam-responsive-layout-v12">
 /* Satu aturan responsif khusus ujian siswa. Desktop tidak disentuh. */
 @media (max-width:1023px) and (orientation:landscape) {
-  body.force-landscape { overflow:hidden!important; }
-  body.force-landscape main.main-content {
+  body:is(.force-landscape, .mode-landscape) { overflow:hidden!important; }
+  body:is(.force-landscape, .mode-landscape) main.main-content {
     position:fixed!important; inset:0!important; z-index:1!important;
     width:100vw!important; height:100dvh!important; max-width:none!important;
     min-height:0!important; margin:0!important;
     padding:8px 10px 58px!important; overflow:hidden!important;
     box-sizing:border-box!important;
   }
-  body.force-landscape #stateSedangUjian {
+  body:is(.force-landscape, .mode-landscape) #stateSedangUjian {
     display:block!important; width:100%!important; height:100%!important;
     min-height:0!important; max-height:100%!important; margin:0!important;
     padding:0!important; overflow:hidden!important;
   }
-  body.force-landscape #stateSedangUjian > .grid.grid-cols-1 {
+  body:is(.force-landscape, .mode-landscape) #stateSedangUjian > .grid.grid-cols-1 {
     display:grid!important;
     grid-template-columns:minmax(0,1fr) minmax(180px,31%)!important;
     grid-template-rows:minmax(0,1fr)!important;
@@ -4963,7 +4963,7 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
     min-height:0!important; max-height:100%!important; margin:0!important;
     padding:0!important; overflow:hidden!important;
   }
-  body.force-landscape #stateSedangUjian > .grid.grid-cols-1 > .lg\\:col-span-2 {
+  body:is(.force-landscape, .mode-landscape) #stateSedangUjian > .grid.grid-cols-1 > .lg\\:col-span-2 {
     display:flex!important; flex-direction:column!important;
     grid-column:1!important; grid-row:1!important;
     width:auto!important; min-width:0!important; max-width:none!important;
@@ -4973,7 +4973,7 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
     position:relative!important; float:none!important; box-sizing:border-box!important;
     border-right:1px solid #dce5f1!important;
   }
-  body.force-landscape #stateSedangUjian > .grid.grid-cols-1 > .landscape-nav-area {
+  body:is(.force-landscape, .mode-landscape) #stateSedangUjian > .grid.grid-cols-1 > .landscape-nav-area {
     display:block!important; grid-column:2!important; grid-row:1!important;
     width:auto!important; min-width:0!important; max-width:none!important;
     height:100%!important; min-height:0!important; max-height:100%!important;
@@ -4981,49 +4981,49 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
     overflow-x:hidden!important; overflow-y:auto!important;
     position:relative!important; float:none!important; box-sizing:border-box!important;
   }
-  body.force-landscape #stateSedangUjian .question-card {
+  body:is(.force-landscape, .mode-landscape) #stateSedangUjian .question-card {
     flex:0 0 auto!important; padding:12px!important; margin:0 0 10px!important;
     border-radius:14px!important;
   }
-  body.force-landscape #stateSedangUjian .question-text {
+  body:is(.force-landscape, .mode-landscape) #stateSedangUjian .question-text {
     font-size:14px!important; line-height:1.55!important; margin-bottom:10px!important;
   }
-  body.force-landscape #stateSedangUjian .option-card {
+  body:is(.force-landscape, .mode-landscape) #stateSedangUjian .option-card {
     min-height:38px!important; padding:7px 9px!important; margin-bottom:6px!important;
   }
-  body.force-landscape #stateSedangUjian .option-letter {
+  body:is(.force-landscape, .mode-landscape) #stateSedangUjian .option-letter {
     width:28px!important; height:28px!important; min-width:28px!important;
   }
-  body.force-landscape #stateSedangUjian .nav-panel {
+  body:is(.force-landscape, .mode-landscape) #stateSedangUjian .nav-panel {
     position:relative!important; inset:auto!important; width:100%!important;
     height:auto!important; min-height:0!important; max-height:none!important;
     margin:0!important; padding:9px!important; overflow:visible!important;
     border-radius:14px!important; box-sizing:border-box!important;
   }
-  body.force-landscape #stateSedangUjian .nav-grid {
+  body:is(.force-landscape, .mode-landscape) #stateSedangUjian .nav-grid {
     display:grid!important; grid-template-columns:repeat(4,minmax(0,1fr))!important;
     gap:5px!important; margin-bottom:8px!important; width:100%!important;
   }
-  body.force-landscape #stateSedangUjian .nav-btn {
+  body:is(.force-landscape, .mode-landscape) #stateSedangUjian .nav-btn {
     min-width:0!important; min-height:34px!important; aspect-ratio:auto!important;
     border-radius:8px!important; font-size:11px!important;
   }
-  body.force-landscape #stateSedangUjian .landscape-bottom-nav {
+  body:is(.force-landscape, .mode-landscape) #stateSedangUjian .landscape-bottom-nav {
     position:sticky!important; inset:auto!important; bottom:0!important;
     z-index:5!important; display:flex!important; flex:0 0 auto!important;
     gap:8px!important; width:100%!important; margin:10px 0 0!important;
     padding:8px 0 0!important; background:linear-gradient(to top,#f4f7fc 78%,rgba(244,247,252,0))!important;
     border:0!important; box-shadow:none!important;
   }
-  body.force-landscape #stateSedangUjian .landscape-bottom-nav .btn {
+  body:is(.force-landscape, .mode-landscape) #stateSedangUjian .landscape-bottom-nav .btn {
     min-height:38px!important; padding:7px 10px!important; font-size:12px!important;
   }
-  body.force-landscape #stateSedangUjian .mobile-bottom-spacer,
-  body.force-landscape #stateSedangUjian .nav-sheet-handle,
-  body.force-landscape #stateSedangUjian .essay-nav-toggle,
-  body.force-landscape #stateSedangUjian .nav-sheet-close { display:none!important; }
-  body.force-landscape #stateSedangUjian textarea,
-  body.force-landscape #stateSedangUjian #esaiInput {
+  body:is(.force-landscape, .mode-landscape) #stateSedangUjian .mobile-bottom-spacer,
+  body:is(.force-landscape, .mode-landscape) #stateSedangUjian .nav-sheet-handle,
+  body:is(.force-landscape, .mode-landscape) #stateSedangUjian .essay-nav-toggle,
+  body:is(.force-landscape, .mode-landscape) #stateSedangUjian .nav-sheet-close { display:none!important; }
+  body:is(.force-landscape, .mode-landscape) #stateSedangUjian textarea,
+  body:is(.force-landscape, .mode-landscape) #stateSedangUjian #esaiInput {
     min-height:76px!important; font-size:16px!important;
   }
 }
