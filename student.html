@@ -3050,7 +3050,7 @@ function startUnlockCheck() {
         const statusEl = document.getElementById('unlockStatus');
 
         // Respons error tidak boleh ditafsirkan sebagai kunci sudah terbuka.
-        if (!res || status === 'error' || typeof locked !== 'boolean') {
+        if (!res || status !== 'success' || typeof locked !== 'boolean') {
           if (statusEl) {
             statusEl.classList.remove('hidden');
             statusEl.textContent = 'Belum dapat memeriksa status ke server. Mencoba kembali otomatis...';
@@ -3311,15 +3311,16 @@ document.addEventListener('DOMContentLoaded', () => {
         .withSuccessHandler(res => {
           const locked = (res && typeof res === 'object') ? res.locked : (res === true);
           const status = (res && typeof res === 'object') ? String(res.status || '') : '';
-          if (status === 'error') {
+          if (status === 'error' || (locked && status !== 'success')) {
             // Gagal memverifikasi status tidak boleh dianggap sebagai akses bebas.
             isLockedGlobal = true;
-            setLockReason('Status keamanan belum dapat diverifikasi. Hubungi pengawas atau periksa koneksi.');
+            const alasan = (res && res.alasan) ? res.alasan : 'Status keamanan belum dapat diverifikasi. Hubungi pengawas atau periksa koneksi.';
+            setLockReason(alasan);
             showLockOverlay();
             const statusEl = document.getElementById('unlockStatus');
             if (statusEl) statusEl.textContent = 'Memeriksa ulang koneksi ke server secara otomatis...';
             startUnlockCheck();
-            console.warn('Status kunci belum dapat diverifikasi:', res.alasan || 'Kesalahan server.');
+            console.warn('Status kunci belum dapat diverifikasi:', alasan);
           } else if (locked) {
             const alasan = (res && typeof res === 'object') ? res.alasan : '';
             isLockedGlobal = true;
