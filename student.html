@@ -3984,16 +3984,22 @@ body{
 </style>
 
 <style id="student-question-nav-spacing">
-/* Jarak nyaman antara kartu soal dan navigasi; tampilan saja. */
-#stateSedangUjian > div.grid.grid-cols-1{
-  column-gap:32px!important;
-  row-gap:20px!important;
+/* Perlebar jarak antarkolom dan pisahkan tombol navigasi dari kartu soal. */
+#stateSedangUjian > .grid.grid-cols-1{
+  column-gap:44px!important;
+  row-gap:24px!important;
 }
-@media(min-width:1024px){
-  #stateSedangUjian > div.grid.grid-cols-1{column-gap:32px!important}
+#stateSedangUjian .landscape-bottom-nav{
+  margin-top:24px!important;
 }
 @media(max-width:1023px){
-  #stateSedangUjian > div.grid.grid-cols-1{row-gap:20px!important}
+  #stateSedangUjian > .grid.grid-cols-1{
+    column-gap:0!important;
+    row-gap:24px!important;
+  }
+  #stateSedangUjian .landscape-bottom-nav{
+    margin-top:20px!important;
+  }
 }
 </style>
 
