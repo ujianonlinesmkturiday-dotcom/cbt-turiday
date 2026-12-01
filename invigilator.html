@@ -433,6 +433,40 @@
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
 
+
+    /* Mobile monitoring: student cards with visible actions, no horizontal scrolling */
+    .mobile-monitor-cards { display: none; }
+    @media (max-width: 640px) {
+      .table-scroll { overflow: visible !important; }
+      .table-scroll > table { display: none !important; }
+      .mobile-monitor-cards { display: grid; gap: 12px; padding: 12px; }
+      .mobile-student-card {
+        display: block; min-width: 0; padding: 14px; border: 1px solid #e7eaf4;
+        border-radius: 16px; background: #fff; box-shadow: 0 5px 16px rgba(35,48,85,.055);
+      }
+      .mobile-student-card.is-locked { border-color: #fed7aa; background: linear-gradient(145deg,#fff 0%,#fffaf4 100%); }
+      .mobile-student-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+      .mobile-student-identity { display: grid; gap: 4px; min-width: 0; }
+      .mobile-student-identity strong { color: #172554; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+      .mobile-student-identity span { color: #64748b; font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
+      .mobile-student-status { flex: 0 0 auto; max-width: 48%; }
+      .mobile-student-status .status-badge { white-space: normal; text-align: center; justify-content: center; font-size: 10px; padding: 6px 8px; }
+      .mobile-student-timer { display: flex; align-items: center; gap: 6px; margin-top: 10px; color: #64748b; font-size: 11px; }
+      .mobile-student-actions { margin-top: 13px; display: grid; grid-template-columns: 1fr; gap: 8px; }
+      .mobile-action-unlock,.mobile-action-lock,.mobile-action-kick {
+        display: flex; align-items: center; justify-content: center; width: 100%; min-height: 46px;
+        padding: 10px 12px; border-radius: 12px; font-size: 13px; font-weight: 800;
+      }
+      .mobile-action-unlock { color: #fff; background: linear-gradient(100deg,#f59e0b,#f97316); box-shadow: 0 5px 12px rgba(249,115,22,.18); }
+      .mobile-action-lock { color: #dc2626; background: #fff1f2; border: 1px solid #fecdd3; }
+      .mobile-action-kick { color: #a16207; background: #fffbeb; border: 1px solid #fde68a; }
+      .mobile-action-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .mobile-empty-state { padding: 28px 16px; border: 1px dashed #cbd5e1; border-radius: 14px; background: #fff; color: #64748b; text-align: center; font-size: 12px; }
+      #paginationContainer { padding: 8px 12px !important; }
+      #paginationContainer > div { flex-wrap: wrap; gap: 10px; }
+      #paginationContainer > div > div:last-child { width: 100%; justify-content: space-between; }
+    }
+
   </style>
   <link rel="stylesheet" href="/assets/ui-refresh.css?v=1">
 <style>
@@ -712,6 +746,9 @@ html, body, body *:not(svg):not(svg *) {
             <tr><td colspan="7" class="p-8 text-center text-slate-400">Memulai pemantauan...</td></tr>
           </tbody>
         </table>
+        <div id="mobileMonitorCards" class="mobile-monitor-cards" aria-live="polite">
+          <div class="mobile-empty-state">Memulai pemantauan...</div>
+        </div>
         <!-- Pagination Container -->
         <div id="paginationContainer" class="pagination-controls"></div>
       </div>
@@ -1096,71 +1133,64 @@ function applyFilters() {
 
 function renderTable(data) {
   const tbody = document.getElementById('monitorBody');
+  const mobileCards = document.getElementById('mobileMonitorCards');
   if (!data || data.length === 0) {
     tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400 font-medium">Tidak ada siswa di ruang Anda hari ini.</td></tr>';
+    if (mobileCards) mobileCards.innerHTML = '<div class="mobile-empty-state">Tidak ada siswa di ruang Anda hari ini.</div>';
     return;
   }
-  
-  let html = '';
+
+  let tableHtml = '';
+  let mobileHtml = '';
   data.forEach(s => {
     const nis = s.nis || '-';
     const nama = s.nama || '-';
     const kelas = s.kelas || '-';
-    const ruang = s.ruang || '-'; // ✅ TAMBAH RUANG
+    const ruang = s.ruang || '-';
     const statusUjian = (s.status || 'BELUM').toUpperCase();
-    const isLocked = s.isLocked || false;
+    const isLocked = !!s.isLocked;
     const hasWaktuMulai = s.waktuMulai && s.waktuMulai !== 'null' && s.waktuMulai !== '';
-    
+
     let badgeStatus = '';
     let statusClass = '';
-    if (isLocked) {
-      badgeStatus = '🔒 Terkunci';
-      statusClass = 'status-locked';
-    } else if (statusUjian === 'SELESAI') {
-      badgeStatus = '✅ Selesai';
-      statusClass = 'status-selesai';
-    } else if (statusUjian === 'SEDANG UJIAN' || statusUjian === 'PROSES') {
-      badgeStatus = '🔥 Mengerjakan';
-      statusClass = 'status-proses';
-    } else if (statusUjian === 'OFFLINE') {
-      badgeStatus = '📴 Offline';
-      statusClass = 'status-belum';
-    } else if (statusUjian === 'TIMEOUT') {
-      badgeStatus = '⏰ Timeout';
-      statusClass = 'status-locked';
-    } else {
-      badgeStatus = '⏳ Belum mengerjakan';
-      statusClass = 'status-belum';
-    }
-    badgeStatus = `<span class="status-badge ${statusClass}">${badgeStatus}</span>`;
-    
-    let timerDisplay = '-';
-    if ((statusUjian === 'SEDANG UJIAN' || statusUjian === 'PROSES') && hasWaktuMulai) {
-      const safeNis = String(nis).replace(/[^a-zA-Z0-9]/g, '-');
-      timerDisplay = `<div class="timer-badge" id="timer-${safeNis}">--:--</div>`;
-    }
-    
-    let rowClass = isLocked ? 'bg-red-50' : '';
-    html += `<tr class="table-row ${rowClass}" onclick="showDetailSiswa('${nis}')">
-      <td class="px-4 py-3 font-mono font-bold text-slate-600 text-xs">${nis}</td>
-      <td class="px-4 py-3 font-bold text-slate-800">${nama}</td>
-      <td class="px-4 py-3 text-slate-500 hide-mobile">${kelas}</td>
-      <td class="px-4 py-3 text-slate-500 hide-mobile font-bold">${ruang}</td>
-      <td class="px-4 py-3">${badgeStatus}</td>
-      <td class="px-4 py-3 hide-mobile">${timerDisplay}</td>
-      <td class="px-4 py-3 text-right" onclick="event.stopPropagation()">
-        <div class="flex justify-end gap-1">
-          ${isLocked
-            ? `<button onclick="aksiBukaKunci('${nis}')" class="bg-orange-50 text-orange-600 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-orange-100 transition border border-orange-200" title="Buka Kunci">🔓 Buka</button>`
-            : `${(statusUjian === 'SEDANG UJIAN' || statusUjian === 'PROSES' || statusUjian === 'OFFLINE' || statusUjian === 'TIMEOUT') ? `<button onclick="kickSesiPengawas('${nis}')" class="bg-amber-50 text-amber-700 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-amber-100 transition border border-amber-200" title="Akhiri sesi setelah jadwal token">⏏ Kick</button>` : ''}<button onclick="kunciSiswaPgw('${nis}')" class="bg-red-50 text-red-600 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-100 transition border border-red-200" title="Kunci Siswa">🔒 Kunci</button>`}
-        </div>
-      </td>
-    </tr>`;
+    if (isLocked) { badgeStatus = '🔒 Terkunci'; statusClass = 'status-locked'; }
+    else if (statusUjian === 'SELESAI') { badgeStatus = '✅ Selesai'; statusClass = 'status-selesai'; }
+    else if (statusUjian === 'SEDANG UJIAN' || statusUjian === 'PROSES') { badgeStatus = '🔥 Mengerjakan'; statusClass = 'status-proses'; }
+    else if (statusUjian === 'OFFLINE') { badgeStatus = '📴 Offline'; statusClass = 'status-belum'; }
+    else if (statusUjian === 'TIMEOUT') { badgeStatus = '⏰ Timeout'; statusClass = 'status-locked'; }
+    else { badgeStatus = '⏳ Belum mengerjakan'; statusClass = 'status-belum'; }
+
+    const badge = '<span class="status-badge ' + statusClass + '">' + badgeStatus + '</span>';
+    const safeNis = String(nis).replace(/[^a-zA-Z0-9]/g, '-');
+    const timerHtml = ((statusUjian === 'SEDANG UJIAN' || statusUjian === 'PROSES') && hasWaktuMulai)
+      ? '<span class="timer-badge" id="timer-' + safeNis + '">--:--</span>' : '';
+    const mobileTimerHtml = ((statusUjian === 'SEDANG UJIAN' || statusUjian === 'PROSES') && hasWaktuMulai)
+      ? '<span class="timer-badge" id="timer-mobile-' + safeNis + '">--:--</span>' : '';
+    const actionHtml = isLocked
+      ? '<button onclick="event.stopPropagation(); aksiBukaKunci(\'' + nis + '\')" class="mobile-action-unlock" title="Buka kunci siswa">🔓 Buka Kunci</button>'
+      : ((statusUjian === 'SEDANG UJIAN' || statusUjian === 'PROSES' || statusUjian === 'OFFLINE' || statusUjian === 'TIMEOUT')
+        ? '<div class="mobile-action-pair"><button onclick="event.stopPropagation(); kickSesiPengawas(\'' + nis + '\')" class="mobile-action-kick">⏏ Kick</button><button onclick="event.stopPropagation(); kunciSiswaPgw(\'' + nis + '\')" class="mobile-action-lock">🔒 Kunci</button></div>'
+        : '<button onclick="event.stopPropagation(); kunciSiswaPgw(\'' + nis + '\')" class="mobile-action-lock">🔒 Kunci</button>');
+
+    tableHtml += '<tr class="table-row ' + (isLocked ? 'bg-red-50' : '') + '" onclick="showDetailSiswa(\'' + nis + '\')">' +
+      '<td class="px-4 py-3 font-mono font-bold text-slate-600 text-xs">' + nis + '</td>' +
+      '<td class="px-4 py-3 font-bold text-slate-800">' + nama + '</td>' +
+      '<td class="px-4 py-3 text-slate-500 hide-mobile">' + kelas + '</td>' +
+      '<td class="px-4 py-3 text-slate-500 hide-mobile font-bold">' + ruang + '</td>' +
+      '<td class="px-4 py-3">' + badge + '</td>' +
+      '<td class="px-4 py-3 hide-mobile">' + timerHtml + '</td>' +
+      '<td class="px-4 py-3 text-right" onclick="event.stopPropagation()">' + actionHtml + '</td></tr>';
+
+    mobileHtml += '<article class="mobile-student-card ' + (isLocked ? 'is-locked' : '') + '" onclick="showDetailSiswa(\'' + nis + '\')">' +
+      '<div class="mobile-student-top"><div class="mobile-student-identity"><strong>' + nama + '</strong><span>NIS: ' + nis + '</span><span>🎓 ' + kelas + (ruang && ruang !== '-' ? ' · ' + ruang : '') + '</span></div>' +
+      '<div class="mobile-student-status">' + badge + '</div></div>' +
+      (mobileTimerHtml ? '<div class="mobile-student-timer">⏱ Sisa waktu ' + mobileTimerHtml + '</div>' : '') +
+      '<div class="mobile-student-actions" onclick="event.stopPropagation()">' + actionHtml + '</div></article>';
   });
-  tbody.innerHTML = html;
+  tbody.innerHTML = tableHtml;
+  if (mobileCards) mobileCards.innerHTML = mobileHtml;
   startTimers(data);
 }
-
   function refreshMonitor(isManual) {
   // ✅ SWAP hanya saat klik manual (auto-refresh 5 detik tidak ikut bergetar)
   if (isManual) {
@@ -1283,12 +1313,14 @@ function renderTable(data) {
         
         const safeNis = String(s.nis).replace(/\./g, '-');
         const timerEl = document.getElementById(`timer-${safeNis}`);
-        
-        if (timerEl) {
-          updateTimer(timerEl, endTime);
-          timerIntervals[s.nis] = setInterval(() => {
-            updateTimer(timerEl, endTime);
-          }, 1000);
+        const mobileTimerEl = document.getElementById(`timer-mobile-${String(s.nis).replace(/[^a-zA-Z0-9]/g, '-')}`);
+        if (timerEl || mobileTimerEl) {
+          const tick = () => {
+            if (timerEl) updateTimer(timerEl, endTime);
+            if (mobileTimerEl) updateTimer(mobileTimerEl, endTime);
+          };
+          tick();
+          timerIntervals[s.nis] = setInterval(tick, 1000);
         }
       }
     }
