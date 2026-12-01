@@ -4618,5 +4618,141 @@ body.essay-keyboard-open {--essay-keyboard-mode:1}
  });
 })();
 </script>
+
+<style id="student-nav-landscape-final-v5">
+/* Portrait: compact, fast bottom sheet with swipe handle only */
+@media (max-width:1023px) and (orientation:portrait) {
+  #stateSedangUjian .essay-nav-toggle {
+    position:fixed!important;left:14px!important;right:14px!important;
+    bottom:max(12px,env(safe-area-inset-bottom))!important;
+    z-index:10010!important;display:flex!important;min-height:48px!important;
+    margin:0!important;border-radius:15px!important;
+    box-shadow:0 5px 18px rgba(31,57,96,.14)!important;
+    transition:opacity .14s ease,transform .14s ease!important;
+    touch-action:manipulation!important;
+  }
+  #stateSedangUjian .nav-panel {
+    display:none!important;position:fixed!important;inset:auto 0 0!important;
+    width:100vw!important;max-height:64dvh!important;height:auto!important;
+    overflow-y:auto!important;overscroll-behavior:contain!important;
+    padding:10px 16px max(16px,env(safe-area-inset-bottom))!important;
+    border-radius:22px 22px 0 0!important;background:#fff!important;
+    box-shadow:0 -8px 28px rgba(25,45,80,.18)!important;
+    z-index:10009!important;transform:translateY(0);
+    transition:transform .16s ease-out!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+  #stateSedangUjian.nav-open .nav-panel {display:block!important}
+  #stateSedangUjian.nav-open .essay-nav-toggle {display:none!important}
+  #stateSedangUjian .nav-sheet-close {display:none!important}
+  #stateSedangUjian .nav-sheet-handle {
+    display:block!important;width:54px;height:5px;border-radius:99px;
+    background:#d9e2ef;margin:0 auto 12px;touch-action:pan-y;
+  }
+  #stateSedangUjian .nav-panel .nav-grid {
+    display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important;
+  }
+  #stateSedangUjian .nav-panel .nav-btn {min-height:46px!important}
+  #stateSedangUjian .nav-panel .flex.justify-between.items-center.mb-3 {margin-bottom:10px!important}
+  #stateSedangUjian .nav-panel .border-t {margin-top:10px!important;padding-top:10px!important}
+  body.essay-keyboard-open #stateSedangUjian .nav-panel,
+  body.essay-keyboard-open #stateSedangUjian .essay-nav-toggle {display:none!important}
+}
+/* Landscape: no fixed-height short content / no artificial blank band */
+@media (orientation:landscape) and (max-height:700px) {
+  html,body {width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important}
+  body.force-landscape {height:100dvh!important;min-height:0!important;overflow:hidden!important}
+  body.force-landscape .top-navbar-landscape-hide {display:none!important}
+  body.force-landscape main.main-content {
+    display:block!important;flex:none!important;position:relative!important;
+    width:100vw!important;max-width:none!important;
+    height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+    margin:0!important;padding:8px 10px 70px!important;
+    overflow:hidden!important;box-sizing:border-box!important;
+  }
+  body.force-landscape #stateSedangUjian {
+    display:block!important;height:100%!important;min-height:0!important;
+    max-height:100%!important;overflow:hidden!important;
+  }
+  body.force-landscape #stateSedangUjian > .grid {
+    display:grid!important;grid-template-columns:minmax(0,2fr) minmax(220px,1fr)!important;
+    grid-template-rows:minmax(0,1fr)!important;align-items:stretch!important;
+    gap:10px!important;width:100%!important;height:100%!important;
+    min-height:0!important;max-height:100%!important;overflow:hidden!important;
+  }
+  body.force-landscape #stateSedangUjian > .grid > .lg\:col-span-2,
+  body.force-landscape #stateSedangUjian > .grid > .lg\:col-span-1 {
+    display:block!important;grid-column:auto!important;grid-row:1!important;
+    min-width:0!important;width:auto!important;max-width:none!important;
+    height:100%!important;min-height:0!important;max-height:100%!important;
+    overflow-x:hidden!important;overflow-y:auto!important;
+    padding:4px!important;margin:0!important;
+    overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+  }
+  body.force-landscape #stateSedangUjian .nav-panel {
+    display:block!important;position:static!important;inset:auto!important;
+    width:auto!important;height:auto!important;max-height:none!important;
+    overflow:visible!important;padding:10px!important;border-radius:14px!important;
+  }
+  body.force-landscape #stateSedangUjian .essay-nav-toggle,
+  body.force-landscape #stateSedangUjian .nav-sheet-handle {display:none!important}
+  body.force-landscape #stateSedangUjian .landscape-bottom-nav {
+    position:fixed!important;display:flex!important;left:0!important;right:0!important;bottom:0!important;
+    height:62px!important;min-height:62px!important;margin:0!important;
+    padding:7px 12px!important;background:#fff!important;z-index:10020!important;
+    box-shadow:0 -3px 12px rgba(25,45,80,.12)!important;
+  }
+  body.force-landscape #stateSedangUjian .mobile-bottom-spacer {display:none!important;height:0!important}
+  body.force-landscape .landscape-timer {top:8px!important;right:12px!important}
+}
+@media (orientation:landscape) and (max-height:700px) and (max-width:900px) {
+  body.force-landscape #stateSedangUjian > .grid {grid-template-columns:minmax(0,1.8fr) minmax(190px,1fr)!important}
+}
+</style>
+<script id="student-nav-landscape-final-v5-script">
+(function(){
+ const state=document.getElementById('stateSedangUjian');
+ if(!state)return;
+ const nav=state.querySelector('.nav-panel');
+ const toggle=state.querySelector('.essay-nav-toggle');
+ if(!nav||!toggle)return;
+ // Remove legacy close controls; closing is by swiping the handle down.
+ nav.querySelectorAll('.nav-sheet-close').forEach(el=>el.remove());
+ if(!nav.querySelector('.nav-sheet-handle')){
+   const handle=document.createElement('div');
+   handle.className='nav-sheet-handle';
+   handle.setAttribute('aria-hidden','true');
+   nav.prepend(handle);
+ }
+ const clean=toggle.cloneNode(true);
+ toggle.replaceWith(clean);
+ function setOpen(open){
+   state.classList.toggle('nav-open',open);
+   clean.setAttribute('aria-expanded',String(open));
+   if(clean.lastElementChild)clean.lastElementChild.textContent=open?'⌃':'⌄';
+ }
+ clean.addEventListener('click',function(e){
+   e.preventDefault();e.stopPropagation();setOpen(!state.classList.contains('nav-open'));
+ });
+ let startY=0,lastY=0;
+ function start(e){const t=e.touches?e.touches[0]:e;startY=t.clientY;lastY=startY;}
+ function move(e){if(!startY)return;const t=e.touches?e.touches[0]:e;lastY=t.clientY;}
+ function end(){
+   if(startY && lastY-startY>45)setOpen(false);
+   else if(startY && startY-lastY>45)setOpen(true);
+   startY=0;lastY=0;
+ }
+ const handle=nav.querySelector('.nav-sheet-handle');
+ if(handle){
+   handle.addEventListener('touchstart',start,{passive:true});
+   handle.addEventListener('touchmove',move,{passive:true});
+   handle.addEventListener('touchend',end,{passive:true});
+   handle.addEventListener('pointerdown',start);
+   handle.addEventListener('pointermove',move);
+   handle.addEventListener('pointerup',end);
+ }
+ window.addEventListener('orientationchange',()=>setOpen(false));
+})();
+</script>
 </body>
 </html>
