@@ -1654,6 +1654,168 @@ body.admin-dashboard main > .tab-content.active:not([hidden]){
 }
 </style>
 
+
+<style id="admin-modern-education-redesign">
+/* Modern Education Dashboard — Admin presentation layer only.
+   Keep existing IDs, inline actions, event handlers and data integrations untouched. */
+body.admin-dashboard {
+  --adm-primary:#2864d7; --adm-indigo:#5b55cb; --adm-ink:#172b4d;
+  --adm-muted:#71819a; --adm-border:#e5ebf5; --adm-surface:#fff;
+  --adm-bg:#f4f7fd; --adm-shadow:0 8px 24px rgba(33,62,117,.055);
+  background:var(--adm-bg)!important; color:var(--adm-ink)!important;
+}
+body.admin-dashboard>nav {
+  position:sticky; top:0; z-index:60; margin-top:0!important;
+  border-bottom:1px solid var(--adm-border)!important;
+  background:rgba(255,255,255,.97)!important;
+  box-shadow:0 3px 16px rgba(35,60,105,.055)!important;
+  backdrop-filter:blur(16px);
+}
+body.admin-dashboard>nav>div { max-width:1440px; padding-left:clamp(14px,2.5vw,30px)!important; padding-right:clamp(14px,2.5vw,30px)!important; }
+body.admin-dashboard>nav>div>div:first-child { min-height:68px; height:auto; gap:12px; }
+body.admin-dashboard #adminSchoolName { color:var(--adm-ink)!important; font-size:15px!important; font-weight:800; line-height:1.25; letter-spacing:-.025em; }
+body.admin-dashboard #adminGreeting { color:var(--adm-muted)!important; font-size:10px!important; line-height:1.35; }
+body.admin-dashboard>nav button[onclick*="logoutAdmin"] {
+  min-height:40px; padding:9px 14px!important; border:1px solid #fee2e2;
+  border-radius:11px!important; font-size:12px!important; font-weight:750;
+}
+body.admin-dashboard>nav>div>div:nth-child(2) {
+  display:flex; flex-wrap:wrap; align-items:center; gap:7px!important;
+  overflow:visible!important; padding:0 0 12px!important; border-top:1px solid #f0f3f8;
+}
+body.admin-dashboard>nav .tab-btn {
+  min-height:39px; padding:9px 14px!important; border:1px solid transparent!important;
+  border-radius:11px!important; background:transparent!important; color:#63738d!important;
+  font-size:12px!important; font-weight:700!important; line-height:1.2;
+}
+body.admin-dashboard>nav .tab-btn:hover { background:#f1f5ff!important; color:var(--adm-primary)!important; }
+body.admin-dashboard>nav .tab-btn.active {
+  background:linear-gradient(110deg,var(--adm-primary),var(--adm-indigo))!important;
+  color:#fff!important; border-color:transparent!important;
+  box-shadow:0 5px 13px rgba(48,91,190,.17)!important;
+}
+body.admin-dashboard>main { max-width:1440px!important; padding:24px clamp(14px,2.5vw,30px) 52px!important; }
+body.admin-dashboard .tab-content { min-width:0; }
+body.admin-dashboard .glass-card,body.admin-dashboard .card-compact,
+body.admin-dashboard .form-section,body.admin-dashboard .monitor-card {
+  min-width:0; border:1px solid var(--adm-border)!important;
+  border-radius:17px!important; background:var(--adm-surface)!important;
+  box-shadow:var(--adm-shadow)!important;
+}
+body.admin-dashboard .glass-card:hover { transform:translateY(-1px); box-shadow:0 12px 27px rgba(33,62,117,.075)!important; }
+body.admin-dashboard .card-header-compact { background:#f8faff!important; border-color:#edf1f7!important; }
+body.admin-dashboard .form-section { padding:20px!important; }
+body.admin-dashboard .form-section-title { color:var(--adm-primary)!important; }
+body.admin-dashboard input,body.admin-dashboard select,body.admin-dashboard textarea {
+  min-width:0; max-width:100%; border:1px solid #dce5f2!important;
+  border-radius:11px!important; background:#fff!important; color:#243653;
+}
+body.admin-dashboard input:focus,body.admin-dashboard select:focus,body.admin-dashboard textarea:focus {
+  border-color:#83a7ef!important; box-shadow:0 0 0 3px rgba(53,111,220,.12)!important;
+}
+body.admin-dashboard button { touch-action:manipulation; }
+body.admin-dashboard button:focus-visible,body.admin-dashboard a:focus-visible,
+body.admin-dashboard input:focus-visible,body.admin-dashboard select:focus-visible,
+body.admin-dashboard textarea:focus-visible { outline:3px solid rgba(53,111,220,.3)!important; outline-offset:2px; }
+body.admin-dashboard .pagination-btn { min-height:38px; border-radius:10px!important; }
+body.admin-dashboard .table-scroll,body.admin-dashboard .overflow-x-auto {
+  max-width:100%; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch;
+}
+body.admin-dashboard table { border-collapse:separate; border-spacing:0; }
+body.admin-dashboard table thead th { background:#f5f8fe!important; color:#63738d!important; }
+body.admin-dashboard table tbody td { border-color:#edf1f7!important; }
+body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
+
+/* Mobile-first reflow */
+@media(max-width:640px) {
+  html,body.admin-dashboard { width:100%; max-width:100%; overflow-x:hidden; }
+  body.admin-dashboard>nav { padding-top:env(safe-area-inset-top); }
+  body.admin-dashboard>nav>div { padding-left:12px!important; padding-right:12px!important; }
+  body.admin-dashboard>nav>div>div:first-child { min-height:60px; padding:7px 0; }
+  body.admin-dashboard .admin-brand-pair { flex:0 0 auto; }
+  body.admin-dashboard #adminSchoolName { max-width:62vw; font-size:13px!important; overflow-wrap:anywhere; }
+  body.admin-dashboard #adminGreeting { max-width:62vw; font-size:9px!important; }
+  body.admin-dashboard>nav button[onclick*="logoutAdmin"] { min-height:38px; padding:8px 10px!important; font-size:11px!important; }
+  body.admin-dashboard>nav>div>div:nth-child(2) {
+    display:grid!important; grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:6px!important; padding:10px 0 11px!important; overflow:visible!important;
+  }
+  body.admin-dashboard>nav .tab-btn {
+    display:flex; align-items:center; justify-content:center; min-width:0;
+    min-height:39px; padding:7px 3px!important; border-radius:10px!important;
+    font-size:10px!important; line-height:1.15; white-space:normal!important;
+    text-align:center; overflow-wrap:anywhere;
+  }
+  body.admin-dashboard>main { padding:14px 11px 30px!important; }
+  body.admin-dashboard #tab-overview>div:first-child {
+    display:flex; flex-wrap:wrap; align-items:center; gap:9px;
+    padding:14px!important; margin-bottom:13px!important; border-radius:14px!important;
+  }
+  body.admin-dashboard #tab-overview>div:first-child h2 { font-size:15px!important; }
+  body.admin-dashboard #overviewLastUpdate { font-size:10px!important; }
+  body.admin-dashboard #btnRefreshOverview { min-height:40px; padding:9px 11px!important; font-size:11px!important; }
+  body.admin-dashboard .grid.grid-cols-2,body.admin-dashboard .grid.grid-cols-3,
+  body.admin-dashboard .grid.grid-cols-4 { gap:9px!important; }
+  body.admin-dashboard .glass-card,body.admin-dashboard .card-compact,
+  body.admin-dashboard .monitor-card { border-radius:14px!important; }
+  body.admin-dashboard .glass-card { padding:13px!important; }
+  body.admin-dashboard .stat-card { padding:12px!important; }
+  body.admin-dashboard .stat-card p { font-size:9px!important; line-height:1.35; overflow-wrap:anywhere; }
+  body.admin-dashboard .stat-card h3,body.admin-dashboard .stat-card .text-2xl,
+  body.admin-dashboard .stat-card .text-3xl { font-size:21px!important; line-height:1.2; }
+  body.admin-dashboard .form-section { padding:14px!important; margin-bottom:12px!important; border-radius:14px!important; }
+  body.admin-dashboard .form-grid,body.admin-dashboard .form-grid-3,
+  body.admin-dashboard .modal-grid { grid-template-columns:minmax(0,1fr)!important; gap:11px!important; }
+  body.admin-dashboard .form-group { min-width:0; }
+  body.admin-dashboard .form-group label,body.admin-dashboard .form-group-compact label {
+    font-size:11px!important; line-height:1.4; letter-spacing:.02em;
+  }
+  body.admin-dashboard input,body.admin-dashboard select,body.admin-dashboard textarea {
+    width:100%; min-height:44px; font-size:16px!important;
+  }
+  body.admin-dashboard textarea { min-height:92px; }
+  body.admin-dashboard .btn-compact,body.admin-dashboard .btn-modal,
+  body.admin-dashboard .btn-submit-full { min-height:44px; justify-content:center; }
+  body.admin-dashboard .action-buttons { flex-wrap:wrap; justify-content:flex-start; }
+  body.admin-dashboard .btn-action { width:36px; height:36px; }
+  body.admin-dashboard .overview-insight-grid { grid-template-columns:minmax(0,1fr)!important; gap:10px!important; }
+  body.admin-dashboard .overview-insight-grid .overview-chart-card:first-child { grid-column:auto!important; }
+  body.admin-dashboard .overview-chart-card,body.admin-dashboard .overview-live-panel,
+  body.admin-dashboard .overview-detail-card { padding:13px!important; }
+  body.admin-dashboard .overview-detail-grid { grid-template-columns:minmax(0,1fr)!important; gap:11px!important; }
+  body.admin-dashboard .overview-card-heading,body.admin-dashboard .overview-section-heading {
+    flex-wrap:wrap; align-items:flex-start; gap:8px;
+  }
+  body.admin-dashboard .overview-card-heading h3,body.admin-dashboard .overview-section-heading h3 { font-size:14px!important; }
+  body.admin-dashboard .overview-donut-wrap { height:158px!important; }
+  body.admin-dashboard .overview-live-grid { max-height:360px; }
+  body.admin-dashboard .table-scroll,body.admin-dashboard .overflow-x-auto,
+  body.admin-dashboard .overview-table-wrap {
+    display:block; width:100%; max-width:100%; overflow-x:auto!important;
+    border:1px solid #edf1f7; border-radius:11px;
+  }
+  body.admin-dashboard table { min-width:600px; font-size:11px!important; }
+  body.admin-dashboard th,body.admin-dashboard td { padding:9px 10px!important; white-space:nowrap; }
+  body.admin-dashboard .pagination-btn { min-height:40px; padding:8px 10px!important; font-size:11px!important; }
+  body.admin-dashboard .modal-compact-elegant { width:100%!important; max-width:none!important; max-height:88dvh!important; overflow:auto!important; border-radius:18px 18px 12px 12px!important; }
+  body.admin-dashboard .modal-header-compact { padding:14px 16px!important; }
+  body.admin-dashboard .modal-body-compact { padding:15px!important; }
+  body.admin-dashboard .modal-footer-compact { padding:12px 14px!important; flex-wrap:wrap; }
+  body.admin-dashboard .modal-footer-compact .btn-modal { flex:1 1 120px; }
+}
+@media(max-width:380px) {
+  body.admin-dashboard>main { padding-left:9px!important; padding-right:9px!important; }
+  body.admin-dashboard>nav .tab-btn { font-size:9px!important; min-height:37px; }
+  body.admin-dashboard .grid.grid-cols-2 { gap:7px!important; }
+}
+@media(prefers-reduced-motion:reduce) {
+  body.admin-dashboard *,body.admin-dashboard *::before,body.admin-dashboard *::after {
+    scroll-behavior:auto!important; animation-duration:.01ms!important;
+    animation-iteration-count:1!important; transition-duration:.01ms!important;
+  }
+}
+</style>
+
 </head>
 <body class="bg-slate-50 admin-dashboard">
 
