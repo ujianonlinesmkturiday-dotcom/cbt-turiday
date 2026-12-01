@@ -3706,8 +3706,52 @@ function tutupDetailAdmin() {
     function handleSearchAdmin() { filterState.search = document.getElementById('searchInputAdmin').value.toLowerCase().trim(); currentPage = 1; applyFilters(); }
 
     function bukaKunci(nis) {
-      Swal.fire({title:'Buka Kunci?', icon:'warning', showCancelButton:true, confirmButtonColor:'#f97316'}).then(r => {
-        if(r.isConfirmed) google.script.run.withSuccessHandler(()=>{refreshData();}).bukaKunciServer(nis);
+      Swal.fire({
+        title: 'Buka Kunci?',
+        text: 'Status kunci siswa akan diperiksa ulang di server.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Buka Kunci',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#f97316'
+      }).then(r => {
+        if (!r.isConfirmed) return;
+        Swal.fire({
+          title: 'Membuka kunci...',
+          text: 'Memperbarui status keamanan siswa.',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          didOpen: () => Swal.showLoading()
+        });
+        google.script.run
+          .withSuccessHandler(res => {
+            Swal.close();
+            if (!res || res.status !== 'success' || res.isLocked === true) {
+              Swal.fire({
+                icon: 'error',
+                title: 'Kunci belum terbuka',
+                text: res && res.message ? res.message : 'Server belum mengonfirmasi bahwa IsLocked sudah FALSE.'
+              });
+              refreshData();
+              return;
+            }
+            Swal.fire({
+              icon: 'success',
+              title: 'Kunci berhasil dibuka',
+              text: res.message || 'Akses siswa sudah dipulihkan.',
+              timer: 1800,
+              showConfirmButton: false
+            });
+            refreshData();
+          })
+          .withFailureHandler(err => {
+            Swal.fire({
+              icon: 'error',
+              title: 'Gagal menghubungi server',
+              text: err && err.message ? err.message : 'Koneksi gagal. Status siswa belum dapat dipastikan.'
+            });
+          })
+          .bukaKunciServer(nis);
       });
     }
 
