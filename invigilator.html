@@ -1842,7 +1842,7 @@ function bukaKunciDariModal() {
         });
         google.script.run
           .withSuccessHandler(function(res) {
-            if (res && res.status === 'success') {
+            if (res && res.status === 'success' && res.unlocked === true && res.isLocked === false) {
               // Perbarui tampilan lokal lebih dahulu; sinkronisasi server berjalan setelahnya.
               const siswa = allData.find(item => String(item.nis) === String(username));
               if (siswa) siswa.isLocked = false;
@@ -1850,7 +1850,7 @@ function bukaKunciDariModal() {
               Swal.fire({ title: 'Berhasil!', text: res.message || 'Kunci siswa berhasil dibuka.', icon: 'success', timer: 1600, showConfirmButton: false });
               refreshMonitor();
             } else {
-              Swal.fire('Gagal membuka kunci', res && res.message ? res.message : 'Terjadi kesalahan.', 'error');
+              Swal.fire('Kunci belum terverifikasi', res && res.message ? res.message : 'Server belum mengonfirmasi IsLocked = FALSE. Pastikan Code.gs terbaru sudah di-deploy sebagai versi baru di Apps Script.', 'error');
             }
           })
           .withFailureHandler(function(err) {
