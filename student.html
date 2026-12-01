@@ -4938,205 +4938,68 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
 })();
 </script>
 
-<style id="student-landscape-no-overlap-v7">
-/* Hard separation: two sibling columns; navigation can never float over the question. */
-@media (orientation:landscape) and (max-height:650px) {
+<style id="student-mobile-landscape-two-column-v11">
+/* HANYA mobile: mode lanskap memakai susunan desktop, soal kiri dan navigasi kanan. */
+@media (max-width:1023px) {
  body.force-landscape main.main-content {
-  position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
-  max-width:none!important;min-height:0!important;margin:0!important;
-  padding:10px 12px 78px!important;overflow:hidden!important;box-sizing:border-box!important;
+  position:fixed!important;inset:0!important;z-index:1!important;
+  display:block!important;width:100vw!important;max-width:none!important;
+  height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+  margin:0!important;padding:10px 10px 76px!important;
+  overflow:hidden!important;box-sizing:border-box!important;
  }
- body.force-landscape #stateSedangUjian,
- body.force-landscape #stateSedangUjian > .grid {
-  display:block!important;position:relative!important;width:100%!important;height:100%!important;
-  max-width:none!important;max-height:100%!important;min-height:0!important;
-  margin:0!important;padding:0!important;overflow:hidden!important;
-  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ body.force-landscape #stateSedangUjian {
+  display:block!important;width:100%!important;height:100%!important;
+  min-height:0!important;max-height:100%!important;margin:0!important;
+  padding:0!important;overflow:hidden!important;
  }
- body.force-landscape #stateSedangUjian > .grid {
-  display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;
-  justify-content:space-between!important;gap:12px!important;
+ body.force-landscape #stateSedangUjian > .grid.grid-cols-1 {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(170px,34%)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  grid-auto-flow:column!important;align-items:stretch!important;
+  gap:8px!important;width:100%!important;height:100%!important;
+  min-height:0!important;max-height:100%!important;margin:0!important;
+  padding:0!important;overflow:hidden!important;
  }
- body.force-landscape #stateSedangUjian > .grid > .lg\:col-span-2 {
-  display:block!important;position:relative!important;float:none!important;
-  flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;
+ body.force-landscape #stateSedangUjian > .grid.grid-cols-1 > .lg\:col-span-2 {
+  display:block!important;grid-column:1!important;grid-row:1!important;
+  width:auto!important;min-width:0!important;max-width:none!important;
   height:100%!important;min-height:0!important;max-height:100%!important;
-  grid-column:auto!important;grid-row:auto!important;
-  margin:0!important;padding:4px 6px 18px 0!important;
+  margin:0!important;padding:4px 6px 14px 0!important;
   overflow-x:hidden!important;overflow-y:auto!important;
-  box-sizing:border-box!important;overscroll-behavior:contain!important;
-  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  position:relative!important;float:none!important;box-sizing:border-box!important;
  }
- body.force-landscape #stateSedangUjian > .grid > .landscape-nav-area {
-  display:block!important;position:relative!important;float:none!important;
-  flex:0 0 clamp(230px,31%,360px)!important;width:clamp(230px,31%,360px)!important;
-  min-width:230px!important;max-width:38%!important;
+ body.force-landscape #stateSedangUjian > .grid.grid-cols-1 > .landscape-nav-area {
+  display:block!important;grid-column:2!important;grid-row:1!important;
+  width:auto!important;min-width:0!important;max-width:none!important;
   height:100%!important;min-height:0!important;max-height:100%!important;
-  grid-column:auto!important;grid-row:auto!important;
-  margin:0!important;padding:4px 2px 18px 6px!important;
+  margin:0!important;padding:4px 0 14px 4px!important;
   overflow-x:hidden!important;overflow-y:auto!important;
-  box-sizing:border-box!important;overscroll-behavior:contain!important;
-  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  position:relative!important;float:none!important;box-sizing:border-box!important;
  }
  body.force-landscape #stateSedangUjian .nav-panel {
-  display:block!important;position:relative!important;inset:auto!important;float:none!important;
+  display:block!important;position:relative!important;inset:auto!important;
   width:100%!important;min-width:0!important;max-width:none!important;
-  height:auto!important;max-height:none!important;min-height:0!important;
-  margin:0!important;padding:8px 6px!important;overflow:visible!important;
-  box-sizing:border-box!important;background:transparent!important;
-  border:0!important;border-radius:0!important;box-shadow:none!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  margin:0!important;padding:6px!important;overflow:visible!important;
+  box-sizing:border-box!important;
  }
  body.force-landscape #stateSedangUjian .nav-grid {
-  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
-  gap:8px!important;width:100%!important;margin:12px 0!important;
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:5px!important;width:100%!important;
  }
  body.force-landscape #stateSedangUjian .nav-btn {
-  min-width:0!important;min-height:38px!important;aspect-ratio:1!important;
- }
- body.force-landscape #stateSedangUjian .question-card {
-  width:100%!important;max-width:none!important;margin:0 0 12px!important;
-  box-sizing:border-box!important;
+  min-width:0!important;min-height:32px!important;
  }
  body.force-landscape #stateSedangUjian .landscape-bottom-nav {
   position:fixed!important;left:0!important;right:0!important;bottom:0!important;
-  z-index:130!important;display:flex!important;gap:12px!important;
-  height:70px!important;min-height:70px!important;margin:0!important;
-  padding:9px 16px max(9px,env(safe-area-inset-bottom))!important;
-  box-sizing:border-box!important;background:#fff!important;
-  border-top:1px solid #e4eaf3!important;
- }
- body.force-landscape #stateSedangUjian .landscape-bottom-nav button {
-  flex:1 1 0!important;min-width:0!important;margin:0!important;
-  padding:9px 14px!important;border-radius:13px!important;
+  z-index:130!important;display:flex!important;
  }
  body.force-landscape #stateSedangUjian .nav-sheet-handle,
  body.force-landscape #stateSedangUjian .essay-nav-toggle,
  body.force-landscape #stateSedangUjian .nav-sheet-close,
  body.force-landscape #stateSedangUjian .mobile-bottom-spacer {display:none!important}
-}
-@media (orientation:landscape) and (max-height:430px) {
- body.force-landscape #stateSedangUjian > .grid {gap:8px!important}
- body.force-landscape #stateSedangUjian > .grid > .landscape-nav-area {
-  flex-basis:clamp(205px,29%,300px)!important;width:clamp(205px,29%,300px)!important;min-width:205px!important
- }
- body.force-landscape #stateSedangUjian .nav-grid {gap:6px!important}
- body.force-landscape #stateSedangUjian .nav-btn {min-height:32px!important}
-}
-</style>
-
-<style id="student-landscape-column-lock-v8">
-/* Apply whenever the in-app Landscape control is active, independent of device media-query height. */
-body.force-landscape #stateSedangUjian > div.grid.grid-cols-1 {
- display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
- align-items:stretch!important;justify-content:flex-start!important;
- gap:12px!important;width:100%!important;height:calc(100dvh - 92px)!important;
- min-height:0!important;max-height:none!important;overflow:hidden!important;
-}
-body.force-landscape #stateSedangUjian > div.grid.grid-cols-1 > div.lg\:col-span-2 {
- display:block!important;position:relative!important;float:none!important;
- order:1!important;flex:1 1 0!important;width:0!important;min-width:0!important;
- max-width:none!important;height:100%!important;min-height:0!important;max-height:100%!important;
- margin:0!important;padding:4px 5px 18px 0!important;
- overflow-x:hidden!important;overflow-y:auto!important;box-sizing:border-box!important;
-}
-body.force-landscape #stateSedangUjian > div.grid.grid-cols-1 > div.landscape-nav-area {
- display:block!important;position:relative!important;float:none!important;
- order:2!important;flex:0 0 32%!important;width:32%!important;min-width:210px!important;
- max-width:36%!important;height:100%!important;min-height:0!important;max-height:100%!important;
- margin:0!important;padding:4px 0 18px 5px!important;
- overflow-x:hidden!important;overflow-y:auto!important;box-sizing:border-box!important;
-}
-body.force-landscape #stateSedangUjian .nav-panel {
- display:block!important;position:relative!important;inset:auto!important;
- width:100%!important;min-width:0!important;max-width:none!important;
- height:auto!important;max-height:none!important;margin:0!important;
- padding:8px 5px!important;overflow:visible!important;box-sizing:border-box!important;
-}
-body.force-landscape #stateSedangUjian .nav-grid {
- display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
- gap:7px!important;width:100%!important;
-}
-body.force-landscape #stateSedangUjian .nav-btn {min-width:0!important;min-height:36px!important}
-body.force-landscape #stateSedangUjian .landscape-bottom-nav {
- position:fixed!important;left:0!important;right:0!important;bottom:0!important;
- z-index:130!important;display:flex!important;
-}
-@media (max-width:700px) and (orientation:landscape) {
- body.force-landscape #stateSedangUjian > div.grid.grid-cols-1 {gap:8px!important}
- body.force-landscape #stateSedangUjian > div.grid.grid-cols-1 > div.landscape-nav-area {
-  flex-basis:34%!important;width:34%!important;min-width:185px!important
- }
- body.force-landscape #stateSedangUjian .nav-grid {grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}
-}
-</style>
-
-<style id="student-landscape-grid-final-v9">
-/* One source of truth: explicit two-column CSS Grid when Landscape is enabled. */
-body.force-landscape #stateSedangUjian.exam-landscape-layout > .grid.grid-cols-1 {
- display:grid!important;
- grid-template-columns:minmax(0, 1fr) minmax(205px, 32%)!important;
- grid-template-rows:minmax(0, 1fr)!important;
- grid-auto-flow:row!important;
- align-items:stretch!important;
- gap:12px!important;
- width:100%!important;
- height:calc(100dvh - 112px)!important;
- min-height:0!important;
- max-height:none!important;
- margin:0!important;
- padding:0!important;
- overflow:hidden!important;
-}
-body.force-landscape #stateSedangUjian.exam-landscape-layout > .grid.grid-cols-1 > :first-child {
- display:block!important;grid-column:1!important;grid-row:1!important;
- width:auto!important;min-width:0!important;max-width:none!important;
- height:100%!important;min-height:0!important;max-height:100%!important;
- margin:0!important;padding:4px 8px 16px 0!important;
- overflow-x:hidden!important;overflow-y:auto!important;
- box-sizing:border-box!important;position:relative!important;float:none!important;
-}
-body.force-landscape #stateSedangUjian.exam-landscape-layout > .grid.grid-cols-1 > .landscape-nav-area {
- display:block!important;grid-column:2!important;grid-row:1!important;
- width:auto!important;min-width:0!important;max-width:none!important;
- height:100%!important;min-height:0!important;max-height:100%!important;
- margin:0!important;padding:4px 4px 16px 8px!important;
- overflow-x:hidden!important;overflow-y:auto!important;
- box-sizing:border-box!important;position:relative!important;float:none!important;
-}
-body.force-landscape #stateSedangUjian.exam-landscape-layout .nav-panel {
- display:block!important;position:relative!important;inset:auto!important;
- width:100%!important;height:auto!important;max-height:none!important;
- margin:0!important;padding:8px!important;overflow:visible!important;
- box-sizing:border-box!important;
-}
-body.force-landscape #stateSedangUjian.exam-landscape-layout .nav-grid {
- display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
- gap:7px!important;width:100%!important;
-}
-body.force-landscape #stateSedangUjian.exam-landscape-layout .nav-btn {
- min-width:0!important;min-height:36px!important;
-}
-body.force-landscape #stateSedangUjian.exam-landscape-layout .landscape-bottom-nav {
- position:fixed!important;left:0!important;right:0!important;bottom:0!important;
- z-index:130!important;display:flex!important;
-}
-@media (max-width:700px) {
- body.force-landscape #stateSedangUjian.exam-landscape-layout > .grid.grid-cols-1 {
-  grid-template-columns:minmax(0,1fr) minmax(170px,34%)!important;
-  gap:8px!important;
- }
- body.force-landscape #stateSedangUjian.exam-landscape-layout > .grid.grid-cols-1 > .landscape-nav-area {
-  padding-left:5px!important;
- }
-}
-body.force-portrait #stateSedangUjian > .grid.grid-cols-1 {
- display:grid!important;grid-template-columns:minmax(0,1fr)!important;
- grid-template-rows:auto!important;height:auto!important;overflow:visible!important;
-}
-body.force-portrait #stateSedangUjian > .grid.grid-cols-1 > :first-child,
-body.force-portrait #stateSedangUjian > .grid.grid-cols-1 > .landscape-nav-area {
- grid-column:1!important;grid-row:auto!important;height:auto!important;
- max-height:none!important;overflow:visible!important;
 }
 </style>
 
