@@ -1630,12 +1630,7 @@ window.MathJax = {
 
       <div id="examControls" class="hidden flex items-center gap-2">
         <!-- 🆕 TOMBOL TOGGLE LANDSCAPE -->
-        <button onclick="toggleLandscapeMode()" class="btn-landscape-toggle" title="Mode Landscape">
-          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7"></path>
-          </svg>
-          <span id="landscapeBtnText">Landscape</span>
-        </button>
+        
         
         <div class="timer-badge" id="timerBadge">
           <span id="timer">00:00</span>
@@ -3584,67 +3579,10 @@ function applyLandscapeExamColumns(enabled) {
     state.classList.toggle('exam-landscape-layout', !!enabled);
 }
 function toggleLandscapeMode() {
-    console.log('🔄 toggleLandscapeMode dipanggil');
-    
-    isLandscapeMode = !isLandscapeMode;
-    const body = document.body;
-    const btnText = document.getElementById('landscapeBtnText');
-    const landscapeInfo = document.getElementById('landscapeInfo');
-    const landscapeTimer = document.getElementById('landscapeTimer');
-    
-    if (isLandscapeMode) {
-        console.log('📱 Mengaktifkan landscape mode...');
-        
-        // Aktifkan class
-        body.classList.add('force-landscape');
-        body.classList.remove('force-portrait');
-        
-        // Update teks tombol
-        if (btnText) btnText.innerText = 'Portrait';
-        
-        // Tampilkan info & timer
-        if (landscapeInfo) landscapeInfo.classList.remove('hidden');
-        if (landscapeTimer) {
-            landscapeTimer.classList.remove('hidden');
-            syncLandscapeTimer();
-        }
-        
-        // Toast notification (tanpa overlay hitam)
-        showLandscapeToast('✅ Mode Landscape Aktif!');
-        
-        // Coba lock orientation
-        tryLockOrientation('landscape');
-        
-        console.log('✅ Landscape mode activated');
-    } else {
-        console.log('📱 Menonaktifkan landscape mode...');
-        
-        // Nonaktifkan class
-        body.classList.remove('force-landscape');
-        body.classList.add('force-portrait');
-        
-        // Update teks tombol
-        if (btnText) btnText.innerText = 'Landscape';
-        
-        // Sembunyikan info & timer
-        if (landscapeInfo) landscapeInfo.classList.add('hidden');
-        if (landscapeTimer) landscapeTimer.classList.add('hidden');
-        
-        // Toast notification
-        showLandscapeToast('✅ Mode Portrait Aktif!');
-        
-        // Unlock orientation
-        tryUnlockOrientation();
-        
-        console.log('✅ Portrait mode activated');
-    }
-    
-    applyLandscapeExamColumns(isLandscapeMode);
-
-    // Force re-render
-    setTimeout(() => {
-        window.dispatchEvent(new Event('resize'));
-    }, 100);
+    // Orientasi mengikuti rotasi asli perangkat; tombol lama tidak lagi memaksa mode.
+    const label = document.getElementById('landscapeBtnText');
+    if (label) label.textContent = window.innerWidth > window.innerHeight ? 'Otomatis' : 'Otomatis';
+    showLandscapeToast('Orientasi mengikuti pengaturan layar HP.');
 }
 
 function showLandscapeToast(message) {
@@ -4946,7 +4884,7 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
     position:fixed!important; inset:0!important; z-index:1!important;
     width:100vw!important; height:100dvh!important; max-width:none!important;
     min-height:0!important; margin:0!important;
-    padding:8px 10px 58px!important; overflow:hidden!important;
+    padding:8px 10px!important; overflow:hidden!important;
     box-sizing:border-box!important;
   }
   body:is(.force-landscape, .mode-landscape) #stateSedangUjian {
@@ -4964,13 +4902,11 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
     padding:0!important; overflow:hidden!important;
   }
   body:is(.force-landscape, .mode-landscape) #stateSedangUjian > .grid.grid-cols-1 > .lg\\:col-span-2 {
-    display:flex!important; flex-direction:column!important;
-    grid-column:1!important; grid-row:1!important;
+    display:block!important; grid-column:1!important; grid-row:1!important;
     width:auto!important; min-width:0!important; max-width:none!important;
     height:100%!important; min-height:0!important; max-height:100%!important;
     margin:0!important; padding:0 5px 0 0!important;
-    overflow-x:hidden!important; overflow-y:auto!important;
-    position:relative!important; float:none!important; box-sizing:border-box!important;
+    overflow-x:hidden!important; overflow-y:auto!important; -webkit-overflow-scrolling:touch!important; overscroll-behavior:contain!important; position:relative!important; float:none!important; box-sizing:border-box!important;
     border-right:1px solid #dce5f1!important;
   }
   body:is(.force-landscape, .mode-landscape) #stateSedangUjian > .grid.grid-cols-1 > .landscape-nav-area {
@@ -5009,7 +4945,7 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
     border-radius:8px!important; font-size:11px!important;
   }
   body:is(.force-landscape, .mode-landscape) #stateSedangUjian .landscape-bottom-nav {
-    position:sticky!important; inset:auto!important; bottom:0!important;
+    position:static!important; inset:auto!important; bottom:auto!important;
     z-index:5!important; display:flex!important; flex:0 0 auto!important;
     gap:8px!important; width:100%!important; margin:10px 0 0!important;
     padding:8px 0 0!important; background:linear-gradient(to top,#f4f7fc 78%,rgba(244,247,252,0))!important;
