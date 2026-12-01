@@ -4252,5 +4252,113 @@ body.essay-keyboard-open {--essay-keyboard-mode:1}
   #stateSedangUjian .nav-panel {max-height:39dvh!important;padding-left:12px!important;padding-right:12px!important}
 }
 </style>
+
+<style id="student-landscape-viewport-fix">
+/* Landscape: gunakan tinggi viewport aktual dan izinkan setiap kolom discroll */
+@media (orientation:landscape) and (max-height:600px) {
+  html, body { min-height:100%!important; height:auto!important; }
+  body.force-landscape { overflow:hidden!important; }
+  body.force-landscape .main-content {
+    height:100dvh!important;
+    min-height:0!important;
+    max-height:100dvh!important;
+    overflow:hidden!important;
+    padding:8px 10px 78px!important;
+    box-sizing:border-box!important;
+  }
+  body.force-landscape #stateSedangUjian {
+    height:100%!important;
+    min-height:0!important;
+    overflow:hidden!important;
+  }
+  body.force-landscape #stateSedangUjian > .grid {
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:stretch!important;
+    gap:10px!important;
+    height:100%!important;
+    min-height:0!important;
+    max-height:100%!important;
+    overflow:hidden!important;
+  }
+  body.force-landscape #stateSedangUjian > .grid > .lg\:col-span-2 {
+    flex:0 0 65%!important;
+    width:65%!important;
+    max-width:65%!important;
+    height:100%!important;
+    min-height:0!important;
+    max-height:100%!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    padding:8px 8px 18px 0!important;
+    scrollbar-width:thin;
+    -webkit-overflow-scrolling:touch;
+  }
+  body.force-landscape #stateSedangUjian > .grid > .lg\:col-span-1 {
+    flex:1 1 35%!important;
+    width:35%!important;
+    max-width:35%!important;
+    height:100%!important;
+    min-height:0!important;
+    max-height:100%!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    padding:8px 0 18px!important;
+    -webkit-overflow-scrolling:touch;
+  }
+  body.force-landscape .nav-panel {
+    position:relative!important;
+    top:auto!important;bottom:auto!important;
+    max-height:none!important;height:auto!important;
+    overflow:visible!important;
+  }
+  body.force-landscape #stateSedangUjian .landscape-bottom-nav {
+    position:fixed!important;
+    left:0!important;right:0!important;bottom:0!important;
+    min-height:64px!important;
+    padding:8px 12px max(8px,env(safe-area-inset-bottom))!important;
+    z-index:80!important;
+  }
+  body.force-landscape #stateSedangUjian .landscape-bottom-nav .btn,
+  body.force-landscape #stateSedangUjian .landscape-bottom-nav button {
+    min-height:44px!important;
+  }
+  #lockedOverlay {
+    position:fixed!important;
+    inset:0!important;
+    height:100vh!important;
+    height:100dvh!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    align-items:flex-start!important;
+    justify-content:center!important;
+    padding:12px!important;
+    box-sizing:border-box!important;
+  }
+  #lockedOverlay > div {
+    width:min(560px,100%)!important;
+    max-width:560px!important;
+    max-height:calc(100dvh - 24px)!important;
+    overflow-y:auto!important;
+    margin:auto!important;
+    padding:14px 18px!important;
+    border-radius:18px!important;
+  }
+  #lockedOverlay > div > div:first-child { margin-bottom:8px!important; }
+  #lockedOverlay h2 { font-size:clamp(18px,3.2vh,25px)!important;margin-bottom:6px!important; }
+  #lockedOverlay p { margin-bottom:8px!important; }
+  #lockedOverlay #lockReason { max-height:18dvh!important;margin-bottom:10px!important; }
+  #lockedOverlay button { padding-top:9px!important;padding-bottom:9px!important; }
+}
+@media (orientation:landscape) and (max-height:400px) {
+  body.force-landscape .main-content { padding-bottom:70px!important; }
+  body.force-landscape #stateSedangUjian > .grid > .lg\:col-span-2 { flex-basis:68%!important;width:68%!important;max-width:68%!important; }
+  body.force-landscape #stateSedangUjian > .grid > .lg\:col-span-1 { flex-basis:32%!important;width:32%!important;max-width:32%!important; }
+  #lockedOverlay > div { padding:10px 14px!important; }
+  #lockedOverlay > div > div:first-child { display:none!important; }
+}
+</style>
 </body>
 </html>
