@@ -7202,5 +7202,21 @@ body.mobile-sidebar-open .mobile-main-sidebar{transform:translateX(0)}
  const observer=new MutationObserver(syncActive);pairs.forEach(({original})=>observer.observe(original,{attributes:true,attributeFilter:['class','aria-selected']}));
 })();
 </script>
+<style id="teacher-preview-question-nav-spacing">
+/* Samakan jarak preview guru dengan halaman ujian siswa. */
+#previewContainer > .grid.grid-cols-1{
+  column-gap:44px!important;
+  row-gap:24px!important;
+}
+#previewContainer #previewSoalCard + .flex{
+  margin-top:24px!important;
+}
+@media(max-width:1023px){
+  #previewContainer > .grid.grid-cols-1{
+    column-gap:0!important;
+    row-gap:24px!important;
+  }
+}
+</style>
 </body>
 </html>
