@@ -3571,45 +3571,18 @@ function applyLandscapeExamColumns(enabled) {
     const state = document.getElementById('stateSedangUjian');
     const grid = state && state.querySelector(':scope > .grid');
     if (!grid) return;
-    const question = grid.children[0];
-    const navigation = grid.children[1];
-    if (!question || !navigation) return;
-
-    const set = (el, prop, value) => el.style.setProperty(prop, value, 'important');
-    if (enabled) {
-        set(grid,'display','flex'); set(grid,'flex-direction','row');
-        set(grid,'flex-wrap','nowrap'); set(grid,'align-items','stretch');
-        set(grid,'width','100%'); set(grid,'height','calc(100dvh - 110px)');
-        set(grid,'min-height','0'); set(grid,'gap','12px'); set(grid,'overflow','hidden');
-        [question,navigation].forEach(el => {
-            set(el,'display','block'); set(el,'position','relative');
-            set(el,'float','none'); set(el,'height','100%'); set(el,'min-height','0');
-            set(el,'max-height','100%'); set(el,'min-width','0');
-            set(el,'margin','0'); set(el,'box-sizing','border-box');
-            set(el,'overflow-x','hidden'); set(el,'overflow-y','auto');
-        });
-        set(question,'order','1'); set(question,'flex','1 1 0%');
-        set(question,'width','0'); set(question,'max-width','none');
-        set(question,'padding','6px 8px 18px 0');
-        set(navigation,'order','2'); set(navigation,'flex','0 0 32%');
-        set(navigation,'width','32%'); set(navigation,'max-width','36%');
-        set(navigation,'min-width','190px'); set(navigation,'padding','6px 4px 18px 8px');
-        const panel = navigation.querySelector('.nav-panel');
-        if (panel) {
-            set(panel,'position','relative'); set(panel,'inset','auto');
-            set(panel,'width','100%'); set(panel,'max-height','none');
-            set(panel,'height','auto'); set(panel,'overflow','visible');
-            set(panel,'border-radius','14px'); set(panel,'box-shadow','none');
-        }
-    } else {
-        [grid,question,navigation].forEach(el => {
-            ['display','flex-direction','flex-wrap','align-items','width','height','min-height','max-height','gap','overflow','position','float','order','flex','max-width','min-width','margin','box-sizing','overflow-x','overflow-y','padding'].forEach(p => el.style.removeProperty(p));
-        });
-        const panel = navigation.querySelector('.nav-panel');
-        if (panel) ['position','inset','width','max-height','height','overflow','border-radius','box-shadow'].forEach(p => panel.style.removeProperty(p));
-    }
+    // Layout is controlled by the body class and the final CSS grid rules.
+    // Clear legacy inline layout declarations that previously forced a stacked/flex layout.
+    [grid, grid.children[0], grid.children[1]].filter(Boolean).forEach(el => {
+        ['display','flex-direction','flex-wrap','align-items','justify-content','grid-template-columns',
+         'grid-template-rows','width','height','min-height','max-height','gap','overflow',
+         'position','float','order','flex','max-width','min-width','margin','box-sizing',
+         'overflow-x','overflow-y','padding'].forEach(prop => el.style.removeProperty(prop));
+    });
+    const panel = grid.children[1] && grid.children[1].querySelector('.nav-panel');
+    if (panel) ['position','inset','width','max-height','height','overflow','border-radius','box-shadow'].forEach(prop => panel.style.removeProperty(prop));
+    state.classList.toggle('exam-landscape-layout', !!enabled);
 }
-
 function toggleLandscapeMode() {
     console.log('🔄 toggleLandscapeMode dipanggil');
     
@@ -5094,6 +5067,76 @@ body.force-landscape #stateSedangUjian .landscape-bottom-nav {
   flex-basis:34%!important;width:34%!important;min-width:185px!important
  }
  body.force-landscape #stateSedangUjian .nav-grid {grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important}
+}
+</style>
+
+<style id="student-landscape-grid-final-v9">
+/* One source of truth: explicit two-column CSS Grid when Landscape is enabled. */
+body.force-landscape #stateSedangUjian.exam-landscape-layout > .grid.grid-cols-1 {
+ display:grid!important;
+ grid-template-columns:minmax(0, 1fr) minmax(205px, 32%)!important;
+ grid-template-rows:minmax(0, 1fr)!important;
+ grid-auto-flow:row!important;
+ align-items:stretch!important;
+ gap:12px!important;
+ width:100%!important;
+ height:calc(100dvh - 112px)!important;
+ min-height:0!important;
+ max-height:none!important;
+ margin:0!important;
+ padding:0!important;
+ overflow:hidden!important;
+}
+body.force-landscape #stateSedangUjian.exam-landscape-layout > .grid.grid-cols-1 > :first-child {
+ display:block!important;grid-column:1!important;grid-row:1!important;
+ width:auto!important;min-width:0!important;max-width:none!important;
+ height:100%!important;min-height:0!important;max-height:100%!important;
+ margin:0!important;padding:4px 8px 16px 0!important;
+ overflow-x:hidden!important;overflow-y:auto!important;
+ box-sizing:border-box!important;position:relative!important;float:none!important;
+}
+body.force-landscape #stateSedangUjian.exam-landscape-layout > .grid.grid-cols-1 > .landscape-nav-area {
+ display:block!important;grid-column:2!important;grid-row:1!important;
+ width:auto!important;min-width:0!important;max-width:none!important;
+ height:100%!important;min-height:0!important;max-height:100%!important;
+ margin:0!important;padding:4px 4px 16px 8px!important;
+ overflow-x:hidden!important;overflow-y:auto!important;
+ box-sizing:border-box!important;position:relative!important;float:none!important;
+}
+body.force-landscape #stateSedangUjian.exam-landscape-layout .nav-panel {
+ display:block!important;position:relative!important;inset:auto!important;
+ width:100%!important;height:auto!important;max-height:none!important;
+ margin:0!important;padding:8px!important;overflow:visible!important;
+ box-sizing:border-box!important;
+}
+body.force-landscape #stateSedangUjian.exam-landscape-layout .nav-grid {
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:7px!important;width:100%!important;
+}
+body.force-landscape #stateSedangUjian.exam-landscape-layout .nav-btn {
+ min-width:0!important;min-height:36px!important;
+}
+body.force-landscape #stateSedangUjian.exam-landscape-layout .landscape-bottom-nav {
+ position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+ z-index:130!important;display:flex!important;
+}
+@media (max-width:700px) {
+ body.force-landscape #stateSedangUjian.exam-landscape-layout > .grid.grid-cols-1 {
+  grid-template-columns:minmax(0,1fr) minmax(170px,34%)!important;
+  gap:8px!important;
+ }
+ body.force-landscape #stateSedangUjian.exam-landscape-layout > .grid.grid-cols-1 > .landscape-nav-area {
+  padding-left:5px!important;
+ }
+}
+body.force-portrait #stateSedangUjian > .grid.grid-cols-1 {
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ grid-template-rows:auto!important;height:auto!important;overflow:visible!important;
+}
+body.force-portrait #stateSedangUjian > .grid.grid-cols-1 > :first-child,
+body.force-portrait #stateSedangUjian > .grid.grid-cols-1 > .landscape-nav-area {
+ grid-column:1!important;grid-row:auto!important;height:auto!important;
+ max-height:none!important;overflow:visible!important;
 }
 </style>
 </body>
