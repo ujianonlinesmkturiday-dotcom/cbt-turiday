@@ -6353,5 +6353,72 @@ body.admin-dashboard input,body.admin-dashboard select,body.admin-dashboard text
 }
 </style>
 
+
+<style id="admin-color-contrast-fix">
+/* Contrast correction: readable text on light surfaces, preserve intentional colored headers/statuses. */
+body.admin-dashboard .glass-card,
+body.admin-dashboard .card-compact,
+body.admin-dashboard .form-section,
+body.admin-dashboard .monitor-card,
+body.admin-dashboard .overview-chart-card,
+body.admin-dashboard .overview-live-panel,
+body.admin-dashboard .overview-detail-card,
+body.admin-dashboard .stat-card {
+  color:#243653;
+}
+body.admin-dashboard .glass-card .text-slate-400,
+body.admin-dashboard .card-compact .text-slate-400,
+body.admin-dashboard .form-section .text-slate-400,
+body.admin-dashboard .monitor-card .text-slate-400,
+body.admin-dashboard .overview-chart-card .text-slate-400,
+body.admin-dashboard .overview-live-panel .text-slate-400,
+body.admin-dashboard .overview-detail-card .text-slate-400,
+body.admin-dashboard .stat-card .text-slate-400,
+body.admin-dashboard .glass-card .text-gray-400,
+body.admin-dashboard .card-compact .text-gray-400,
+body.admin-dashboard .form-section .text-gray-400,
+body.admin-dashboard .monitor-card .text-gray-400 {
+  color:#64748b!important;
+}
+body.admin-dashboard .glass-card .text-slate-500,
+body.admin-dashboard .card-compact .text-slate-500,
+body.admin-dashboard .form-section .text-slate-500,
+body.admin-dashboard .monitor-card .text-slate-500,
+body.admin-dashboard .overview-chart-card .text-slate-500,
+body.admin-dashboard .overview-live-panel .text-slate-500,
+body.admin-dashboard .overview-detail-card .text-slate-500,
+body.admin-dashboard .stat-card .text-slate-500,
+body.admin-dashboard .glass-card .text-gray-500,
+body.admin-dashboard .card-compact .text-gray-500,
+body.admin-dashboard .form-section .text-gray-500,
+body.admin-dashboard .monitor-card .text-gray-500 {
+  color:#53647d!important;
+}
+body.admin-dashboard .glass-card .text-slate-600,
+body.admin-dashboard .card-compact .text-slate-600,
+body.admin-dashboard .form-section .text-slate-600,
+body.admin-dashboard .monitor-card .text-slate-600,
+body.admin-dashboard .overview-chart-card .text-slate-600,
+body.admin-dashboard .overview-live-panel .text-slate-600,
+body.admin-dashboard .overview-detail-card .text-slate-600,
+body.admin-dashboard .stat-card .text-slate-600,
+body.admin-dashboard .glass-card .text-gray-600,
+body.admin-dashboard .card-compact .text-gray-600,
+body.admin-dashboard .form-section .text-gray-600,
+body.admin-dashboard .monitor-card .text-gray-600 {
+  color:#475569!important;
+}
+/* Table headings and placeholders must remain legible on pale backgrounds. */
+body.admin-dashboard table thead th,
+body.admin-dashboard .card-header-compact,
+body.admin-dashboard .table-scroll thead th { color:#475569!important; }
+body.admin-dashboard input::placeholder,
+body.admin-dashboard textarea::placeholder { color:#78879b!important; opacity:1!important; }
+/* The archive summary intentionally uses a dark surface with light labels. */
+body.admin-dashboard #tab-arsip>.glass-card:first-child .text-slate-600 { color:#c5d1df!important; }
+body.admin-dashboard #tab-arsip>.glass-card:first-child .text-slate-600 input,
+body.admin-dashboard #tab-arsip>.glass-card:first-child .text-slate-600 select { color:#243653!important; }
+</style>
+
 </body>
 </html>
