@@ -3566,6 +3566,50 @@ function toggleOrientation() {
 // ==================== TOGGLE LANDSCAPE MODE ====================
 let isLandscapeMode = false;
 
+
+function applyLandscapeExamColumns(enabled) {
+    const state = document.getElementById('stateSedangUjian');
+    const grid = state && state.querySelector(':scope > .grid');
+    if (!grid) return;
+    const question = grid.children[0];
+    const navigation = grid.children[1];
+    if (!question || !navigation) return;
+
+    const set = (el, prop, value) => el.style.setProperty(prop, value, 'important');
+    if (enabled) {
+        set(grid,'display','flex'); set(grid,'flex-direction','row');
+        set(grid,'flex-wrap','nowrap'); set(grid,'align-items','stretch');
+        set(grid,'width','100%'); set(grid,'height','calc(100dvh - 110px)');
+        set(grid,'min-height','0'); set(grid,'gap','12px'); set(grid,'overflow','hidden');
+        [question,navigation].forEach(el => {
+            set(el,'display','block'); set(el,'position','relative');
+            set(el,'float','none'); set(el,'height','100%'); set(el,'min-height','0');
+            set(el,'max-height','100%'); set(el,'min-width','0');
+            set(el,'margin','0'); set(el,'box-sizing','border-box');
+            set(el,'overflow-x','hidden'); set(el,'overflow-y','auto');
+        });
+        set(question,'order','1'); set(question,'flex','1 1 0%');
+        set(question,'width','0'); set(question,'max-width','none');
+        set(question,'padding','6px 8px 18px 0');
+        set(navigation,'order','2'); set(navigation,'flex','0 0 32%');
+        set(navigation,'width','32%'); set(navigation,'max-width','36%');
+        set(navigation,'min-width','190px'); set(navigation,'padding','6px 4px 18px 8px');
+        const panel = navigation.querySelector('.nav-panel');
+        if (panel) {
+            set(panel,'position','relative'); set(panel,'inset','auto');
+            set(panel,'width','100%'); set(panel,'max-height','none');
+            set(panel,'height','auto'); set(panel,'overflow','visible');
+            set(panel,'border-radius','14px'); set(panel,'box-shadow','none');
+        }
+    } else {
+        [grid,question,navigation].forEach(el => {
+            ['display','flex-direction','flex-wrap','align-items','width','height','min-height','max-height','gap','overflow','position','float','order','flex','max-width','min-width','margin','box-sizing','overflow-x','overflow-y','padding'].forEach(p => el.style.removeProperty(p));
+        });
+        const panel = navigation.querySelector('.nav-panel');
+        if (panel) ['position','inset','width','max-height','height','overflow','border-radius','box-shadow'].forEach(p => panel.style.removeProperty(p));
+    }
+}
+
 function toggleLandscapeMode() {
     console.log('🔄 toggleLandscapeMode dipanggil');
     
@@ -3622,6 +3666,8 @@ function toggleLandscapeMode() {
         console.log('✅ Portrait mode activated');
     }
     
+    applyLandscapeExamColumns(isLandscapeMode);
+
     // Force re-render
     setTimeout(() => {
         window.dispatchEvent(new Event('resize'));
