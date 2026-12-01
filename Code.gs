@@ -1281,7 +1281,8 @@ function _getDraftUjianContext_(nis, token) {
   const tokenSheet = ss.getSheetByName('Token');
   const soalSheet = ss.getSheetByName('Soal');
   if (!usage || !tokenSheet || !soalSheet) throw new Error('Database sesi ujian belum lengkap.');
-  const usageRows = usage.getDataRange().getDisplayValues();
+  const usageLastRow = usage.getLastRow();
+  const usageRows = usageLastRow > 0 ? usage.getRange(1, 1, usageLastRow, 4).getDisplayValues() : [];
   let active = false;
   for (let i = 1; i < usageRows.length; i++) {
     if (String(usageRows[i][0] || '').trim() === cleanNis &&
@@ -1292,7 +1293,8 @@ function _getDraftUjianContext_(nis, token) {
     }
   }
   if (!active) throw new Error('Sesi ujian tidak aktif atau sudah selesai.');
-  const tokenRows = tokenSheet.getDataRange().getDisplayValues();
+  const tokenLastRow = tokenSheet.getLastRow();
+  const tokenRows = tokenLastRow > 0 ? tokenSheet.getRange(1, 1, tokenLastRow, 9).getDisplayValues() : [];
   let tokenInfo = null;
   for (let i = 1; i < tokenRows.length; i++) {
     if (String(tokenRows[i][0] || '').trim().toUpperCase() === cleanToken) {
@@ -1307,7 +1309,8 @@ function _getDraftUjianContext_(nis, token) {
   }
   if (!tokenInfo) throw new Error('Token ujian tidak ditemukan.');
   const siswa = ss.getSheetByName('Akun_Siswa');
-  const siswaRows = siswa ? siswa.getDataRange().getDisplayValues() : [];
+  const siswaLastRow = siswa ? siswa.getLastRow() : 0;
+  const siswaRows = (siswa && siswaLastRow > 0) ? siswa.getRange(1, 1, siswaLastRow, 5).getDisplayValues() : [];
   let studentClass = '';
   for (let i = 1; i < siswaRows.length; i++) {
     if (String(siswaRows[i][0] || '').trim() === cleanNis) {
@@ -1318,7 +1321,8 @@ function _getDraftUjianContext_(nis, token) {
   }
   if (!studentClass) throw new Error('Akun siswa tidak ditemukan atau kelas belum diatur.');
   if (tokenInfo.kelas && !_cbtClassMatches_(studentClass, tokenInfo.kelas)) throw new Error('Kelas siswa tidak sesuai dengan token ujian.');
-  const soalRows = soalSheet.getDataRange().getDisplayValues();
+  const soalLastRow = soalSheet.getLastRow();
+  const soalRows = soalLastRow > 0 ? soalSheet.getRange(1, 1, soalLastRow, 23).getDisplayValues() : [];
   const taAktif = getTahunAjaranAktif();
   const allowed = {};
   for (let i = 1; i < soalRows.length; i++) {
@@ -2392,7 +2396,8 @@ function getUjianSekaligus(tokenInput, username) {
     // 1. Cek Token
     const sheetToken = ss.getSheetByName('Token');
     if (!sheetToken) throw new Error("Sheet Token tidak ditemukan");
-    const tokenData = sheetToken.getDataRange().getValues();
+    const tokenLastRow = sheetToken.getLastRow();
+    const tokenData = tokenLastRow > 0 ? sheetToken.getRange(1, 1, tokenLastRow, 10).getValues() : [];
     let mapel = "", kelas = "", jurusan = "", jenisToken = "", modeToken = "NORMAL";
     const cleanToken = String(tokenInput).trim().toUpperCase();
     for (let i = 1; i < tokenData.length; i++) {
@@ -2411,7 +2416,8 @@ function getUjianSekaligus(tokenInput, username) {
     // ✅ Blokir akun NON AKTIF
     const sheetSiswaSt = ss.getSheetByName('Akun_Siswa');
     if (sheetSiswaSt) {
-      const dataSt = sheetSiswaSt.getDataRange().getValues();
+      const siswaLastRowSt = sheetSiswaSt.getLastRow();
+      const dataSt = siswaLastRowSt > 0 ? sheetSiswaSt.getRange(1, 1, siswaLastRowSt, 11).getValues() : [];
       for (let i = 1; i < dataSt.length; i++) {
         if (String(dataSt[i][0] || '').trim() === String(username).trim()) {
           const stAkun = String(dataSt[i][3] || '').trim().toUpperCase();
@@ -2431,7 +2437,9 @@ function getUjianSekaligus(tokenInput, username) {
     // 2. Ambil Soal
     const sheetSoal = ss.getSheetByName('Soal');
     if (!sheetSoal) throw new Error("Sheet Soal tidak ditemukan");
-    const allSoalRange = sheetSoal.getDataRange();
+    const soalLastRow = sheetSoal.getLastRow();
+    if (soalLastRow < 2) throw new Error('Belum ada soal');
+    const allSoalRange = sheetSoal.getRange(1, 1, soalLastRow, 23);
     const allSoal = allSoalRange.getValues();
     // Gunakan nilai tampilan khusus untuk teks soal/pilihan agar format seperti 00044 tetap utuh.
     const allSoalDisplay = allSoalRange.getDisplayValues();
@@ -2527,12 +2535,13 @@ function getUjianSekaligus(tokenInput, username) {
     const sheetJwb = ss.getSheetByName('Jawaban');
     let saved = {};
     if (sheetJwb && sheetJwb.getLastRow() > 1) {
-      const jwbData = sheetJwb.getDataRange().getValues();
-      for (let i = 1; i < jwbData.length; i++) {
-        if (String(jwbData[i][1]) === String(username)) {
+      const jwbLastRow = sheetJwb.getLastRow();
+      const jwbData = jwbLastRow > 1 ? sheetJwb.getRange(2, 2, jwbLastRow - 1, 2).getValues() : [];
+      for (let i = 0; i < jwbData.length; i++) {
+        if (String(jwbData[i][0]) === String(username)) {
           try {
-            const p = JSON.parse(jwbData[i][2]);
-            saved[String(jwbData[i][1])] = p.text || p; // Ini logic lama, mungkin perlu disesuaikan jika format JSON berubah
+            const p = JSON.parse(jwbData[i][1]);
+            saved[String(jwbData[i][0])] = p.text || p;
           } catch(e) {}
         }
       }
@@ -2542,7 +2551,8 @@ function getUjianSekaligus(tokenInput, username) {
     const sheetSiswa = ss.getSheetByName('Akun_Siswa');
     let isLocked = false;
     if (sheetSiswa) {
-      const siswaData = sheetSiswa.getDataRange().getValues();
+      const siswaLastRow = sheetSiswa.getLastRow();
+      const siswaData = siswaLastRow > 0 ? sheetSiswa.getRange(1, 1, siswaLastRow, 9).getValues() : [];
       for (let i = 1; i < siswaData.length; i++) {
         if (String(siswaData[i][0]) === String(username)) {
           sheetSiswa.getRange(i + 1, 6).setValue('SEDANG UJIAN');
@@ -2971,6 +2981,8 @@ function cekToken(nis, token) {
         const sheetToken = ss.getSheetByName('Token');
         const sheetPenggunaan = ss.getSheetByName('Penggunaan_Token');
         const sheetSiswa = ss.getSheetByName('Akun_Siswa');
+        const siswaLastRow = sheetSiswa ? sheetSiswa.getLastRow() : 0;
+        const dataSiswaCek = (sheetSiswa && siswaLastRow > 0) ? sheetSiswa.getRange(1, 1, siswaLastRow, 11).getValues() : [];
 
         if (!sheetToken) {
             return { status: 'error', message: 'Sheet Token tidak ditemukan' };
@@ -2979,7 +2991,8 @@ function cekToken(nis, token) {
         // ==========================================
         // 1. VALIDASI TOKEN DULU
         // ==========================================
-        const dataToken = sheetToken.getDataRange().getValues();
+        const tokenLastRow = sheetToken.getLastRow();
+        const dataToken = tokenLastRow > 0 ? sheetToken.getRange(1, 1, tokenLastRow, 11).getValues() : [];
         let tokenFound = null;
 
         for (let i = 1; i < dataToken.length; i++) {
@@ -3009,7 +3022,7 @@ function cekToken(nis, token) {
         //     (mencegah siswa kelas X mengerjakan token kelas XI, dst.)
         // ==========================================
         if (sheetSiswa) {
-          const dKls = sheetSiswa.getDataRange().getValues();
+          const dKls = dataSiswaCek;
           for (let i = 1; i < dKls.length; i++) {
             if (String(dKls[i][0] || '').trim() === String(nis).trim()) {
               const kelasSiswa = String(dKls[i][4] || '').trim(); // mis. "X RPL"
@@ -3044,7 +3057,7 @@ function cekToken(nis, token) {
         // 2. CEK STATUS AKUN SISWA (AKTIF / NON AKTIF)
         // ==========================================
         if (sheetSiswa) {
-            const dataSt = sheetSiswa.getDataRange().getValues();
+            const dataSt = dataSiswaCek;
             for (let i = 1; i < dataSt.length; i++) {
                 if (String(dataSt[i][0] || '').trim() === String(nis).trim()) {
                     const stAkun = String(dataSt[i][3] || '').trim().toUpperCase();
@@ -3161,7 +3174,8 @@ function cekToken(nis, token) {
         //    ✅ SEKARANG DI SINI (SETELAH JADWAL VALID!)
         // ==========================================
         if (sheetPenggunaan) {
-            const dataPenggunaan = sheetPenggunaan.getDataRange().getDisplayValues();
+            const usageLastRow = sheetPenggunaan.getLastRow();
+            const dataPenggunaan = usageLastRow > 0 ? sheetPenggunaan.getRange(1, 1, usageLastRow, 4).getDisplayValues() : [];
             let foundProses = false;
             let foundSelesai = false;
 
@@ -3202,8 +3216,7 @@ function cekToken(nis, token) {
         // 5. UPDATE STATUS SISWA
         // ==========================================
         if (sheetSiswa) {
-            SpreadsheetApp.flush();
-            const dataSiswa = sheetSiswa.getDataRange().getValues();
+            const dataSiswa = dataSiswaCek;
             let nisDitemukan = false;
 
             for (let i = 1; i < dataSiswa.length; i++) {
@@ -4704,6 +4717,32 @@ function hapusTokenMaster(tokenId) {
 // =========================================================
 // 🔄 AUTO-RESET SESI BEDA HARI + CLEANUP SESI YATIM
 // =========================================================
+function _jalankanPemeliharaanSesiMonitoring_() {
+  // Reset harian cukup sekali per tanggal; rekonsiliasi token cukup sekali per menit.
+  // Cache + ScriptLock mencegah setiap polling Admin/Pengawas mengulang full-scan yang sama.
+  const cache = CacheService.getScriptCache();
+  const now = new Date();
+  const tz = Session.getScriptTimeZone();
+  const dayKey = 'cbt_monitor_reset_' + Utilities.formatDate(now, tz, 'yyyyMMdd');
+  const minuteKey = 'cbt_monitor_reconcile_' + Utilities.formatDate(now, tz, 'yyyyMMdd_HHmm');
+  if (cache.get(dayKey) && cache.get(minuteKey)) return;
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(250)) return; // permintaan lain sedang menjalankan pemeliharaan
+  try {
+    if (!cache.get(dayKey)) {
+      autoResetSesiBedaHari();
+      cache.put(dayKey, '1', 21600); // CacheService maksimum 6 jam
+    }
+    if (!cache.get(minuteKey)) {
+      rekonsiliasiStatusToken();
+      cache.put(minuteKey, '1', 75);
+    }
+  } finally {
+    try { lock.releaseLock(); } catch (e) {}
+  }
+}
+
 function autoResetSesiBedaHari() {
   try {
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
@@ -4747,8 +4786,7 @@ function autoResetSesiBedaHari() {
   function getDataMonitoring(kelasFilter = 'SEMUA') {
     try {
     console.log("🔍 [getDataMonitoring] Filter:", kelasFilter);
-    autoResetSesiBedaHari(); // ✅ reset sesi kemarin / sesi yatim
-    rekonsiliasiStatusToken(); // ✅ rapikan status PROSES basi
+    _jalankanPemeliharaanSesiMonitoring_();
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     const sheetSiswa = ss.getSheetByName('Akun_Siswa');
     const sheetPenggunaan = ss.getSheetByName('Penggunaan_Token');
@@ -6068,8 +6106,7 @@ function getRuangPengawasHariIni(username) {
 
 function getDataMonitoringPengawas(username, kelasFilter = 'SEMUA', bypassRoomScope = false) {
   try {
-    autoResetSesiBedaHari(); // ✅ reset sesi kemarin / sesi yatim
-    rekonsiliasiStatusToken(); // ✅ rapikan status PROSES basi
+    _jalankanPemeliharaanSesiMonitoring_();
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     const sheetSiswa = ss.getSheetByName('Akun_Siswa');
     const sheetPenggunaan = ss.getSheetByName('Penggunaan_Token');
@@ -6415,8 +6452,7 @@ function getSiswaNonAktif() {
 // =========================================================
     function getOverviewRealtime() {
     try {
-    autoResetSesiBedaHari(); // ✅ reset sesi kemarin
-    rekonsiliasiStatusToken(); // ✅ rapikan status PROSES basi
+    _jalankanPemeliharaanSesiMonitoring_();
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     const sheetSiswa = ss.getSheetByName('Akun_Siswa');
     const dataSiswa = sheetSiswa ? sheetSiswa.getDataRange().getValues() : [];
