@@ -5251,7 +5251,6 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
 /* Penguncian tetap menutup ujian (anti-cheat), tetapi dialog harus selalu terbaca
    pada viewport landscape yang pendek dan aman dari clipping. */
 @media screen and (max-width:1023px) and (orientation:landscape) {
-  #lockedOverlay,
   #lockedOverlay:not(.hidden) {
     position:fixed!important;
     inset:0!important;
@@ -5356,7 +5355,6 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
   }
 }
 @media screen and (max-width:1023px) and (orientation:landscape) and (max-height:420px) {
-  #lockedOverlay,
   #lockedOverlay:not(.hidden) {
     align-items:flex-start!important;
     justify-content:flex-start!important;
@@ -5385,7 +5383,6 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
 <style id="student-locked-overlay-mobile-scroll-v15">
 /* Dialog penguncian: scroll tersedia pada portrait dan landscape. */
 @media screen and (max-width:1023px) {
-  #lockedOverlay,
   #lockedOverlay:not(.hidden) {
     position:fixed!important;
     inset:0!important;
