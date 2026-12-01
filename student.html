@@ -5139,5 +5139,39 @@ body.force-portrait #stateSedangUjian > .grid.grid-cols-1 > .landscape-nav-area 
  max-height:none!important;overflow:visible!important;
 }
 </style>
+
+<style id="student-desktop-nav-restore-v10">
+/* Desktop must keep its original 3-column grid: questions span 2, navigator spans 1. */
+@media (min-width:1024px) {
+ body #stateSedangUjian > .grid.grid-cols-1 {
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-template-rows:auto!important;
+  grid-auto-flow:row!important;
+  align-items:start!important;
+  gap:1.5rem!important;
+  width:100%!important;height:auto!important;min-height:0!important;
+  max-height:none!important;overflow:visible!important;
+ }
+ body #stateSedangUjian > .grid.grid-cols-1 > .lg\:col-span-2 {
+  display:block!important;grid-column:span 2 / span 2!important;grid-row:auto!important;
+  width:auto!important;min-width:0!important;max-width:none!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  margin:0!important;overflow:visible!important;position:static!important;
+  float:none!important;flex:initial!important;order:initial!important;
+ }
+ body #stateSedangUjian > .grid.grid-cols-1 > .landscape-nav-area {
+  display:block!important;grid-column:span 1 / span 1!important;grid-row:auto!important;
+  width:auto!important;min-width:0!important;max-width:none!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  margin:0!important;overflow:visible!important;position:static!important;
+  float:none!important;flex:initial!important;order:initial!important;
+ }
+ body #stateSedangUjian .nav-panel {
+  position:static!important;width:auto!important;height:auto!important;
+  max-height:none!important;overflow:visible!important;
+ }
+}
+</style>
 </body>
 </html>
