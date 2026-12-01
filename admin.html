@@ -6481,5 +6481,90 @@ body.mobile-sidebar-open .mobile-main-sidebar{transform:translateX(0)}
  const observer=new MutationObserver(syncActive);pairs.forEach(({original})=>observer.observe(original,{attributes:true,attributeFilter:['class','aria-selected']}));
 })();
 </script>
+
+<style id="admin-contrast-and-token-spacing-v2">
+/* Overview toolbar: dark readable metadata and a solid, high-contrast primary action. */
+body.admin-dashboard #tab-overview>div:first-child h2{color:#172b4d!important}
+body.admin-dashboard #overviewLastUpdate{color:#53647d!important;opacity:1!important;font-weight:650!important}
+body.admin-dashboard #btnRefreshOverview{
+ background:#2864d7!important;background-image:none!important;color:#fff!important;
+ border:1px solid #245bc5!important;box-shadow:0 4px 11px rgba(40,100,215,.18)!important;
+}
+body.admin-dashboard #btnRefreshOverview:hover{background:#1f55bd!important;color:#fff!important}
+body.admin-dashboard #btnRefreshOverview *{color:#fff!important}
+/* Token list: align heading, search, page-size and refresh into a compact toolbar. */
+body.admin-dashboard #tab-token #panel-token-aktif.token-workspace-grid{gap:12px!important}
+body.admin-dashboard #tab-token .token-list-column{min-width:0}
+body.admin-dashboard #tab-token .token-list-column>.card-header-compact{
+ display:grid!important;grid-template-columns:minmax(145px,auto) minmax(180px,1fr) 76px auto;
+ align-items:center!important;gap:9px!important;padding:13px 14px!important;
+ background:#f8faff!important;
+}
+body.admin-dashboard #tab-token .token-list-column .card-title{
+ grid-column:auto!important;min-width:0;color:#243653!important;font-size:13px!important;
+}
+body.admin-dashboard #tab-token #tokenSearchWrap{
+ position:relative!important;display:block!important;flex:initial!important;
+ width:100%!important;min-width:0!important;max-width:none!important;
+}
+body.admin-dashboard #tab-token #tokenSearchWrap .at-mag{
+ position:absolute!important;left:11px!important;top:50%!important;
+ transform:translateY(-50%)!important;display:flex!important;align-items:center!important;
+ color:#71819a!important;z-index:1;
+}
+body.admin-dashboard #tab-token #tokenSearchInput{
+ display:block!important;width:100%!important;min-width:0!important;min-height:40px!important;
+ padding:9px 32px 9px 34px!important;border:1px solid #dce5f2!important;
+ border-radius:10px!important;background:#fff!important;color:#243653!important;
+ font-size:12px!important;line-height:1.35!important;
+}
+body.admin-dashboard #tab-token #tokenSearchInput::placeholder{color:#8492a6!important;opacity:1!important}
+body.admin-dashboard #tab-token #tokenPageSize{
+ width:76px!important;min-width:76px!important;min-height:40px!important;
+ padding:8px 9px!important;font-size:12px!important;
+}
+body.admin-dashboard #tab-token .token-list-column .btn-compact{
+ min-height:40px!important;padding:8px 12px!important;white-space:nowrap!important;
+ border-radius:10px!important;font-size:12px!important;
+}
+body.admin-dashboard #tab-token .token-list-column .at-count{
+ padding:8px 14px!important;margin:0!important;color:#53647d!important;
+ font-size:11px!important;line-height:1.4!important;
+}
+body.admin-dashboard #tab-token .token-list-column .overflow-x-auto{margin:0!important}
+body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
+@media(max-width:760px){
+ body.admin-dashboard #tab-token #panel-token-aktif.token-workspace-grid{
+   grid-template-columns:minmax(0,1fr)!important;gap:12px!important;
+ }
+ body.admin-dashboard #tab-token .token-list-column>.card-header-compact{
+   grid-template-columns:minmax(0,1fr) 76px auto!important;
+   gap:9px!important;padding:12px!important;
+ }
+ body.admin-dashboard #tab-token .token-list-column .card-title,
+ body.admin-dashboard #tab-token #tokenSearchWrap{grid-column:1/-1!important}
+ body.admin-dashboard #tab-token .token-list-column .card-title{
+   padding-bottom:2px!important;font-size:13px!important;
+ }
+ body.admin-dashboard #tab-token #tokenSearchInput{min-height:42px!important;font-size:13px!important}
+ body.admin-dashboard #tab-token #tokenPageSize{width:76px!important;min-width:76px!important}
+ body.admin-dashboard #tab-token .token-list-column .btn-compact{
+   justify-self:stretch!important;justify-content:center!important;
+   min-width:0!important;padding:8px 10px!important;
+ }
+ body.admin-dashboard #tab-token .token-list-column .at-count{padding:8px 12px!important}
+}
+@media(min-width:761px) and (max-width:1100px){
+ body.admin-dashboard #tab-token #panel-token-aktif.token-workspace-grid{
+   grid-template-columns:minmax(260px,.8fr) minmax(0,1.2fr)!important;
+ }
+ body.admin-dashboard #tab-token .token-list-column>.card-header-compact{
+   grid-template-columns:minmax(0,1fr) 76px auto!important;
+ }
+ body.admin-dashboard #tab-token .token-list-column .card-title,
+ body.admin-dashboard #tab-token #tokenSearchWrap{grid-column:1/-1!important}
+}
+</style>
+
 </body>
 </html>
