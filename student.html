@@ -4017,7 +4017,9 @@ body.essay-keyboard-open {--essay-keyboard-mode:1}
       toggle.lastElementChild.textContent = opened ? '⌃' : '⌄';
       if (opened) nav.scrollIntoView({behavior:'smooth',block:'nearest'});
     });
-    nav.parentNode.insertBefore(toggle, nav);
+    const actionBar = state.querySelector('.landscape-bottom-nav');
+    if (actionBar) actionBar.appendChild(toggle);
+    else nav.parentNode.insertBefore(toggle, nav);
   }
 
   let focusTimer = null;
@@ -5009,5 +5011,173 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
  }
 }
 </style>
+
+<style id="student-mobile-exam-layout-v13">
+/* Layout final ujian mobile: scroll soal mandiri, dock tombol tetap terlihat. */
+@media screen and (max-width:1023px) and (orientation:portrait) {
+  html, body {height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important}
+  body main.main-content {
+    position:relative!important;inset:auto!important;width:100%!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    overflow:visible!important;margin:0!important;
+    padding:10px 10px calc(82px + env(safe-area-inset-bottom))!important;
+    box-sizing:border-box!important;
+  }
+  #stateSedangUjian {height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+  #stateSedangUjian > .grid.grid-cols-1 {
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;
+    width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+    margin:0!important;overflow:visible!important;gap:12px!important;
+  }
+  #stateSedangUjian > .grid.grid-cols-1 > [class~="lg:col-span-2"],
+  #stateSedangUjian > .grid.grid-cols-1 > [class~="lg:col-span-1"] {
+    display:block!important;grid-column:1!important;grid-row:auto!important;
+    width:auto!important;min-width:0!important;max-width:none!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    margin:0!important;padding:0!important;overflow:visible!important;
+    position:static!important;float:none!important;
+  }
+  #stateSedangUjian > .grid.grid-cols-1 > [class~="lg:col-span-2"] > * {max-width:100%}
+  #stateSedangUjian .question-card {
+    height:auto!important;min-height:0!important;max-height:none!important;
+    overflow:visible!important;margin:0!important;
+  }
+  #stateSedangUjian .landscape-bottom-nav {
+    position:fixed!important;inset:auto 0 0 0!important;
+    display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    align-items:stretch!important;gap:8px!important;
+    width:100%!important;height:auto!important;min-height:64px!important;
+    margin:0!important;padding:8px 12px calc(8px + env(safe-area-inset-bottom))!important;
+    box-sizing:border-box!important;background:rgba(255,255,255,.98)!important;
+    border-top:1px solid #dfe7f2!important;box-shadow:0 -5px 20px rgba(25,45,80,.10)!important;
+    z-index:10020!important;
+  }
+  #stateSedangUjian .landscape-bottom-nav > .btn {
+    width:100%!important;min-width:0!important;min-height:48px!important;
+    margin:0!important;padding:6px 4px!important;border-radius:12px!important;
+    gap:4px!important;font-size:10px!important;line-height:1.1!important;white-space:nowrap!important;
+  }
+  #stateSedangUjian .landscape-bottom-nav > .essay-nav-toggle {
+    position:static!important;inset:auto!important;display:flex!important;
+    align-items:center!important;justify-content:center!important;
+    width:100%!important;min-width:0!important;min-height:48px!important;
+    margin:0!important;padding:6px 5px!important;
+    border:1px solid #dbe5f2!important;border-radius:12px!important;
+    background:#f3f7ff!important;color:#2457a6!important;box-shadow:none!important;
+    z-index:auto!important;font-size:10px!important;line-height:1.1!important;gap:4px!important;
+    white-space:nowrap!important;touch-action:manipulation!important;
+  }
+  #stateSedangUjian .landscape-bottom-nav .btn span {display:inline!important;font-size:10px!important}
+  #stateSedangUjian .essay-nav-toggle span:first-child {overflow:hidden!important;text-overflow:ellipsis!important}
+  #stateSedangUjian.nav-open .essay-nav-toggle {display:flex!important}
+  #stateSedangUjian .nav-panel {
+    display:none!important;position:fixed!important;top:auto!important;
+    left:8px!important;right:8px!important;bottom:calc(72px + env(safe-area-inset-bottom))!important;
+    width:auto!important;height:auto!important;max-height:min(48dvh,420px)!important;
+    margin:0!important;padding:14px 14px 16px!important;
+    overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+    border:1px solid #dce6f3!important;border-radius:20px!important;
+    background:rgba(255,255,255,.99)!important;box-shadow:0 10px 34px rgba(25,45,80,.20)!important;
+    z-index:10019!important;-webkit-overflow-scrolling:touch!important;
+  }
+  #stateSedangUjian.nav-open .nav-panel {display:block!important}
+  #stateSedangUjian .nav-panel .nav-grid {
+    display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:7px!important;
+  }
+  #stateSedangUjian .nav-panel .nav-btn {
+    min-width:0!important;min-height:42px!important;aspect-ratio:auto!important;
+    border-radius:11px!important;font-size:12px!important;
+  }
+  #stateSedangUjian .nav-sheet-handle {display:block!important}
+  #stateSedangUjian .nav-sheet-close {display:none!important}
+  #stateSedangUjian .mobile-bottom-spacer {display:none!important;height:0!important}
+  body.essay-keyboard-open main.main-content {padding-bottom:12px!important}
+  body.essay-keyboard-open #stateSedangUjian .landscape-bottom-nav,
+  body.essay-keyboard-open #stateSedangUjian .nav-panel {display:none!important}
+}
+@media screen and (max-width:1023px) and (orientation:landscape) {
+  html, body {width:100%!important;height:100dvh!important;min-height:0!important;overflow:hidden!important}
+  body > header.header-modern {display:none!important}
+  body main.main-content {
+    position:fixed!important;inset:0!important;z-index:2!important;
+    display:block!important;width:100vw!important;height:100dvh!important;
+    min-height:0!important;max-height:100dvh!important;max-width:none!important;
+    margin:0!important;padding:8px!important;overflow:hidden!important;box-sizing:border-box!important;
+  }
+  #stateSedangUjian {
+    display:block!important;width:100%!important;height:100%!important;
+    min-height:0!important;max-height:100%!important;margin:0!important;padding:0!important;overflow:hidden!important;
+  }
+  #stateSedangUjian > .grid.grid-cols-1 {
+    display:grid!important;grid-template-columns:minmax(0,1.8fr) minmax(185px,.9fr)!important;
+    grid-template-rows:minmax(0,1fr)!important;grid-auto-flow:column!important;align-items:stretch!important;
+    gap:10px!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;
+    margin:0!important;padding:0!important;overflow:hidden!important;
+  }
+  #stateSedangUjian > .grid.grid-cols-1 > [class~="lg:col-span-2"] {
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto auto auto minmax(0,1fr) auto!important;
+    grid-column:1!important;grid-row:1!important;width:auto!important;
+    min-width:0!important;max-width:none!important;height:100%!important;
+    min-height:0!important;max-height:100%!important;gap:6px!important;
+    margin:0!important;padding:0 4px 0 0!important;overflow:hidden!important;
+    position:relative!important;float:none!important;box-sizing:border-box!important;
+    border-right:1px solid #dce5f1!important;
+  }
+  #stateSedangUjian > .grid.grid-cols-1 > [class~="lg:col-span-2"] > * {min-width:0!important;margin:0!important}
+  #stateSedangUjian #warningBar {grid-row:1!important}
+  #stateSedangUjian #draftSaveStatus {grid-row:2!important}
+  #stateSedangUjian #idleWarning {grid-row:3!important}
+  #stateSedangUjian #landscapeInfo {grid-row:4!important}
+  #stateSedangUjian #soalArea {
+    grid-row:5!important;display:block!important;width:100%!important;
+    min-height:0!important;max-height:none!important;height:auto!important;margin:0!important;
+    overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;
+    -webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;
+    box-sizing:border-box!important;padding:12px!important;
+  }
+  #stateSedangUjian > .grid.grid-cols-1 > .landscape-nav-area {
+    display:block!important;grid-column:2!important;grid-row:1!important;
+    width:auto!important;min-width:0!important;max-width:none!important;
+    height:100%!important;min-height:0!important;max-height:100%!important;
+    margin:0!important;padding:0 0 2px 2px!important;
+    overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;
+    -webkit-overflow-scrolling:touch!important;position:relative!important;float:none!important;box-sizing:border-box!important;
+  }
+  #stateSedangUjian .nav-panel {
+    display:block!important;position:static!important;inset:auto!important;width:100%!important;
+    height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;
+    padding:10px!important;overflow:visible!important;border-radius:14px!important;box-sizing:border-box!important;
+  }
+  #stateSedangUjian .nav-panel .nav-grid {
+    display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    gap:5px!important;margin:8px 0!important;width:100%!important;
+  }
+  #stateSedangUjian .nav-panel .nav-btn {
+    min-width:0!important;min-height:34px!important;aspect-ratio:auto!important;
+    border-radius:8px!important;font-size:11px!important;
+  }
+  #stateSedangUjian .landscape-bottom-nav {
+    grid-row:6!important;position:static!important;inset:auto!important;
+    display:flex!important;align-items:stretch!important;gap:8px!important;
+    width:100%!important;min-height:46px!important;height:auto!important;
+    margin:0!important;padding:0!important;background:transparent!important;
+    border:0!important;box-shadow:none!important;z-index:auto!important;
+  }
+  #stateSedangUjian .landscape-bottom-nav > .btn {
+    flex:1 1 0!important;min-width:0!important;min-height:42px!important;
+    margin:0!important;padding:7px 8px!important;font-size:12px!important;
+  }
+  #stateSedangUjian .essay-nav-toggle,
+  #stateSedangUjian .nav-sheet-handle,
+  #stateSedangUjian .nav-sheet-close,
+  #stateSedangUjian .mobile-bottom-spacer {display:none!important}
+  #stateSedangUjian .question-text {font-size:14px!important;line-height:1.5!important}
+  #stateSedangUjian .option-card {min-height:36px!important;padding:7px 9px!important}
+  #stateSedangUjian textarea,
+  #stateSedangUjian #esaiInput {min-height:72px!important;font-size:16px!important}
+}
+</style>
+
 </body>
 </html>
