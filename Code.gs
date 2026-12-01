@@ -1753,22 +1753,22 @@ function bukaKunciServer(nis) {
     const sheet = ss.getSheetByName('Akun_Siswa');
     if (!sheet) return { status: 'error', message: 'Sheet Akun_Siswa tidak ditemukan.' };
 
-    // Cari NIS langsung pada kolom A, bukan membaca seluruh isi sheet.
+    // Cocokkan NIS pada kolom A secara utuh agar baris yang dibuka tepat.
     const lastStudentRow = sheet.getLastRow();
     if (lastStudentRow < 2) return { status: 'error', message: 'Siswa tidak ditemukan.' };
     const studentCell = sheet.getRange(2, 1, lastStudentRow - 1, 1)
       .createTextFinder(key).matchEntireCell(true).findNext();
-    if (!studentCell) return { status: 'error', message: 'Siswa tidak ditemukan.' };
+    if (!studentCell) return { status: 'error', message: 'NIS ' + key + ' tidak ditemukan pada Akun_Siswa.' };
 
     const row = studentCell.getRow();
-    // Satu kali baca/tulis untuk kolom F:K, mempertahankan kolom lain.
+    // Kolom F:K = Status_Ujian, IsLocked, Mapel, Waktu_Mulai, Waktu_Selesai, Alasan.
     const statusRange = sheet.getRange(row, 6, 1, 6);
     const statusValues = statusRange.getValues()[0];
-    statusValues[0] = '';       // F: Status_Ujian akan ditentukan ulang
-    statusValues[1] = false;    // G: IsLocked
+    statusValues[0] = '';       // F: hitung ulang status sesi aktif
+    statusValues[1] = false;    // G: IsLocked benar-benar dihapus
     statusValues[5] = '';       // K: Alasan_Terkunci
 
-    // Hanya cari baris penggunaan token milik siswa ini.
+    // Pertahankan status Mengerjakan bila masih ada penggunaan token berstatus PROSES.
     const usageSheet = ss.getSheetByName('Penggunaan_Token');
     if (usageSheet) {
       const lastUsageRow = usageSheet.getLastRow();
@@ -1777,7 +1777,8 @@ function bukaKunciServer(nis) {
           .createTextFinder(key).matchEntireCell(true).findAll();
         for (let x = matches.length - 1; x >= 0; x--) {
           const usageRow = matches[x].getRow();
-          if (String(usageSheet.getRange(usageRow, 4).getDisplayValue()).trim().toUpperCase() === 'PROSES') {
+          const usageStatus = String(usageSheet.getRange(usageRow, 4).getDisplayValue() || '').trim().toUpperCase();
+          if (usageStatus === 'PROSES' || usageStatus === 'SEDANG UJIAN') {
             statusValues[0] = 'SEDANG UJIAN';
             break;
           }
@@ -1786,11 +1787,27 @@ function bukaKunciServer(nis) {
     }
 
     statusRange.setValues([statusValues]);
-    console.log('Buka kunci selesai untuk NIS ' + key + ' dalam ' + (Date.now() - startedAt) + ' ms');
-    return { status: 'success', message: 'Kunci berhasil dibuka', durationMs: Date.now() - startedAt };
+    SpreadsheetApp.flush();
+
+    // Verifikasi nilai yang benar-benar tersimpan; jangan mengirim sukses palsu.
+    const verified = statusRange.getValues()[0];
+    const stillLocked = verified[1] === true || String(verified[1] || '').trim().toUpperCase() === 'TRUE';
+    if (stillLocked) {
+      return { status: 'error', message: 'Perubahan belum tersimpan. IsLocked masih TRUE pada baris ' + row + '.' };
+    }
+
+    console.log('Buka kunci terverifikasi untuk NIS ' + key + ' dalam ' + (Date.now() - startedAt) + ' ms');
+    return {
+      status: 'success',
+      unlocked: true,
+      isLocked: false,
+      statusUjian: String(verified[0] || ''),
+      message: 'Kunci berhasil dibuka dan sudah diverifikasi.',
+      durationMs: Date.now() - startedAt
+    };
   } catch (err) {
     console.error('Error bukaKunciServer:', err);
-    return { status: 'error', message: err && err.message ? err.message : 'Gagal membuka kunci siswa.' };
+    return { status: 'error', unlocked: false, message: err && err.message ? err.message : 'Gagal membuka kunci siswa.' };
   }
 }
 function getDataAdminPencarian(keyword) {
@@ -1943,34 +1960,45 @@ function kickSesiUjian(nis, token, sumber) {
 
 function checkSiswaLocked(nis, token) {
   try {
-    if (!nis) return { locked: false, alasan: '' };
+    const key = String(nis || '').trim();
+    if (!key) return { status: 'error', locked: true, alasan: 'Identitas siswa tidak tersedia.' };
+
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     const sheet = ss.getSheetByName('Akun_Siswa');
+    if (!sheet) return { status: 'error', locked: true, alasan: 'Sheet Akun_Siswa tidak ditemukan.' };
     const data = sheet.getDataRange().getValues();
+
     for (let i = 1; i < data.length; i++) {
       const dbNIS = String(data[i][0] || '').trim();
-      if (dbNIS === String(nis).trim()) {
-        const isLocked = data[i][6]; // Kolom G
-        const locked = (isLocked === true || String(isLocked).toUpperCase() === 'TRUE');
-        const alasan = String(data[i][10] || '').trim(); // ✅ Kolom K: alasan
-        let kicked = false;
-        if (token) {
-          const shUse = ss.getSheetByName('Penggunaan_Token');
-          const useRows = shUse ? shUse.getDataRange().getDisplayValues() : [];
-          for (let j = useRows.length - 1; j >= 1; j--) {
-            if (String(useRows[j][0] || '').trim() === String(nis).trim() && String(useRows[j][1] || '').trim().toUpperCase() === String(token).trim().toUpperCase()) {
-              kicked = String(useRows[j][3] || '').trim().toUpperCase() === 'KICKED';
-              break;
-            }
+      if (dbNIS !== key) continue;
+
+      const isLocked = data[i][6]; // Kolom G: IsLocked
+      const locked = isLocked === true || String(isLocked || '').trim().toUpperCase() === 'TRUE';
+      const alasan = String(data[i][10] || '').trim(); // Kolom K: Alasan_Terkunci
+      let kicked = false;
+
+      if (token) {
+        const shUse = ss.getSheetByName('Penggunaan_Token');
+        const useRows = shUse ? shUse.getDataRange().getDisplayValues() : [];
+        for (let j = useRows.length - 1; j >= 1; j--) {
+          if (
+            String(useRows[j][0] || '').trim() === key &&
+            String(useRows[j][1] || '').trim().toUpperCase() === String(token).trim().toUpperCase()
+          ) {
+            kicked = String(useRows[j][3] || '').trim().toUpperCase() === 'KICKED';
+            break;
           }
         }
-        return { locked: locked, alasan: alasan, kicked: kicked };
       }
+      return { status: 'success', locked: locked, alasan: alasan, kicked: kicked };
     }
-    return { locked: false, alasan: '' };
+
+    // Tidak menemukan NIS bukan berarti kunci berhasil dibuka.
+    return { status: 'error', locked: true, alasan: 'Data siswa tidak ditemukan saat memeriksa status kunci.' };
   } catch (err) {
     console.error('Error checkSiswaLocked:', err);
-    return { locked: false, alasan: '' };
+    // Fail-closed: kesalahan baca tidak boleh dianggap sebagai status unlocked.
+    return { status: 'error', locked: true, alasan: 'Gagal memeriksa status kunci. Sistem akan mencoba kembali.' };
   }
 }
 
