@@ -1791,25 +1791,40 @@ function bukaKunciDariModal() {
 
     function aksiBukaKunci(username) {
       Swal.fire({
-        title: 'Buka Kunci Siswa?', 
-        text: "Siswa akan diizinkan login kembali.", 
+        title: 'Buka Kunci Siswa?',
+        text: 'Siswa akan diizinkan login kembali.',
         icon: 'warning',
-        showCancelButton: true, 
-        confirmButtonColor: '#3085d6', 
-        cancelButtonColor: '#d33', 
-        confirmButtonText: 'Ya, Buka Kunci!'
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Ya, Buka Kunci!',
+        cancelButtonText: 'Batal'
       }).then((result) => {
-        if (result.isConfirmed) {
-          Swal.fire({ title: 'Proses...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-          google.script.run.withSuccessHandler(function(res) {
-            if (res && res.status === 'success') { 
-              Swal.fire('Berhasil!', res.message, 'success'); 
-              refreshMonitor();
+        if (!result.isConfirmed) return;
+        Swal.fire({
+          title: 'Membuka kunci...',
+          text: 'Memproses perubahan akses siswa.',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          didOpen: () => Swal.showLoading()
+        });
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.status === 'success') {
+              // Perbarui tampilan lokal lebih dahulu; sinkronisasi server berjalan setelahnya.
+              const siswa = allData.find(item => String(item.nis) === String(username));
+              if (siswa) siswa.isLocked = false;
               closeModalDetail();
+              Swal.fire({ title: 'Berhasil!', text: res.message || 'Kunci siswa berhasil dibuka.', icon: 'success', timer: 1600, showConfirmButton: false });
+              refreshMonitor();
+            } else {
+              Swal.fire('Gagal membuka kunci', res && res.message ? res.message : 'Terjadi kesalahan.', 'error');
             }
-            else Swal.fire('Gagal', res ? res.message : 'Terjadi kesalahan', 'error');
-          }).bukaKunciServer(username);
-        }
+          })
+          .withFailureHandler(function(err) {
+            Swal.fire('Gagal membuka kunci', err && err.message ? err.message : 'Koneksi ke server gagal. Silakan coba lagi.', 'error');
+          })
+          .bukaKunciServer(username);
       });
     }
 
