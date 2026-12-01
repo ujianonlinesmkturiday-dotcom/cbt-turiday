@@ -3007,9 +3007,12 @@ function startLockPolling() {
     if (isLockedGlobal || !nis) return;
     google.script.run
       .withSuccessHandler(res => {
-        const locked = (res && typeof res === 'object') ? res.locked : (res === true);
-        const alasan = (res && typeof res === 'object') ? res.alasan : '';
-        if (res && res.kicked) {
+        // Polling hanya boleh mengunci berdasarkan status server yang terverifikasi.
+        if (!res || typeof res !== 'object' || res.status !== 'success' || typeof res.locked !== 'boolean') {
+          console.warn('Polling status kunci diabaikan: respons server belum valid.');
+          return;
+        }
+        if (res.kicked) {
           stopLockPolling();
           if (timerInterval) clearInterval(timerInterval);
           antiCheatActive = false;
@@ -3018,7 +3021,7 @@ function startLockPolling() {
           Swal.fire({ icon: 'warning', title: 'Sesi Ujian Diakhiri', text: 'Sesi ujian Anda telah diakhiri oleh admin/pengawas karena melewati jadwal token. Draft jawaban disimpan selama 7 hari. Hubungi pengawas untuk tindak lanjut.', allowOutsideClick: false, allowEscapeKey: false, confirmButtonText: 'Kembali ke halaman awal' }).then(() => location.reload());
           return;
         }
-        if (locked) triggerLockFromServer(alasan);
+        if (res.locked === true) triggerLockFromServer(res.alasan || '');
       })
       .withFailureHandler(() => {})
       .checkSiswaLocked(nis, currentToken);
@@ -3309,27 +3312,28 @@ document.addEventListener('DOMContentLoaded', () => {
       // ✅ Cek status kunci sekali saat load (misal siswa refresh saat terkunci)
       google.script.run
         .withSuccessHandler(res => {
-          const locked = (res && typeof res === 'object') ? res.locked : (res === true);
-          const status = (res && typeof res === 'object') ? String(res.status || '') : '';
-          if (!res || status === 'error' || (status && status !== 'success') || typeof locked !== 'boolean') {
-            // Kesalahan pemeriksaan bukan bukti bahwa siswa melakukan pelanggaran.
-            // Endpoint cekToken/getUjianSekaligus tetap memverifikasi flag IsLocked di server.
-            console.warn('Status kunci belum dapat diverifikasi:', (res && res.alasan) || 'Respons server tidak valid.');
+          // Hanya respons terstruktur dan sukses yang boleh memblokir siswa.
+          // Boolean true dari Apps Script versi lama/response tidak valid bukan bukti lock.
+          const verified = !!res &&
+            typeof res === 'object' &&
+            res.status === 'success' &&
+            typeof res.locked === 'boolean';
+          if (!verified) {
+            console.warn('Status kunci belum dapat diverifikasi:', (res && res.alasan) || 'Respons server lama/tidak valid.');
             Swal.fire({
               toast: true,
               position: 'top',
               icon: 'warning',
               title: 'Status keamanan belum dapat diperiksa',
-              text: 'Periksa koneksi. Sistem akan memvalidasi kembali saat token dikirim.',
+              text: 'Periksa koneksi. Status akan divalidasi ulang saat token dikirim.',
               timer: 4200,
               showConfirmButton: false
             });
             return;
           }
-          if (locked === true) {
-            const alasan = (res && typeof res === 'object') ? res.alasan : '';
+          if (res.locked === true) {
             isLockedGlobal = true;
-            setLockReason(alasan || 'Kunci akun tercatat di server, tetapi alasan belum tersedia.');
+            setLockReason(res.alasan || 'Kunci akun tercatat di server, tetapi alasan belum tersedia.');
             showLockOverlay();
             startUnlockCheck();
           }
