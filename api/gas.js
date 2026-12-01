@@ -85,22 +85,42 @@ module.exports = async function handler(req, res) {
       sessionToken: String(body.sessionToken || ''),
       secret
     };
-    const upstream = await fetch(gasUrl, {
+    // Apps Script ContentService mengirim respons melalui redirect ke
+    // script.googleusercontent.com. Ikuti redirect itu sebagai GET eksplisit
+    // agar body POST tidak dikirim ulang ke URL hasil redirect.
+    let upstream = await fetch(gasUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify(payload),
-      redirect: 'follow',
+      redirect: 'manual',
       signal: AbortSignal.timeout(28000)
     });
+    if (upstream.status >= 300 && upstream.status < 400) {
+      const redirectLocation = upstream.headers.get('location');
+      if (!redirectLocation) {
+        return res.status(502).json({ ok: false, code: 'GAS_REDIRECT_NO_LOCATION', message: 'Apps Script mengalihkan respons tanpa alamat tujuan. Periksa publikasi Web App.' });
+      }
+      const redirectUrl = new URL(redirectLocation, gasUrl);
+      if (!/(^|\\.)googleusercontent\\.com$/i.test(redirectUrl.hostname)) {
+        return res.status(502).json({ ok: false, code: 'GAS_REDIRECT_UNTRUSTED', message: 'Alamat pengalihan Apps Script tidak dikenali.' });
+      }
+      upstream = await fetch(redirectUrl.toString(), {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' },
+        redirect: 'follow',
+        signal: AbortSignal.timeout(28000)
+      });
+    }
     const raw = await upstream.text();
     let data;
     try {
       data = JSON.parse(raw);
     } catch (_err) {
+      const contentType = upstream.headers.get('content-type') || 'tidak diketahui';
       return res.status(502).json({
         ok: false,
         code: 'BAD_GAS_RESPONSE',
-        message: 'Respons Apps Script bukan JSON. Pastikan versi Web App terbaru sudah dipublikasikan.'
+        message: 'Apps Script tidak mengirim JSON (HTTP ' + upstream.status + ', ' + contentType + '). Pastikan Web App menjalankan versi terbaru, aksesnya disetel ke siapa saja, dan fungsi doPost tersedia.'
       });
     }
     if (!upstream.ok && data.ok !== false) {
