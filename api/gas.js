@@ -101,7 +101,7 @@ module.exports = async function handler(req, res) {
         return res.status(502).json({ ok: false, code: 'GAS_REDIRECT_NO_LOCATION', message: 'Apps Script mengalihkan respons tanpa alamat tujuan. Periksa publikasi Web App.' });
       }
       const redirectUrl = new URL(redirectLocation, gasUrl);
-      if (!/(^|\\.)googleusercontent\\.com$/i.test(redirectUrl.hostname)) {
+      if (!/(^|\.)googleusercontent\.com$/i.test(redirectUrl.hostname)) {
         return res.status(502).json({ ok: false, code: 'GAS_REDIRECT_UNTRUSTED', message: 'Alamat pengalihan Apps Script tidak dikenali.' });
       }
       upstream = await fetch(redirectUrl.toString(), {
