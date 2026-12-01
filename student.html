@@ -3901,5 +3901,86 @@ window.cbtTypesetMath = function(element) {
 </script>
 <script src="/assets/branding.js"></script>
 
+
+<style id="student-modern-education-ui">
+/* Modern Education Dashboard — Student visual refinement only.
+   Exam logic, anti-cheat listeners, timers, answer persistence and DOM IDs are untouched. */
+body{
+ --student-ink:#172b4d;--student-muted:#52627a;--student-line:#e2eaf5;
+ --student-blue:#2866c7;--student-soft:#eff5ff;--student-bg:#f4f7fc;
+ background:var(--student-bg)!important;color:var(--student-ink);
+}
+.header-modern{
+ background:rgba(255,255,255,.98)!important;
+ border-bottom:1px solid var(--student-line)!important;
+ box-shadow:0 3px 14px rgba(31,57,96,.07)!important;
+}
+.header-modern h1{color:var(--student-ink)!important}
+.header-modern p{color:#52627a!important}
+.timer-badge{box-shadow:0 4px 12px rgba(220,38,38,.2)!important}
+.card-token,.question-card,.nav-panel{
+ background:#fff!important;border:1px solid var(--student-line)!important;
+ box-shadow:0 4px 18px rgba(31,57,96,.055)!important;border-radius:18px!important;
+}
+.card-token{padding:clamp(14px,2.5vw,24px)!important}
+.question-card{padding:clamp(14px,2.5vw,24px)!important}
+.nav-panel{padding:14px!important}
+.question-text{color:#172b4d!important;line-height:1.7!important}
+.option-text{color:#273a56!important;line-height:1.55!important}
+.question-number{color:#245db6!important}
+.option-card{border-color:#dce5f1!important;background:#fff!important}
+.option-card:focus-within{outline:3px solid rgba(40,102,199,.18)}
+.progress-container{background:#e7edf6!important}
+.progress-bar{background:linear-gradient(90deg,#2866c7,#7565d8)!important}
+.btn{border-radius:12px!important;font-weight:700!important;min-height:44px}
+.btn-primary{background:linear-gradient(135deg,#2866c7,#5a66d6)!important;color:#fff!important}
+.btn-secondary{background:#eef3fa!important;color:#34445c!important;border:1px solid #dce5f1!important}
+.btn-submit{background:linear-gradient(135deg,#0f9f75,#07845f)!important;color:#fff!important}
+.badge-blue{background:#e8f1ff!important;color:#174c9a!important}
+.badge-green{background:#e4f7ee!important;color:#12613f!important}
+.badge-yellow{background:#fff5d9!important;color:#805500!important}
+.badge-red{background:#ffebeb!important;color:#9b2424!important}
+.nav-grid button,.nav-grid .nav-btn{border-radius:9px!important}
+#soalArea{min-width:0}
+#soalArea img{max-width:100%;height:auto;object-fit:contain}
+#soalArea textarea,#esaiInput{
+ border:1px solid #cbd8e8!important;border-radius:12px!important;
+ color:#172b4d!important;background:#fff!important;
+}
+#soalArea textarea:focus,#esaiInput:focus{
+ outline:3px solid rgba(40,102,199,.16)!important;border-color:#3978d8!important;
+}
+#timer{font-variant-numeric:tabular-nums}
+@media(max-width:1023px){
+ body{background:#f3f6fb!important}
+ .header-modern{padding:7px 0!important}
+ .header-modern>.max-w-7xl{gap:8px!important;padding-left:12px!important;padding-right:12px!important}
+ #examControls{gap:6px!important}
+ .timer-badge{padding:7px 10px!important;border-radius:10px!important;min-width:66px}
+ .main-content{padding:10px!important;padding-bottom:220px!important}
+ .card-token,.question-card{border-radius:15px!important}
+ .question-card{padding:15px!important}
+ .nav-panel{padding:13px!important}
+ .nav-grid{gap:7px!important}
+ .nav-btn{min-height:38px!important;font-size:12px!important}
+ .option-card{padding:11px!important;border-radius:12px!important}
+ .option-letter{border-radius:9px!important}
+ .landscape-bottom-nav{gap:8px!important}
+ .landscape-bottom-nav .btn{min-height:46px!important}
+ #btnPrev,#btnNext,#btnSubmit{font-size:13px!important}
+ .mobile-bottom-spacer{height:220px!important}
+}
+@media(max-width:380px){
+ .header-modern>.max-w-7xl{padding-left:9px!important;padding-right:9px!important}
+ #examControls{gap:4px!important}
+ .btn-landscape-toggle{padding:6px!important}
+ .timer-badge{min-width:59px;padding:6px 8px!important}
+ .main-content{padding:8px!important}
+ .question-card{padding:12px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .state-container,.btn,.option-card{animation:none!important;transition:none!important}
+}
+</style>
 </body>
 </html>
