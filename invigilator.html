@@ -467,6 +467,25 @@
       #paginationContainer > div > div:last-child { width: 100%; justify-content: space-between; }
     }
 
+
+    /* Pagination mobile: stable two-row layout, page number never wraps */
+    #paginationContainer { padding: 12px 14px 14px !important; background: #fff; border-top: 1px solid #edf1f7; }
+    .pg-wrap { display:grid; gap:11px; width:100%; }
+    .pg-summary { margin:0; color:#718096; text-align:center; font-size:12px; line-height:1.4; }
+    .pg-summary strong { color:#334155; font-weight:800; font-variant-numeric:tabular-nums; }
+    .pg-controls { display:grid; grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr); align-items:stretch; gap:8px; width:100%; }
+    .pg-button { min-width:0; min-height:42px; display:flex; align-items:center; justify-content:center; gap:5px; padding:8px 6px; border:1px solid #e4eaf3; border-radius:11px; background:#fff; color:#52627a; font-size:12px; font-weight:650; white-space:nowrap; }
+    .pg-button:disabled { opacity:.42; }
+    .pg-current { display:flex; align-items:center; justify-content:center; gap:3px; min-width:48px; min-height:42px; padding:0 5px; border-radius:11px; background:#2864d7; color:#fff; font-size:13px; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .pg-current i { font-style:normal; opacity:.72; padding:0 1px; }
+    @media(max-width:640px) {
+      #paginationContainer { padding:12px 12px 14px !important; }
+      .pg-wrap { gap:10px; }
+      .pg-controls { grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr); gap:7px; }
+      .pg-button { min-height:44px; font-size:11px; }
+      .pg-current { min-height:44px; min-width:46px; font-size:12px; }
+    }
+
   </style>
   <link rel="stylesheet" href="/assets/ui-refresh.css?v=1">
 <style>
@@ -1776,41 +1795,22 @@ function bukaKunciDariModal() {
     function setupPaginationPengawas(data) {
       const container = document.getElementById('paginationContainer');
       if (!container) return;
-      
       const totalPages = Math.ceil(data.length / itemsPerPage);
-      if (totalPages <= 1) {
-        container.innerHTML = '';
-        return;
-      }
-      
+      if (totalPages <= 1) { container.innerHTML = ''; return; }
+
       const start = (currentPage - 1) * itemsPerPage;
       const end = Math.min(start + itemsPerPage, data.length);
-      const paginatedData = data.slice(start, end);
-      
-      renderTable(paginatedData);
-      
-      let html = `
-        <div class="flex items-center justify-between px-4 py-3 border-t border-slate-200 bg-slate-50">
-          <div class="text-sm text-slate-500">
-            Menampilkan <span class="font-bold">${start + 1}</span> - <span class="font-bold">${end}</span> dari <span class="font-bold">${data.length}</span> siswa
+      renderTable(data.slice(start, end));
+
+      container.innerHTML = `
+        <div class="pg-wrap">
+          <p class="pg-summary">Menampilkan <strong>${start + 1}–${end}</strong> dari <strong>${data.length}</strong> siswa</p>
+          <div class="pg-controls">
+            <button type="button" onclick="changePagePengawas(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="pg-button">← <span>Sebelumnya</span></button>
+            <span class="pg-current" aria-label="Halaman ${currentPage} dari ${totalPages}">${currentPage}<i>/</i>${totalPages}</span>
+            <button type="button" onclick="changePagePengawas(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="pg-button"><span>Selanjutnya</span> →</button>
           </div>
-          <div class="flex gap-2">
-            <button onclick="changePagePengawas(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} 
-              class="pagination-btn ${currentPage === 1 ? 'opacity-50' : ''}">
-              ← Sebelumnya
-            </button>
-            <span class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-sm font-bold">
-              ${currentPage} / ${totalPages}
-            </span>
-            <button onclick="changePagePengawas(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} 
-              class="pagination-btn ${currentPage === totalPages ? 'opacity-50' : ''}">
-              Selanjutnya →
-            </button>
-          </div>
-        </div>
-      `;
-      
-      container.innerHTML = html;
+        </div>`;
     }
 
     function changePagePengawas(page) {
