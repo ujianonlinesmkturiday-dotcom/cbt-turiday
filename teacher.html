@@ -6029,18 +6029,22 @@ body.teacher-dashboard .tab-btn.active{background:#2866c7!important;color:#fff!i
 }
 </style>
 
+
+
 <style id="teacher-preview-nav-spacing">
-/* Beri ruang lebih lega antara preview soal dan panel navigasi. */
-#previewContainer > div.grid.grid-cols-1{
-  column-gap:32px!important;
-  row-gap:20px!important;
+/* Beri jarak jelas di bawah kartu preview dan di antara kedua tombol. */
+#previewContainer #previewSoalCard + .flex{
+  display:flex!important;
+  gap:16px!important;
+  margin-top:32px!important;
 }
-#previewContainer #previewNavGrid{gap:9px!important}
 @media(max-width:1023px){
-  #previewContainer > div.grid.grid-cols-1{row-gap:20px!important}
+  #previewContainer #previewSoalCard + .flex{
+    gap:12px!important;
+    margin-top:28px!important;
+  }
 }
 </style>
-
 </body></html>`;
 
   const w = window.open('', '_blank');
@@ -7202,21 +7206,6 @@ body.mobile-sidebar-open .mobile-main-sidebar{transform:translateX(0)}
  const observer=new MutationObserver(syncActive);pairs.forEach(({original})=>observer.observe(original,{attributes:true,attributeFilter:['class','aria-selected']}));
 })();
 </script>
-<style id="teacher-preview-question-nav-spacing">
-/* Samakan jarak preview guru dengan halaman ujian siswa. */
-#previewContainer > .grid.grid-cols-1{
-  column-gap:44px!important;
-  row-gap:24px!important;
-}
-#previewContainer #previewSoalCard + .flex{
-  margin-top:24px!important;
-}
-@media(max-width:1023px){
-  #previewContainer > .grid.grid-cols-1{
-    column-gap:0!important;
-    row-gap:24px!important;
-  }
-}
-</style>
+
 </body>
 </html>
