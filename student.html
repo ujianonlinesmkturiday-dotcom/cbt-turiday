@@ -4754,5 +4754,168 @@ body.essay-keyboard-open {--essay-keyboard-mode:1}
  window.addEventListener('orientationchange',()=>setOpen(false));
 })();
 </script>
+
+<style id="student-viewport-rebuild-v6">
+/* Landscape mode is a full-screen workspace, not a card inside a narrow page. */
+body.force-landscape {height:100dvh!important;min-height:0!important;overflow:hidden!important;background:#f3f6fb!important}
+body.force-landscape > header.header-modern {display:none!important}
+body.force-landscape .landscape-timer {position:fixed!important;top:8px!important;right:14px!important;z-index:120!important}
+body.force-landscape main.main-content {
+ position:fixed!important;inset:0!important;z-index:1!important;
+ display:block!important;width:100vw!important;max-width:none!important;
+ height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+ margin:0!important;padding:10px 12px 82px!important;
+ overflow:hidden!important;box-sizing:border-box!important;background:transparent!important
+}
+body.force-landscape #stateSedangUjian {
+ display:block!important;width:100%!important;height:100%!important;
+ min-height:0!important;max-height:100%!important;margin:0!important;
+ padding:0!important;overflow:hidden!important;background:transparent!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important
+}
+body.force-landscape #stateSedangUjian > .grid {
+ display:grid!important;grid-template-columns:minmax(0,2.05fr) minmax(250px,.95fr)!important;
+ grid-template-rows:minmax(0,1fr)!important;gap:14px!important;
+ width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;
+ background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important
+}
+body.force-landscape #stateSedangUjian > .grid > .lg\:col-span-2,
+body.force-landscape #stateSedangUjian > .grid > .lg\:col-span-1 {
+ display:block!important;grid-row:1!important;min-width:0!important;
+ width:auto!important;max-width:none!important;height:100%!important;
+ min-height:0!important;max-height:100%!important;
+ margin:0!important;padding:0 4px 18px!important;
+ overflow-x:hidden!important;overflow-y:auto!important;
+ background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important
+}
+body.force-landscape #stateSedangUjian > .grid > .lg\:col-span-2 {grid-column:1!important}
+body.force-landscape #stateSedangUjian > .grid > .lg\:col-span-1 {grid-column:2!important}
+body.force-landscape #stateSedangUjian .question-card {
+ width:100%!important;max-width:none!important;margin:0!important;
+ border-radius:18px!important
+}
+body.force-landscape #stateSedangUjian .nav-panel {
+ position:static!important;inset:auto!important;display:block!important;
+ width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;
+ margin:0!important;padding:10px 8px!important;overflow:visible!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ background:transparent!important
+}
+body.force-landscape #stateSedangUjian .nav-sheet-handle,
+body.force-landscape #stateSedangUjian .essay-nav-toggle,
+body.force-landscape #stateSedangUjian .nav-sheet-close {display:none!important}
+body.force-landscape #stateSedangUjian .nav-grid {gap:9px!important;margin:12px 0!important}
+body.force-landscape #stateSedangUjian .nav-btn {min-height:42px!important;border-radius:11px!important}
+body.force-landscape #stateSedangUjian .landscape-bottom-nav {
+ position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+ display:flex!important;gap:14px!important;height:72px!important;min-height:72px!important;
+ margin:0!important;padding:10px 18px max(10px,env(safe-area-inset-bottom))!important;
+ box-sizing:border-box!important;background:#fff!important;border-top:1px solid #e4eaf3!important;
+ box-shadow:0 -5px 18px rgba(25,45,80,.08)!important;z-index:130!important
+}
+body.force-landscape #stateSedangUjian .landscape-bottom-nav > button {
+ flex:1 1 0!important;min-width:0!important;min-height:48px!important;
+ margin:0!important;padding:10px 18px!important;border-radius:14px!important
+}
+body.force-landscape #stateSedangUjian .mobile-bottom-spacer {display:none!important;height:0!important}
+
+/* Remove the redundant outer shell around the two columns. */
+body.force-landscape #stateSedangUjian .landscape-nav-area,
+body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!important}
+
+/* Consistent breathing room for pills, toolbar controls and badges. */
+#stateSedangUjian .question-number,
+#stateSedangUjian .timer-badge,
+#stateSedangUjian .btn-landscape-toggle,
+#stateSedangUjian #progressText,
+#stateSedangUjian .question-card .badge {
+ margin:4px!important
+}
+#stateSedangUjian .question-card .flex,
+#stateSedangUjian #examControls {gap:10px!important}
+#stateSedangUjian .question-card button,
+#stateSedangUjian .landscape-bottom-nav button {letter-spacing:.01em}
+#stateSedangUjian .question-card {padding:clamp(16px,2vw,24px)!important}
+#stateSedangUjian .option-card {margin:8px 0!important}
+#stateSedangUjian .option-letter {margin-right:8px!important}
+#stateSedangUjian .nav-panel .flex.justify-between.items-center {gap:12px!important}
+#stateSedangUjian .nav-panel h3 {margin-right:8px!important}
+#stateSedangUjian .nav-panel #progressText {margin-left:8px!important;padding:6px 10px!important;border-radius:999px!important}
+
+@media (max-width:1023px) and (orientation:portrait) {
+ body:not(.force-landscape) main.main-content {max-width:none!important;width:100%!important}
+ body:not(.force-landscape) #stateSedangUjian .nav-sheet-handle {
+  display:block!important;width:54px!important;height:5px!important;
+  margin:0 auto 12px!important;border-radius:999px!important;background:#dbe4f0!important;
+ }
+ body:not(.force-landscape) #stateSedangUjian .nav-sheet-handle::before,
+ body:not(.force-landscape) #stateSedangUjian .nav-sheet-handle::after {display:none!important;content:none!important}
+ body:not(.force-landscape) #stateSedangUjian .nav-panel {padding-top:10px!important}
+ body:not(.force-landscape) #stateSedangUjian .nav-panel .nav-grid {gap:9px!important}
+ body:not(.force-landscape) #stateSedangUjian .nav-panel .nav-btn {min-height:46px!important;border-radius:12px!important}
+ body:not(.force-landscape) #stateSedangUjian .essay-nav-toggle {padding:12px 18px!important;margin:12px 0!important}
+}
+@media (max-width:900px) and (orientation:landscape) {
+ body.force-landscape #stateSedangUjian > .grid {grid-template-columns:minmax(0,1.8fr) minmax(205px,1fr)!important;gap:10px!important}
+ body.force-landscape #stateSedangUjian .question-card {padding:14px!important}
+}
+</style>
+<script id="student-viewport-rebuild-v6-script">
+(function(){
+ const state=document.getElementById('stateSedangUjian');
+ if(!state)return;
+ const nav=state.querySelector('.nav-panel');
+ const oldToggle=state.querySelector('.essay-nav-toggle');
+ // Replace all legacy click handlers with one controlled toggle handler.
+ if(oldToggle){
+  const toggle=oldToggle.cloneNode(true);
+  oldToggle.replaceWith(toggle);
+  toggle.setAttribute('aria-expanded','false');
+  toggle.addEventListener('click',function(e){
+   e.preventDefault();e.stopPropagation();
+   const open=!state.classList.contains('nav-open');
+   state.classList.toggle('nav-open',open);
+   toggle.setAttribute('aria-expanded',String(open));
+   if(toggle.lastElementChild)toggle.lastElementChild.textContent=open?'⌃':'⌄';
+  });
+ }
+ if(nav){
+  nav.querySelectorAll('.nav-sheet-close').forEach(x=>x.remove());
+  nav.querySelectorAll('.nav-sheet-handle').forEach((x,i)=>{if(i>0)x.remove()});
+  if(!nav.querySelector('.nav-sheet-handle')){
+   const handle=document.createElement('div');
+   handle.className='nav-sheet-handle';handle.setAttribute('aria-hidden','true');nav.prepend(handle);
+  }
+  const handle=nav.querySelector('.nav-sheet-handle');
+  let start=0,last=0;
+  const point=e=>e.touches?e.touches[0].clientY:e.clientY;
+  handle.addEventListener('touchstart',e=>{start=last=point(e)},{passive:true});
+  handle.addEventListener('touchmove',e=>{if(start)last=point(e)},{passive:true});
+  handle.addEventListener('touchend',()=>{if(last-start>35)state.classList.remove('nav-open');else if(start-last>35)state.classList.add('nav-open');start=last=0},{passive:true});
+ }
+ function resetPortrait(){
+  state.classList.remove('nav-open');
+  document.body.classList.remove('essay-keyboard-open');
+  const t=state.querySelector('.essay-nav-toggle');
+  if(t)t.setAttribute('aria-expanded','false');
+ }
+ // On every return to portrait, clear stale open state and let layout settle.
+ window.addEventListener('orientationchange',function(){
+  if(window.innerHeight>=window.innerWidth){
+   document.body.classList.remove('force-landscape');
+   document.body.classList.add('force-portrait');
+   const label=document.getElementById('landscapeBtnText');if(label)label.textContent='Landscape';
+   const info=document.getElementById('landscapeInfo');if(info)info.classList.add('hidden');
+   const timer=document.getElementById('landscapeTimer');if(timer)timer.classList.add('hidden');
+   resetPortrait();
+  }
+  setTimeout(()=>window.dispatchEvent(new Event('resize')),350);
+ });
+ // Override the legacy landscape toggle to ensure all orientation state is reset consistently.
+ window.__studentViewportV6=true;
+})();
+</script>
 </body>
 </html>
