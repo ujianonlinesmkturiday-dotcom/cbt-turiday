@@ -1684,7 +1684,7 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
     // gagal, permintaan ulang akan mengenali marker dan tidak membuat duplikat.
     const answerRow = [
       new Date(), cleanNis, JSON.stringify(cleanAnswers), skorPG, mapel,
-      '', '', taAktif, 'AKTIF'
+      '', '', taAktif, 'TERKIRIM'
     ];
     while (answerRow.length < tokenColumn - 1) answerRow.push('');
     answerRow[tokenColumn - 1] = cleanToken;
@@ -2061,7 +2061,10 @@ function getListKoreksi(usernameGuru) {
     // Jawaban TERBARU menang. Baris ARSIP dilewati.
     const itemMap = {};
     for (let i = 1; i < dataJawaban.length; i++) {
-      if (String(dataJawaban[i][8] || '').trim().toUpperCase() === 'ARSIP') continue;
+      const submitStatus = String(dataJawaban[i][8] || '').trim().toUpperCase();
+      if (submitStatus !== 'TERKIRIM' && submitStatus !== 'AKTIF') continue;
+      const submittedAt = dataJawaban[i][0];
+      if (!(submittedAt instanceof Date) && isNaN(new Date(submittedAt).getTime())) continue;
       const nis = String(dataJawaban[i][1] || '').trim();
       let mapelUjian = String(dataJawaban[i][4] || '').trim();
       if (!mapelUjian) mapelUjian = inferMapelDariJson(String(dataJawaban[i][2] || ''));
@@ -2287,7 +2290,16 @@ function getRekapNilai(usernameGuru) {
         const dataJawaban = sheetJawaban.getDataRange().getValues();
         const grup = {};
         for (let i = 1; i < dataJawaban.length; i++) {
-            if (String(dataJawaban[i][8] || '').trim() === 'ARSIP') continue;
+            const submitStatus = String(dataJawaban[i][8] || '').trim().toUpperCase();
+            // Hanya baris hasil pengumpulan final yang masuk rekap. Baris
+            // autosave/legacy yang belum memiliki status submit tidak dinilai.
+            if (submitStatus !== 'TERKIRIM' && submitStatus !== 'AKTIF') continue;
+            const submittedAt = dataJawaban[i][0];
+            if (!(submittedAt instanceof Date) && isNaN(new Date(submittedAt).getTime())) continue;
+            const detailJson = String(dataJawaban[i][2] || '').trim();
+            let detailObj;
+            try { detailObj = JSON.parse(detailJson || '{}'); } catch (parseErr) { continue; }
+            if (!detailObj || typeof detailObj !== 'object' || Array.isArray(detailObj)) continue;
             const nis = String(dataJawaban[i][1] || '').trim();
             const mp  = String(dataJawaban[i][4] || '').trim();
             const studentInfo = mapSiswa[nis];
