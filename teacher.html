@@ -5944,6 +5944,90 @@ function cetakLaporanAnalisis() {
 
 
 
+
+<style id="teacher-modern-education-refresh">
+/* Modern Education Dashboard — Guru; visual-only layer */
+body.teacher-dashboard{
+  --guru-ink:#172b4d;--guru-muted:#52627a;--guru-line:#e3eaf5;
+  --guru-blue:#2866c7;--guru-blue-soft:#edf4ff;--guru-bg:#f4f7fc;
+  background:var(--guru-bg)!important;color:var(--guru-ink)!important;
+}
+body.teacher-dashboard main,
+body.teacher-dashboard .max-w-7xl{min-width:0}
+body.teacher-dashboard nav{background:rgba(255,255,255,.97)!important;border-color:var(--guru-line)!important;box-shadow:0 3px 14px rgba(28,55,99,.05)!important}
+body.teacher-dashboard nav h1{color:var(--guru-ink)!important}
+body.teacher-dashboard nav .tab-btn{white-space:nowrap}
+body.teacher-dashboard .teacher-intro-copy h2{letter-spacing:-.035em}
+body.teacher-dashboard .teacher-intro-side{border-radius:15px}
+body.teacher-dashboard .tab-content.active{animation:teacherContentIn .22s ease both}
+@keyframes teacherContentIn{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+body.teacher-dashboard .glass-card,
+body.teacher-dashboard .form-section,
+body.teacher-dashboard .monitor-card,
+body.teacher-dashboard .bg-white.rounded-xl,
+body.teacher-dashboard .bg-white.rounded-2xl{
+  border:1px solid var(--guru-line)!important;
+  box-shadow:0 3px 12px rgba(31,57,96,.045)!important;
+}
+body.teacher-dashboard h1,body.teacher-dashboard h2,body.teacher-dashboard h3,
+body.teacher-dashboard h4{color:var(--guru-ink)}
+body.teacher-dashboard p.text-slate-400,body.teacher-dashboard span.text-slate-400,
+body.teacher-dashboard label.text-slate-400{color:#64748b!important}
+body.teacher-dashboard .text-slate-500{color:#52627a!important}
+body.teacher-dashboard .text-slate-600{color:#40516a!important}
+body.teacher-dashboard .form-section{border-radius:16px!important;background:#fff!important}
+body.teacher-dashboard .form-section-title{color:#245db6!important}
+body.teacher-dashboard input,body.teacher-dashboard select,body.teacher-dashboard textarea{
+  color:#172b4d!important;background-color:#fff!important;border-color:#d8e1ee!important;
+}
+body.teacher-dashboard input::placeholder,body.teacher-dashboard textarea::placeholder{color:#7b899e!important;opacity:1}
+body.teacher-dashboard button,body.teacher-dashboard a{touch-action:manipulation}
+body.teacher-dashboard button:focus-visible,body.teacher-dashboard a:focus-visible,
+body.teacher-dashboard input:focus-visible,body.teacher-dashboard select:focus-visible,
+body.teacher-dashboard textarea:focus-visible{outline:3px solid rgba(40,102,199,.28)!important;outline-offset:2px}
+body.teacher-dashboard .table-scroll{max-width:100%;border-radius:12px}
+body.teacher-dashboard table{border-color:var(--guru-line)!important}
+body.teacher-dashboard thead th{color:#465873!important;background:#f3f7fd!important}
+body.teacher-dashboard tbody td{color:#34445c}
+body.teacher-dashboard .tab-btn.active{background:#2866c7!important;color:#fff!important}
+@media(max-width:760px){
+ body.teacher-dashboard{font-size:14px}
+ body.teacher-dashboard nav>div:first-child .max-w-7xl{padding-left:14px!important;padding-right:14px!important}
+ body.teacher-dashboard nav h1{font-size:14px!important;line-height:1.25}
+ body.teacher-dashboard nav img{width:36px!important;height:36px!important}
+ body.teacher-dashboard main,
+ body.teacher-dashboard main>div,
+ body.teacher-dashboard .max-w-7xl{max-width:100%!important}
+ body.teacher-dashboard main{padding-left:12px!important;padding-right:12px!important}
+ body.teacher-dashboard .teacher-intro-copy h2{font-size:23px!important;line-height:1.2}
+ body.teacher-dashboard .teacher-intro-copy p{font-size:12px!important}
+ body.teacher-dashboard .teacher-intro-side{padding:9px 11px!important}
+ body.teacher-dashboard .glass-card,
+ body.teacher-dashboard .form-section,
+ body.teacher-dashboard .bg-white.rounded-xl,
+ body.teacher-dashboard .bg-white.rounded-2xl{border-radius:14px!important}
+ body.teacher-dashboard .form-section{padding:14px!important;margin-bottom:12px!important}
+ body.teacher-dashboard .form-grid,
+ body.teacher-dashboard .form-grid-3{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ body.teacher-dashboard .form-section-title{font-size:13px!important;margin-bottom:12px!important;padding-bottom:9px!important}
+ body.teacher-dashboard .table-scroll{overscroll-behavior-x:contain}
+ body.teacher-dashboard table{min-width:640px}
+ body.teacher-dashboard .mobile-full{width:100%!important}
+ body.teacher-dashboard .mobile-stack{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important}
+ body.teacher-dashboard button{min-height:40px}
+ body.teacher-dashboard input,body.teacher-dashboard select,body.teacher-dashboard textarea{max-width:100%}
+ body.teacher-dashboard .teacher-intro-side{max-width:100%;min-width:0}
+ body.teacher-dashboard .tab-content{min-width:0}
+ body.teacher-dashboard .tab-content>div{min-width:0}
+ body.teacher-dashboard .t-modal-overlay .t-modal-panel{max-width:calc(100vw - 20px)!important}
+}
+@media(min-width:761px){
+ body.teacher-dashboard .mobile-main-sidebar,body.teacher-dashboard .mobile-sidebar-backdrop{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body.teacher-dashboard .tab-content.active{animation:none!important}
+}
+</style>
 </body></html>`;
 
   const w = window.open('', '_blank');
