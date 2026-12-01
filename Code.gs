@@ -2416,6 +2416,13 @@ function getUjianSekaligus(tokenInput, username) {
         if (String(dataSt[i][0] || '').trim() === String(username).trim()) {
           const stAkun = String(dataSt[i][3] || '').trim().toUpperCase();
           if (stAkun && stAkun !== 'AKTIF') throw new Error("⛔ Akun Anda NON AKTIF. Hubungi administrator.");
+          const lockFlag = dataSt[i][6];
+          const locked = lockFlag === true || String(lockFlag || '').trim().toUpperCase() === 'TRUE';
+          const lockStatus = String(dataSt[i][5] || '').trim().toUpperCase();
+          if (locked || lockStatus === 'TERKUNCI') {
+            const alasan = String(dataSt[i][10] || '').trim();
+            throw new Error('🔒 Akun ujian Anda masih terkunci.' + (alasan ? ' Alasan: ' + alasan + '.' : '') + ' Hubungi pengawas untuk membuka kunci.');
+          }
           break;
         }
       }
@@ -3044,6 +3051,19 @@ function cekToken(nis, token) {
                     if (stAkun && stAkun !== 'AKTIF') {
                         return { status: 'error', message: '⛔ Akun Anda NON AKTIF. Hubungi administrator.' };
                     }
+                    const lockFlag = dataSt[i][6]; // G: IsLocked
+                    const locked = lockFlag === true || String(lockFlag || '').trim().toUpperCase() === 'TRUE';
+                    const lockStatus = String(dataSt[i][5] || '').trim().toUpperCase(); // F: Status_Ujian
+                    if (locked || lockStatus === 'TERKUNCI') {
+                        const alasan = String(dataSt[i][10] || '').trim(); // K: Alasan_Terkunci
+                        return {
+                            status: 'error',
+                            code: 'STUDENT_LOCKED',
+                            message: '🔒 Akun ujian Anda masih terkunci.' +
+                                (alasan ? ' Alasan: ' + alasan + '.' : ' Belum ada keterangan penguncian.') +
+                                ' Hubungi pengawas untuk membuka kunci.'
+                        };
+                    }
                     break;
                 }
             }
@@ -3189,7 +3209,8 @@ function cekToken(nis, token) {
             for (let i = 1; i < dataSiswa.length; i++) {
                 if (String(dataSiswa[i][0]).trim() === String(nis).trim()) {
                     sheetSiswa.getRange(i + 1, 6).setValue('SEDANG UJIAN');
-                    sheetSiswa.getRange(i + 1, 7).setValue('FALSE');
+                    // IsLocked (kolom G) tidak di-reset di sini. Flag keamanan hanya
+                    // boleh diubah oleh proses buka-kunci Admin/Pengawas.
                     sheetSiswa.getRange(i + 1, 8).setValue(tokenFound.mapel);
 
                     const existingWaktu = dataSiswa[i][8];
