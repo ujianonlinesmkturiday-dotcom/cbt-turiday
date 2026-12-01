@@ -4003,5 +4003,125 @@ body{
   }
 }
 </style>
+
+<style id="student-essay-keyboard-ux">
+/* Mobile portrait: fokus mengetik esai tanpa tertutup keyboard. */
+@media (max-width:1023px) and (orientation:portrait) {
+  body.essay-keyboard-open #stateSedangUjian .landscape-bottom-nav,
+  body.essay-keyboard-open #stateSedangUjian .nav-panel,
+  body.essay-keyboard-open #stateSedangUjian .mobile-bottom-spacer {
+    display:none!important;
+  }
+  body.essay-keyboard-open #stateSedangUjian .main-content,
+  body.essay-keyboard-open #stateSedangUjian .question-card {
+    padding-bottom:12px!important;
+  }
+  #stateSedangUjian #esaiInput {
+    display:block;width:100%;min-height:116px;max-height:34vh;
+    overflow-y:auto;resize:vertical;line-height:1.6;
+    font-size:16px!important; /* cegah auto-zoom iOS */
+    scroll-margin-top:18px;scroll-margin-bottom:28px;
+    -webkit-user-select:text!important;user-select:text!important;
+    touch-action:pan-y;
+  }
+  #stateSedangUjian .essay-nav-toggle {
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    width:100%;min-height:46px;margin:14px 0 10px;padding:11px 14px;
+    border:1px solid #dbe6f5;border-radius:13px;background:#fff;
+    color:#245db6;font-size:14px;font-weight:700;
+    box-shadow:0 3px 12px rgba(31,57,96,.06);
+  }
+  #stateSedangUjian .nav-panel {display:none!important;margin-top:0}
+  #stateSedangUjian.nav-open .nav-panel {display:block!important}
+  #stateSedangUjian .nav-panel {margin-bottom:14px}
+  body.essay-keyboard-open #stateSedangUjian .essay-nav-toggle {display:none!important}
+}
+@media (min-width:1024px), (orientation:landscape) {
+  #stateSedangUjian .essay-nav-toggle {display:none!important}
+}
+body.essay-keyboard-open {--essay-keyboard-mode:1}
+</style>
+<script id="student-essay-keyboard-ux">
+(function(){
+  if (window.__studentEssayKeyboardUX) return;
+  window.__studentEssayKeyboardUX = true;
+  const state = document.getElementById('stateSedangUjian');
+  if (!state) return;
+  const nav = state.querySelector('.nav-panel');
+  if (nav && !state.querySelector('.essay-nav-toggle')) {
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'essay-nav-toggle';
+    toggle.setAttribute('aria-expanded','false');
+    toggle.innerHTML = '<span>📋 Daftar Soal</span><span aria-hidden="true">⌄</span>';
+    toggle.addEventListener('click', function(){
+      const opened = state.classList.toggle('nav-open');
+      toggle.setAttribute('aria-expanded', String(opened));
+      toggle.lastElementChild.textContent = opened ? '⌃' : '⌄';
+      if (opened) nav.scrollIntoView({behavior:'smooth',block:'nearest'});
+    });
+    nav.parentNode.insertBefore(toggle, nav);
+  }
+
+  let focusTimer = null;
+  let keyboardOpen = false;
+  function isMobilePortrait(){
+    return window.matchMedia('(max-width:1023px) and (orientation:portrait)').matches;
+  }
+  function setKeyboardMode(open){
+    if (!isMobilePortrait()) open = false;
+    if (keyboardOpen === open) return;
+    keyboardOpen = open;
+    document.body.classList.toggle('essay-keyboard-open', open);
+    if (open) {
+      state.classList.remove('nav-open');
+      const toggle = state.querySelector('.essay-nav-toggle');
+      if (toggle) toggle.setAttribute('aria-expanded','false');
+    }
+  }
+  function checkViewport(){
+    const vv = window.visualViewport;
+    const active = document.activeElement;
+    const typing = active && active.matches && active.matches('#esaiInput, #stateSedangUjian textarea');
+    const reduced = vv ? (window.innerHeight - vv.height) : 0;
+    setKeyboardMode(!!typing && reduced > 110);
+    if (typing && isMobilePortrait()) {
+      window.setTimeout(function(){
+        if (document.activeElement === active) {
+          active.scrollIntoView({behavior:'smooth',block:'center'});
+        }
+      }, 100);
+    }
+  }
+  document.addEventListener('focusin', function(e){
+    if (!e.target.matches || !e.target.matches('#esaiInput, #stateSedangUjian textarea')) return;
+    window.clearTimeout(focusTimer);
+    focusTimer = window.setTimeout(checkViewport, 80);
+  });
+  document.addEventListener('focusout', function(e){
+    if (!e.target.matches || !e.target.matches('#esaiInput, #stateSedangUjian textarea')) return;
+    window.clearTimeout(focusTimer);
+    focusTimer = window.setTimeout(function(){
+      if (!document.activeElement || !document.activeElement.matches('#esaiInput, #stateSedangUjian textarea')) {
+        setKeyboardMode(false);
+      }
+    }, 180);
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', checkViewport, {passive:true});
+    window.visualViewport.addEventListener('scroll', checkViewport, {passive:true});
+  }
+  window.addEventListener('resize', checkViewport, {passive:true});
+  window.addEventListener('orientationchange', function(){ window.setTimeout(checkViewport,250); });
+  state.addEventListener('click', function(e){
+    if (e.target.closest('#navGrid button, #navGrid .nav-btn')) {
+      state.classList.remove('nav-open');
+      const toggle = state.querySelector('.essay-nav-toggle');
+      if (toggle) { toggle.setAttribute('aria-expanded','false'); toggle.lastElementChild.textContent='⌄'; }
+    }
+  });
+  checkViewport();
+})();
+</script>
 </body>
 </html>
