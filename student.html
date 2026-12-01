@@ -3032,26 +3032,68 @@ function stopLockPolling() {
   }
 }
 
-// ✅ POLLING BUKA KUNCI: menunggu pengawas membuka + update alasan live
+// ✅ POLLING BUKA KUNCI: cek langsung, tampilkan error, lalu coba ulang otomatis.
 function startUnlockCheck() {
   if (unlockCheckInterval) clearInterval(unlockCheckInterval);
-  unlockCheckInterval = setInterval(() => {
-    if (isLockedGlobal && nis) {
-      google.script.run.withSuccessHandler(res => {
+
+  let checkingLockStatus = false;
+  const checkUnlockStatus = function() {
+    if (!isLockedGlobal || !nis || checkingLockStatus) return;
+    checkingLockStatus = true;
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        checkingLockStatus = false;
+        const status = (res && typeof res === 'object') ? String(res.status || '') : '';
         const locked = (res && typeof res === 'object') ? res.locked : (res === true);
         const alasan = (res && typeof res === 'object') ? res.alasan : '';
-        if (!locked) {
+        const statusEl = document.getElementById('unlockStatus');
+
+        // Respons error tidak boleh ditafsirkan sebagai kunci sudah terbuka.
+        if (!res || status === 'error' || typeof locked !== 'boolean') {
+          if (statusEl) {
+            statusEl.classList.remove('hidden');
+            statusEl.textContent = 'Belum dapat memeriksa status ke server. Mencoba kembali otomatis...';
+          }
+          return;
+        }
+
+        if (locked === false) {
           isLockedGlobal = false;
-          clearInterval(unlockCheckInterval);
+          if (unlockCheckInterval) clearInterval(unlockCheckInterval);
           unlockCheckInterval = null;
           hideLockOverlay();
-          Swal.fire({ icon: 'success', title: 'Akses Dipulihkan', text: 'Lanjutkan ujian!', timer: 2000, showConfirmButton: false });
-        } else if (alasan) {
-          setLockReason(alasan); // alasan terbaru dari admin/pengawas
+          if (statusEl) statusEl.classList.add('hidden');
+          Swal.fire({
+            icon: 'success',
+            title: 'Akses Dipulihkan',
+            text: 'Kunci sudah dibuka oleh pengawas. Silakan lanjutkan ujian.',
+            timer: 2200,
+            showConfirmButton: false
+          });
+        } else {
+          if (alasan) setLockReason(alasan);
+          if (statusEl) {
+            statusEl.classList.remove('hidden');
+            statusEl.textContent = 'Menunggu pengawas membuka kunci...';
+          }
         }
-      }).checkSiswaLocked(nis, currentToken);
-    }
-  }, 5000);
+      })
+      .withFailureHandler(function(err) {
+        checkingLockStatus = false;
+        const statusEl = document.getElementById('unlockStatus');
+        if (statusEl) {
+          statusEl.classList.remove('hidden');
+          statusEl.textContent = 'Koneksi pemeriksaan terganggu. Sistem akan mencoba kembali otomatis.';
+        }
+        console.warn('Pemeriksaan buka kunci gagal:', err && err.message ? err.message : err);
+      })
+      .checkSiswaLocked(nis, currentToken);
+  };
+
+  // Pemeriksaan pertama langsung, tidak menunggu interval 5 detik.
+  checkUnlockStatus();
+  unlockCheckInterval = setInterval(checkUnlockStatus, 3000);
 }
 // ==================== SELESAI UJIAN ====================
 function selesaiUjian() {
@@ -3265,16 +3307,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const savedToken = localStorage.getItem('cbt_token_' + nis);
     if (savedToken) document.getElementById('tokenInput').value = savedToken;
       // ✅ Cek status kunci sekali saat load (misal siswa refresh saat terkunci)
-      google.script.run.withSuccessHandler(res => {
-        const locked = (res && typeof res === 'object') ? res.locked : (res === true);
-        if (locked) {
-          const alasan = (res && typeof res === 'object') ? res.alasan : '';
-          isLockedGlobal = true;
-          setLockReason(alasan || 'Akun Anda dikunci.');
-          showLockOverlay();
-          startUnlockCheck();
-        }
-      }).checkSiswaLocked(nis);
+      google.script.run
+        .withSuccessHandler(res => {
+          const locked = (res && typeof res === 'object') ? res.locked : (res === true);
+          const status = (res && typeof res === 'object') ? String(res.status || '') : '';
+          if (locked && status !== 'error') {
+            const alasan = (res && typeof res === 'object') ? res.alasan : '';
+            isLockedGlobal = true;
+            setLockReason(alasan || 'Akun Anda dikunci.');
+            showLockOverlay();
+            startUnlockCheck();
+          } else if (status === 'error') {
+            console.warn('Status kunci belum dapat diverifikasi:', res.alasan || 'Kesalahan server.');
+          }
+        })
+        .withFailureHandler(err => {
+          console.warn('Pemeriksaan status kunci gagal:', err && err.message ? err.message : err);
+        })
+        .checkSiswaLocked(nis);
     
     // Restore timer dari localStorage
     const restored = restoreTimerFromStorage();
