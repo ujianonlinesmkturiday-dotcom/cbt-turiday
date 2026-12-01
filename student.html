@@ -4906,6 +4906,7 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
   if(window.innerHeight>=window.innerWidth){
    document.body.classList.remove('force-landscape');
    document.body.classList.add('force-portrait');
+   if(typeof isLandscapeMode !== 'undefined') isLandscapeMode=false;
    const label=document.getElementById('landscapeBtnText');if(label)label.textContent='Landscape';
    const info=document.getElementById('landscapeInfo');if(info)info.classList.add('hidden');
    const timer=document.getElementById('landscapeTimer');if(timer)timer.classList.add('hidden');
