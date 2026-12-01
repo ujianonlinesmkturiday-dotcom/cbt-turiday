@@ -1459,6 +1459,20 @@ function _deleteDraftJawabanUjian_(nis, token) {
   }
 }
 
+function _normalisasiJawabanPGUjian_(value) {
+  if (value && typeof value === 'object') {
+    value = value.text != null ? value.text :
+      (value.jawaban != null ? value.jawaban :
+      (value.value != null ? value.value :
+      (value.answer != null ? value.answer : value.pilihan)));
+  }
+  if (value == null) return '';
+  const text = String(value).trim().toUpperCase();
+  if (/^[A-E]$/.test(text)) return text;
+  const match = text.match(/^([A-E])(?:[.)]|\s+-|\s+)/);
+  return match ? match[1] : '';
+}
+
 function submitUjian(nis, tokenUsed, jawabanSiswa) {
   const submitLock = LockService.getScriptLock();
   let submitLockHeld = false;
@@ -1593,6 +1607,8 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
     const taAktif = getTahunAjaranAktif();
     const idSeen = {};
     const activeQuestionTypes = {};
+    const activeQuestionIds = [];
+    const activeAnswerKeys = {};
     let pgBenar = 0;
     let totalPG = 0;
 
@@ -1617,6 +1633,8 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
       const qTipe  = String(r[2] || '').toLowerCase().trim();
       const qKunci = r[9] ? String(r[9]).trim().toUpperCase() : '';
       activeQuestionTypes[qId] = qTipe;
+      activeQuestionIds.push(qId);
+      activeAnswerKeys[qId] = qKunci;
 
       if (qTipe === 'pg') {
         totalPG++;
@@ -1635,29 +1653,31 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
       const questionType = activeQuestionTypes[questionId];
       if (!questionType) return;
       const value = jawabanSiswa[key];
-      if (typeof value !== 'string') return;
       if (isFile) {
-        if (questionType !== 'esai' || value.length > 500) return;
+        if (typeof value !== 'string' || questionType !== 'esai' || value.length > 500) return;
         if (!/^https:\/\/drive\.google\.com\/thumbnail\?id=[A-Za-z0-9_-]+(?:&sz=w\d{1,4})?$/.test(value)) return;
         cleanAnswers[key] = value;
       } else if (questionType === 'pg') {
-        const choice = value.trim().toUpperCase();
-        if (/^[A-E]$/.test(choice)) cleanAnswers[key] = choice;
+        const choice = _normalisasiJawabanPGUjian_(value);
+        if (choice) cleanAnswers[key] = choice;
       } else if (questionType === 'esai') {
-        cleanAnswers[key] = value.slice(0, 10000);
+        const text = value && typeof value === 'object'
+          ? (value.text != null ? value.text : (value.jawaban != null ? value.jawaban : value.value))
+          : value;
+        if (text != null && (typeof text === 'string' || typeof text === 'number')) cleanAnswers[key] = String(text).slice(0, 10000);
       }
     });
     // Hitung ulang nilai dari jawaban yang sudah divalidasi di server.
     pgBenar = 0;
     totalPG = 0;
-    for (let i = 0; i < dataSoal.length; i++) {
-      const r = dataSoal[i];
-      const qId = String(r[0] || '').trim();
-      if (!activeQuestionTypes[qId] || activeQuestionTypes[qId] !== 'pg') continue;
+    // Gunakan ID unik yang lolos filter paket. Baris soal duplikat tidak boleh
+    // menggandakan penyebut nilai dan membuat jawaban benar tampak salah.
+    activeQuestionIds.forEach(function(qId) {
+      if (activeQuestionTypes[qId] !== 'pg') return;
       totalPG++;
-      const key = String(r[9] || '').trim().toUpperCase();
+      const key = activeAnswerKeys[qId] || '';
       if (key && cleanAnswers[qId] === key) pgBenar++;
-    }
+    });
     let skorPG = totalPG > 0 ? Math.round((pgBenar / totalPG) * 100) : 0;
     
     // 3. SIMPAN JAWABAN terlebih dahulu dengan marker token; jika tahap berikutnya
