@@ -3726,11 +3726,11 @@ function tutupDetailAdmin() {
         google.script.run
           .withSuccessHandler(res => {
             Swal.close();
-            if (!res || res.status !== 'success' || res.isLocked === true) {
+            if (!res || res.status !== 'success' || res.unlocked !== true || res.isLocked !== false) {
               Swal.fire({
                 icon: 'error',
                 title: 'Kunci belum terbuka',
-                text: res && res.message ? res.message : 'Server belum mengonfirmasi bahwa IsLocked sudah FALSE.'
+                text: res && res.message ? res.message : 'Server belum mengonfirmasi IsLocked = FALSE. Pastikan Code.gs terbaru sudah di-deploy sebagai versi baru di Apps Script.'
               });
               refreshData();
               return;
