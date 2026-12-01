@@ -1828,7 +1828,7 @@ window.MathJax = {
       <h2 class="text-xl sm:text-2xl font-black text-slate-800 mb-2">UJIAN TERKUNCI!</h2>
       <p class="text-slate-600 mb-3 sm:mb-4 text-xs sm:text-sm">Anda terdeteksi melanggar peraturan:</p>
         <div id="lockReason" class="bg-red-50 border border-red-200 text-red-700 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl mb-4 sm:mb-6 font-bold text-xs sm:text-sm max-h-32 overflow-y-auto">
-          Melanggar keamanan
+          Alasan penguncian belum tersedia.
         </div>
       <div class="bg-amber-50 border-l-4 border-amber-500 p-2.5 sm:p-3 mb-4 sm:mb-6 text-left rounded-r-xl text-[10px] sm:text-xs text-amber-800">
         <p class="font-bold mb-0.5 sm:mb-1">📢 Solusi:</p>
@@ -3050,7 +3050,7 @@ function startUnlockCheck() {
         const statusEl = document.getElementById('unlockStatus');
 
         // Respons error tidak boleh ditafsirkan sebagai kunci sudah terbuka.
-        if (!res || status !== 'success' || typeof locked !== 'boolean') {
+        if (!res || status === 'error' || (status && status !== 'success') || typeof locked !== 'boolean') {
           if (statusEl) {
             statusEl.classList.remove('hidden');
             statusEl.textContent = 'Belum dapat memeriksa status ke server. Mencoba kembali otomatis...';
@@ -3311,20 +3311,25 @@ document.addEventListener('DOMContentLoaded', () => {
         .withSuccessHandler(res => {
           const locked = (res && typeof res === 'object') ? res.locked : (res === true);
           const status = (res && typeof res === 'object') ? String(res.status || '') : '';
-          if (status === 'error' || (locked && status !== 'success')) {
-            // Gagal memverifikasi status tidak boleh dianggap sebagai akses bebas.
-            isLockedGlobal = true;
-            const alasan = (res && res.alasan) ? res.alasan : 'Status keamanan belum dapat diverifikasi. Hubungi pengawas atau periksa koneksi.';
-            setLockReason(alasan);
-            showLockOverlay();
-            const statusEl = document.getElementById('unlockStatus');
-            if (statusEl) statusEl.textContent = 'Memeriksa ulang koneksi ke server secara otomatis...';
-            startUnlockCheck();
-            console.warn('Status kunci belum dapat diverifikasi:', alasan);
-          } else if (locked) {
+          if (!res || status === 'error' || (status && status !== 'success') || typeof locked !== 'boolean') {
+            // Kesalahan pemeriksaan bukan bukti bahwa siswa melakukan pelanggaran.
+            // Endpoint cekToken/getUjianSekaligus tetap memverifikasi flag IsLocked di server.
+            console.warn('Status kunci belum dapat diverifikasi:', (res && res.alasan) || 'Respons server tidak valid.');
+            Swal.fire({
+              toast: true,
+              position: 'top',
+              icon: 'warning',
+              title: 'Status keamanan belum dapat diperiksa',
+              text: 'Periksa koneksi. Sistem akan memvalidasi kembali saat token dikirim.',
+              timer: 4200,
+              showConfirmButton: false
+            });
+            return;
+          }
+          if (locked === true) {
             const alasan = (res && typeof res === 'object') ? res.alasan : '';
             isLockedGlobal = true;
-            setLockReason(alasan || 'Akun Anda dikunci.');
+            setLockReason(alasan || 'Kunci akun tercatat di server, tetapi alasan belum tersedia.');
             showLockOverlay();
             startUnlockCheck();
           }
