@@ -3311,14 +3311,21 @@ document.addEventListener('DOMContentLoaded', () => {
         .withSuccessHandler(res => {
           const locked = (res && typeof res === 'object') ? res.locked : (res === true);
           const status = (res && typeof res === 'object') ? String(res.status || '') : '';
-          if (locked && status !== 'error') {
+          if (status === 'error') {
+            // Gagal memverifikasi status tidak boleh dianggap sebagai akses bebas.
+            isLockedGlobal = true;
+            setLockReason('Status keamanan belum dapat diverifikasi. Hubungi pengawas atau periksa koneksi.');
+            showLockOverlay();
+            const statusEl = document.getElementById('unlockStatus');
+            if (statusEl) statusEl.textContent = 'Memeriksa ulang koneksi ke server secara otomatis...';
+            startUnlockCheck();
+            console.warn('Status kunci belum dapat diverifikasi:', res.alasan || 'Kesalahan server.');
+          } else if (locked) {
             const alasan = (res && typeof res === 'object') ? res.alasan : '';
             isLockedGlobal = true;
             setLockReason(alasan || 'Akun Anda dikunci.');
             showLockOverlay();
             startUnlockCheck();
-          } else if (status === 'error') {
-            console.warn('Status kunci belum dapat diverifikasi:', res.alasan || 'Kesalahan server.');
           }
         })
         .withFailureHandler(err => {
