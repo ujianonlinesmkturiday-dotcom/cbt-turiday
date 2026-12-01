@@ -3983,25 +3983,25 @@ body{
 }
 </style>
 
+
+
 <style id="student-question-nav-spacing">
-/* Perlebar jarak antarkolom dan pisahkan tombol navigasi dari kartu soal. */
-#stateSedangUjian > .grid.grid-cols-1{
-  column-gap:44px!important;
-  row-gap:24px!important;
-}
+/* Jarak nyata: tombol turun dari kartu soal dan terpisah satu sama lain. */
 #stateSedangUjian .landscape-bottom-nav{
-  margin-top:24px!important;
+  display:flex!important;
+  gap:16px!important;
+  margin-top:32px!important;
+  padding-top:0!important;
+}
+#stateSedangUjian .landscape-bottom-nav > button{
+  min-width:0;
 }
 @media(max-width:1023px){
-  #stateSedangUjian > .grid.grid-cols-1{
-    column-gap:0!important;
-    row-gap:24px!important;
-  }
   #stateSedangUjian .landscape-bottom-nav{
-    margin-top:20px!important;
+    gap:12px!important;
+    margin-top:28px!important;
   }
 }
 </style>
-
 </body>
 </html>
