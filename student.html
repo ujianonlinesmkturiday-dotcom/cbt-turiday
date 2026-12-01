@@ -5314,5 +5314,110 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
 }
 </style>
 
+
+<style id="student-locked-overlay-mobile-scroll-v15">
+/* Dialog penguncian: scroll tersedia pada portrait dan landscape. */
+@media screen and (max-width:1023px) {
+  #lockedOverlay,
+  #lockedOverlay:not(.hidden) {
+    position:fixed!important;
+    inset:0!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:100vw!important;
+    height:100vh!important;
+    height:100dvh!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom))!important;
+    box-sizing:border-box!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior-y:contain!important;
+    touch-action:pan-y!important;
+    -webkit-overflow-scrolling:touch!important;
+    z-index:2147483000!important;
+  }
+  #lockedOverlay > div {
+    display:block!important;
+    flex:0 1 auto!important;
+    position:relative!important;
+    width:min(100%,460px)!important;
+    min-width:0!important;
+    max-width:460px!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px)!important;
+    margin:auto!important;
+    padding:clamp(14px,3vh,22px)!important;
+    box-sizing:border-box!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior-y:contain!important;
+    touch-action:pan-y!important;
+    -webkit-overflow-scrolling:touch!important;
+    background:#fff!important;
+  }
+  #lockedOverlay > div > div:first-child {
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:clamp(40px,9vh,58px)!important;
+    height:clamp(40px,9vh,58px)!important;
+    margin:0 auto clamp(10px,2vh,16px)!important;
+  }
+  #lockedOverlay h2 {
+    display:block!important;
+    visibility:visible!important;
+    color:#172b4d!important;
+    font-size:clamp(19px,2.8vh,25px)!important;
+    line-height:1.2!important;
+    margin:0 0 9px!important;
+  }
+  #lockedOverlay p {
+    display:block!important;
+    visibility:visible!important;
+    font-size:clamp(12px,1.8vh,14px)!important;
+    line-height:1.45!important;
+    margin:0 0 10px!important;
+  }
+  #lockedOverlay #lockReason {
+    display:block!important;
+    visibility:visible!important;
+    max-height:min(24dvh,150px)!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+    margin:0 0 12px!important;
+  }
+  #lockedOverlay > div > .bg-amber-50 {margin:0 0 12px!important}
+  #lockedOverlay #unlockStatus {margin:0 0 10px!important}
+  #lockedOverlay button {
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:100%!important;
+    min-height:44px!important;
+    margin:0!important;
+  }
+}
+@media screen and (max-width:1023px) and (orientation:portrait) {
+  #lockedOverlay > div {
+    max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px)!important;
+  }
+}
+@media screen and (max-width:1023px) and (orientation:landscape) {
+  #lockedOverlay > div {
+    width:min(100%,520px)!important;
+    max-width:520px!important;
+    max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px)!important;
+    padding:12px 16px!important;
+  }
+}
+</style>
+
 </body>
 </html>
