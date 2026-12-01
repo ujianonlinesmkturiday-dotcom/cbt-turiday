@@ -6420,5 +6420,66 @@ body.admin-dashboard #tab-arsip>.glass-card:first-child .text-slate-600 input,
 body.admin-dashboard #tab-arsip>.glass-card:first-child .text-slate-600 select { color:#243653!important; }
 </style>
 
+
+<style id="mobile-main-sidebar-v1">
+@media(max-width:760px){
+ body.admin-dashboard > nav > div > div:nth-child(2){display:none!important}
+ body.admin-dashboard .mobile-menu-trigger,body.teacher-dashboard .mobile-menu-trigger,body.invigilator-dashboard .mobile-menu-trigger{
+   display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 42px;
+   width:42px;height:42px;min-height:42px;padding:0;border:1px solid #dce6f5;
+   border-radius:12px;background:#edf4ff;color:#245db6;font-size:20px;font-weight:800;
+   box-shadow:0 2px 7px rgba(37,84,155,.08);cursor:pointer
+ }
+}
+.mobile-menu-trigger{display:none}
+.mobile-sidebar-backdrop{position:fixed;inset:0;z-index:9998;background:rgba(16,31,58,.42);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}
+.mobile-main-sidebar{position:fixed;z-index:9999;inset:0 auto 0 0;width:min(84vw,310px);padding:calc(14px + env(safe-area-inset-top)) 14px 18px;background:#fff;box-shadow:18px 0 45px rgba(19,42,82,.18);transform:translateX(-105%);transition:transform .23s ease;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+body.mobile-sidebar-open .mobile-sidebar-backdrop{opacity:1;visibility:visible}
+body.mobile-sidebar-open .mobile-main-sidebar{transform:translateX(0)}
+.mobile-sidebar-head{display:flex;align-items:center;justify-content:space-between;padding:5px 3px 13px;border-bottom:1px solid #e9eef7}
+.mobile-sidebar-title{font-size:15px;font-weight:850;color:#172b4d}
+.mobile-sidebar-close{width:38px;height:38px;min-height:38px;border:1px solid #e4eaf4;border-radius:11px;background:#f7f9fd;color:#52627a;font-size:20px}
+.mobile-sidebar-items{display:grid;gap:7px}
+.mobile-sidebar-item{display:flex;align-items:center;width:100%;min-height:47px;padding:11px 13px;border:1px solid #e8edf6;border-radius:12px;background:#fff;color:#43536c;text-align:left;font-size:13px;font-weight:700}
+.mobile-sidebar-item.is-active{border-color:#d6e4ff;background:#edf4ff;color:#245db6;box-shadow:inset 3px 0 #3475e5}
+.mobile-sidebar-item:focus-visible{outline:3px solid rgba(53,111,220,.25);outline-offset:2px}
+@media(min-width:761px){.mobile-sidebar-backdrop,.mobile-main-sidebar{display:none!important}}
+@media(prefers-reduced-motion:reduce){.mobile-sidebar-backdrop,.mobile-main-sidebar{transition:none!important}}
+</style>
+
+<script id="mobile-main-sidebar-script">
+(function(){
+ if(window.__turidayMobileSidebarInit) return;
+ window.__turidayMobileSidebarInit=true;
+ const menu=document.querySelector("body.admin-dashboard > nav > div > div:nth-child(2)");
+ const header=document.querySelector("body.admin-dashboard > nav > div > div:first-child");
+ if(!menu||!header) return;
+ const trigger=document.createElement('button');
+ trigger.type='button';trigger.className='mobile-menu-trigger';trigger.setAttribute('aria-label','Buka menu utama');trigger.setAttribute('aria-expanded','false');trigger.innerHTML='☰';
+ header.insertBefore(trigger,header.firstChild);
+ const backdrop=document.createElement('div');backdrop.className='mobile-sidebar-backdrop';
+ const drawer=document.createElement('aside');drawer.className='mobile-main-sidebar';drawer.setAttribute('aria-label',"Menu Admin");
+ const head=document.createElement('div');head.className='mobile-sidebar-head';
+ const title=document.createElement('div');title.className='mobile-sidebar-title';title.textContent="Menu Admin";
+ const close=document.createElement('button');close.type='button';close.className='mobile-sidebar-close';close.setAttribute('aria-label','Tutup menu');close.textContent='×';
+ head.append(title,close);
+ const items=document.createElement('div');items.className='mobile-sidebar-items';
+ const originals=Array.from(menu.querySelectorAll('button')).filter(b=>!b.disabled);
+ const pairs=[];
+ originals.forEach((original)=>{
+   const item=document.createElement('button');item.type='button';item.className='mobile-sidebar-item';
+   item.textContent=(original.innerText||original.textContent||'Menu').replace(/\s+/g,' ').trim();
+   item.addEventListener('click',()=>{original.click();setTimeout(syncActive,0);closeDrawer();});
+   items.appendChild(item);pairs.push({original,item});
+ });
+ drawer.append(head,items);document.body.append(backdrop,drawer);
+ function syncActive(){pairs.forEach(({original,item})=>{const active=original.classList.contains('active')||original.getAttribute('aria-selected')==='true';item.classList.toggle('is-active',active);item.setAttribute('aria-current',active?'page':'false');});}
+ function openDrawer(){syncActive();document.body.classList.add('mobile-sidebar-open');trigger.setAttribute('aria-expanded','true');close.focus();}
+ function closeDrawer(){document.body.classList.remove('mobile-sidebar-open');trigger.setAttribute('aria-expanded','false');trigger.focus();}
+ trigger.addEventListener('click',openDrawer);close.addEventListener('click',closeDrawer);backdrop.addEventListener('click',closeDrawer);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('mobile-sidebar-open'))closeDrawer();});
+ const observer=new MutationObserver(syncActive);pairs.forEach(({original})=>observer.observe(original,{attributes:true,attributeFilter:['class','aria-selected']}));
+})();
+</script>
 </body>
 </html>
