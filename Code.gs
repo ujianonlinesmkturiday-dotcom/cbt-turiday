@@ -1744,41 +1744,55 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
   }
 }
 function bukaKunciServer(nis) {
+  const startedAt = Date.now();
   try {
-    console.log('=== BUKA KUNCI ===');
+    const key = String(nis || '').trim();
+    if (!key) return { status: 'error', message: 'NIS siswa tidak valid.' };
+
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     const sheet = ss.getSheetByName('Akun_Siswa');
-    const data = sheet.getDataRange().getValues();
-    for (let i = 1; i < data.length; i++) {
-      if (String(data[i][0]).trim() === String(nis).trim()) {
-        sheet.getRange(i + 1, 7).setValue('FALSE');  // G: IsLocked
-        sheet.getRange(i + 1, 11).setValue('');      // K: hapus alasan
-        // ✅ F: perbaiki Status_Ujian agar tidak 'TERKUNCI' hantu di Overview
-        let statusLanjut = '';
-        const sheetPenggunaan = ss.getSheetByName('Penggunaan_Token');
-        if (sheetPenggunaan) {
-          const dp = sheetPenggunaan.getDataRange().getValues();
-          for (let x = dp.length - 1; x >= 1; x--) {
-            if (String(dp[x][0] || '').trim() === String(nis).trim() &&
-                String(dp[x][3] || '').trim().toUpperCase() === 'PROSES') {
-              statusLanjut = 'SEDANG UJIAN'; // masih ada sesi berjalan
-              break;
-            }
+    if (!sheet) return { status: 'error', message: 'Sheet Akun_Siswa tidak ditemukan.' };
+
+    // Cari NIS langsung pada kolom A, bukan membaca seluruh isi sheet.
+    const lastStudentRow = sheet.getLastRow();
+    if (lastStudentRow < 2) return { status: 'error', message: 'Siswa tidak ditemukan.' };
+    const studentCell = sheet.getRange(2, 1, lastStudentRow - 1, 1)
+      .createTextFinder(key).matchEntireCell(true).findNext();
+    if (!studentCell) return { status: 'error', message: 'Siswa tidak ditemukan.' };
+
+    const row = studentCell.getRow();
+    // Satu kali baca/tulis untuk kolom F:K, mempertahankan kolom lain.
+    const statusRange = sheet.getRange(row, 6, 1, 6);
+    const statusValues = statusRange.getValues()[0];
+    statusValues[0] = '';       // F: Status_Ujian akan ditentukan ulang
+    statusValues[1] = false;    // G: IsLocked
+    statusValues[5] = '';       // K: Alasan_Terkunci
+
+    // Hanya cari baris penggunaan token milik siswa ini.
+    const usageSheet = ss.getSheetByName('Penggunaan_Token');
+    if (usageSheet) {
+      const lastUsageRow = usageSheet.getLastRow();
+      if (lastUsageRow >= 2) {
+        const matches = usageSheet.getRange(2, 1, lastUsageRow - 1, 1)
+          .createTextFinder(key).matchEntireCell(true).findAll();
+        for (let x = matches.length - 1; x >= 0; x--) {
+          const usageRow = matches[x].getRow();
+          if (String(usageSheet.getRange(usageRow, 4).getDisplayValue()).trim().toUpperCase() === 'PROSES') {
+            statusValues[0] = 'SEDANG UJIAN';
+            break;
           }
         }
-        sheet.getRange(i + 1, 6).setValue(statusLanjut); // F: Status_Ujian
-        SpreadsheetApp.flush();
-        console.log('✅ Kunci berhasil dibuka, alasan dihapus');
-        return { status: 'success', message: 'Kunci berhasil dibuka' };
       }
     }
-    return { status: 'error', message: 'Siswa tidak ditemukan' };
+
+    statusRange.setValues([statusValues]);
+    console.log('Buka kunci selesai untuk NIS ' + key + ' dalam ' + (Date.now() - startedAt) + ' ms');
+    return { status: 'success', message: 'Kunci berhasil dibuka', durationMs: Date.now() - startedAt };
   } catch (err) {
     console.error('Error bukaKunciServer:', err);
-    return { status: 'error', message: err.message };
+    return { status: 'error', message: err && err.message ? err.message : 'Gagal membuka kunci siswa.' };
   }
 }
-
 function getDataAdminPencarian(keyword) {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   const sheet = ss.getSheetByName("Akun_Siswa");
