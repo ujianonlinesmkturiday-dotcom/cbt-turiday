@@ -1477,6 +1477,55 @@ function _normalisasiJawabanPGUjian_(value) {
   return match ? match[1] : '';
 }
 
+/**
+ * Rekap PG dari jawaban yang sudah tersimpan, untuk respons submit idempoten.
+ */
+function _ringkasanPGDariJawabanTersimpan_(sheetSoal, mapel, kelasToken, jurusanToken, jenisToken, tahunAjaran, jawabanTersimpan) {
+  let answers = {};
+  if (jawabanTersimpan && typeof jawabanTersimpan === 'object' && !Array.isArray(jawabanTersimpan)) {
+    answers = jawabanTersimpan;
+  } else if (typeof jawabanTersimpan === 'string' && jawabanTersimpan.trim()) {
+    try {
+      const parsed = JSON.parse(jawabanTersimpan);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) answers = parsed;
+    } catch (err) {
+      console.warn('JSON jawaban tersimpan tidak dapat dibaca untuk rekap PG:', err);
+    }
+  }
+
+  const lastRow = sheetSoal.getLastRow();
+  const rows = lastRow > 1 ? sheetSoal.getRange(2, 1, lastRow - 1, 23).getDisplayValues() : [];
+  const idSeen = Object.create(null);
+  let pgBenar = 0;
+  let totalPG = 0;
+
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const qId = String(r[0] || '').trim();
+    const qMapel = String(r[10] || '').trim();
+    const qKelas = String(r[11] || '').trim();
+    const qJurusan = String(r[12] || '').trim();
+    const qJenis = String(r[19] || '').trim();
+    const qTA = String(r[21] || '').trim();
+    const qStatus = String(r[22] || '').trim().toUpperCase();
+
+    if (qStatus === 'ARSIP') continue;
+    if (!qId || idSeen[qId]) continue;
+    if (qMapel !== mapel || qKelas !== kelasToken) continue;
+    if (!(qJurusan === jurusanToken || qJurusan === 'Semua' || qJurusan === '')) continue;
+    if (qTA && qTA !== tahunAjaran) continue;
+    if (jenisToken && jenisToken !== 'SEMUA' && qJenis && qJenis !== jenisToken) continue;
+    idSeen[qId] = true;
+
+    if (String(r[2] || '').toLowerCase().trim() !== 'pg') continue;
+    totalPG++;
+    const answerKey = String(r[9] || '').trim().toUpperCase();
+    const submittedChoice = _normalisasiJawabanPGUjian_(answers[qId]);
+    if (answerKey && submittedChoice === answerKey) pgBenar++;
+  }
+  return { pgBenar: pgBenar, totalPG: totalPG };
+}
+
 function submitUjian(nis, tokenUsed, jawabanSiswa) {
   const submitLock = LockService.getScriptLock();
   let submitLockHeld = false;
@@ -1537,6 +1586,7 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
     const jawabanLastRow = sheetJwb.getLastRow();
     const existingNis = jawabanLastRow > 1 ? sheetJwb.getRange(2, 2, jawabanLastRow - 1, 1).getDisplayValues() : [];
     const existingScores = jawabanLastRow > 1 ? sheetJwb.getRange(2, 4, jawabanLastRow - 1, 1).getValues() : [];
+    const existingAnswers = jawabanLastRow > 1 ? sheetJwb.getRange(2, 3, jawabanLastRow - 1, 1).getValues() : [];
     const existingStatus = jawabanLastRow > 1 ? sheetJwb.getRange(2, 9, jawabanLastRow - 1, 1).getDisplayValues() : [];
     const existingTokens = jawabanLastRow > 1 ? sheetJwb.getRange(2, tokenColumn, jawabanLastRow - 1, 1).getDisplayValues() : [];
     for (let i = 0; i < existingNis.length; i++) {
@@ -1569,7 +1619,14 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
         submitLock.releaseLock();
         submitLockHeld = false;
         _deleteDraftJawabanUjian_(cleanNis, cleanToken);
-        return { status: 'success', skorAkhir: Number(existingScores[i][0]) || 0, message: 'Jawaban sudah tersimpan sebelumnya.' };
+        const savedSummary = _ringkasanPGDariJawabanTersimpan_(sheetSoal, mapel, kelasToken, jurusanToken, jenisToken, getTahunAjaranAktif(), existingAnswers[i][0]);
+        return {
+          status: 'success',
+          skorAkhir: Number(existingScores[i][0]) || 0,
+          pgBenar: savedSummary.pgBenar,
+          totalPG: savedSummary.totalPG,
+          message: 'Jawaban sudah tersimpan sebelumnya.'
+        };
       }
     }
 
@@ -1704,6 +1761,7 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
         if (String(latestNis[i][0] || '').trim() === cleanNis &&
             String(latestTokens[i][0] || '').trim().toUpperCase() === cleanToken) {
           const savedScore = Number(sheetJwb.getRange(i + 2, 4).getValue()) || 0;
+          const savedAnswers = sheetJwb.getRange(i + 2, 3).getValue();
           sheetPenggunaan.getRange(usageRowNumber, 4).setValue('SELESAI');
           sheetPenggunaan.getRange(usageRowNumber, 6).setValue(new Date());
           sheetSiswa.getRange(studentRowNumber, 6, 1, 3).setValues([['SELESAI', false, '']]);
@@ -1712,7 +1770,14 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
           submitLock.releaseLock();
           submitLockHeld = false;
           _deleteDraftJawabanUjian_(cleanNis, cleanToken);
-          return { status: 'success', skorAkhir: savedScore, message: 'Jawaban sudah tersimpan sebelumnya.' };
+          const savedSummary = _ringkasanPGDariJawabanTersimpan_(sheetSoal, mapel, kelasToken, jurusanToken, jenisToken, taAktif, savedAnswers);
+          return {
+            status: 'success',
+            skorAkhir: savedScore,
+            pgBenar: savedSummary.pgBenar,
+            totalPG: savedSummary.totalPG,
+            message: 'Jawaban sudah tersimpan sebelumnya.'
+          };
         }
       }
     }
