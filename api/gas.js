@@ -120,6 +120,16 @@ module.exports = async function handler(req, res) {
       const contentType = upstream.headers.get('content-type') || 'tidak diketahui';
       let responseHost = '';
       try { responseHost = new URL(upstream.url).hostname; } catch (_ignored) {}
+      const htmlLower = raw.toLowerCase();
+      // Klasifikasi respons Google tanpa menyimpan isi HTML, URL bertoken, atau data pengguna.
+      const pageType =
+        /script function not found|doPost/i.test(htmlLower) ? 'missing_webapp_handler' :
+        /accounts\\.google\\.com|servicelogin|sign in to continue/i.test(htmlLower) ? 'google_signin' :
+        /too many|quota|rate limit|invoked too many/i.test(htmlLower) ? 'quota_or_rate_limit' :
+        /authorization required|you do not have permission|access denied/i.test(htmlLower) ? 'access_denied' :
+        /temporarily unavailable|try again later|internal error/i.test(htmlLower) ? 'temporary_google_error' :
+        /exception|script error/i.test(htmlLower) ? 'apps_script_exception_page' :
+        'unclassified_html';
       // Catat metadata saja; jangan log body, URL tokenized Google, kredensial, atau data siswa.
       console.error('[GAS_PROXY_BAD_RESPONSE]', JSON.stringify({
         action,
@@ -127,7 +137,8 @@ module.exports = async function handler(req, res) {
         upstreamStatus: upstream.status,
         contentType,
         responseHost,
-        responseChars: raw.length
+        responseChars: raw.length,
+        pageType
       }));
       return res.status(502).json({
         ok: false,
