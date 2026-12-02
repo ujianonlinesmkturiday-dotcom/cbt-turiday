@@ -2114,7 +2114,7 @@ function scheduleDraftAutosave(immediate) {
     if (immediate) {
         sendDraftAutosave();
     } else {
-        draftSaveTimer = setTimeout(sendDraftAutosave, 1400);
+        draftSaveTimer = setTimeout(sendDraftAutosave, 2000);
     }
 }
 
@@ -2899,7 +2899,7 @@ function startHeartbeat() {
   
   heartbeatInterval = setInterval(() => {
     sendHeartbeat(nis, token);
-  }, 30000);
+  }, 60000);
   
   console.log('❤️ Heartbeat started');
 }
@@ -3029,7 +3029,7 @@ function triggerLockFromServer(alasan) {
   startUnlockCheck();
 }
 
-// ✅ POLLING: cek status kunci ke server tiap 5 detik selama ujian
+// ✅ POLLING: cek status kunci ke server tiap 10 detik selama ujian
 let lockPollingInterval = null;
 function startLockPolling() {
   if (lockPollingInterval) clearInterval(lockPollingInterval);
@@ -3064,7 +3064,7 @@ function startLockPolling() {
         checkingLockStatus = false;
       })
       .checkSiswaLocked(nis, currentToken);
-  }, 5000);
+  }, 10000);
 }
 
 function stopLockPolling() {
@@ -3135,7 +3135,7 @@ function startUnlockCheck() {
 
   // Pemeriksaan pertama langsung, tidak menunggu interval 5 detik.
   checkUnlockStatus();
-  unlockCheckInterval = setInterval(checkUnlockStatus, 3000);
+  unlockCheckInterval = setInterval(checkUnlockStatus, 8000);
 }
 // ==================== SELESAI UJIAN ====================
 function selesaiUjian() {
