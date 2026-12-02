@@ -2595,8 +2595,8 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
             <option value="UH">UH (Ulangan Harian)</option>
             <option value="ASTS">ASTS (Tengah Semester)</option>
             <option value="ASAS">ASAS (Akhir Semester)</option>
-            <option value="PSTS">PSTS</option>
-            <option value="PSAT">PSAT</option>
+            <option value="PSTS">PSTS (label lama ASTS)</option>
+            <option value="PSAT">PSAT (label lama ASAS)</option>
             <option value="PSAJ">PSAJ</option>
             <option value="UKK">UKK</option>
           </select>
@@ -2609,6 +2609,9 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
             <li>Bisa diaktifkan ulang kapan saja</li>
           </ul>
         </div>
+        <button type="button" onclick="jalankanAuditArsipJenisUjian()" id="btnAuditArsipJenis" class="w-full bg-blue-50 border border-blue-200 text-blue-700 font-bold py-3 rounded-xl hover:bg-blue-100 transition flex items-center justify-center gap-2">
+          🔎 PERIKSA PEMISAHAN JENIS UJIAN (READ-ONLY)
+        </button>
         <button onclick="prosesArsipkan()" id="btnArsipkan" class="w-full bg-gradient-to-r from-red-500 to-rose-600 text-white font-bold py-3 rounded-xl shadow-lg hover:shadow-red-200 transition flex items-center justify-center gap-2">
           🔒 ARSIPKAN PERIODE INI
         </button>
@@ -5014,6 +5017,29 @@ function simpanTahunAjaranAktif() {
   }).setTahunAjaranAktif(ta);
 }
 
+function jalankanAuditArsipJenisUjian() {
+  const btn = document.getElementById('btnAuditArsipJenis');
+  if (btn) { btn.disabled = true; btn.textContent = 'Memeriksa data...'; }
+  Swal.fire({ title: 'Memeriksa pemisahan data...', text: 'Pemeriksaan ini hanya membaca spreadsheet dan tidak mengubah data.', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+  google.script.run.withSuccessHandler(function(report) {
+    Swal.close();
+    if (btn) { btn.disabled = false; btn.textContent = '🔎 PERIKSA PEMISAHAN JENIS UJIAN (READ-ONLY)'; }
+    if (!report || report.status !== 'success') return Swal.fire('Audit gagal', report && report.message ? report.message : 'Data audit tidak dapat dibaca.', 'error');
+    const preview = { summary: report.summary, anomalies: (report.anomalies || []).slice(0, 25), anomalyListTruncated: !!report.anomalyListTruncated, readOnly: true };
+    const count = Number(report.summary && report.summary.totalAnomali || 0);
+    Swal.fire({
+      title: count ? 'Ditemukan data yang perlu ditinjau' : 'Pemisahan data konsisten',
+      icon: count ? 'warning' : 'success',
+      text: JSON.stringify(preview, null, 2),
+      width: 900,
+      confirmButtonText: 'Tutup'
+    });
+  }).withFailureHandler(function(err) {
+    Swal.close();
+    if (btn) { btn.disabled = false; btn.textContent = '🔎 PERIKSA PEMISAHAN JENIS UJIAN (READ-ONLY)'; }
+    Swal.fire('Audit gagal', err && err.message ? err.message : String(err), 'error');
+  }).auditPemisahanArsipJenisUjian();
+}
 function prosesArsipkan() {
   const ta = document.getElementById('arsipTahunAjaran').value;
   const jenis = document.getElementById('arsipJenis').value;
