@@ -3027,8 +3027,8 @@ function stopOverviewIntervals() {
       stopOverviewIntervals();
       // 1) Stats + Live Room + Chart
       fetchOverviewRealtime(isManual);
-      // ✅ REALTIME: auto-refresh setiap 5 detik selama tab Overview terbuka
-      overviewInterval = setInterval(() => fetchOverviewRealtime(false), 15000);
+      // Auto-refresh ringkasan setiap 30 detik selama tab Overview terbuka.
+      overviewInterval = setInterval(() => fetchOverviewRealtime(false), 30000);
       // 2) Status Upload Guru → SELALU FRESH (tanpa cache, tanpa polling)
       loadStatusUploadGuru(isManual);
       // 3) Status Pengawas → load sekali + auto 60 detik HANYA saat tab terbuka
@@ -3223,9 +3223,9 @@ function switchTab(tabId, btn) {
           updateBadgeNonAktif((data || []).length);
         })
         .getSiswaNonAktif();
-      // ✅ Auto-refresh setiap 5 detik
+      // Auto-refresh monitoring setiap 30 detik untuk mengurangi beban GAS.
       if (autoRefreshInterval) clearInterval(autoRefreshInterval);
-      autoRefreshInterval = setInterval(fetchMonitoringData, 15000); // Refresh tiap 15 detik untuk mengurangi beban GAS
+      autoRefreshInterval = setInterval(fetchMonitoringData, 30000);
     }
 
     let isFetchingMonitoring = false;
@@ -3607,7 +3607,11 @@ function exportMonitoringExcel() {
 }
 
 // ---------- Modal detail siswa ----------
+let adminDetailInFlight = false;
+let activeAdminDetailNis = '';
+
 function showDetailAdmin(nis) {
+    activeAdminDetailNis = nis;
     const s = (allDataAdmin || []).find(x => x.nis === nis);
     if (!s) return;
 
@@ -3635,13 +3639,16 @@ function showDetailAdmin(nis) {
 
     loadAdminDetailData(nis);
     if (adminDetailInterval) clearInterval(adminDetailInterval);
-    adminDetailInterval = setInterval(() => loadAdminDetailData(nis), 8000);
+    adminDetailInterval = setInterval(() => loadAdminDetailData(nis), 20000);
 }
 
 function loadAdminDetailData(nis) {
+    if (adminDetailInFlight) return;
+    adminDetailInFlight = true;
     google.script.run
         .withSuccessHandler(function (r) {
-            if (!r) return;
+            adminDetailInFlight = false;
+            if (activeAdminDetailNis !== nis || !r) return;
 
             const answered = (r.progress && r.progress.answered) || 0;
             const total    = (r.progress && r.progress.total) || 0;
@@ -3667,7 +3674,7 @@ function loadAdminDetailData(nis) {
                 }
             }
         })
-        .withFailureHandler(function () {})
+        .withFailureHandler(function () { adminDetailInFlight = false; })
         .getRiwayatSiswa(nis);
 }
 
@@ -3680,6 +3687,7 @@ function toggleAdminPelanggaran() {
 }
 
 function tutupDetailAdmin() {
+    activeAdminDetailNis = '';
     const modal = document.getElementById('modalDetailAdmin');
     modal.classList.add('hidden');
     modal.classList.remove('flex');
