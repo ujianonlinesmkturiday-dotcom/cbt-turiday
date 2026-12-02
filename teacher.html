@@ -3994,6 +3994,7 @@ function navSiswaKoreksi(delta, autoUngraded = false) {
         // Baris Kelas (expandable)
         sortedKelas.forEach(kelas => {
           const students = kelasGroups[kelas];
+          const uniqueStudentCount = new Set(students.map(s => String(s.nis || ""))).size;
           const totalNilai = students.reduce((sum, s) => sum + s.nilaiAkhir, 0);
           const kelasId = mapelId + '-' + kelas.replace(/\s/g, '');
           const avgNilai = Math.round((totalNilai / students.length) * 100) / 100;
@@ -4008,7 +4009,7 @@ function navSiswaKoreksi(delta, autoUngraded = false) {
                   </div>
                   <div>
                     <p class="font-bold text-slate-800">Kelas ${kelas}</p>
-                    <p class="text-xs text-slate-500 font-medium">${students.length} Siswa</p>
+                    <p class="text-xs text-slate-500 font-medium">${uniqueStudentCount} Siswa • ${students.length} hasil ujian</p>
                   </div>
                 </div>
               </td>
@@ -4103,7 +4104,7 @@ function updateGlobalStats(data) {
     if (item.nilaiAkhir > max) max = item.nilaiAkhir;
   });
   
-  document.getElementById('statTotal').innerText = data.length;
+  document.getElementById('statTotal').innerText = new Set(data.map(item => String(item.nis || '')).filter(Boolean)).size;
   document.getElementById('statRata').innerText = Math.round((total / data.length) * 100) / 100;
   document.getElementById('statTertinggi').innerText = Math.round(max);
 }
@@ -7057,7 +7058,7 @@ function resetFormPkl() {
                 <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2" id="modalKelasTitle">
                     📂 Detail Kelas
                 </h3>
-                <p class="text-sm text-slate-500 mt-1">Daftar nilai siswa (Urut A-Z)</p>
+                <p class="text-sm text-slate-500 mt-1">Daftar nilai per siswa, jenis ujian, dan tahun ajaran (Urut A-Z)</p>
             </div>
             <button onclick="closeModalDetailKelas()" class="text-slate-400 hover:text-red-500 text-3xl leading-none w-10 h-10 flex items-center justify-center rounded-full hover:bg-red-50 transition">&times;</button>
         </div>
