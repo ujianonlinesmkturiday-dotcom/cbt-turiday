@@ -3033,10 +3033,17 @@ function triggerLockFromServer(alasan) {
 let lockPollingInterval = null;
 function startLockPolling() {
   if (lockPollingInterval) clearInterval(lockPollingInterval);
+
+  // Jangan biarkan polling berikutnya menumpuk ketika Apps Script sedang lambat.
+  let checkingLockStatus = false;
   lockPollingInterval = setInterval(() => {
-    if (isLockedGlobal || !nis) return;
+    if (isLockedGlobal || !nis || checkingLockStatus) return;
+    checkingLockStatus = true;
+
     google.script.run
       .withSuccessHandler(res => {
+        checkingLockStatus = false;
+
         // Polling hanya boleh mengunci berdasarkan status server yang terverifikasi.
         if (!res || typeof res !== 'object' || res.status !== 'success' || typeof res.locked !== 'boolean') {
           console.warn('Polling status kunci diabaikan: respons server belum valid.');
@@ -3053,7 +3060,9 @@ function startLockPolling() {
         }
         if (res.locked === true) triggerLockFromServer(res.alasan || '');
       })
-      .withFailureHandler(() => {})
+      .withFailureHandler(() => {
+        checkingLockStatus = false;
+      })
       .checkSiswaLocked(nis, currentToken);
   }, 5000);
 }
