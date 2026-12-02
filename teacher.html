@@ -3954,81 +3954,76 @@ function navSiswaKoreksi(delta, autoUngraded = false) {
     }
 
     function renderRekapNilai(data) {
-      const body = document.getElementById('rekapBody');
-      if (!body) return;
-      updateGlobalStats(data);
-      if (!data || data.length === 0) {
-        body.innerHTML = '<tr><td colspan="5" class="p-10 text-center text-slate-400">Belum ada data nilai</td></tr>';
-        return;
-      }
-      // 1. Kelompokkan: Mapel → Kelas
-      const grouped = {};
-      data.forEach(item => {
-        const mapel = item.mapel || 'Lainnya';
-        const kelas = item.kelas || '-';
-        if (!grouped[mapel]) grouped[mapel] = {};
-        if (!grouped[mapel][kelas]) grouped[mapel][kelas] = [];
-        grouped[mapel][kelas].push(item);
-      });
-      const sortedMapels = Object.keys(grouped).sort();
-      let html = '';
-      let no = 1;
-      sortedMapels.forEach(mapel => {
-        const kelasGroups = grouped[mapel];
-        const sortedKelas = Object.keys(kelasGroups).sort();
-        const mapelId = 'mapel-' + no;
-        // Header Mapel (bisa di-expand)
+  const body = document.getElementById('rekapBody');
+  if (!body) return;
+  updateGlobalStats(data);
+  if (!data || data.length === 0) {
+    body.innerHTML = '<tr><td colspan="5" class="p-10 text-center text-slate-400">Belum ada data nilai</td></tr>';
+    return;
+  }
+  // Kelompok utama: Mapel -> Kelas -> Jenis Ujian + Tahun Ajaran.
+  const grouped = {};
+  data.forEach(item => {
+    const mapel = item.mapel || 'Lainnya';
+    const kelas = item.kelas || '-';
+    const jenis = item.jenisUjian || 'UMUM';
+    const tahun = item.tahunAjaran || '-';
+    if (!grouped[mapel]) grouped[mapel] = {};
+    if (!grouped[mapel][kelas]) grouped[mapel][kelas] = {};
+    const key = jenis + '||' + tahun;
+    if (!grouped[mapel][kelas][key]) grouped[mapel][kelas][key] = { jenisUjian:jenis, tahunAjaran:tahun, students:[] };
+    grouped[mapel][kelas][key].students.push(item);
+  });
+  const sortedMapels = Object.keys(grouped).sort();
+  let html = '';
+  let no = 1;
+  sortedMapels.forEach(mapel => {
+    const kelasGroups = grouped[mapel];
+    const sortedKelas = Object.keys(kelasGroups).sort();
+    const mapelId = 'mapel-' + no;
+    html += `
+      <tr class="bg-gradient-to-r from-indigo-50 to-blue-50 border-b border-slate-200 cursor-pointer" onclick="toggleMapelRow('${mapelId}')">
+        <td class="px-4 py-3 font-bold text-indigo-700" colspan="5">
+          <div class="flex items-center gap-2">
+            <svg id="chevron-${mapelId}" class="w-4 h-4 text-indigo-600 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            <span class="text-sm font-black uppercase tracking-wide">📚 ${mapel}</span>
+            <span class="text-xs bg-indigo-200 text-indigo-800 px-2 py-0.5 rounded-full ml-2">${sortedKelas.length} Kelas</span>
+          </div>
+        </td>
+      </tr>`;
+    sortedKelas.forEach(kelas => {
+      const examGroups = kelasGroups[kelas];
+      const examKeys = Object.keys(examGroups).sort((a,b) => a.localeCompare(b));
+      examKeys.forEach((examKey, examIndex) => {
+        const exam = examGroups[examKey];
+        const students = exam.students;
+        const uniqueStudentCount = new Set(students.map(s => String(s.nis || '')).filter(Boolean)).size;
+        const avgNilai = students.length ? Math.round((students.reduce((sum,s) => sum + Number(s.nilaiAkhir || 0),0) / students.length) * 100) / 100 : 0;
+        const maxNilai = students.length ? Math.round(Math.max(...students.map(s => Number(s.nilaiAkhir || 0)))) : 0;
+        const rowId = mapelId + '-' + kelas.replace(/\s/g,'') + '-' + examIndex;
         html += `
-          <tr class="bg-gradient-to-r from-indigo-50 to-blue-50 border-b border-slate-200 cursor-pointer"
-              onclick="toggleMapelRow('${mapelId}')">
-            <td class="px-4 py-3 font-bold text-indigo-700" colspan="5">
-              <div class="flex items-center gap-2">
-                <svg id="chevron-${mapelId}" class="w-4 h-4 text-indigo-600 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                </svg>
-                <span class="text-sm font-black uppercase tracking-wide">📚 ${mapel}</span>
-                <span class="text-xs bg-indigo-200 text-indigo-800 px-2 py-0.5 rounded-full ml-2">${sortedKelas.length} Kelas</span>
+          <tr class="kelas-row hidden ${mapelId}" id="row-${rowId}">
+            <td class="px-4 py-4 text-slate-400 font-bold pl-12">${no++}</td>
+            <td class="px-4 py-4">
+              <div class="flex items-center gap-3">
+                <div class="bg-blue-100 text-blue-600 p-2.5 rounded-xl"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg></div>
+                <div>
+                  <p class="font-bold text-slate-800">Kelas ${kelas}</p>
+                  <div class="flex flex-wrap gap-1 mt-1"><span class="text-[10px] bg-violet-50 text-violet-700 px-2 py-0.5 rounded-md font-bold">${exam.jenisUjian}</span><span class="text-[10px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded-md font-bold">${exam.tahunAjaran}</span></div>
+                  <p class="text-xs text-slate-500 font-medium mt-1">${uniqueStudentCount} Siswa • ${students.length} hasil ujian</p>
+                </div>
               </div>
             </td>
+            <td class="px-4 py-4"><span class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-lg text-sm font-bold">${avgNilai}</span></td>
+            <td class="px-4 py-4"><span class="bg-purple-100 text-purple-700 px-3 py-1 rounded-lg text-sm font-bold">${maxNilai}</span></td>
+            <td class="px-4 py-4 text-center"><button onclick="openClassModal('${kelas}', '${mapel}', '${exam.jenisUjian}', '${exam.tahunAjaran}')" class="bg-white border border-slate-200 text-slate-600 px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-600 hover:text-white hover:border-blue-600 transition shadow-sm">Lihat Detail 👁️</button></td>
           </tr>`;
-        // Baris Kelas (expandable)
-        sortedKelas.forEach(kelas => {
-          const students = kelasGroups[kelas];
-          const uniqueStudentCount = new Set(students.map(s => String(s.nis || ""))).size;
-          const totalNilai = students.reduce((sum, s) => sum + s.nilaiAkhir, 0);
-          const kelasId = mapelId + '-' + kelas.replace(/\s/g, '');
-          const avgNilai = Math.round((totalNilai / students.length) * 100) / 100;
-          const maxNilai = Math.round(Math.max(...students.map(s => s.nilaiAkhir)));
-          html += `
-            <tr class="kelas-row hidden ${mapelId}" id="row-${kelasId}">
-              <td class="px-4 py-4 text-slate-400 font-bold pl-12">${no++}</td>
-              <td class="px-4 py-4">
-                <div class="flex items-center gap-3">
-                  <div class="bg-blue-100 text-blue-600 p-2.5 rounded-xl">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-                  </div>
-                  <div>
-                    <p class="font-bold text-slate-800">Kelas ${kelas}</p>
-                    <p class="text-xs text-slate-500 font-medium">${uniqueStudentCount} Siswa • ${students.length} hasil ujian</p>
-                  </div>
-                </div>
-              </td>
-              <td class="px-4 py-4">
-                <span class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-lg text-sm font-bold">${avgNilai}</span>
-              </td>
-              <td class="px-4 py-4">
-                <span class="bg-purple-100 text-purple-700 px-3 py-1 rounded-lg text-sm font-bold">${maxNilai}</span>
-              </td>
-              <td class="px-4 py-4 text-center">
-                <button onclick="openClassModal('${kelas}', '${mapel}')" class="bg-white border border-slate-200 text-slate-600 px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-600 hover:text-white hover:border-blue-600 transition shadow-sm">
-                  Lihat Detail 👁️
-                </button>
-              </td>
-            </tr>`;
-        });
       });
-      body.innerHTML = html;
-    }
+    });
+    no++;
+  });
+  body.innerHTML = html;
+}
 
 function toggleMapelRow(mapelId) {
   
@@ -4048,11 +4043,11 @@ function toggleMapelRow(mapelId) {
     }
 }
 
-function openClassModal(kelasName, mapelName) {
-  const classData = globalRekapData.filter(item => item.kelas === kelasName && item.mapel === mapelName);
+function openClassModal(kelasName, mapelName, jenisFilter, tahunFilter) {
+  const classData = globalRekapData.filter(item => item.kelas === kelasName && item.mapel === mapelName && (!jenisFilter || item.jenisUjian === jenisFilter) && (!tahunFilter || item.tahunAjaran === tahunFilter));
   classData.sort((a, b) => a.nama.localeCompare(b.nama));
   
-  document.getElementById('modalKelasTitle').innerHTML = `📂 Detail Nilai - ${mapelName} | Kelas ${kelasName}`;
+  document.getElementById('modalKelasTitle').innerHTML = `📂 Detail Nilai - ${mapelName} | Kelas ${kelasName} | ${jenisFilter || "Semua Jenis"} | ${tahunFilter || "Semua Tahun"}`;
   
   const tbody = document.getElementById('modalKelasBody');
   let html = '';
