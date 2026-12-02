@@ -3374,7 +3374,10 @@ function selesaiUjian() {
                 document.getElementById('examControls').classList.add('hidden');
                 
                 document.getElementById('nilaiArea').innerText = res.skorAkhir;
-                document.getElementById('nilaiDetail').innerHTML = `Benar: ${res.pgBenar} dari ${res.totalPG} soal PG`;
+                const rekapTersedia = res.pgBenar !== undefined && res.pgBenar !== null && res.totalPG !== undefined && res.totalPG !== null && Number.isFinite(Number(res.pgBenar)) && Number.isFinite(Number(res.totalPG));
+                document.getElementById('nilaiDetail').innerHTML = rekapTersedia
+                    ? `Benar: ${Number(res.pgBenar)} dari ${Number(res.totalPG)} soal PG`
+                    : 'Rekap jawaban PG tidak tersedia';
                 
                 Swal.fire({
                     icon: 'success',
@@ -3386,7 +3389,7 @@ function selesaiUjian() {
                                 <p class="text-sm opacity-90 mb-1">Nilai Akhir Anda</p>
                                 <p class="text-5xl font-black">${res.skorAkhir}</p>
                             </div>
-                            <p class="text-sm text-slate-500">Jawaban benar: ${res.pgBenar} / ${res.totalPG}</p>
+                            <p class="text-sm text-slate-500">${rekapTersedia ? `Jawaban benar: ${Number(res.pgBenar)} / ${Number(res.totalPG)}` : "Rekap jawaban PG tidak tersedia"}</p>
                         </div>`,
                     confirmButtonText: 'Kembali ke Portal',
                     confirmButtonColor: '#3b82f6'
