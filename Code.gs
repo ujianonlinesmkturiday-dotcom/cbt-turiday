@@ -405,7 +405,8 @@ function _cbtResolveKonteksJawabanUjian_(row, tokenColumn, tokenIndex, questionI
   const types = Object.create(null), years = Object.create(null);
   Object.keys(answerObject).forEach(function(key) {
     if (/_filename$/.test(key)) return;
-    const id = key.replace(/_file$/, '');
+    const rawId = key.replace(/_file$/, '');
+    const id = rawId.indexOf('soal_') === 0 ? rawId.slice(5) : rawId;
     const meta = questionIndex && questionIndex.byId ? questionIndex.byId[id] : null;
     if (!meta || (mapel && meta.mapel !== mapel)) return;
     if (tahunAjaran && meta.tahunAjaran && meta.tahunAjaran !== tahunAjaran) return;
