@@ -2913,6 +2913,15 @@ function startHeartbeat() {
 }
 
 function sendHeartbeat(nis, token) {
+  if (cbtRealtimeSocket && cbtRealtimeSocket.readyState === WebSocket.OPEN) {
+    try {
+      cbtRealtimeSocket.send(JSON.stringify({ type: 'heartbeat' }));
+      console.log('❤️ Heartbeat sent through Cloudflare realtime:', new Date().toLocaleTimeString());
+      return;
+    } catch (err) {
+      console.warn('Heartbeat realtime gagal, memakai Apps Script langsung.');
+    }
+  }
   google.script.run
     .withSuccessHandler(function(res) {
       console.log('❤️ Heartbeat sent:', new Date().toLocaleTimeString());
@@ -3037,48 +3046,203 @@ function triggerLockFromServer(alasan) {
   startUnlockCheck();
 }
 
-// ✅ POLLING: cek status kunci ke server tiap 10 detik selama ujian
+// ==================== REALTIME STATUS UJIAN ====================
+const CBT_REALTIME_API = 'https://cbt-turiday-exam-realtime.ujianonline-smkturiday.workers.dev';
 let lockPollingInterval = null;
-function startLockPolling() {
-  if (lockPollingInterval) clearInterval(lockPollingInterval);
+let cbtRealtimeSocket = null;
+let cbtRealtimeConnected = false;
+let cbtRealtimeConfigured = false;
+let cbtRealtimeDisabled = false;
+let cbtRealtimeStopped = false;
+let cbtRealtimeReconnectTimer = null;
 
-  // Jangan biarkan polling berikutnya menumpuk ketika Apps Script sedang lambat.
+function handleExamRealtimeStatus(res) {
+  if (!res || typeof res !== 'object' || res.status !== 'success' || typeof res.locked !== 'boolean') {
+    console.warn('Status ujian realtime diabaikan: respons belum valid.');
+    return;
+  }
+
+  if (res.kicked) {
+    stopLockPolling();
+    if (timerInterval) clearInterval(timerInterval);
+    antiCheatActive = false;
+    ['cbt_exam_end_', 'cbt_token_', 'cbt_exam_start_', 'cbt_exam_duration_', 'cbt_soal_', 'cbt_mapel_', 'cbt_mode_'].forEach(key => localStorage.removeItem(key + nis));
+    Swal.fire({
+      icon: 'warning',
+      title: 'Sesi Ujian Diakhiri',
+      text: 'Sesi ujian Anda telah diakhiri oleh admin/pengawas karena melewati jadwal token. Draft jawaban disimpan selama 7 hari. Hubungi pengawas untuk tindak lanjut.',
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      confirmButtonText: 'Kembali ke halaman awal'
+    }).then(() => location.reload());
+    return;
+  }
+
+  if (res.locked === true) {
+    if (!isLockedGlobal) triggerLockFromServer(res.alasan || '');
+    return;
+  }
+
+  if (res.locked === false && isLockedGlobal) {
+    isLockedGlobal = false;
+    if (unlockCheckInterval) clearInterval(unlockCheckInterval);
+    unlockCheckInterval = null;
+    hideLockOverlay();
+    const statusEl = document.getElementById('unlockStatus');
+    if (statusEl) statusEl.classList.add('hidden');
+    Swal.fire({
+      icon: 'success',
+      title: 'Akses Dipulihkan',
+      text: 'Kunci sudah dibuka oleh pengawas. Silakan lanjutkan ujian.',
+      timer: 2200,
+      showConfirmButton: false
+    });
+  }
+}
+
+function verifyStudentLockStatus() {
+  if (!nis || !currentToken) return;
+  google.script.run
+    .withSuccessHandler(handleExamRealtimeStatus)
+    .withFailureHandler(err => console.warn('Verifikasi status ujian gagal:', err && err.message ? err.message : err))
+    .checkSiswaLocked(nis, currentToken);
+}
+
+function startFallbackLockPolling() {
+  if (lockPollingInterval || cbtRealtimeConnected || cbtRealtimeStopped) return;
   let checkingLockStatus = false;
   lockPollingInterval = setInterval(() => {
-    if (isLockedGlobal || !nis || checkingLockStatus) return;
+    if (isLockedGlobal || !nis || checkingLockStatus || cbtRealtimeConnected || cbtRealtimeStopped) return;
     checkingLockStatus = true;
-
     google.script.run
       .withSuccessHandler(res => {
         checkingLockStatus = false;
-
-        // Polling hanya boleh mengunci berdasarkan status server yang terverifikasi.
-        if (!res || typeof res !== 'object' || res.status !== 'success' || typeof res.locked !== 'boolean') {
-          console.warn('Polling status kunci diabaikan: respons server belum valid.');
-          return;
-        }
-        if (res.kicked) {
-          stopLockPolling();
-          if (timerInterval) clearInterval(timerInterval);
-          antiCheatActive = false;
-          // Hapus penanda sesi lokal agar reload tidak bisa memulihkan sesi yang sudah di-kick.
-          ['cbt_exam_end_', 'cbt_token_', 'cbt_exam_start_', 'cbt_exam_duration_', 'cbt_soal_', 'cbt_mapel_', 'cbt_mode_'].forEach(key => localStorage.removeItem(key + nis));
-          Swal.fire({ icon: 'warning', title: 'Sesi Ujian Diakhiri', text: 'Sesi ujian Anda telah diakhiri oleh admin/pengawas karena melewati jadwal token. Draft jawaban disimpan selama 7 hari. Hubungi pengawas untuk tindak lanjut.', allowOutsideClick: false, allowEscapeKey: false, confirmButtonText: 'Kembali ke halaman awal' }).then(() => location.reload());
-          return;
-        }
-        if (res.locked === true) triggerLockFromServer(res.alasan || '');
+        handleExamRealtimeStatus(res);
       })
-      .withFailureHandler(() => {
-        checkingLockStatus = false;
-      })
+      .withFailureHandler(() => { checkingLockStatus = false; })
       .checkSiswaLocked(nis, currentToken);
   }, 10000);
 }
 
+function scheduleExamRealtimeReconnect() {
+  if (cbtRealtimeStopped || cbtRealtimeDisabled || cbtRealtimeReconnectTimer) return;
+  cbtRealtimeReconnectTimer = setTimeout(() => {
+    cbtRealtimeReconnectTimer = null;
+    connectExamRealtime();
+  }, 30000);
+}
+
+async function connectExamRealtime() {
+  if (cbtRealtimeStopped || cbtRealtimeDisabled || cbtRealtimeConnected || !nis || !currentToken) return;
+  const sessionToken = sessionStorage.getItem('cbt_api_session') || '';
+  if (!sessionToken) {
+    startFallbackLockPolling();
+    return;
+  }
+
+  try {
+    if (!cbtRealtimeConfigured) {
+      const healthResponse = await fetch(CBT_REALTIME_API + '/health', { cache: 'no-store' });
+      if (!healthResponse.ok) throw new Error('Realtime health check gagal.');
+      const health = await healthResponse.json();
+      if (!health || health.configured !== true) {
+        cbtRealtimeDisabled = true;
+        startFallbackLockPolling();
+        console.info('Cloudflare realtime belum dikonfigurasi; memakai polling Apps Script.');
+        return;
+      }
+      cbtRealtimeConfigured = true;
+    }
+
+    const ticketResponse = await fetch(CBT_REALTIME_API + '/ticket', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      cache: 'no-store',
+      body: JSON.stringify({ nis, examToken: currentToken, sessionToken })
+    });
+    const ticketData = await ticketResponse.json().catch(() => ({}));
+    if (!ticketResponse.ok || !ticketData.ok || !ticketData.ticket) {
+      throw new Error(ticketData.message || 'Tiket realtime tidak dapat dibuat.');
+    }
+
+    const socketUrl = CBT_REALTIME_API.replace(/^https:/, 'wss:') + '/ws?ticket=' + encodeURIComponent(ticketData.ticket);
+    const socket = new WebSocket(socketUrl);
+    cbtRealtimeSocket = socket;
+
+    socket.onopen = () => {
+      if (cbtRealtimeSocket !== socket || cbtRealtimeStopped) {
+        try { socket.close(); } catch (_) {}
+        return;
+      }
+      cbtRealtimeConnected = true;
+      if (lockPollingInterval) clearInterval(lockPollingInterval);
+      lockPollingInterval = null;
+      if (isLockedGlobal) startUnlockCheck();
+      console.log('CBT exam realtime connected.');
+    };
+
+    socket.onmessage = event => {
+      let message;
+      try { message = JSON.parse(event.data); } catch (_) { return; }
+      if (!message || typeof message !== 'object') return;
+      if (message.type === 'state') {
+        handleExamRealtimeStatus(message);
+      } else if (message.type === 'status-change' && String(message.nis || '') === String(nis || '')) {
+        verifyStudentLockStatus();
+      } else if (message.type === 'heartbeat-warning') {
+        console.warn('Heartbeat realtime belum tersinkron:', message.message || '');
+      }
+    };
+
+    socket.onerror = () => {
+      if (cbtRealtimeSocket === socket) cbtRealtimeConnected = false;
+    };
+
+    socket.onclose = () => {
+      if (cbtRealtimeSocket !== socket) return;
+      cbtRealtimeSocket = null;
+      cbtRealtimeConnected = false;
+      if (cbtRealtimeStopped) return;
+      startFallbackLockPolling();
+      if (isLockedGlobal) startUnlockCheck();
+      scheduleExamRealtimeReconnect();
+    };
+  } catch (err) {
+    cbtRealtimeConnected = false;
+    startFallbackLockPolling();
+    console.warn('Cloudflare realtime belum dapat dihubungkan; memakai polling cadangan.', err && err.message ? err.message : err);
+    scheduleExamRealtimeReconnect();
+  }
+}
+
+function startLockPolling() {
+  cbtRealtimeStopped = false;
+  if (lockPollingInterval) clearInterval(lockPollingInterval);
+  lockPollingInterval = null;
+  if (cbtRealtimeSocket) {
+    try { cbtRealtimeSocket.close(1000, 'Restart exam session'); } catch (_) {}
+    cbtRealtimeSocket = null;
+  }
+  cbtRealtimeConnected = false;
+  startFallbackLockPolling();
+  connectExamRealtime();
+}
+
 function stopLockPolling() {
+  cbtRealtimeStopped = true;
   if (lockPollingInterval) {
     clearInterval(lockPollingInterval);
     lockPollingInterval = null;
+  }
+  if (cbtRealtimeReconnectTimer) {
+    clearTimeout(cbtRealtimeReconnectTimer);
+    cbtRealtimeReconnectTimer = null;
+  }
+  cbtRealtimeConnected = false;
+  if (cbtRealtimeSocket) {
+    const socket = cbtRealtimeSocket;
+    cbtRealtimeSocket = null;
+    try { socket.close(1000, 'Exam session stopped'); } catch (_) {}
   }
 }
 
@@ -3143,7 +3307,7 @@ function startUnlockCheck() {
 
   // Pemeriksaan pertama langsung, tidak menunggu interval 5 detik.
   checkUnlockStatus();
-  unlockCheckInterval = setInterval(checkUnlockStatus, 8000);
+  if (!cbtRealtimeConnected) unlockCheckInterval = setInterval(checkUnlockStatus, 8000);
 }
 // ==================== SELESAI UJIAN ====================
 function selesaiUjian() {
