@@ -3470,10 +3470,26 @@ function loadState() {
     }
 }
 
-// ==================== FULLSCREEN LOCK ====================
-// Keyboard virtual pada HP kadang membuat browser menutup fullscreen sementara.
-// Fokus pada kolom esai tidak dianggap sebagai pelanggaran; perpindahan aplikasi
-// tetap ditangani oleh visibilitychange di sistem anti-cheating.
+// ==================== ROTATION GRACE (MOBILE) ====================
+// Rotasi fisik portrait <-> landscape dapat memicu blur/fullscreenchange singkat
+// pada browser HP. Itu bukan tindakan keluar ujian.
+let cbtOrientationTransitionUntil = 0;
+function markCbtOrientationTransition() {
+    cbtOrientationTransitionUntil = Math.max(cbtOrientationTransitionUntil, Date.now() + 1600);
+}
+function isCbtOrientationTransition() {
+    return Date.now() < cbtOrientationTransitionUntil;
+}
+window.addEventListener('orientationchange', markCbtOrientationTransition, { passive: true });
+if (screen.orientation && screen.orientation.addEventListener) {
+    screen.orientation.addEventListener('change', markCbtOrientationTransition);
+}
+try {
+    const orientationMedia = window.matchMedia('(orientation: portrait)');
+    if (orientationMedia.addEventListener) orientationMedia.addEventListener('change', markCbtOrientationTransition);
+    else if (orientationMedia.addListener) orientationMedia.addListener(markCbtOrientationTransition);
+} catch (err) {}
+
 function isMobileEssayFieldFocused() {
     const active = document.activeElement;
     return !!(
@@ -3513,7 +3529,8 @@ function enableFullscreenLock() {
         if (fullscreenExitCheckTimer) clearTimeout(fullscreenExitCheckTimer);
         fullscreenExitCheckTimer = setTimeout(() => {
             const stillFullscreen = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
-            if (!stillFullscreen && !isFilePickerOpen && !document.hidden && !isMobileEssayFieldFocused()) {
+            if (!stillFullscreen && !isFilePickerOpen && !document.hidden &&
+                !isMobileEssayFieldFocused() && !isCbtOrientationTransition()) {
                 triggerLock('Keluar Fullscreen');
             }
         }, 350);
@@ -3524,7 +3541,7 @@ function enableFullscreenLock() {
     document.addEventListener('MSFullscreenChange', handleFullscreenChange);
 
     window.fullscreenRetry = setInterval(() => {
-        if (antiCheatActive && !isFilePickerOpen && !isMobileEssayFieldFocused()) {
+        if (antiCheatActive && !isFilePickerOpen && !isMobileEssayFieldFocused() && !isCbtOrientationTransition()) {
             const isFS = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
             if (!isFS) requestFullscreen();
         }
@@ -3545,14 +3562,15 @@ function enableAntiCheat() {
         // Soft keyboard dapat memicu blur pada sebagian browser Android.
         // Beri waktu browser memperbarui fokus dan visibility sebelum memutuskan.
         setTimeout(function() {
-            if (antiCheatActive && !isFilePickerOpen && !document.hidden && !isMobileEssayFieldFocused()) {
+            if (antiCheatActive && !isFilePickerOpen && !document.hidden &&
+                !isMobileEssayFieldFocused() && !isCbtOrientationTransition()) {
                 triggerLock('Terdeteksi mencoba Screenshot atau menggunakan fitur layar!');
             }
         }, 250);
     });
 
     window.addEventListener('visibilitychange', function() {
-        if (document.hidden && antiCheatActive && !isFilePickerOpen) {
+        if (document.hidden && antiCheatActive && !isFilePickerOpen && !isCbtOrientationTransition()) {
             triggerLock('Terdeteksi keluar aplikasi atau minimize!');
         }
     });
@@ -3680,7 +3698,9 @@ function handleOrientationChange() {
         body.classList.remove('mode-portrait');
         console.log('📱 Masuk mode landscape');
 
-        if (typeof renderSoal === 'function') renderSoal();
+        // Layout berubah melalui CSS. Jangan membangun ulang textarea ketika siswa
+        // sedang mengetik esai karena itu akan memindahkan fokus dan menutup keyboard.
+        if (typeof renderSoal === 'function' && !isMobileEssayFieldFocused()) renderSoal();
     } else {
         body.classList.remove('mode-landscape');
         body.classList.add('mode-portrait');
