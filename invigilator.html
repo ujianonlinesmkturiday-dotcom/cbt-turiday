@@ -930,7 +930,8 @@ html, body, body *:not(svg):not(svg *) {
     let timerIntervals = {};
     let notifications = [];
     let selectedSiswa = null;
-    let detailPollingInterval = null; // ✅ TAMBAHKAN INI DI SINI (global scope)
+    let detailPollingInterval = null;
+    let detailDataInFlight = false;
     let detailTimerInterval = null;   // ✅ TAMBAHKAN JUGA INI  
 
     // Sound effect untuk notifikasi
@@ -1590,7 +1591,7 @@ function showDetailSiswa(nis) {
     })
     .getRiwayatSiswa(nis);
   
-  // ✅ AUTO-UPDATE DETAIL MODAL TIAP 5 DETIK (progress, status, pelanggaran)
+  // Auto-update detail modal setiap 15 detik (progress, status, pelanggaran).
   if (detailPollingInterval) clearInterval(detailPollingInterval);
   detailPollingInterval = setInterval(() => {
     const modal = document.getElementById('modalDetailSiswa');
@@ -1600,7 +1601,7 @@ function showDetailSiswa(nis) {
       return;
     }
     loadDetailData(nis); // fungsi ini sudah ada di file pengawas Bapak
-  }, 5000);
+  }, 15000);
 
   // TAMPILKAN MODAL
   document.getElementById('modalDetailSiswa').classList.remove('hidden');
@@ -1734,8 +1735,13 @@ function updatePengerjaanUI(pengerjaan) {
 }
 
 function loadDetailData(nis) {
+  const modal = document.getElementById('modalDetailSiswa');
+  if (detailDataInFlight || !modal || modal.classList.contains('hidden') || !selectedSiswa || selectedSiswa.nis !== nis) return;
+  detailDataInFlight = true;
   google.script.run
     .withSuccessHandler(function(riwayat) {
+      detailDataInFlight = false;
+      if (!riwayat || !riwayat.progress || !selectedSiswa || selectedSiswa.nis !== nis) return;
       // Update progress
       const answered = riwayat.progress.answered || 0;
       const total = riwayat.progress.total || 0;
@@ -1772,6 +1778,7 @@ function loadDetailData(nis) {
       
     })
     .withFailureHandler(function(err) {
+      detailDataInFlight = false;
       console.error("❌ Error load detail:", err);
     })
     .getRiwayatSiswa(nis);
@@ -2072,7 +2079,7 @@ function kunciSiswaPgw(nis) {
       loadProfilPgw();
       loadRuangDropdown();
       refreshMonitor();
-      setInterval(refreshMonitor, 5000);
+      setInterval(refreshMonitor, 15000);
       loadInfoRuangPengawas();
       loadJadwalPengawas(); 
       startHeartbeatPengawas(); // ✅ TAMBAHKAN BARIS INI
