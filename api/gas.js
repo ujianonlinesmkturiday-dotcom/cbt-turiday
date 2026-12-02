@@ -77,6 +77,7 @@ module.exports = async function handler(req, res) {
     return res.status(401).json({ ok: false, code: 'AUTH_EXPIRED', message: 'Silakan login kembali.' });
   }
 
+  const requestStartedAt = Date.now();
   try {
     const payload = {
       action,
@@ -123,12 +124,29 @@ module.exports = async function handler(req, res) {
         message: 'Apps Script tidak mengirim JSON (HTTP ' + upstream.status + ', ' + contentType + '). Pastikan Web App menjalankan versi terbaru, aksesnya disetel ke siapa saja, dan fungsi doPost tersedia.'
       });
     }
+    const elapsedMs = Date.now() - requestStartedAt;
+    if (elapsedMs >= 2500) {
+      console.warn('[GAS_PROXY_SLOW]', JSON.stringify({
+        action,
+        functionName,
+        elapsedMs,
+        upstreamStatus: upstream.status,
+        resultStatus: data && data.result && data.result.status ? data.result.status : ''
+      }));
+    }
     if (!upstream.ok && data.ok !== false) {
       return res.status(502).json({ ok: false, code: 'GAS_UPSTREAM_ERROR', message: 'Apps Script mengembalikan HTTP ' + upstream.status });
     }
     return res.status(200).json(data);
   } catch (err) {
     const timeout = err && (err.name === 'TimeoutError' || err.name === 'AbortError');
+    console.error('[GAS_PROXY_FAILURE]', JSON.stringify({
+      action,
+      functionName,
+      elapsedMs: Date.now() - requestStartedAt,
+      code: timeout ? 'GAS_TIMEOUT' : 'GAS_CONNECTION_ERROR',
+      errorName: (err && err.name) || 'Error'
+    }));
     return res.status(timeout ? 504 : 502).json({
       ok: false,
       code: timeout ? 'GAS_TIMEOUT' : 'GAS_CONNECTION_ERROR',
