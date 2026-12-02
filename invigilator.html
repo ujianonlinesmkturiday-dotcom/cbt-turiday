@@ -1210,7 +1210,10 @@ function renderTable(data) {
   if (mobileCards) mobileCards.innerHTML = mobileHtml;
   startTimers(data);
 }
+  let isRefreshingMonitor = false;
   function refreshMonitor(isManual) {
+  if (isRefreshingMonitor) return; // Jangan menumpuk polling jika RPC sebelumnya belum selesai.
+  isRefreshingMonitor = true;
   // ✅ SWAP hanya saat klik manual (auto-refresh 5 detik tidak ikut bergetar)
   if (isManual) {
     const b = document.getElementById('btnRefreshPgw');
@@ -1226,6 +1229,7 @@ function renderTable(data) {
   // 2. Minta data SEMUA siswa ke server
   google.script.run
     .withSuccessHandler(data => {
+      isRefreshingMonitor = false;
       const oldData = [...allData];
       allData = data || [];
 
@@ -1284,6 +1288,7 @@ function renderTable(data) {
       if (bPgw) { setIdleSwap(bPgw); bPgw.disabled = false; }
     })
     .withFailureHandler(function(err) {
+      isRefreshingMonitor = false;
       const bPgw = document.getElementById('btnRefreshPgw');
       if (bPgw) { setIdleSwap(bPgw); bPgw.disabled = false; }
       console.error('Gagal refresh monitor:', err);
