@@ -2239,6 +2239,8 @@ function updateNilaiEsai(username, soalId, nilai, mapel, usernameGuru) {
     const aksesGuru = ss.getSheetByName('Akses_Guru');
     const aksesRows = aksesGuru ? aksesGuru.getDataRange().getValues() : [];
     const soalTarget = ds.find(r => String(r[0] || '').trim() === sid);
+    if (!soalTarget) return { status: 'error', message: 'Soal esai tidak ditemukan.' };
+    if (String(soalTarget[22] || '').trim().toUpperCase() === 'ARSIP') return { status: 'error', message: 'Soal ini sudah diarsipkan dan hanya dapat dilihat melalui arsip.' };
     const kelasTarget = soalTarget ? String(soalTarget[11] || '').trim() : '';
     const jurusanTarget = soalTarget ? String(soalTarget[12] || 'Semua').trim() : 'Semua';
     const punyaAkses = aksesRows.slice(1).some(r => {
@@ -2267,7 +2269,7 @@ function updateNilaiEsai(username, soalId, nilai, mapel, usernameGuru) {
     for (let i = 1; i < rowsJawabanAktif.length; i++) {
       if (String(rowsJawabanAktif[i][1] || '').trim() !== nis) continue;
       if (String(rowsJawabanAktif[i][4] || '').trim() !== mp) continue;
-      if (String(rowsJawabanAktif[i][8] || '').trim().toUpperCase() === 'ARSIP') continue;
+      // Jawaban yang kolom statusnya salah ARSIP tetap diverifikasi dari ID soal aktif.
       try {
         const jawabanMap = JSON.parse(String(rowsJawabanAktif[i][2] || '{}'));
         if ((jawabanMap && (jawabanMap[sid] || jawabanMap['soal_' + sid] || jawabanMap[sid + '_file'] || jawabanMap['soal_' + sid + '_file']))) {
@@ -2282,7 +2284,7 @@ function updateNilaiEsai(username, soalId, nilai, mapel, usernameGuru) {
       if (String(d[i][0]).trim() === nis && String(d[i][1]).trim() === sid) {
         sh.getRange(i + 1, 3, 1, 3).setValues([[nilaiNumerik, mp, new Date()]]); // C, D, E
         if (!String(d[i][5] || '').trim()) sh.getRange(i + 1, 6).setValue(ta);
-        if (!String(d[i][6] || '').trim()) sh.getRange(i + 1, 7).setValue('AKTIF');
+        sh.getRange(i + 1, 7).setValue('AKTIF');
         SpreadsheetApp.flush();
         return { status: 'success' };
       }
