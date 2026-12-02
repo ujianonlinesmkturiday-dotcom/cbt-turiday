@@ -2981,8 +2981,6 @@ function cekToken(nis, token) {
         const sheetToken = ss.getSheetByName('Token');
         const sheetPenggunaan = ss.getSheetByName('Penggunaan_Token');
         const sheetSiswa = ss.getSheetByName('Akun_Siswa');
-        const siswaLastRow = sheetSiswa ? sheetSiswa.getLastRow() : 0;
-        const dataSiswaCek = (sheetSiswa && siswaLastRow > 0) ? sheetSiswa.getRange(1, 1, siswaLastRow, 11).getValues() : [];
 
         if (!sheetToken) {
             return { status: 'error', message: 'Sheet Token tidak ditemukan' };
@@ -3016,6 +3014,10 @@ function cekToken(nis, token) {
         if (!tokenFound) {
             return { status: 'error', message: 'Token tidak valid atau sudah NONAKTIF' };
         }
+
+        // Ambil data Akun_Siswa satu kali saja, setelah token terbukti valid.
+        const siswaLastRow = sheetSiswa ? sheetSiswa.getLastRow() : 0;
+        const dataSiswaCek = (sheetSiswa && siswaLastRow > 0) ? sheetSiswa.getRange(1, 1, siswaLastRow, 11).getValues() : [];
 
         // ==========================================
         // 1b. VALIDASI KELAS & JURUSAN SISWA vs TOKEN
