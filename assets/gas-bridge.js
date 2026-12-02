@@ -3,6 +3,19 @@
   'use strict';
   const API = '/api/gas';
   const SESSION_KEY = 'cbt_api_session';
+  const REALTIME_API = 'https://cbt-turiday-exam-realtime.ujianonline-smkturiday.workers.dev';
+  const REALTIME_EVENT_FUNCTIONS = new Set(['lockSiswa', 'bukaKunciServer', 'kickSesiUjian']);
+
+  function publishExamStatusEvent(functionName, args, sessionToken) {
+    if (!REALTIME_EVENT_FUNCTIONS.has(functionName) || !sessionToken || !Array.isArray(args)) return;
+    const nis = String(args[0] || '').trim();
+    if (!nis) return;
+    fetch(REALTIME_API + '/admin/event', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nis, sessionToken })
+    }).catch(() => {}); // Jalur realtime bersifat tambahan; RPC Apps Script tetap menjadi hasil utama.
+  }
   const originalRemove = Storage.prototype.removeItem;
   const originalClear = Storage.prototype.clear;
   let revoking = false;
@@ -62,6 +75,9 @@
           if (!isLogin && !location.pathname.endsWith('/login.html')) location.replace('/login.html?expired=1');
         }
         throw new Error(data.message || ('HTTP ' + response.status));
+      }
+      if (!isLogin && data.result && data.result.status === 'success') {
+        publishExamStatusEvent(functionName, args, sessionToken);
       }
       if (isLogin && data.sessionToken) sessionStorage.setItem(SESSION_KEY, data.sessionToken);
       if (typeof success === 'function') success(data.result, userObject);
