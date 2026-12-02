@@ -1671,6 +1671,14 @@ window.MathJax = {
             MULAI UJIAN
           </button>
           <p class="token-entry-note">Selama ujian, jangan berpindah tab atau menyalin soal.</p>
+          <div class="token-entry-back-wrap">
+            <button type="button" id="btnKembaliLogin" class="btn-back-login" onclick="kembaliKeLoginSiswa()" aria-label="Kembali ke halaman login">
+              <svg class="arrow-icon" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+              </svg>
+              <span>Kembali ke Halaman Login</span>
+            </button>
+          </div>
         </div>
       </section>
     </div>
@@ -1877,6 +1885,28 @@ window.MathJax = {
       });
       document.addEventListener('DOMContentLoaded', syncLoader);
     })();
+
+    // Kembali ke halaman login sebelum ujian dimulai.
+    // Animasi keluar dibuat selaras dengan transisi pada halaman login.
+    function kembaliKeLoginSiswa() {
+      const button = document.getElementById('btnKembaliLogin');
+      if (button && button.disabled) return;
+      if (button) {
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+      }
+
+      document.body.classList.add('fade-out');
+      window.setTimeout(() => {
+        const targetUrl = '/login.html?role=siswa';
+        try { sessionStorage.clear(); } catch (e) {}
+        try {
+          window.top.location.replace(targetUrl);
+        } catch (e) {
+          window.location.replace(targetUrl);
+        }
+      }, 600);
+    }
 
     let nis = sessionStorage.getItem('cbt_nis') || '';
     let nama = sessionStorage.getItem('cbt_nama') || '';
@@ -3287,6 +3317,10 @@ function logout() {
 
 // ==================== INIT ====================
 document.addEventListener('DOMContentLoaded', () => {
+    // Transisi masuk halaman mengikuti pola animasi di login.html.
+    document.body.classList.add('fade-in');
+    window.setTimeout(() => document.body.classList.remove('fade-in'), 500);
+
     nis = sessionStorage.getItem('cbt_nis') || '';
     nama = sessionStorage.getItem('cbt_nama') || '';
     
@@ -5481,6 +5515,90 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
     padding:12px 16px!important;
   }
 }
+</style>
+
+
+<style id="student-back-login-motion">
+  /* Tombol kembali ke login — motion konsisten dengan login.html */
+  .token-entry-back-wrap {
+    width: 100%;
+    margin: .9rem auto 0;
+  }
+  .btn-back-login {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .625rem;
+    width: 100%;
+    min-height: 48px;
+    padding: .75rem 1.25rem;
+    overflow: hidden;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    background: #f8fafc;
+    color: #64748b;
+    font: inherit;
+    font-size: .875rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .3s cubic-bezier(.4, 0, .2, 1);
+  }
+  .btn-back-login > * { position: relative; z-index: 1; }
+  .btn-back-login .arrow-icon {
+    flex: 0 0 auto;
+    transition: transform .3s cubic-bezier(.4, 0, .2, 1);
+  }
+  .btn-back-login:hover:not(:disabled) {
+    background: #eff6ff;
+    border-color: #667eea;
+    color: #667eea;
+    transform: translateX(-4px);
+    box-shadow: 0 4px 12px rgba(102,126,234,.15);
+  }
+  .btn-back-login:hover:not(:disabled) .arrow-icon { transform: translateX(-4px); }
+  .btn-back-login:active:not(:disabled) {
+    transform: translateX(-2px) scale(.98);
+    background: #dbeafe;
+    border-color: #4f6ef7;
+    box-shadow: 0 2px 8px rgba(102,126,234,.2);
+  }
+  .btn-back-login::after {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(102,126,234,.15) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity .3s ease;
+  }
+  .btn-back-login:hover::after { opacity: 1; }
+  .btn-back-login:disabled { cursor: wait; opacity: .75; }
+
+  /* Timing/easing fade sama seperti halaman login */
+  body.fade-in { animation: studentLoginFadeIn .5s cubic-bezier(.4,0,.2,1) forwards; }
+  body.fade-out { animation: studentLoginFadeOut .6s cubic-bezier(.4,0,.2,1) forwards; }
+  @keyframes studentLoginFadeIn {
+    from { opacity: 0; transform: scale(.98); filter: blur(4px); }
+    to { opacity: 1; transform: scale(1); filter: blur(0); }
+  }
+  @keyframes studentLoginFadeOut {
+    0% { opacity: 1; transform: scale(1); filter: blur(0); }
+    50% { opacity: .5; transform: scale(1.02); filter: blur(2px); }
+    100% { opacity: 0; transform: scale(1.05); filter: blur(8px); }
+  }
+  .token-entry-card {
+    animation: studentTokenCardSlideUp .6s cubic-bezier(.4,0,.2,1) both;
+  }
+  @keyframes studentTokenCardSlideUp {
+    from { opacity: 0; transform: translateY(30px) scale(.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @media (max-width: 640px) {
+    .token-entry-back-wrap { margin-top: .8rem; }
+    .btn-back-login { min-height: 48px; border-radius: 14px; }
+  }
 </style>
 
 </body>
