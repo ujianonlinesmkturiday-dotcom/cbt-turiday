@@ -1632,7 +1632,7 @@ function submitUjian(nis, tokenUsed, jawabanSiswa) {
       if (qMapel !== mapel || qKelas !== kelasToken) continue; // 3) mapel & kelas wajib cocok
       if (!(qJurusan === jurusanToken || qJurusan === 'Semua' || qJurusan === '')) continue; // 4) jurusan
       if (qTA && qTA !== taAktif) continue;                    // 5) tahun ajaran aktif
-      if (jenisToken && jenisToken !== 'SEMUA' && qJenis && qJenis !== jenisToken) continue; // 6) jenis ujian
+      if (jenisToken && _cbtNormalisasiJenisUjianArsip_(jenisToken) !== 'SEMUA' && qJenis && _cbtNormalisasiJenisUjianArsip_(qJenis) !== _cbtNormalisasiJenisUjianArsip_(jenisToken)) continue; // 6) jenis ujian
       idSeen[qId] = true;
 
       const qTipe  = String(r[2] || '').toLowerCase().trim();
