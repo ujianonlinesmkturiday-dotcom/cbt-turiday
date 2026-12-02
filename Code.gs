@@ -6603,7 +6603,7 @@ function getAnalisisButirSoal(usernameGuru, filter) {
       });
       if (!punyaAksesKeSoal) continue;
       if (filter.kelas && kelas !== filter.kelas && !_cbtClassMatches_(kelas, String(filter.kelas))) continue;
-      if (filter.jenis && jenis !== filter.jenis) continue;
+      if (filter.jenis && _cbtNormalisasiJenisUjianArsip_(jenis) !== _cbtNormalisasiJenisUjianArsip_(filter.jenis)) continue;
       if (filter.tahunAjaran && ta !== filter.tahunAjaran) continue;
       if (filter.jurusan && filter.jurusan !== 'Semua') {
         const listJur = jur.split(',').map(s => s.trim());
