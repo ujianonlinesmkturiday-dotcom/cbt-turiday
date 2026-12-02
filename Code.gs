@@ -972,161 +972,9 @@ function getArsipSoal(usernameGuru, tahunAjaran, jenis) {
 // 🗄️ ARSIP: GURU — REKAP NILAI ARSIP (dengan Jenis per baris)
 // =========================================================
 function getRekapArsipNilai(usernameGuru, tahunAjaran, jenis) {
-  try {
-    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-    const sheetJawaban    = ss.getSheetByName('Jawaban');
-    const sheetAkses      = ss.getSheetByName('Akses_Guru');
-    const sheetSiswa      = ss.getSheetByName('Akun_Siswa');
-    const sheetToken      = ss.getSheetByName('Token');
-    const sheetPenggunaan = ss.getSheetByName('Penggunaan_Token');
-    if (!sheetJawaban || !sheetAkses || !sheetSiswa) return [];
-
-    // ---------- Akses guru ----------
-    const dataAkses = sheetAkses.getDataRange().getValues();
-    const aksesRules = [];
-    for (let i = 1; i < dataAkses.length; i++) {
-      if (String(dataAkses[i][0] || '').trim() === usernameGuru) {
-        aksesRules.push({
-          mapel: String(dataAkses[i][1] || '').trim(),
-          kelas: String(dataAkses[i][2] || '').trim(),
-          jurusan: String(dataAkses[i][3] || '').trim()
-        });
-      }
-    }
-    if (aksesRules.length === 0) return [];
-
-    // ---------- Map siswa ----------
-    const dataSiswa = sheetSiswa.getDataRange().getValues();
-    const mapSiswa = {};
-    for (let i = 1; i < dataSiswa.length; i++) {
-      mapSiswa[String(dataSiswa[i][0] || '').trim()] = {
-        nama: String(dataSiswa[i][1] || '').trim(),
-        kelas: String(dataSiswa[i][4] || '').trim()
-      };
-    }
-
-    // ✅ MAP 1: token -> jenis ujian (Kolom I sheet Token)
-    const tokenJenis = {};
-    if (sheetToken) {
-      const dataToken = sheetToken.getDataRange().getValues();
-      for (let i = 1; i < dataToken.length; i++) {
-        const tk = String(dataToken[i][0] || '').trim();
-        if (tk) tokenJenis[tk] = String(dataToken[i][8] || '').trim() || 'SEMUA';
-      }
-    }
-
-    // ✅ MAP 2: nis|mapel -> token yang dipakai (prioritas status SELESAI)
-    const pakaiToken = {};
-    if (sheetPenggunaan) {
-      const dataPakai = sheetPenggunaan.getDataRange().getValues();
-      for (let i = 1; i < dataPakai.length; i++) {
-        const nisP = String(dataPakai[i][0] || '').trim();
-        const tk   = String(dataPakai[i][1] || '').trim();
-        const mp   = String(dataPakai[i][4] || '').trim();
-        const st   = String(dataPakai[i][3] || '').trim().toUpperCase();
-        if (!nisP || !tk) continue;
-        const key = nisP + '|' + mp;
-        if (!pakaiToken[key] || st === 'SELESAI') pakaiToken[key] = tk;
-      }
-    }
-
-    // AGREGASI NILAI ESAI ARSIP: hanya baris ARSIP dan sesuai tahun ajaran
-    const sheetEsai2 = ss.getSheetByName('Nilai_Esai');
-    const esaiAgg = {};
-    if (sheetEsai2) {
-      const dE = sheetEsai2.getDataRange().getValues();
-      for (let i = 1; i < dE.length; i++) {
-        if (String(dE[i][6] || '').trim().toUpperCase() !== 'ARSIP') continue;
-        const taE = String(dE[i][5] || '').trim();
-        if (tahunAjaran !== 'SEMUA' && taE !== tahunAjaran) continue;
-        const nisE = String(dE[i][0] || '').trim();
-        const mpE  = String(dE[i][3] || '').trim();
-        const vE   = parseFloat(dE[i][2]);
-        if (!nisE || isNaN(vE)) continue;
-        const kE = nisE + '|' + mpE;
-        if (!esaiAgg[kE]) esaiAgg[kE] = { sum: 0, n: 0 };
-        esaiAgg[kE].sum += vE; esaiAgg[kE].n++;
-      }
-    }
-
-    // ✅ HEURISTIK: mapel+TA yang hanya punya SATU jenis di sheet Soal
-    const mapelTaJenis = {};
-    const sheetSoal = ss.getSheetByName('Soal');
-    if (sheetSoal) {
-      const dataSoal = sheetSoal.getDataRange().getValues();
-      for (let i = 1; i < dataSoal.length; i++) {
-        const m = String(dataSoal[i][10] || '').trim();
-        const j = String(dataSoal[i][19] || '').trim();
-        const t = String(dataSoal[i][21] || '').trim();
-        if (m && j) {
-          if (!mapelTaJenis[m + '||' + t]) mapelTaJenis[m + '||' + t] = {};
-          mapelTaJenis[m + '||' + t][j] = true;
-        }
-      }
-    }
-
-    // ---------- Loop jawaban arsip ----------
-    const dataJawaban = sheetJawaban.getDataRange().getValues();
-    const hasil = [];
-    for (let i = 1; i < dataJawaban.length; i++) {
-      const status = String(dataJawaban[i][8] || '').trim();
-      if (status !== 'ARSIP') continue;
-      const ta = String(dataJawaban[i][7] || '').trim();
-      if (tahunAjaran !== 'SEMUA' && ta !== tahunAjaran) continue;
-
-      const nisSiswa   = String(dataJawaban[i][1] || '').trim();
-      const mapelUjian = String(dataJawaban[i][4] || '').trim();
-      const infoSiswa  = mapSiswa[nisSiswa];
-      if (!infoSiswa) continue;
-
-      // ✅ Deduksi JENIS UJIAN: 1) dari token, 2) heuristik mapel+TA, 3) UMUM
-      const tkUsed   = pakaiToken[nisSiswa + '|' + mapelUjian] || '';
-      let jenisRow   = tokenJenis[tkUsed] || '';
-      if (!jenisRow || jenisRow === 'SEMUA') {
-        const setJ  = mapelTaJenis[mapelUjian + '||' + ta] || {};
-        const listJ = Object.keys(setJ);
-        jenisRow = listJ.length === 1 ? listJ[0] : 'UMUM';
-      }
-
-      // Filter jenis dari frontend (jika dipilih spesifik)
-      if (jenis !== 'SEMUA' && jenisRow !== jenis) continue;
-
-      // Cek akses guru
-      let bolehLihat = false;
-      for (let rule of aksesRules) {
-        if (rule.mapel !== mapelUjian) continue;
-        if (rule.kelas && infoSiswa.kelas && !_cbtClassMatches_(infoSiswa.kelas, rule.kelas)) continue;
-        if (rule.jurusan === 'Semua' || rule.jurusan === '') { bolehLihat = true; break; }
-        if (infoSiswa.kelas.includes(rule.jurusan)) { bolehLihat = true; break; }
-      }
-      if (!bolehLihat) continue;
-
-      const skorAkhir = parseFloat(dataJawaban[i][6]) || parseFloat(dataJawaban[i][3]) || 0;
-      hasil.push({
-        waktu: dataJawaban[i][0] ? new Date(dataJawaban[i][0]).toLocaleString('id-ID') : '-',
-        nis: nisSiswa,
-        nama: infoSiswa.nama,
-        kelas: infoSiswa.kelas,
-        mapel: mapelUjian,
-        nilaiPG: parseFloat(dataJawaban[i][3]) || 0,
-        nilaiEsai: (esaiAgg[nisSiswa + '|' + mapelUjian] ? Math.round(esaiAgg[nisSiswa + '|' + mapelUjian].sum / esaiAgg[nisSiswa + '|' + mapelUjian].n) : 0),
-        nilaiAkhir: (esaiAgg[nisSiswa + '|' + mapelUjian]
-            ? Math.round(0.5 * (parseFloat(dataJawaban[i][3]) || 0) + 0.5 * Math.round(esaiAgg[nisSiswa + '|' + mapelUjian].sum / esaiAgg[nisSiswa + '|' + mapelUjian].n))
-            : skorAkhir),
-        tahunAjaran: ta,
-        jenisUjian: jenisRow   // ✅ untuk folder
-      });
-    }
-    return hasil;
-  } catch (e) {
-    console.error('Error getRekapArsipNilai:', e);
-    return [];
-  }
+  return _cbtBangunRekapNilaiGuru_(usernameGuru, true, tahunAjaran || 'SEMUA', jenis || 'SEMUA');
 }
 
-// =========================================================
-// 🗄️ ARSIP: GURU — KOREKSI ARSIP
-// =========================================================
 function getArsipKoreksi(usernameGuru, tahunAjaran, jenis) {
   try {
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
@@ -2292,6 +2140,8 @@ function getListKoreksi(usernameGuru) {
       let jm = {};
       try { jm = JSON.parse(detailRaw); } catch (e) { continue; }
       const waktuJwb = dataJawaban[i][0] ? new Date(dataJawaban[i][0]).getTime() : 0;
+      const answerContext = _cbtResolveKonteksJawabanUjian_(dataJawaban[i], tokenColumn, tokenIndex, questionIndex);
+      if (!answerContext.jenis || answerContext.conflict || !answerContext.tahunAjaran) continue;
       const info = siswaMap[nis] || { nama: 'Unknown', kelas: '-' };
 
       soalEsai.forEach(soal => {
@@ -2325,7 +2175,7 @@ function getListKoreksi(usernameGuru) {
         itemMap[nis + '_' + soal.id] = {
           username: nis, nama: info.nama, kelas: info.kelas, mapel: mapelUjian,
           jenisUjian: soal.jenisUjian,
-          tahunAjaran: taJawaban || soal.tahunAjaran || '-',
+          tahunAjaran: answerContext.tahunAjaran || taJawaban || soal.tahunAjaran || '-',
           id: soal.id, pertanyaan: soal.pertanyaan, gambarSoal: soal.gambarSoal,
           jawabanTeks: teks, jawabanFile: file,
           nilai: nilai
