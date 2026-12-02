@@ -2376,10 +2376,6 @@ function getRekapNilai(usernameGuru) {
   return _cbtBangunRekapNilaiGuru_(usernameGuru, false, 'SEMUA', 'SEMUA');
 }
 
-function getRekapArsipNilai(usernameGuru, tahunAjaran, jenis) {
-  return _cbtBangunRekapNilaiGuru_(usernameGuru, true, tahunAjaran || 'SEMUA', jenis || 'SEMUA');
-}
-
 // ==========================================
 // FUNGSI UTAMA: Get Ujian
 // ==========================================
