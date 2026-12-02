@@ -118,6 +118,17 @@ module.exports = async function handler(req, res) {
       data = JSON.parse(raw);
     } catch (_err) {
       const contentType = upstream.headers.get('content-type') || 'tidak diketahui';
+      let responseHost = '';
+      try { responseHost = new URL(upstream.url).hostname; } catch (_ignored) {}
+      // Catat metadata saja; jangan log body, URL tokenized Google, kredensial, atau data siswa.
+      console.error('[GAS_PROXY_BAD_RESPONSE]', JSON.stringify({
+        action,
+        functionName,
+        upstreamStatus: upstream.status,
+        contentType,
+        responseHost,
+        responseChars: raw.length
+      }));
       return res.status(502).json({
         ok: false,
         code: 'BAD_GAS_RESPONSE',
