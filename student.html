@@ -2750,14 +2750,22 @@ function simpanJawaban(id, val) {
 }
 
 function autoSaveEsai(id) {
+    const esaiInput = document.getElementById('esaiInput');
+    if (!esaiInput) return;
+
+    // Simpan segera ke perangkat agar teks terakhir tidak hilang saat keyboard
+    // menutup atau fokus berpindah. saveState menjadwalkan sinkronisasi server.
+    jawabanSiswa[id] = esaiInput.value;
+    saveState();
+
     if (saveTimeout) clearTimeout(saveTimeout);
     saveTimeout = setTimeout(() => {
-        const esaiInput = document.getElementById('esaiInput');
-        if (esaiInput) {
-            jawabanSiswa[id] = esaiInput.value;
+        const currentInput = document.getElementById('esaiInput');
+        if (currentInput) {
+            jawabanSiswa[id] = currentInput.value;
             saveState();
         }
-    }, 500);
+    }, 350);
 }
 
 function goToSoal(i) { currentIndex = i; renderSoal(); renderNav(); }
@@ -3463,10 +3471,25 @@ function loadState() {
 }
 
 // ==================== FULLSCREEN LOCK ====================
+// Keyboard virtual pada HP kadang membuat browser menutup fullscreen sementara.
+// Fokus pada kolom esai tidak dianggap sebagai pelanggaran; perpindahan aplikasi
+// tetap ditangani oleh visibilitychange di sistem anti-cheating.
+function isMobileEssayFieldFocused() {
+    const active = document.activeElement;
+    return !!(
+        active &&
+        active.matches &&
+        active.matches('#esaiInput, #stateSedangUjian textarea') &&
+        window.matchMedia('(max-width:1023px) and (pointer:coarse)').matches
+    );
+}
+
 function enableFullscreenLock() {
     const elem = document.documentElement;
+    let fullscreenExitCheckTimer = null;
     const requestFullscreen = () => {
         if (document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement) return;
+        if (isMobileEssayFieldFocused()) return;
         if (elem.requestFullscreen) {
             elem.requestFullscreen().catch(err => console.log(err));
         } else if (elem.webkitRequestFullscreen) {
@@ -3480,9 +3503,20 @@ function enableFullscreenLock() {
 
     const handleFullscreenChange = () => {
         const isFS = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
-        if (!isFS && antiCheatActive && !isFilePickerOpen) {
-            triggerLock('Keluar Fullscreen');
+        if (isFS) {
+            if (fullscreenExitCheckTimer) clearTimeout(fullscreenExitCheckTimer);
+            fullscreenExitCheckTimer = null;
+            return;
         }
+        if (!antiCheatActive || isFilePickerOpen) return;
+
+        if (fullscreenExitCheckTimer) clearTimeout(fullscreenExitCheckTimer);
+        fullscreenExitCheckTimer = setTimeout(() => {
+            const stillFullscreen = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+            if (!stillFullscreen && !isFilePickerOpen && !document.hidden && !isMobileEssayFieldFocused()) {
+                triggerLock('Keluar Fullscreen');
+            }
+        }, 350);
     };
 
     document.addEventListener('fullscreenchange', handleFullscreenChange);
@@ -3490,7 +3524,7 @@ function enableFullscreenLock() {
     document.addEventListener('MSFullscreenChange', handleFullscreenChange);
 
     window.fullscreenRetry = setInterval(() => {
-        if (antiCheatActive && !isFilePickerOpen) {
+        if (antiCheatActive && !isFilePickerOpen && !isMobileEssayFieldFocused()) {
             const isFS = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
             if (!isFS) requestFullscreen();
         }
@@ -3508,9 +3542,13 @@ function enableAntiCheat() {
     // Saat siswa menekan tombol screenshot atau mengaktifkan Circle Search, 
     // browser akan kehilangan fokus (blur). Kita kunci langsung!
     window.addEventListener('blur', function() {
-        if (antiCheatActive && !isFilePickerOpen) {
-            triggerLock('Terdeteksi mencoba Screenshot atau menggunakan fitur layar!');
-        }
+        // Soft keyboard dapat memicu blur pada sebagian browser Android.
+        // Beri waktu browser memperbarui fokus dan visibility sebelum memutuskan.
+        setTimeout(function() {
+            if (antiCheatActive && !isFilePickerOpen && !document.hidden && !isMobileEssayFieldFocused()) {
+                triggerLock('Terdeteksi mencoba Screenshot atau menggunakan fitur layar!');
+            }
+        }, 250);
     });
 
     window.addEventListener('visibilitychange', function() {
@@ -3623,18 +3661,26 @@ if (watermarkInterval) {
 }
 
 // ==================== DETEKSI ORIENTASI LAYAR ====================
+// Gunakan orientasi fisik perangkat, bukan perbandingan innerWidth/innerHeight.
+// Tinggi innerHeight dapat mengecil ketika keyboard HP terbuka.
+function getPhysicalLandscapeState() {
+    const type = screen.orientation && screen.orientation.type;
+    if (type) return type.indexOf('landscape') === 0;
+    if (typeof window.orientation === 'number') return Math.abs(window.orientation) === 90;
+    return window.matchMedia('(orientation:landscape)').matches;
+}
+
 function handleOrientationChange() {
-    const isLandscape = window.innerWidth > window.innerHeight;
+    const isLandscape = getPhysicalLandscapeState();
+    const isSmallScreen = Math.min(window.innerWidth || 9999, screen.width || 9999) <= 900;
     const body = document.body;
-    
-    if (isLandscape && window.innerWidth <= 900) {
+
+    if (isLandscape && isSmallScreen) {
         body.classList.add('mode-landscape');
         body.classList.remove('mode-portrait');
         console.log('📱 Masuk mode landscape');
-        
-        if (typeof renderSoal === 'function') {
-            renderSoal();
-        }
+
+        if (typeof renderSoal === 'function') renderSoal();
     } else {
         body.classList.remove('mode-landscape');
         body.classList.add('mode-portrait');
@@ -3642,10 +3688,26 @@ function handleOrientationChange() {
     }
 }
 
-// Listen orientation change
-window.addEventListener('resize', handleOrientationChange);
-window.addEventListener('orientationchange', () => {
-    setTimeout(handleOrientationChange, 300);
+// Resize dipantau, tetapi layout hanya berubah bila orientasi fisik berubah.
+let lastPhysicalLandscape = getPhysicalLandscapeState();
+window.addEventListener('resize', function() {
+    const next = getPhysicalLandscapeState();
+    if (next !== lastPhysicalLandscape) {
+        lastPhysicalLandscape = next;
+        handleOrientationChange();
+    }
+});
+if (screen.orientation && screen.orientation.addEventListener) {
+    screen.orientation.addEventListener('change', function() {
+        lastPhysicalLandscape = getPhysicalLandscapeState();
+        handleOrientationChange();
+    });
+}
+window.addEventListener('orientationchange', function() {
+    setTimeout(function() {
+        lastPhysicalLandscape = getPhysicalLandscapeState();
+        handleOrientationChange();
+    }, 300);
 });
 
 // Initial check
@@ -3928,7 +3990,8 @@ import { animate, inView } from 'https://cdn.jsdelivr.net/npm/motion@12.23.24/+e
 const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(!reduceMotion&&window.gsap&&window.ScrollTrigger){
  gsap.registerPlugin(ScrollTrigger);
- const lenis=window.Lenis?new Lenis({duration:.8,smoothWheel:true,gestureOrientation:'vertical'}):null;
+ const desktopSmoothScroll=window.matchMedia('(min-width:1024px)').matches;
+ const lenis=desktopSmoothScroll&&window.Lenis?new Lenis({duration:.8,smoothWheel:true,gestureOrientation:'vertical'}):null;
  if(lenis){window.cbtLenis=lenis;lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);}
  gsap.from('body>header',{y:-12,opacity:0,duration:.5,ease:'power2.out'});
  gsap.utils.toArray('body>main .card-token,body>main .question-card,body>main .nav-panel').forEach(el=>gsap.from(el,{y:12,opacity:0,duration:.45,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 96%',once:true}}));
@@ -4125,7 +4188,7 @@ body.essay-keyboard-open {--essay-keyboard-mode:1}
       const opened = state.classList.toggle('nav-open');
       toggle.setAttribute('aria-expanded', String(opened));
       toggle.lastElementChild.textContent = opened ? '⌃' : '⌄';
-      if (opened) nav.scrollIntoView({behavior:'smooth',block:'nearest'});
+      if (opened) nav.scrollIntoView({behavior:'auto',block:'nearest'});
     });
     const actionBar = state.querySelector('.landscape-bottom-nav');
     if (actionBar) actionBar.appendChild(toggle);
@@ -4135,6 +4198,11 @@ body.essay-keyboard-open {--essay-keyboard-mode:1}
   let focusTimer = null;
   let keyboardOpen = false;
   function isMobilePortrait(){
+    const type = screen.orientation && screen.orientation.type;
+    if (type) return window.innerWidth <= 1023 && type.indexOf('portrait') === 0;
+    if (typeof window.orientation === 'number') {
+      return window.innerWidth <= 1023 && Math.abs(window.orientation) !== 90;
+    }
     return window.matchMedia('(max-width:1023px) and (orientation:portrait)').matches;
   }
   function setKeyboardMode(open){
@@ -4148,40 +4216,53 @@ body.essay-keyboard-open {--essay-keyboard-mode:1}
       if (toggle) toggle.setAttribute('aria-expanded','false');
     }
   }
+  function isEssayField(el){
+    return !!(el && el.matches && el.matches('#esaiInput, #stateSedangUjian textarea'));
+  }
+  function revealFocusedField(el){
+    window.setTimeout(function(){
+      if (document.activeElement !== el || !isMobilePortrait()) return;
+      const vv = window.visualViewport;
+      const visibleTop = vv ? vv.offsetTop : 0;
+      const visibleBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+      const rect = el.getBoundingClientRect();
+      let delta = 0;
+      if (rect.bottom > visibleBottom - 18) delta = rect.bottom - visibleBottom + 24;
+      else if (rect.top < visibleTop + 12) delta = rect.top - visibleTop - 12;
+      if (Math.abs(delta) > 1) window.scrollBy({top:delta,left:0,behavior:'auto'});
+    }, 260);
+  }
   function checkViewport(){
-    const vv = window.visualViewport;
     const active = document.activeElement;
-    const typing = active && active.matches && active.matches('#esaiInput, #stateSedangUjian textarea');
-    const reduced = vv ? (window.innerHeight - vv.height) : 0;
-    setKeyboardMode(!!typing && reduced > 110);
-    if (typing && isMobilePortrait()) {
-      window.setTimeout(function(){
-        if (document.activeElement === active) {
-          active.scrollIntoView({behavior:'smooth',block:'center'});
-        }
-      }, 100);
+    if (isEssayField(active) && isMobilePortrait()) {
+      // Tetap sembunyikan dock selama kolom esai aktif; keyboard tidak
+      // selalu mengubah tinggi visualViewport dengan cara yang sama di semua HP.
+      setKeyboardMode(true);
+    } else {
+      setKeyboardMode(false);
     }
   }
   document.addEventListener('focusin', function(e){
-    if (!e.target.matches || !e.target.matches('#esaiInput, #stateSedangUjian textarea')) return;
-    window.clearTimeout(focusTimer);
-    focusTimer = window.setTimeout(checkViewport, 80);
-  });
-  document.addEventListener('focusout', function(e){
-    if (!e.target.matches || !e.target.matches('#esaiInput, #stateSedangUjian textarea')) return;
+    if (!isEssayField(e.target)) return;
+    if (isMobilePortrait()) setKeyboardMode(true);
     window.clearTimeout(focusTimer);
     focusTimer = window.setTimeout(function(){
-      if (!document.activeElement || !document.activeElement.matches('#esaiInput, #stateSedangUjian textarea')) {
-        setKeyboardMode(false);
-      }
-    }, 180);
+      checkViewport();
+      revealFocusedField(e.target);
+    }, 120);
+  });
+  document.addEventListener('focusout', function(e){
+    if (!isEssayField(e.target)) return;
+    window.clearTimeout(focusTimer);
+    focusTimer = window.setTimeout(function(){
+      if (!isEssayField(document.activeElement)) setKeyboardMode(false);
+    }, 160);
   });
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', checkViewport, {passive:true});
-    window.visualViewport.addEventListener('scroll', checkViewport, {passive:true});
+    // Jangan menggeser halaman pada setiap event scroll keyboard virtual.
   }
-  window.addEventListener('resize', checkViewport, {passive:true});
-  window.addEventListener('orientationchange', function(){ window.setTimeout(checkViewport,250); });
+  window.addEventListener('orientationchange', function(){ window.setTimeout(checkViewport,300); });
   state.addEventListener('click', function(e){
     if (e.target.closest('#navGrid button, #navGrid .nav-btn')) {
       state.classList.remove('nav-open');
@@ -5608,6 +5689,65 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
     .token-entry-back-wrap { margin-top: .8rem; }
     .btn-back-login { min-height: 48px; border-radius: 14px; }
   }
+</style>
+
+
+<style id="student-mobile-scroll-keyboard-stability">
+/* Mobile portrait: gunakan native page scroll; jangan mengunci tinggi viewport. */
+@media screen and (max-width:1023px) and (orientation:portrait) {
+  html, body {
+    height:auto!important; min-height:100%!important; max-height:none!important;
+    overflow-x:hidden!important; overflow-y:auto!important;
+    overscroll-behavior-y:auto!important; scroll-behavior:auto!important;
+  }
+  body.mode-portrait, body.mode-portrait main.main-content,
+  body.mode-portrait #stateSedangUjian {
+    position:relative!important; height:auto!important; min-height:0!important;
+    max-height:none!important; overflow:visible!important;
+  }
+  body.mode-portrait main.main-content {
+    width:100%!important; max-width:none!important; margin:0!important;
+    padding:10px 10px calc(88px + env(safe-area-inset-bottom))!important;
+    touch-action:pan-y!important; box-sizing:border-box!important;
+  }
+  body.mode-portrait #stateSedangUjian > .grid.grid-cols-1 {
+    display:grid!important; grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important; width:100%!important;
+    height:auto!important; min-height:0!important; max-height:none!important;
+    overflow:visible!important; gap:12px!important;
+  }
+  body.mode-portrait #stateSedangUjian > .grid.grid-cols-1 > [class~="lg:col-span-2"],
+  body.mode-portrait #stateSedangUjian > .grid.grid-cols-1 > [class~="lg:col-span-1"] {
+    display:block!important; position:static!important; width:auto!important;
+    height:auto!important; min-height:0!important; max-height:none!important;
+    min-width:0!important; max-width:none!important; overflow:visible!important;
+    margin:0!important; padding:0!important;
+  }
+  body.mode-portrait #stateSedangUjian #soalArea,
+  body.mode-portrait #stateSedangUjian .question-card {
+    display:block!important; position:relative!important; width:100%!important;
+    height:auto!important; min-height:0!important; max-height:none!important;
+    overflow:visible!important; touch-action:pan-y!important;
+  }
+  body.mode-portrait #stateSedangUjian .landscape-bottom-nav {
+    position:fixed!important; inset:auto 0 0 0!important;
+    z-index:10020!important;
+  }
+  body.mode-portrait #stateSedangUjian #esaiInput,
+  body.mode-portrait #stateSedangUjian textarea {
+    display:block!important; position:relative!important; z-index:2!important;
+    width:100%!important; min-height:140px!important; max-height:none!important;
+    height:auto!important; overflow-y:auto!important; resize:vertical!important;
+    padding:14px!important; font-size:16px!important; line-height:1.6!important;
+    -webkit-appearance:none!important; -webkit-user-select:text!important;
+    user-select:text!important; -webkit-touch-callout:default!important;
+    pointer-events:auto!important; touch-action:pan-y!important;
+    -webkit-overflow-scrolling:touch!important; scroll-behavior:auto!important;
+  }
+  body.mode-portrait.essay-keyboard-open main.main-content {
+    padding-bottom:14px!important; overflow:visible!important;
+  }
+}
 </style>
 
 </body>
