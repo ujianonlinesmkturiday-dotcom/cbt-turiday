@@ -8324,10 +8324,16 @@ function _jsonApiResponse_(payload) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+// Otorisasi server-ke-server untuk mengirim sinyal realtime perubahan status ujian.
+// Hanya admin dan pengawas yang masuk allowlist doPost untuk fungsi ini.
+function authorizeExamRealtimeAdmin() {
+  return { status: 'success' };
+}
+
 function _vercelRpcAllowlist_() {
   return {
     admin: [
-      'aktifkanUlangArsip','arsipkanPeriode','aturAksesSiswa','bersihkanUjianSalahKelas',
+      'authorizeExamRealtimeAdmin','aktifkanUlangArsip','arsipkanPeriode','aturAksesSiswa','bersihkanUjianSalahKelas',
       'bukaKunciServer','enableTokenUlang','getAkunData','getAkunSiswa','getArsipAdminPage',
       'getDaftarTahunAjaran','getArsipSoal','getArsipKoreksi','getRekapArsipNilai',
       'getDaftarToken','getDataMonitoring','getIdentitasSekolah','getListAksesSementara',
@@ -8349,7 +8355,7 @@ function _vercelRpcAllowlist_() {
       'submitNilaiPkl','updateAkun','updateNilaiEsai','updateSoalDenganGambar','getNotifikasiSaya','tandaiNotifikasiDibaca'
     ],
     pengawas: [
-      'getIdentitasSekolah','bukaKunciServer','getDataMonitoringPengawas','getJadwalPengawas','getRiwayatSiswa',
+      'authorizeExamRealtimeAdmin','getIdentitasSekolah','bukaKunciServer','getDataMonitoringPengawas','getJadwalPengawas','getRiwayatSiswa',
       'getRuangPengawasHariIni','kickSesiUjian','lockSiswa','logPengawasActivity','setPengawasOffline','getNotifikasiSaya','tandaiNotifikasiDibaca'
     ],
     siswa: [
