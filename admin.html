@@ -44,6 +44,18 @@
           }
           throw new Error(data.message || ('HTTP ' + response.status));
         }
+        if (!isLogin && data.result && data.result.status === 'success' &&
+            ['lockSiswa', 'bukaKunciServer', 'kickSesiUjian'].includes(functionName) &&
+            ['admin', 'pengawas'].includes(String(sessionStorage.getItem('cbt_role') || '').toLowerCase())) {
+          const nis = String(args[0] || '').trim();
+          if (nis) {
+            fetch('https://cbt-turiday-exam-realtime.ujianonline-smkturiday.workers.dev/admin/event', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ nis, sessionToken })
+            }).catch(() => {}); // Notifikasi realtime tambahan; hasil Apps Script tetap utama.
+          }
+        }
         if (isLogin && data.sessionToken) sessionStorage.setItem(SESSION_KEY, data.sessionToken);
         if (typeof success === 'function') success(data.result, userObject);
       } catch (err) { reportFailure(err, failure, userObject); }
