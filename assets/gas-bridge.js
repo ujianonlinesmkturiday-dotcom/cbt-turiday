@@ -8,6 +8,8 @@
 
   function publishExamStatusEvent(functionName, args, sessionToken) {
     if (!REALTIME_EVENT_FUNCTIONS.has(functionName) || !sessionToken || !Array.isArray(args)) return;
+    const role = String(sessionStorage.getItem('cbt_role') || '').toLowerCase();
+    if (!['admin', 'pengawas'].includes(role)) return;
     const nis = String(args[0] || '').trim();
     if (!nis) return;
     fetch(REALTIME_API + '/admin/event', {
