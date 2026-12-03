@@ -2337,7 +2337,7 @@ function exportToExcel() {
     : (Array.isArray(globalRekapData) ? globalRekapData : []);
   const search = String(document.getElementById('searchNilai')?.value || '').trim().toLocaleLowerCase('id-ID');
   const kelasFilter = String(document.getElementById('filterKelasNilai')?.value || 'SEMUA').trim().toUpperCase();
-  const cleanText = value => String(value == null ? '' : value).replace(/[\\r\\n]+/g, ' ').trim();
+  const cleanText = value => String(value == null ? '' : value).replace(/[\r\n]+/g, ' ').trim();
   const asNumber = value => { const n = Number(value); return Number.isFinite(n) ? n : 0; };
 
   const rows = source.filter(item => {
