@@ -3566,7 +3566,7 @@ function renderMonitoring(data) {
         const sedangAktif = statusUp === 'SEDANG UJIAN' || statusUp === 'PROSES' || statusUp === 'OFFLINE' || statusUp === 'TIMEOUT';
         const aksiBtn  = isLocked
             ? `<button onclick="bukaKunci('${nis}')" class="text-orange-600 font-bold text-xs bg-orange-50 px-3 py-1.5 rounded-lg hover:bg-orange-100 transition" title="Buka Kunci">Buka kunci</button>`
-            : `${sedangAktif ? `<button onclick="kickSesiAdmin('${nis}')" class="text-amber-700 font-bold text-xs bg-amber-50 px-3 py-1.5 rounded-lg hover:bg-amber-100 transition" title="Akhiri sesi setelah jadwal token">⏏ Kick</button>` : ''}<button onclick="kunciSiswa('${nis}')" class="text-red-600 font-bold text-xs bg-red-50 px-3 py-1.5 rounded-lg hover:bg-red-100 transition" title="Kunci Siswa">🔒 Kunci</button>`;
+            : `${sedangAktif ? `<button onclick="kickSesiAdmin('${nis}')" class="text-amber-700 font-bold text-xs bg-amber-50 px-3 py-1.5 rounded-lg hover:bg-amber-100 transition" title="Akhiri sesi setelah jadwal token">⏏ Kick</button>` : ''}<button onclick="kunciSiswa('${nis}')" class="text-red-600 font-bold text-xs bg-red-50 px-3 py-1.5 rounded-lg hover:bg-red-100 transition" title="Kunci Siswa">Kunci</button>`;
 
         html += `
         <tr class="${rowClass} cursor-pointer hover:bg-blue-50/40 transition" onclick="showDetailAdmin('${nisAman}')">
@@ -4093,7 +4093,7 @@ function kunciSiswa(nis) {
     const siswa = allDataAdmin.find(s => s.nis === nis);
     const nama = siswa ? siswa.nama : nis;
     Swal.fire({
-      title: '🔒 Kunci Siswa?',
+      title: 'Kunci Siswa?',
       html: `
         <div style="width: 100%; text-align: center;">
           <p style="margin: 0 0 12px 0; font-size: 13px; color: #475569;">
@@ -4270,7 +4270,7 @@ function kunciSiswa(nis) {
           '<td class="px-4 py-3 text-right"><div class="flex justify-end gap-2">' +
             '<button onclick="toggleStatusSiswa(\'' + escAttr(d.nis) + '\', \'' + (aktif ? 'NON AKTIF' : 'AKTIF') + '\')" class="' +
               (aktif ? 'text-amber-600 bg-amber-50 hover:bg-amber-100' : 'text-emerald-600 bg-emerald-50 hover:bg-emerald-100') +
-              ' px-3 py-1.5 rounded-lg text-xs font-bold transition">' + (aktif ? '🚫 Nonaktifkan' : '✅ Aktifkan') + '</button>' +
+              ' px-3 py-1.5 rounded-lg text-xs font-bold transition">' + (aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button>' +
             '<button onclick="bukaEditAkunSiswa(\'' + escAttr(d.nis) + '\', \'' + escAttr(d.nama) + '\', \'' + escAttr(d.password) + '\', \'' + escAttr(d.status) + '\')" class="text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-100 transition">Edit</button>' +
           '</div></td></tr>';
       });
@@ -5347,7 +5347,7 @@ function loadArsipAdmin() {
           + '<td class="px-4 py-3"><span class="bg-blue-100 text-blue-700 px-2 py-1 rounded-full text-xs font-bold">' + item.jenis + '</span></td>'
           + '<td class="px-4 py-3 font-bold text-slate-600">' + item.jumlahSoal + ' soal</td>'
           + '<td class="px-4 py-3 text-right">'
-          + '<button onclick="aktifkanUlangDariTabel(\'' + item.tahunAjaran + '\',\'' + item.jenis + '\',\'' + item.mapel + '\')" class="text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-emerald-100 transition border border-emerald-200">🔓 Aktifkan Ulang</button>'
+          + '<button onclick="aktifkanUlangDariTabel(\'' + item.tahunAjaran + '\',\'' + item.jenis + '\',\'' + item.mapel + '\')" class="text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-emerald-100 transition border border-emerald-200">Aktifkan ulang</button>'
           + '</td></tr>';
       });
       tbody.innerHTML = html;
@@ -5904,8 +5904,8 @@ function swapContainer(el, newHtml) {
             } else waktuCell = '-';
             const nisAman = String(nis).replace(/'/g, "\\'");
             const aksiBtn = isLocked
-                ? '<button onclick="bukaKunci(\'' + nis + '\')" class="text-orange-600 font-bold text-xs bg-orange-50 px-3 py-1.5 rounded-lg hover:bg-orange-100 transition" title="Buka Kunci">🔓 Buka</button>'
-                : '<button onclick="kunciSiswa(\'' + nis + '\')" class="text-red-600 font-bold text-xs bg-red-50 px-3 py-1.5 rounded-lg hover:bg-red-100 transition" title="Kunci Siswa">🔒 Kunci</button>';
+                ? '<button onclick="bukaKunci(\'' + nis + '\')" class="text-orange-600 font-bold text-xs bg-orange-50 px-3 py-1.5 rounded-lg hover:bg-orange-100 transition" title="Buka Kunci">Buka kunci</button>'
+                : '<button onclick="kunciSiswa(\'' + nis + '\')" class="text-red-600 font-bold text-xs bg-red-50 px-3 py-1.5 rounded-lg hover:bg-red-100 transition" title="Kunci Siswa">Kunci</button>';
             html += '<tr class="' + (isLocked ? 'at-locked' : '') + ' cursor-pointer transition" onclick="showDetailAdmin(\'' + nisAman + '\')">' +
                 '<td class="px-4 py-3 font-mono font-bold text-xs at-num">' + highlightAdmin(nis, q) + '</td>' +
                 '<td class="px-4 py-3"><div class="at-name">' + avatarAdmin(nama) + '<span>' + highlightAdmin(nama, q) + '</span></div></td>' +
@@ -6073,7 +6073,7 @@ function renderTokenAdvanced() {
             '<td class="px-4 py-3">' + modePill + '</td>' +
             '<td class="px-4 py-3 text-right"><div class="flex justify-end gap-1">' +
                 '<button class="text-blue-600 font-bold text-xs bg-blue-50 px-2.5 py-1.5 rounded-lg hover:bg-blue-100 transition" title="Edit" onclick="tkEdit(\'' + item.token + '\')">Edit</button>' +
-                '<button class="text-amber-600 font-bold text-xs bg-amber-50 px-2.5 py-1.5 rounded-lg hover:bg-amber-100 transition" title="Ganti status" onclick="tkToggle(\'' + item.token + '\')">' + (aktif ? '🔒' : '✅') + '</button>' +
+                '<button class="text-amber-600 font-bold text-xs bg-amber-50 px-2.5 py-1.5 rounded-lg hover:bg-amber-100 transition" title="Ganti status" onclick="tkToggle(\'' + item.token + '\')">' + (aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button>' +
                 '<button class="text-red-600 font-bold text-xs bg-red-50 px-2.5 py-1.5 rounded-lg hover:bg-red-100 transition" title="Hapus" onclick="hapusTokenMaster(\'' + item.token + '\')"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button>' +
             '</div></td></tr>';
     });
@@ -6368,7 +6368,7 @@ function pasangPanelAkses() {
         '<input id="aksSearch" oninput="renderAkses()" placeholder="Cari NIS / nama..." class="px-3 py-2 border border-slate-300 rounded-lg text-sm flex-1 min-w-[160px]">' +
         '<select id="aksFilter" onchange="renderAkses()" class="px-3 py-2 border border-slate-300 rounded-lg text-sm">' +
         '<option value="SEMUA">Semua</option><option value="AKTIF">Sementara aktif</option><option value="HABIS">Akses habis</option><option value="LUNAS">Lunas</option></select>' +
-        '<button onclick="bukaTandaiAkses()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-lg text-sm font-bold">➕ Tandai Belum Bayar</button>' +
+        '<button onclick="bukaTandaiAkses()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-lg text-sm font-bold">Tandai belum bayar</button>' +
         '<button onclick="aksiAksesMassal(\'PERPANJANG\')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm font-bold">⏭️ +1 Hari (terpilih)</button>' +
         '<button onclick="aksiAksesMassal(\'TANGGAL\')" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-bold">Set tanggal</button>' +
         '<button onclick="aksiAksesMassal(\'LUNAS\')" class="bg-slate-700 hover:bg-slate-800 text-white px-3 py-2 rounded-lg text-sm font-bold">Jadikan lunas</button>' +
