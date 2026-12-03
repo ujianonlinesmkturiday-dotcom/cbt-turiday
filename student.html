@@ -1666,7 +1666,7 @@ body.force-landscape #soalArea, body.force-landscape #soalArea * {
   <meta name="googlebot" content="noindex, nofollow, noarchive">
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
-  <link rel="stylesheet" href="/assets/ui-refresh.css?v=3">
+  
 <style id="sf-pro-interface-font">
 /* SF Pro-style typography for the interface; exam question content is intentionally excluded. */
 html, body,
@@ -1682,8 +1682,9 @@ window.MathJax = {
 };
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <link rel="stylesheet" href="/assets/ui-refresh.css?v=4">
 </head>
-<body class="flex flex-col min-h-screen">
+<body class="flex flex-col min-h-screen student-dashboard">
 
   <!-- ============================================
        🆕 HEADER DENGAN TOMBOL TOGGLE LANDSCAPE
@@ -1710,7 +1711,7 @@ window.MathJax = {
           <span id="timer">00:00</span>
           <span class="timer-label">WAKTU</span>
         </div>
-        <button type="button" id="studentNotifButton" onclick="openCbtNotifications()" class="relative p-1.5 sm:p-2 rounded-lg bg-blue-50 text-blue-700" title="Notifikasi">🔔<span id="cbtNotifBadge" class="hidden absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-red-600 text-white text-[9px] font-bold items-center justify-center">0</span></button>
+        <button type="button" id="studentNotifButton" onclick="openCbtNotifications()" class="cbt-icon-button relative" title="Notifikasi" aria-label="Notifikasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="cbtNotifBadge" class="hidden absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-red-600 text-white text-[9px] font-bold items-center justify-center">0</span></button>
         <button onclick="logout()" class="bg-red-50 text-red-600 p-1.5 sm:p-2 rounded-lg hover:bg-red-100 transition flex items-center justify-center" title="Keluar">
           <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
         </button>
@@ -1721,7 +1722,7 @@ window.MathJax = {
   <!-- ============================================
        🆕 TIMER FLOATING (KHUSUS LANDSCAPE)
        ============================================ -->
-  <div class="landscape-timer hidden" id="landscapeTimer">⏱️ <span id="landscapeTimerText">00:00</span></div>
+  <div class="landscape-timer hidden" id="landscapeTimer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg> <span id="landscapeTimerText">00:00</span></div>
 
   <!-- ============================================
        MAIN CONTENT
