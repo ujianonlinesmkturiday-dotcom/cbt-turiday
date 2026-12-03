@@ -745,11 +745,23 @@
 }
 
 .cbt-loading-skeleton {
+  position: relative;
   display: grid;
   width: 100%;
   gap: 13px;
   margin: 0 auto;
+  overflow: hidden;
   pointer-events: none;
+}
+.cbt-loading-skeleton::after {
+  content: '';
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  pointer-events: none;
+  transform: translateX(-100%);
+  background: linear-gradient(100deg, transparent 15%, rgba(255,255,255,.58) 48%, transparent 82%);
+  animation: cbtSkeletonSweep 1.8s ease-in-out infinite;
 }
 .cbt-skeleton-head {
   display: flex;
@@ -771,9 +783,7 @@
   position: relative;
   overflow: hidden;
   border-radius: 8px;
-  background: linear-gradient(90deg, #edf1fb 0%, #e5eaff 45%, #f5f7ff 65%, #edf1fb 100%);
-  background-size: 220% 100%;
-  animation: cbtSkeletonShimmer 1.35s ease-in-out infinite;
+  background: #e9edf6;
 }
 .cbt-skeleton-avatar {
   width: 42px;
@@ -830,9 +840,8 @@
   height: 19px;
   border-radius: 999px;
 }
-@keyframes cbtSkeletonShimmer {
-  0% { background-position: 100% 0; }
-  100% { background-position: -120% 0; }
+@keyframes cbtSkeletonSweep {
+  to { transform: translateX(100%); }
 }
 @media (max-width: 420px) {
   .swal2-popup.swal2-loading {
@@ -844,7 +853,7 @@
   .cbt-skeleton-metric { padding: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cbt-skeleton-block { animation: none; }
+  .cbt-loading-skeleton::after { animation: none; }
 }
   /* ============================================ */
   /* 🧩 ADVANCED TABLE (LIGHT) — MONITORING ADMIN */
