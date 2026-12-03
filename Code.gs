@@ -3,6 +3,14 @@
 // =========================================================
 
 // =========================================================
+// KONFIGURASI DATABASE UTAMA
+// Dipulihkan dari versi Code.gs sebelum pembaruan arsip ASTS/ASAS.
+// =========================================================
+const SPREADSHEET_ID = '1tfe84CWcH3SMKpwmVRIZmLLxB-IfGcMRCNtiL79cxrs';
+const FOLDER_ID_GAMBAR = '1HYFqtsConhDdYESWfbPTrK-9HmOl-JZg';
+
+
+// =========================================================
 // BACKUP & PEMULIHAN DATA SPREADSHEET
 // Backup menyimpan salinan penuh spreadsheet ke Google Drive.
 // Restore menyalin kembali seluruh tab data ke spreadsheet aktif.
