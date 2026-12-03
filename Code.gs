@@ -1857,10 +1857,7 @@ function bukaKunciServer(nis) {
 }
 function bukaKunciSemuaSiswaAdmin() {
   const startedAt = Date.now();
-  const scriptLock = LockService.getScriptLock();
-  if (!scriptLock.tryLock(5000)) {
-    return { status: 'error', message: 'Sedang ada proses pengelolaan data lain. Silakan coba kembali beberapa saat lagi.' };
-  }
+  // Tidak memakai ScriptLock global agar tidak menahan submitUjian atau RPC lain.
   try {
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     const sheet = ss.getSheetByName('Akun_Siswa');
@@ -1965,8 +1962,6 @@ function bukaKunciSemuaSiswaAdmin() {
   } catch (err) {
     console.error('Error bukaKunciSemuaSiswaAdmin:', err);
     return { status: 'error', message: err && err.message ? err.message : 'Gagal membuka kunci semua siswa.' };
-  } finally {
-    try { scriptLock.releaseLock(); } catch (releaseError) {}
   }
 }
 
