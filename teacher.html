@@ -723,6 +723,83 @@ body.teacher-dashboard>nav{position:sticky!important;top:0!important;z-index:100
 body.teacher-dashboard>nav #teacherMainNav{position:relative;z-index:101;display:flex!important;align-items:center;min-height:52px;pointer-events:auto}
 body.teacher-dashboard>nav #teacherMainNav button{position:relative;z-index:102;pointer-events:auto;cursor:pointer}
 body.teacher-dashboard body.teacher-dashboard>main,body.teacher-dashboard>main button{position:relative}
+
+/* Mobile workspace: keep primary navigation readable and prevent page-level overflow. */
+@media (max-width:640px){
+  body.teacher-dashboard{overflow-x:hidden}
+  body.teacher-dashboard>nav #teacherMainNav{
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    gap:6px!important;
+    min-height:54px;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    padding:8px 0 10px!important;
+    scroll-snap-type:x proximity;
+    -webkit-overflow-scrolling:touch;
+  }
+  body.teacher-dashboard>nav #teacherMainNav .tab-btn{
+    display:inline-flex!important;
+    flex:0 0 auto!important;
+    align-items:center;
+    justify-content:center;
+    min-height:40px!important;
+    padding:9px 12px!important;
+    font-size:12px!important;
+    line-height:1.2;
+    white-space:nowrap!important;
+    scroll-snap-align:start;
+  }
+  body.teacher-dashboard>main{
+    width:calc(100% - 24px)!important;
+    max-width:none!important;
+    padding:18px 0 34px!important;
+  }
+  body.teacher-dashboard .tab-content,
+  body.teacher-dashboard .panel-view,
+  body.teacher-dashboard .tab-content>div,
+  body.teacher-dashboard .panel-view>div,
+  body.teacher-dashboard .tab-content .grid,
+  body.teacher-dashboard .tab-content .flex{
+    min-width:0;
+  }
+  body.teacher-dashboard #buatSoal>div:first-child nav{
+    gap:7px!important;
+    scroll-padding-inline:4px;
+  }
+  body.teacher-dashboard #buatSoal>div:first-child nav button{
+    padding:9px 12px!important;
+    font-size:12px!important;
+  }
+  body.teacher-dashboard .tab-content input:not([type=checkbox]):not([type=radio]),
+  body.teacher-dashboard .tab-content select,
+  body.teacher-dashboard .tab-content textarea{
+    max-width:100%;
+    font-size:16px!important;
+  }
+  body.teacher-dashboard .tab-content .overflow-x-auto{
+    max-width:100%;
+    overflow-x:auto!important;
+    overscroll-behavior-x:contain;
+  }
+  body.teacher-dashboard .tab-content table{min-width:640px}
+  body.teacher-dashboard #panel-input .grid>div.bg-white{
+    min-width:0;
+    padding:15px!important;
+  }
+  body.teacher-dashboard #analisis canvas{
+    width:100%!important;
+    max-width:100%!important;
+  }
+}
+@media (max-width:380px){
+  body.teacher-dashboard>nav #teacherMainNav .tab-btn{
+    padding-inline:10px!important;
+    font-size:11px!important;
+  }
+  body.teacher-dashboard>main{width:calc(100% - 20px)!important}
+}
+
 </style>
 
 <style id="teacher-admin-theme-sync">
@@ -924,12 +1001,12 @@ window.MathJax = {
     <div class="bg-slate-50 border-t border-slate-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6">
         <div id="teacherMainNav" class="flex gap-1 py-2 overflow-x-auto scrollbar-hide" role="navigation" aria-label="Menu utama Guru">
-          <button type="button" onclick="switchTab('buatSoal', this)" data-tab-target="buatSoal" class="tab-btn active px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="hidden sm:inline">Bank Soal</span></button>
-          <button type="button" onclick="switchTab('koreksi', this)" data-tab-target="koreksi" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="hidden sm:inline">Koreksi Esai</span></button>
-          <button type="button" onclick="switchTab('nilai', this)" data-tab-target="nilai" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="hidden sm:inline">Nilai Akhir</span></button>
-          <button type="button" onclick="switchTab('analisis', this)" data-tab-target="analisis" id="tabBtnAnalisis" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="hidden sm:inline">Analisis Butir Soal</span></button>
-          <button type="button" onclick="switchTab('pkl', this)" data-tab-target="pkl" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition hidden" id="tabPklDesktop"><span class="hidden sm:inline">Penilaian PKL</span></button>
-          <button type="button" onclick="switchTab('arsip', this)" data-tab-target="arsip" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="hidden sm:inline">Arsip</span></button>
+          <button type="button" onclick="switchTab('buatSoal', this)" data-tab-target="buatSoal" class="tab-btn active px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="inline">Bank Soal</span></button>
+          <button type="button" onclick="switchTab('koreksi', this)" data-tab-target="koreksi" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="inline">Koreksi Esai</span></button>
+          <button type="button" onclick="switchTab('nilai', this)" data-tab-target="nilai" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="inline">Nilai Akhir</span></button>
+          <button type="button" onclick="switchTab('analisis', this)" data-tab-target="analisis" id="tabBtnAnalisis" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="inline">Analisis Butir Soal</span></button>
+          <button type="button" onclick="switchTab('pkl', this)" data-tab-target="pkl" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition hidden" id="tabPklDesktop"><span class="inline">Penilaian PKL</span></button>
+          <button type="button" onclick="switchTab('arsip', this)" data-tab-target="arsip" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="inline">Arsip</span></button>
         </div>
       </div>
     </div>
