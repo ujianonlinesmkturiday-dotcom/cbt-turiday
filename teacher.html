@@ -1035,7 +1035,7 @@ window.MathJax = {
                 <div class="flex items-center gap-2">
                   <input type="file" id="gambarSoalInput" accept="image/*" class="hidden" onchange="previewGambarSoal(event)">
                   <button type="button" onclick="document.getElementById('gambarSoalInput').click()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-medium transition flex items-center gap-1.5">
-                    📎 Upload
+                    Upload
                   </button>
                   <span class="text-[10px] text-slate-400">Maks 2MB</span>
                 </div>
@@ -1065,7 +1065,7 @@ window.MathJax = {
                   <div class="option-row">
                     <div class="option-letter A">A</div>
                     <input type="text" id="opsiA" placeholder="Opsi A" class="flex-1">
-                    <button type="button" onclick="document.getElementById('gambarOpsiAInput').click()" class="btn-gambar">🖼️</button>
+                    <button type="button" onclick="document.getElementById('gambarOpsiAInput').click()" class="btn-gambar" aria-label="Upload gambar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></button>
                     <input type="file" id="gambarOpsiAInput" accept="image/*" class="hidden" onchange="previewGambarOpsi(event, 'A')">
                   </div>
                   <div id="previewContainerOpsiA" class="hidden ml-10">
@@ -1075,7 +1075,7 @@ window.MathJax = {
                   <div class="option-row">
                     <div class="option-letter B">B</div>
                     <input type="text" id="opsiB" placeholder="Opsi B" class="flex-1">
-                    <button type="button" onclick="document.getElementById('gambarOpsiBInput').click()" class="btn-gambar">🖼️</button>
+                    <button type="button" onclick="document.getElementById('gambarOpsiBInput').click()" class="btn-gambar" aria-label="Upload gambar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></button>
                     <input type="file" id="gambarOpsiBInput" accept="image/*" class="hidden" onchange="previewGambarOpsi(event, 'B')">
                   </div>
                   <div id="previewContainerOpsiB" class="hidden ml-10">
@@ -1085,7 +1085,7 @@ window.MathJax = {
                   <div class="option-row">
                     <div class="option-letter C">C</div>
                     <input type="text" id="opsiC" placeholder="Opsi C" class="flex-1">
-                    <button type="button" onclick="document.getElementById('gambarOpsiCInput').click()" class="btn-gambar">🖼️</button>
+                    <button type="button" onclick="document.getElementById('gambarOpsiCInput').click()" class="btn-gambar" aria-label="Upload gambar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></button>
                     <input type="file" id="gambarOpsiCInput" accept="image/*" class="hidden" onchange="previewGambarOpsi(event, 'C')">
                   </div>
                   <div id="previewContainerOpsiC" class="hidden ml-10">
@@ -1095,7 +1095,7 @@ window.MathJax = {
                   <div class="option-row">
                     <div class="option-letter D">D</div>
                     <input type="text" id="opsiD" placeholder="Opsi D" class="flex-1">
-                    <button type="button" onclick="document.getElementById('gambarOpsiDInput').click()" class="btn-gambar">🖼️</button>
+                    <button type="button" onclick="document.getElementById('gambarOpsiDInput').click()" class="btn-gambar" aria-label="Upload gambar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></button>
                     <input type="file" id="gambarOpsiDInput" accept="image/*" class="hidden" onchange="previewGambarOpsi(event, 'D')">
                   </div>
                   <div id="previewContainerOpsiD" class="hidden ml-10">
@@ -1105,7 +1105,7 @@ window.MathJax = {
                   <div class="option-row">
                     <div class="option-letter E">E</div>
                     <input type="text" id="opsiE" placeholder="Opsi E" class="flex-1">
-                    <button type="button" onclick="document.getElementById('gambarOpsiEInput').click()" class="btn-gambar">🖼️</button>
+                    <button type="button" onclick="document.getElementById('gambarOpsiEInput').click()" class="btn-gambar" aria-label="Upload gambar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></button>
                     <input type="file" id="gambarOpsiEInput" accept="image/*" class="hidden" onchange="previewGambarOpsi(event, 'E')">
                   </div>
                   <div id="previewContainerOpsiE" class="hidden ml-10">
@@ -1128,7 +1128,7 @@ window.MathJax = {
 
               <!-- Tombol Simpan -->
               <button type="submit" id="btnSimpanSoal" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-2.5 rounded-lg shadow-md transition text-sm">
-                💾 SIMPAN SOAL
+                Simpan soal
               </button>
             </form>
           </div>
@@ -1149,10 +1149,10 @@ window.MathJax = {
               
               <input type="file" id="excelFile" accept=".xlsx,.xls" class="hidden" onchange="handleExcel(event)">
               <button onclick="document.getElementById('excelFile').click()" class="w-full bg-white text-indigo-900 py-2.5 rounded-lg font-bold text-sm hover:bg-indigo-50 transition mb-2 shadow-lg">
-                📂 Pilih File
+                Pilih file
               </button>
               <button onclick="downloadTemplateExcel()" class="w-full bg-indigo-700 hover:bg-indigo-600 text-white py-2.5 rounded-lg font-bold text-xs transition mb-4">
-                📥 Download Template
+                Download template
               </button>
 
               <div class="bg-white/10 backdrop-blur-sm p-4 rounded-xl text-xs space-y-2 border border-white/20">
@@ -1196,11 +1196,11 @@ window.MathJax = {
             <div class="flex flex-wrap gap-2 items-center">
               <button onclick="switchBankView('input')"
                       class="text-sm px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2 shadow-sm">
-                ➕ Tambah Soal
+                Tambah soal
               </button>
               <button onclick="loadBankSoal()" id="btnRefreshBank"
                       class="text-sm px-4 py-2 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition flex items-center gap-2">
-                🔄 Refresh
+                Refresh
               </button>
             </div>
           </div>
@@ -1220,7 +1220,7 @@ window.MathJax = {
           </h3>
           <button onclick="refreshPreviewPanel()" id="btnRefreshPreview" title="Muat ulang daftar mapel & data preview"
             class="flex items-center gap-1.5 px-4 py-2 bg-white border border-slate-300 text-slate-600 hover:bg-slate-100 hover:text-blue-600 rounded-lg font-bold text-sm transition active:scale-95">
-            🔄 Refresh
+            Refresh
           </button>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
@@ -1238,7 +1238,7 @@ window.MathJax = {
           </select>
         </div>
         <button onclick="muatPreviewSoal()" id="btnMuatPreview" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-bold text-sm transition">
-          🚀 Muat Preview
+          Muat preview
         </button>
       </div>
 
@@ -1417,11 +1417,11 @@ window.MathJax = {
       </div>
       <div class="flex flex-wrap gap-2">
         <button onclick="bukaModalRiwayatAnalisis()"
-                class="px-4 py-2 bg-white border border-slate-300 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-50 transition">🗂️ Riwayat</button>
+                class="px-4 py-2 bg-white border border-slate-300 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-50 transition">Riwayat</button>
         <button onclick="cetakLaporanAnalisis()" id="btnCetakAnalisis"
-                class="hidden px-4 py-2 bg-slate-700 text-white rounded-lg text-sm font-bold hover:bg-slate-800 transition">🖨️ Cetak / PDF</button>
+                class="hidden px-4 py-2 bg-slate-700 text-white rounded-lg text-sm font-bold hover:bg-slate-800 transition">Cetak / PDF</button>
         <button onclick="exportAnalisisExcel()" id="btnExportAnalisis"
-                class="hidden px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-bold hover:bg-emerald-700 transition">📥 Export Excel</button>
+                class="hidden px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-bold hover:bg-emerald-700 transition">Export Excel</button>
       </div>
     </div>
     <div class="grid grid-cols-2 md:grid-cols-7 gap-3">
@@ -1460,7 +1460,7 @@ window.MathJax = {
       </label>
       <button onclick="jalankanAnalisis()"
               class="px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg text-sm font-bold hover:from-indigo-700 hover:to-purple-700 transition shadow-md flex items-center justify-center gap-2">
-        🔍 Analisis
+        Analisis
       </button>
     </div>
   </div>
@@ -1478,7 +1478,7 @@ window.MathJax = {
           <p class="text-indigo-100 text-sm mt-0.5" id="anaSubJudul">-</p>
         </div>
         <button onclick="simpanKeRiwayat()"
-                class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg text-sm font-bold transition flex items-center gap-2">💾 Simpan ke Riwayat</button>
+                class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg text-sm font-bold transition flex items-center gap-2">Simpan ke riwayat</button>
       </div>
       <div class="grid grid-cols-2 md:grid-cols-7 gap-3 text-center">
         <div class="bg-white/15 rounded-lg p-3">
@@ -1519,7 +1519,7 @@ window.MathJax = {
     <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
       <div class="flex justify-between items-center gap-2 mb-2">
         <h4 class="font-bold text-slate-700 text-sm">📝 Kesimpulan Otomatis</h4>
-        <button onclick="copyNarasi()" class="text-xs px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold text-slate-600 transition">📋 Salin</button>
+        <button onclick="copyNarasi()" class="text-xs px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold text-slate-600 transition">Salin</button>
       </div>
       <p class="text-sm text-slate-600 leading-relaxed" id="anaNarasi">-</p>
     </div>
@@ -1554,7 +1554,7 @@ window.MathJax = {
             <option value="SEMUA">Semua Status</option>
             <option value="DITERIMA">✅ Diterima</option>
             <option value="REVISI">✏️ Hanya Revisi</option>
-            <option value="BUANG">🗑️ Hanya Buang</option>
+            <option value="BUANG">Hapus Hanya Buang</option>
             <option value="MUDAH">Mudah</option>
             <option value="SEDANG">Sedang</option>
             <option value="SUKAR">Sukar</option>
@@ -1761,7 +1761,7 @@ window.MathJax = {
                         <option value="Penguji 2">🥈 Penguji 2</option>
                         <option value="Penguji 3">🥉 Penguji 3</option>
                     </select>
-                    <button type="button" onclick="loadRekapPkl()" class="ml-auto bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">🔄 Refresh</button>
+                    <button type="button" onclick="loadRekapPkl()" class="ml-auto bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">Refresh</button>
                 </div>
             </div>
             <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
@@ -1797,7 +1797,7 @@ window.MathJax = {
                 <div class="flex flex-wrap items-center gap-3">
                     <h3 class="text-lg font-bold text-slate-800">📊 Rekap Nilai Akhir PKL</h3>
                     <p class="text-sm text-slate-500 ml-2">Rata-rata dari semua penguji per siswa</p>
-                    <button type="button" onclick="loadRekapPkl()" class="ml-auto bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">🔄 Refresh</button>
+                    <button type="button" onclick="loadRekapPkl()" class="ml-auto bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">Refresh</button>
                 </div>
             </div>
             <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
@@ -1879,7 +1879,7 @@ window.MathJax = {
         <div class="p-4 flex justify-end border-b border-slate-100">
           <button onclick="exportArsipExcel()"
                   class="bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-emerald-700 transition flex items-center gap-2">
-            📥 Export Excel
+            Export Excel
           </button>
         </div>
         <div id="arsipNilaiContainer" class="p-4 space-y-3">
@@ -1933,7 +1933,7 @@ window.MathJax = {
 <div id="modalEditSoal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-[100] backdrop-blur-sm p-4">
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto">
     <div class="flex justify-between items-center mb-6">
-      <h3 class="text-lg font-bold text-slate-800">✏️ Edit Soal</h3>
+      <h3 class="text-lg font-bold text-slate-800">Edit Soal</h3>
       <button onclick="tutupModalEditSoal()" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
     </div>
     <input type="hidden" id="editSoalId">
@@ -1951,7 +1951,7 @@ window.MathJax = {
         <div class="flex items-center gap-3 mb-2">
           <input type="file" id="editGambarSoalInput" accept="image/*" class="hidden" onchange="previewEditGambarSoal(event)">
           <button type="button" onclick="document.getElementById('editGambarSoalInput').click()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-sm font-medium transition flex items-center gap-2">
-            📎 Upload Gambar Soal
+            Upload Gambar Soal
           </button>
         </div>
         <div id="editPreviewContainerSoal" class="hidden relative w-fit mt-2">
@@ -2056,7 +2056,7 @@ window.MathJax = {
 
     <div class="flex gap-3 mt-6">
       <button onclick="tutupModalEditSoal()" class="flex-1 py-3 bg-slate-100 rounded-lg font-bold text-slate-600 hover:bg-slate-200 transition">Batal</button>
-      <button onclick="simpanEditSoal()" id="btnSimpanEditSoal" class="flex-1 py-3 bg-blue-600 text-white rounded-lg font-bold hover:bg-blue-700 transition">💾 Simpan Perubahan</button>
+      <button onclick="simpanEditSoal()" id="btnSimpanEditSoal" class="flex-1 py-3 bg-blue-600 text-white rounded-lg font-bold hover:bg-blue-700 transition">Simpan perubahan</button>
     </div>
   </div>
 </div>
@@ -2120,7 +2120,7 @@ window.MathJax = {
         <p class="text-xs leading-relaxed">Selisih jumlah benar antara Kelompok Atas dan Kelompok Bawah. Menunjukkan soal mampu memisahkan siswa paham vs tidak.</p>
         <ul class="text-xs mt-2 space-y-1 list-disc list-inside">
           <li><b>≥ 0.40</b> = Baik ✅ &nbsp;•&nbsp; <b>0.20 – 0.39</b> = Revisi ringan</li>
-          <li><b>&lt; 0.20</b> = Jelek → 🗑️ buang</li>
+          <li><b>&lt; 0.20</b> = Jelek → Hapus buang</li>
           <li><b>Negatif</b> = 🚨 rusak: siswa pandai malah salah (cek kunci jawaban!)</li>
         </ul>
       </div>
@@ -2163,7 +2163,7 @@ window.MathJax = {
         <ul class="text-xs mt-1 space-y-1 list-disc list-inside">
           <li>✅ <b>DITERIMA</b> — layak dipakai lagi tahun depan</li>
           <li>✏️ <b>REVISI</b> — boleh dipakai setelah diperbaiki</li>
-          <li>🗑️ <b>DIBUANG</b> — rusak, jangan digunakan lagi</li>
+          <li>Hapus <b>DIBUANG</b> — rusak, jangan digunakan lagi</li>
           <li>⚠️ <b>TIDAK DIANALISIS</b> — semua benar / semua salah / tanpa peserta</li>
         </ul>
       </div>
@@ -2199,7 +2199,7 @@ window.MathJax = {
 <div id="modalRiwayatAnalisis" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-[100] backdrop-blur-sm p-4">
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col">
     <div class="p-5 border-b border-slate-200 flex justify-between items-center bg-slate-50 rounded-t-2xl">
-      <h3 class="text-lg font-bold text-slate-800">🗂️ Riwayat Analisis</h3>
+      <h3 class="text-lg font-bold text-slate-800">Riwayat Analisis</h3>
       <button onclick="tutupModalRiwayatAnalisis()"
               class="text-slate-400 hover:text-red-500 text-2xl leading-none w-9 h-9 flex items-center justify-center rounded-full hover:bg-red-50 transition">&times;</button>
     </div>
@@ -3143,7 +3143,7 @@ function sheetToTextRows(ws) {
     // ==================== BANK SOAL ====================
 
 // =========================================================
-// 📚 BANK SOAL — RENDER + KONTROL PER GRUP
+// BANK SOAL — RENDER + KONTROL PER GRUP
 // =========================================================
 function renderBankSoal(data) {
   const container = document.getElementById('bankSoalContainer');
@@ -3217,14 +3217,14 @@ function renderBankSoal(data) {
               <button id="btnHapusGrup-${gi}"
                       onclick="hapusSoalTerpilihGrup(${gi})"
                       class="hidden items-center gap-1 text-[10px] font-bold px-2 py-1.5 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">
-                🗑️ Hapus Terpilih (<span id="cntGrup-${gi}">0</span>)
+                Hapus terpilih (<span id="cntGrup-${gi}">0</span>)
               </button>
 
               <!-- 3) Hapus Semua (grup ini) -->
               <button onclick="hapusGroupSoal(${gi})"
                       title="Hapus SEMUA soal di grup ini"
                       class="text-[10px] font-bold px-2 py-1.5 bg-white border border-red-200 text-red-500 rounded-lg hover:bg-red-50 hover:text-red-600 transition">
-                ⚠️ Hapus Semua
+                Hapus semua
               </button>
 
               <!-- 4) Chevron buka/tutup -->
@@ -3724,8 +3724,8 @@ function renderKoreksiList() {
     html +=   '<div class="px-3 py-2.5 bg-gradient-to-r from-indigo-50 to-white flex flex-wrap items-center justify-between gap-2">';
     html +=     '<button type="button" onclick="toggleKoreksiNode(\'' + gid + '\')" class="flex items-center gap-2 min-w-0 text-left">';
     html +=       '<svg id="chev-' + gid + '" class="w-4 h-4 text-indigo-600 transition-transform flex-shrink-0 ' + chev + '" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>';
-    html +=       '<span class="font-bold text-slate-800 text-sm truncate">🏫 ' + g.kelas + '</span>';
-    html +=       '<span class="text-[10px] font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full flex-shrink-0">📚 ' + g.mapel + '</span>';
+    html +=       '<span class="font-bold text-slate-800 text-sm truncate">' + g.kelas + '</span>';
+    html +=       '<span class="text-[10px] font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full flex-shrink-0">' + g.mapel + '</span>';
     html +=       '<span class="text-[10px] font-bold bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full flex-shrink-0">📝 ' + g.jenis + '</span>';
     html +=       '<span class="text-[10px] font-bold bg-teal-100 text-teal-700 px-2 py-0.5 rounded-full flex-shrink-0">📅 ' + g.ta + '</span>';
     html +=       '<span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full flex-shrink-0">' + g.students.length + ' siswa</span>';
@@ -4112,7 +4112,7 @@ function navSiswaKoreksi(delta, autoUngraded = false) {
         <td class="px-4 py-3 font-bold text-indigo-700" colspan="5">
           <div class="flex items-center gap-2">
             <svg id="chevron-${mapelId}" class="w-4 h-4 text-indigo-600 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-            <span class="text-sm font-black uppercase tracking-wide">📚 ${mapel}</span>
+            <span class="text-sm font-black uppercase tracking-wide">${mapel}</span>
             <span class="text-xs bg-indigo-200 text-indigo-800 px-2 py-0.5 rounded-full ml-2">${sortedKelas.length} Kelas</span>
           </div>
         </td>
@@ -4142,7 +4142,7 @@ function navSiswaKoreksi(delta, autoUngraded = false) {
             </td>
             <td class="px-4 py-4"><span class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-lg text-sm font-bold">${avgNilai}</span></td>
             <td class="px-4 py-4"><span class="bg-purple-100 text-purple-700 px-3 py-1 rounded-lg text-sm font-bold">${maxNilai}</span></td>
-            <td class="px-4 py-4 text-center"><button onclick="openClassModal('${kelas}', '${mapel}', '${exam.jenisUjian}', '${exam.tahunAjaran}')" class="bg-white border border-slate-200 text-slate-600 px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-600 hover:text-white hover:border-blue-600 transition shadow-sm">Lihat Detail 👁️</button></td>
+            <td class="px-4 py-4 text-center"><button onclick="openClassModal('${kelas}', '${mapel}', '${exam.jenisUjian}', '${exam.tahunAjaran}')" class="bg-white border border-slate-200 text-slate-600 px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-600 hover:text-white hover:border-blue-600 transition shadow-sm">Lihat detail</button></td>
           </tr>`;
       });
     });
@@ -4358,8 +4358,8 @@ function initPreviewFilters() {
     const selectJurusan = document.getElementById('prevJurusan');
     
     console.log('🔍 initPreviewFilters called');
-    console.log('📚 masterMapelData:', masterMapelData.length, 'items');
-    console.log('👨‍🏫 allowedMapelsForTeacher:', allowedMapelsForTeacher);
+    console.log('masterMapelData:', masterMapelData.length, 'items');
+    console.log('👨‍allowedMapelsForTeacher:', allowedMapelsForTeacher);
     
     // Reset dropdown
     selectMapel.innerHTML = '<option value="">-- Pilih Mapel --</option>';
@@ -4721,7 +4721,7 @@ function initPreviewFilters() {
   // 🔄 MUAT BANK SOAL (dengan text-swap yang pasti kembali)
   // =========================================================
   function loadBankSoal() {
-    console.log('📚 Loading Bank Soal...');
+    console.log('Loading Bank Soal...');
     const container  = document.getElementById('bankSoalContainer');
     const countLabel = document.getElementById('jumlahSoal');
     const btnRefresh = document.getElementById('btnRefreshBank');
@@ -4982,7 +4982,7 @@ function updateDropdownJurusanPreview() {
     }
     
     console.log('🔍 Mencari jurusan untuk Kelas:', kelasValue);
-    console.log('👨‍🏫 Mapel yang diajarkan guru:', allowedMapelsForTeacher);
+    console.log('👨‍Mapel yang diajarkan guru:', allowedMapelsForTeacher);
     
     // ✅ AMBIL JURUSAN BERDASARKAN MASTER_MAPEL + AKSES_GURU
     const jurusanSet = new Set();
@@ -5084,7 +5084,7 @@ function loadArsipGuru() {
         html += '<span class="text-[10px] px-2 py-0.5 bg-green-50 text-green-600 rounded-full">Kunci: ' + (q.jawabanBenar || '-') + '</span>';
         html += '</div></div>';
         // ✅ GANTI icon gembok dengan icon mata (preview)
-        html += '<span class="text-[10px] bg-blue-100 text-blue-600 px-2 py-1 rounded-lg font-bold flex items-center gap-1">👁️ Lihat</span>';
+        html += '<span class="text-[10px] bg-blue-100 text-blue-600 px-2 py-1 rounded-lg font-bold flex items-center gap-1">Lihat</span>';
         html += '</div>';
       });
       html += '</div></div>';
@@ -5138,7 +5138,7 @@ function loadArsipGuru() {
       html += '<div class="min-w-0">';
       html += '<p class="font-bold text-slate-800 text-sm truncate">' + g.nama + ' <span class="text-slate-400 font-normal">(' + g.kelas + ')</span></p>';
       html += '<div class="flex flex-wrap gap-1.5 mt-1">';
-      html += '<span class="text-[10px] px-2 py-0.5 bg-blue-50 text-blue-600 rounded-full font-bold">📚 ' + g.mapel + '</span>';
+      html += '<span class="text-[10px] px-2 py-0.5 bg-blue-50 text-blue-600 rounded-full font-bold">' + g.mapel + '</span>';
       html += '<span class="text-[10px] px-2 py-0.5 bg-purple-50 text-purple-600 rounded-full font-bold">📝 ' + g.jenisUjian + '</span>';
       html += '<span class="text-[10px] px-2 py-0.5 bg-amber-50 text-amber-600 rounded-full font-bold">📅 ' + g.tahunAjaran + '</span>';
       html += '</div></div></div>';
@@ -5239,7 +5239,7 @@ function toggleArsipGroup(gi) {
       html += '  <div class="flex items-center gap-3 min-w-0">';
       html += '    <div class="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center text-lg flex-shrink-0">📁</div>';
       html += '    <div class="min-w-0">';
-      html += '      <p class="font-bold text-slate-800 text-sm truncate">📚 ' + mapelLbl + ' &bull; 📝 ' + (jenisLbl === 'UMUM' ? 'Semua Jenis' : jenisLbl) + ' &bull; 📅 ' + taLbl + '</p>';
+      html += '      <p class="font-bold text-slate-800 text-sm truncate">' + mapelLbl + ' &bull; 📝 ' + (jenisLbl === 'UMUM' ? 'Semua Jenis' : jenisLbl) + ' &bull; 📅 ' + taLbl + '</p>';
       html += '      <p class="text-xs text-slate-500">' + Object.keys(kelasGrp).length + ' kelas &bull; ' + allRows.length + ' siswa</p>';
       html += '    </div>';
       html += '  </div>';
@@ -5562,7 +5562,7 @@ function renderAnalisis(res) {
   const jDiterima = h.jumlahDiterima !== undefined ? h.jumlahDiterima : (res.butir || []).filter(b => b.rekomendasi === 'DITERIMA').length;
   const jRevisi   = h.jumlahRevisi   !== undefined ? h.jumlahRevisi   : (res.butir || []).filter(b => b.rekomendasi === 'REVISI').length;
   document.getElementById('statBuangInfo').innerHTML =
-    `✅ Diterima: <b>${jDiterima}</b> • ✏️ Revisi: <b>${jRevisi}</b> • 🗑️ Buang: <b>${h.jumlahBuang}</b>`;
+    `✅ Diterima: <b>${jDiterima}</b> • ✏️ Revisi: <b>${jRevisi}</b> • Hapus Buang: <b>${h.jumlahBuang}</b>`;
 
   // Narasi otomatis
   const narasi = buatNarasiAnalisis(res);
@@ -5704,7 +5704,7 @@ function renderTabelButir() {
     DIBUANG: 'bg-red-100 text-red-600',
     'TIDAK DIANALISIS': 'bg-slate-200 text-slate-600'
   };
-  const iconRek = { DITERIMA: '✅', REVISI: '✏️', DIBUANG: '🗑️', 'TIDAK DIANALISIS': '⚠️' };
+  const iconRek = { DITERIMA: '✅', REVISI: '✏️', DIBUANG: 'Hapus', 'TIDAK DIANALISIS': '⚠️' };
 
   tbody.innerHTML = rows.map(b => {
     const shortQ = b.pertanyaan.length > 60 ? b.pertanyaan.substring(0, 60) + '...' : b.pertanyaan;
@@ -5890,14 +5890,14 @@ function bukaModalRiwayatAnalisis() {
         <div class="p-4 border border-slate-200 rounded-xl mb-3 hover:bg-slate-50 transition">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <div>
-              <p class="font-bold text-slate-800 text-sm">📚 ${r.mapel} — Kelas ${r.kelas}</p>
+              <p class="font-bold text-slate-800 text-sm">${r.mapel} — Kelas ${r.kelas}</p>
               <p class="text-xs text-slate-500 mt-0.5">${r.jenis} • TA ${r.tahunAjaran} • ${r.peserta} peserta • ⏰ ${r.waktu}</p>
             </div>
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-1 rounded-lg">TK ${Number(r.rataTK).toFixed(2)} • DP ${Number(r.rataDP).toFixed(2)}</span>
-              ${Number(r.jumlahBuang) > 0 ? `<span class="text-xs font-bold text-red-600 bg-red-50 px-2 py-1 rounded-lg">🗑️ ${r.jumlahBuang}</span>` : ''}
-              <button onclick="lihatRiwayatAnalisis('${r.id}')" class="text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg text-xs font-bold transition">👁️ Lihat</button>
-              <button onclick="hapusRiwayatAnalisis('${r.id}')" class="text-red-500 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg text-xs font-bold transition">🗑️</button>
+              ${Number(r.jumlahBuang) > 0 ? `<span class="text-xs font-bold text-red-600 bg-red-50 px-2 py-1 rounded-lg">Hapus ${r.jumlahBuang}</span>` : ''}
+              <button onclick="lihatRiwayatAnalisis('${r.id}')" class="text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg text-xs font-bold transition">Lihat</button>
+              <button onclick="hapusRiwayatAnalisis('${r.id}')" class="text-red-500 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg text-xs font-bold transition">Hapus</button>
             </div>
           </div>
         </div>`).join('');
