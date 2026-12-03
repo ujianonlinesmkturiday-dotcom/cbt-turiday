@@ -2327,9 +2327,86 @@ function switchTab(tabId, btn) {
   if (tabId === 'arsip') loadArsipGuru();
   if (tabId === 'analisis') initAnalisisTab();
 }
-// Fungsi untuk export Excel
+// Export rekap nilai guru ke Excel (mengikuti filter yang sedang dipilih).
 function exportToExcel() {
-    Swal.fire('Info', 'Fitur export sedang dalam pengembangan', 'info');
+  if (typeof XLSX === 'undefined' || !XLSX.utils || !XLSX.writeFile) {
+    return Swal.fire('Gagal', 'Modul Excel belum berhasil dimuat. Muat ulang halaman lalu coba kembali.', 'error');
+  }
+  const source = Array.isArray(allNilaiData) && allNilaiData.length
+    ? allNilaiData
+    : (Array.isArray(globalRekapData) ? globalRekapData : []);
+  const search = String(document.getElementById('searchNilai')?.value || '').trim().toLocaleLowerCase('id-ID');
+  const kelasFilter = String(document.getElementById('filterKelasNilai')?.value || 'SEMUA').trim().toUpperCase();
+  const cleanText = value => String(value == null ? '' : value).replace(/[\\r\\n]+/g, ' ').trim();
+  const asNumber = value => { const n = Number(value); return Number.isFinite(n) ? n : 0; };
+
+  const rows = source.filter(item => {
+    const nama = cleanText(item.nama).toLocaleLowerCase('id-ID');
+    const nis = cleanText(item.nis).toLocaleLowerCase('id-ID');
+    const kelas = cleanText(item.kelas).toUpperCase();
+    return (!search || nama.includes(search) || nis.includes(search)) &&
+      (kelasFilter === 'SEMUA' || kelas.includes(kelasFilter));
+  });
+  if (!rows.length) return Swal.fire('Tidak Ada Data', 'Tidak ada hasil rekap yang sesuai dengan filter saat ini.', 'info');
+
+  const detailRows = [['No','NIS','Nama Siswa','Kelas','Mata Pelajaran','Jenis Ujian','Tahun Ajaran','Nilai PG','Nilai Esai','Nilai Akhir','Waktu Ujian']];
+  rows.slice().sort((a,b) =>
+    cleanText(a.mapel).localeCompare(cleanText(b.mapel),'id') ||
+    cleanText(a.kelas).localeCompare(cleanText(b.kelas),'id') ||
+    cleanText(a.nama).localeCompare(cleanText(b.nama),'id')
+  ).forEach((item,index) => detailRows.push([
+    index+1, cleanText(item.nis), cleanText(item.nama), cleanText(item.kelas),
+    cleanText(item.mapel), cleanText(item.jenisUjian || 'UMUM'),
+    cleanText(item.tahunAjaran || '-'), asNumber(item.nilaiPG), asNumber(item.nilaiEsai),
+    Math.round(asNumber(item.nilaiAkhir)*100)/100, cleanText(item.waktu || '-')
+  ]));
+
+  // Ringkasan dipisahkan berdasarkan mapel, kelas, jenis ujian, dan tahun ajaran.
+  const grouped = new Map();
+  rows.forEach(item => {
+    const mapel=cleanText(item.mapel || 'Lainnya'), kelas=cleanText(item.kelas || '-');
+    const jenis=cleanText(item.jenisUjian || 'UMUM'), tahun=cleanText(item.tahunAjaran || '-');
+    const key=[mapel,kelas,jenis,tahun].join('||');
+    if(!grouped.has(key)) grouped.set(key,{mapel,kelas,jenis,tahun,students:[]});
+    grouped.get(key).students.push(item);
+  });
+  const summaryRows=[['No','Mata Pelajaran','Kelas','Jenis Ujian','Tahun Ajaran','Jumlah Hasil','Jumlah Siswa','Rata-rata Nilai Akhir','Nilai Tertinggi','Nilai Terendah']];
+  [...grouped.values()].sort((a,b)=>
+    a.mapel.localeCompare(b.mapel,'id') || a.kelas.localeCompare(b.kelas,'id') ||
+    a.jenis.localeCompare(b.jenis,'id') || a.tahun.localeCompare(b.tahun,'id')
+  ).forEach((group,index)=>{
+    const scores=group.students.map(item=>asNumber(item.nilaiAkhir));
+    const uniqueNis=new Set(group.students.map(item=>cleanText(item.nis)).filter(Boolean));
+    summaryRows.push([
+      index+1,group.mapel,group.kelas,group.jenis,group.tahun,group.students.length,uniqueNis.size,
+      Math.round((scores.reduce((sum,value)=>sum+value,0)/(scores.length||1))*100)/100,
+      scores.length?Math.max(...scores):0,scores.length?Math.min(...scores):0
+    ]);
+  });
+
+  const infoRows=[
+    ['LAPORAN REKAP NILAI GURU'],
+    ['Guru',cleanText(typeof getCurrentUser==='function'?getCurrentUser():'-')],
+    ['Tanggal Ekspor',new Date().toLocaleString('id-ID')],
+    ['Filter Pencarian',search||'Semua siswa'],
+    ['Filter Kelas',kelasFilter==='SEMUA'?'Semua kelas':kelasFilter],
+    ['Jumlah Hasil Diekspor',rows.length],
+    ['Catatan','Ringkasan dipisahkan berdasarkan mata pelajaran, kelas, jenis ujian, dan tahun ajaran.']
+  ];
+  const workbook=XLSX.utils.book_new();
+  const infoSheet=XLSX.utils.aoa_to_sheet(infoRows);
+  const summarySheet=XLSX.utils.aoa_to_sheet(summaryRows);
+  const detailSheet=XLSX.utils.aoa_to_sheet(detailRows);
+  infoSheet['!cols']=[{wch:28},{wch:76}];
+  summarySheet['!cols']=[{wch:7},{wch:24},{wch:18},{wch:16},{wch:16},{wch:15},{wch:14},{wch:22},{wch:16},{wch:16}];
+  detailSheet['!cols']=[{wch:7},{wch:16},{wch:28},{wch:18},{wch:24},{wch:16},{wch:16},{wch:12},{wch:12},{wch:14},{wch:22}];
+  summarySheet['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:summaryRows.length-1,c:summaryRows[0].length-1}})};
+  detailSheet['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:detailRows.length-1,c:detailRows[0].length-1}})};
+  XLSX.utils.book_append_sheet(workbook,infoSheet,'Informasi');
+  XLSX.utils.book_append_sheet(workbook,summarySheet,'Ringkasan');
+  XLSX.utils.book_append_sheet(workbook,detailSheet,'Detail Nilai');
+  XLSX.writeFile(workbook,'Rekap_Nilai_Guru_'+new Date().toISOString().slice(0,10)+'.xlsx');
+  Swal.fire({icon:'success',title:'Ekspor Berhasil',text:rows.length+' hasil nilai berhasil diekspor ke Excel.',timer:1800,showConfirmButton:false});
 }
 
 // Fungsi filter
