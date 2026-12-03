@@ -761,3 +761,22 @@ body.teacher-dashboard .cbt-logout-button:hover {
   box-shadow: none !important;
 }
 body.teacher-dashboard .cbt-logout-button svg { width: 15px; height: 15px; }
+
+/* CBT FONT POLICY — Inter for the interface, preserve exam typography. */
+:root {
+  --cbt-font-interface: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+html,
+body,
+body *:not(svg):not(svg *)
+  :not(.question-text):not(.question-text *)
+  :not(.option-text):not(.option-text *)
+  :not(#esaiInput)
+  :not(#previewSoalCard):not(#previewSoalCard *)
+  :not(#previewArsipBody):not(#previewArsipBody *)
+  :not(pre):not(pre *)
+  :not(code):not(code *)
+  :not(.code-text):not(.code-text *)
+  :not(.timer-badge):not(.timer-badge *) {
+  font-family: var(--cbt-font-interface) !important;
+}
