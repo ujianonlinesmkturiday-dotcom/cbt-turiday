@@ -1057,7 +1057,7 @@ window.MathJax = {
               <!-- OPSI JAWABAN -->
               <div id="pgArea" class="bg-slate-50 p-3 rounded-lg border border-slate-200">
                 <div class="flex items-center justify-between mb-2">
-                  <p class="text-xs font-bold text-slate-700">📝 Opsi Jawaban</p>
+                  <p class="text-xs font-bold text-slate-700">Opsi Jawaban</p>
                 </div>
                 
                 <!-- Opsi A-E -->
@@ -1216,7 +1216,7 @@ window.MathJax = {
         <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 mb-6">
         <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
           <h3 class="text-lg font-bold text-slate-700 flex items-center gap-2">
-            <span>👁️</span> Simulasi Tampilan Soal Siswa
+            <span></span> Simulasi Tampilan Soal Siswa
           </h3>
           <button onclick="refreshPreviewPanel()" id="btnRefreshPreview" title="Muat ulang daftar mapel & data preview"
             class="flex items-center gap-1.5 px-4 py-2 bg-white border border-slate-300 text-slate-600 hover:bg-slate-100 hover:text-blue-600 rounded-lg font-bold text-sm transition active:scale-95">
@@ -1518,7 +1518,7 @@ window.MathJax = {
     <!-- Narasi otomatis -->
     <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
       <div class="flex justify-between items-center gap-2 mb-2">
-        <h4 class="font-bold text-slate-700 text-sm">📝 Kesimpulan Otomatis</h4>
+        <h4 class="font-bold text-slate-700 text-sm">Kesimpulan Otomatis</h4>
         <button onclick="copyNarasi()" class="text-xs px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold text-slate-600 transition">Salin</button>
       </div>
       <p class="text-sm text-slate-600 leading-relaxed" id="anaNarasi">-</p>
@@ -1547,13 +1547,13 @@ window.MathJax = {
     <!-- Tabel butir PG -->
     <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="p-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 bg-slate-50">
-        <h4 class="font-bold text-slate-700 text-sm">📝 Detail Butir Pilihan Ganda</h4>
+        <h4 class="font-bold text-slate-700 text-sm">Detail Butir Pilihan Ganda</h4>
         <div class="flex flex-wrap gap-2">
           <select id="anaFilterKategori" onchange="renderTabelButir()"
                   class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold focus:ring-2 focus:ring-indigo-500 outline-none">
             <option value="SEMUA">Semua Status</option>
             <option value="DITERIMA">✅ Diterima</option>
-            <option value="REVISI">✏️ Hanya Revisi</option>
+            <option value="REVISI"> Hanya Revisi</option>
             <option value="BUANG">Hapus Hanya Buang</option>
             <option value="MUDAH">Mudah</option>
             <option value="SEDANG">Sedang</option>
@@ -1986,7 +1986,7 @@ window.MathJax = {
           <input type="text" id="editOpsiA" placeholder="Opsi A" class="w-full px-4 py-2 border rounded-lg text-sm">
           <div class="flex items-center gap-2">
             <input type="file" id="editGambarOpsiAInput" accept="image/*" class="hidden" onchange="previewEditGambarOpsi(event, 'A')">
-            <button type="button" onclick="document.getElementById('editGambarOpsiAInput').click()" class="text-xs px-3 py-1 bg-slate-200 hover:bg-slate-300 rounded-lg transition">🖼️ Upload Gambar A</button>
+            <button type="button" onclick="document.getElementById('editGambarOpsiAInput').click()" class="text-xs px-3 py-1 bg-slate-200 hover:bg-slate-300 rounded-lg transition">Upload gambar A</button>
           </div>
           <div id="editPreviewContainerOpsiA" class="hidden mt-2">
             <img id="editImgPreviewOpsiA" class="max-h-20 rounded border">
@@ -1999,7 +1999,7 @@ window.MathJax = {
           <input type="text" id="editOpsiB" placeholder="Opsi B" class="w-full px-4 py-2 border rounded-lg text-sm">
           <div class="flex items-center gap-2">
             <input type="file" id="editGambarOpsiBInput" accept="image/*" class="hidden" onchange="previewEditGambarOpsi(event, 'B')">
-            <button type="button" onclick="document.getElementById('editGambarOpsiBInput').click()" class="text-xs px-3 py-1 bg-slate-200 hover:bg-slate-300 rounded-lg transition">🖼️ Upload Gambar B</button>
+            <button type="button" onclick="document.getElementById('editGambarOpsiBInput').click()" class="text-xs px-3 py-1 bg-slate-200 hover:bg-slate-300 rounded-lg transition">Upload gambar B</button>
           </div>
           <div id="editPreviewContainerOpsiB" class="hidden mt-2">
             <img id="editImgPreviewOpsiB" class="max-h-20 rounded border">
@@ -2012,7 +2012,7 @@ window.MathJax = {
           <input type="text" id="editOpsiC" placeholder="Opsi C" class="w-full px-4 py-2 border rounded-lg text-sm">
           <div class="flex items-center gap-2">
             <input type="file" id="editGambarOpsiCInput" accept="image/*" class="hidden" onchange="previewEditGambarOpsi(event, 'C')">
-            <button type="button" onclick="document.getElementById('editGambarOpsiCInput').click()" class="text-xs px-3 py-1 bg-slate-200 hover:bg-slate-300 rounded-lg transition">🖼️ Upload Gambar C</button>
+            <button type="button" onclick="document.getElementById('editGambarOpsiCInput').click()" class="text-xs px-3 py-1 bg-slate-200 hover:bg-slate-300 rounded-lg transition">Upload gambar C</button>
           </div>
           <div id="editPreviewContainerOpsiC" class="hidden mt-2">
             <img id="editImgPreviewOpsiC" class="max-h-20 rounded border">
@@ -2025,7 +2025,7 @@ window.MathJax = {
           <input type="text" id="editOpsiD" placeholder="Opsi D" class="w-full px-4 py-2 border rounded-lg text-sm">
           <div class="flex items-center gap-2">
             <input type="file" id="editGambarOpsiDInput" accept="image/*" class="hidden" onchange="previewEditGambarOpsi(event, 'D')">
-            <button type="button" onclick="document.getElementById('editGambarOpsiDInput').click()" class="text-xs px-3 py-1 bg-slate-200 hover:bg-slate-300 rounded-lg transition">🖼️ Upload Gambar D</button>
+            <button type="button" onclick="document.getElementById('editGambarOpsiDInput').click()" class="text-xs px-3 py-1 bg-slate-200 hover:bg-slate-300 rounded-lg transition">Upload gambar D</button>
           </div>
           <div id="editPreviewContainerOpsiD" class="hidden mt-2">
             <img id="editImgPreviewOpsiD" class="max-h-20 rounded border">
@@ -2038,7 +2038,7 @@ window.MathJax = {
           <input type="text" id="editOpsiE" placeholder="Opsi E" class="w-full px-4 py-2 border rounded-lg text-sm">
           <div class="flex items-center gap-2">
             <input type="file" id="editGambarOpsiEInput" accept="image/*" class="hidden" onchange="previewEditGambarOpsi(event, 'E')">
-            <button type="button" onclick="document.getElementById('editGambarOpsiEInput').click()" class="text-xs px-3 py-1 bg-slate-200 hover:bg-slate-300 rounded-lg transition">🖼️ Upload Gambar E</button>
+            <button type="button" onclick="document.getElementById('editGambarOpsiEInput').click()" class="text-xs px-3 py-1 bg-slate-200 hover:bg-slate-300 rounded-lg transition">Upload gambar E</button>
           </div>
           <div id="editPreviewContainerOpsiE" class="hidden mt-2">
             <img id="editImgPreviewOpsiE" class="max-h-20 rounded border">
@@ -2162,7 +2162,7 @@ window.MathJax = {
         <p class="font-bold text-slate-800 mb-1">📌 Rekomendasi Sistem per Butir</p>
         <ul class="text-xs mt-1 space-y-1 list-disc list-inside">
           <li>✅ <b>DITERIMA</b> — layak dipakai lagi tahun depan</li>
-          <li>✏️ <b>REVISI</b> — boleh dipakai setelah diperbaiki</li>
+          <li> <b>REVISI</b> — boleh dipakai setelah diperbaiki</li>
           <li>Hapus <b>DIBUANG</b> — rusak, jangan digunakan lagi</li>
           <li>⚠️ <b>TIDAK DIANALISIS</b> — semua benar / semua salah / tanpa peserta</li>
         </ul>
@@ -3726,8 +3726,8 @@ function renderKoreksiList() {
     html +=       '<svg id="chev-' + gid + '" class="w-4 h-4 text-indigo-600 transition-transform flex-shrink-0 ' + chev + '" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>';
     html +=       '<span class="font-bold text-slate-800 text-sm truncate">' + g.kelas + '</span>';
     html +=       '<span class="text-[10px] font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full flex-shrink-0">' + g.mapel + '</span>';
-    html +=       '<span class="text-[10px] font-bold bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full flex-shrink-0">📝 ' + g.jenis + '</span>';
-    html +=       '<span class="text-[10px] font-bold bg-teal-100 text-teal-700 px-2 py-0.5 rounded-full flex-shrink-0">📅 ' + g.ta + '</span>';
+    html +=       '<span class="text-[10px] font-bold bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full flex-shrink-0">' + g.jenis + '</span>';
+    html +=       '<span class="text-[10px] font-bold bg-teal-100 text-teal-700 px-2 py-0.5 rounded-full flex-shrink-0">' + g.ta + '</span>';
     html +=       '<span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full flex-shrink-0">' + g.students.length + ' siswa</span>';
     html +=     '</button>';
     html +=     '<div class="flex items-center gap-1.5 flex-shrink-0">';
@@ -5139,8 +5139,8 @@ function loadArsipGuru() {
       html += '<p class="font-bold text-slate-800 text-sm truncate">' + g.nama + ' <span class="text-slate-400 font-normal">(' + g.kelas + ')</span></p>';
       html += '<div class="flex flex-wrap gap-1.5 mt-1">';
       html += '<span class="text-[10px] px-2 py-0.5 bg-blue-50 text-blue-600 rounded-full font-bold">' + g.mapel + '</span>';
-      html += '<span class="text-[10px] px-2 py-0.5 bg-purple-50 text-purple-600 rounded-full font-bold">📝 ' + g.jenisUjian + '</span>';
-      html += '<span class="text-[10px] px-2 py-0.5 bg-amber-50 text-amber-600 rounded-full font-bold">📅 ' + g.tahunAjaran + '</span>';
+      html += '<span class="text-[10px] px-2 py-0.5 bg-purple-50 text-purple-600 rounded-full font-bold">' + g.jenisUjian + '</span>';
+      html += '<span class="text-[10px] px-2 py-0.5 bg-amber-50 text-amber-600 rounded-full font-bold">' + g.tahunAjaran + '</span>';
       html += '</div></div></div>';
       html += '<div class="flex items-center gap-2 flex-shrink-0">';
       html += '<span class="text-[10px] px-2 py-1 rounded-full font-bold ' + badgeClass + '">' + g.soalList.length + ' soal • Rata²: ' + rata + '</span>';
@@ -5239,7 +5239,7 @@ function toggleArsipGroup(gi) {
       html += '  <div class="flex items-center gap-3 min-w-0">';
       html += '    <div class="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center text-lg flex-shrink-0">📁</div>';
       html += '    <div class="min-w-0">';
-      html += '      <p class="font-bold text-slate-800 text-sm truncate">' + mapelLbl + ' &bull; 📝 ' + (jenisLbl === 'UMUM' ? 'Semua Jenis' : jenisLbl) + ' &bull; 📅 ' + taLbl + '</p>';
+      html += '      <p class="font-bold text-slate-800 text-sm truncate">' + mapelLbl + ' &bull; ' + (jenisLbl === 'UMUM' ? 'Semua Jenis' : jenisLbl) + ' &bull; ' + taLbl + '</p>';
       html += '      <p class="text-xs text-slate-500">' + Object.keys(kelasGrp).length + ' kelas &bull; ' + allRows.length + ' siswa</p>';
       html += '    </div>';
       html += '  </div>';
@@ -5367,7 +5367,7 @@ function bukaPreviewArsipSoal(index) {
 
   // Pertanyaan
   html += '<div class="bg-blue-50 p-4 rounded-xl border border-blue-100">';
-  html += '<p class="text-xs font-bold text-blue-600 uppercase mb-2">📝 Pertanyaan</p>';
+  html += '<p class="text-xs font-bold text-blue-600 uppercase mb-2">Pertanyaan</p>';
   html += `<p class="text-slate-800 font-medium leading-relaxed">${formatSoalText(soal.pertanyaan)}</p>`;
   html += '</div>';
 
@@ -5562,7 +5562,7 @@ function renderAnalisis(res) {
   const jDiterima = h.jumlahDiterima !== undefined ? h.jumlahDiterima : (res.butir || []).filter(b => b.rekomendasi === 'DITERIMA').length;
   const jRevisi   = h.jumlahRevisi   !== undefined ? h.jumlahRevisi   : (res.butir || []).filter(b => b.rekomendasi === 'REVISI').length;
   document.getElementById('statBuangInfo').innerHTML =
-    `✅ Diterima: <b>${jDiterima}</b> • ✏️ Revisi: <b>${jRevisi}</b> • Hapus Buang: <b>${h.jumlahBuang}</b>`;
+    `✅ Diterima: <b>${jDiterima}</b> •  Revisi: <b>${jRevisi}</b> • Hapus Buang: <b>${h.jumlahBuang}</b>`;
 
   // Narasi otomatis
   const narasi = buatNarasiAnalisis(res);
@@ -5704,7 +5704,7 @@ function renderTabelButir() {
     DIBUANG: 'bg-red-100 text-red-600',
     'TIDAK DIANALISIS': 'bg-slate-200 text-slate-600'
   };
-  const iconRek = { DITERIMA: '✅', REVISI: '✏️', DIBUANG: 'Hapus', 'TIDAK DIANALISIS': '⚠️' };
+  const iconRek = { DITERIMA: '✅', REVISI: '', DIBUANG: 'Hapus', 'TIDAK DIANALISIS': '⚠️' };
 
   tbody.innerHTML = rows.map(b => {
     const shortQ = b.pertanyaan.length > 60 ? b.pertanyaan.substring(0, 60) + '...' : b.pertanyaan;
@@ -5726,8 +5726,8 @@ function renderTabelButir() {
         <td class="px-3 py-3 text-center font-black ${b.dp < 0.2 ? 'text-red-600' : 'text-slate-700'}">${Number(b.dp).toFixed(2)}</td>
         <td class="px-3 py-3 text-center font-black ${(b.rpbis !== null && b.rpbis !== undefined && b.rpbis < 0.2) ? 'text-red-600' : 'text-slate-700'}">${(b.rpbis === null || b.rpbis === undefined) ? '-' : Number(b.rpbis).toFixed(2)}</td>
         <td class="px-3 py-3 text-center whitespace-nowrap">
-          <button onclick="lihatDetailButir(${b.no - 1})" class="text-blue-600 bg-blue-50 hover:bg-blue-100 px-2.5 py-1.5 rounded-lg text-xs font-bold transition" title="Detail & pengecoh">👁️</button>
-          <button onclick="editSoalDariAnalisis('${b.id}')" class="text-emerald-600 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1.5 rounded-lg text-xs font-bold transition" title="Edit soal">✏️</button>
+          <button onclick="lihatDetailButir(${b.no - 1})" class="text-blue-600 bg-blue-50 hover:bg-blue-100 px-2.5 py-1.5 rounded-lg text-xs font-bold transition" title="Detail & pengecoh"></button>
+          <button onclick="editSoalDariAnalisis('${b.id}')" class="text-emerald-600 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1.5 rounded-lg text-xs font-bold transition" title="Edit soal"></button>
         </td>
       </tr>`;
   }).join('');
@@ -6970,7 +6970,7 @@ function resetFormPkl() {
         return '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>' + esc(judul) + '</title><style>' + css(land) + '</style>' +
             '<style id="sf-pro-interface-font">html,body,body *:not(svg):not(svg *){font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue","Segoe UI",Arial,sans-serif!important}</style>' +
             '</head><body>' +
-            '<div class="np" style="margin:8px 0"><button onclick="window.print()" style="padding:6px 14px;font:bold 12px Arial;cursor:pointer">🖨️ Cetak / Simpan PDF</button></div>' +
+            '<div class="np" style="margin:8px 0"><button onclick="window.print()" style="padding:6px 14px;font:bold 12px Arial;cursor:pointer">Cetak / Simpan PDF</button></div>' +
             kop(uid) + '<div class="judul">' + esc(judul) + '</div><div class="sub">' + esc(sub) + '</div>' + isi +
             '<div class="footer"><span>Dicetak dari Portal Guru: ' + esc(new Date().toLocaleString('id-ID')) + '</span><span>' + esc((IDENT && IDENT.sekolah) || '') + ' · ' + ta() + '</span></div></body></html>';
     }
