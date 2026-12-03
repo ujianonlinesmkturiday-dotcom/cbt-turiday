@@ -444,60 +444,135 @@ button[type="button"].px-2 {
 :root { --tabs-indicator-color: linear-gradient(90deg,#667eea,#764ba2); }
 
 /* ============================================ */
-/* LOADER 4-BOLA — PENGGANTI SPINNER SWEETALERT */
+/* SKELETON LOADING — POPUP SWEETALERT */
 /* ============================================ */
 .swal2-popup.swal2-loading {
-  padding: 2rem 3rem !important;
-  border-radius: 20px !important;
+  width: min(440px, calc(100vw - 32px)) !important;
+  max-width: 440px !important;
+  padding: 26px 26px 24px !important;
+  border-radius: 22px !important;
+  box-sizing: border-box !important;
 }
 .swal2-popup.swal2-loading .swal2-loader { display: none !important; }
 .swal2-popup.swal2-loading .swal2-title {
-  font-size: 1.125rem !important;
-  margin-bottom: 1.25rem !important;
+  color: #1e293b !important;
+  font-size: 1.08rem !important;
+  font-weight: 750 !important;
+  line-height: 1.35 !important;
+  margin: 0 0 18px !important;
 }
-.swal2-popup.swal2-loading .swal2-html-container { margin-bottom: 1rem !important; }
+.swal2-popup.swal2-loading .swal2-html-container {
+  display: block !important;
+  width: 100% !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  text-align: left !important;
+}
 
-.cbt-loader {
-  animation: cbtRotate 1s infinite;
-  height: 50px;
-  width: 50px;
-  margin: 0.5rem auto 0;
+.cbt-loading-skeleton {
+  display: grid;
+  width: 100%;
+  gap: 13px;
+  margin: 0 auto;
+  pointer-events: none;
 }
-.cbt-loader:before,
-.cbt-loader:after {
-  border-radius: 50%;
-  content: '';
+.cbt-skeleton-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid #e9edff;
+  border-radius: 15px;
+  background: #f8faff;
+}
+.cbt-skeleton-copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 7px;
+}
+.cbt-skeleton-block {
   display: block;
-  height: 20px;
-  width: 20px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #edf1fb 0%, #e5eaff 45%, #f5f7ff 65%, #edf1fb 100%);
+  background-size: 220% 100%;
+  animation: cbtSkeletonShimmer 1.35s ease-in-out infinite;
 }
-.cbt-loader:before {
-  animation: cbtBall1 1s infinite;
-  background-color: #cb2025;
-  box-shadow: 30px 0 0 #f8b334;
-  margin-bottom: 10px;
+.cbt-skeleton-avatar {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 13px;
 }
-.cbt-loader:after {
-  animation: cbtBall2 1s infinite;
-  background-color: #00a096;
-  box-shadow: 30px 0 0 #97bf0d;
+.cbt-skeleton-line { height: 8px; }
+.cbt-skeleton-line.is-long { width: 72%; }
+.cbt-skeleton-line.is-short { width: 43%; }
+.cbt-skeleton-line.is-medium { width: 58%; }
+.cbt-skeleton-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
 }
-@keyframes cbtRotate {
-  0%   { transform: rotate(0deg)   scale(0.8); }
-  50%  { transform: rotate(360deg) scale(1.2); }
-  100% { transform: rotate(720deg) scale(0.8); }
+.cbt-skeleton-metric {
+  display: grid;
+  align-content: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 54px;
+  padding: 10px;
+  border: 1px solid #eef1f8;
+  border-radius: 13px;
+  background: #fff;
 }
-@keyframes cbtBall1 {
-  0%   { box-shadow: 30px 0 0 #f8b334; }
-  50%  { box-shadow: 0 0 0 #f8b334; margin-bottom: 0; transform: translate(15px, 15px); }
-  100% { box-shadow: 30px 0 0 #f8b334; margin-bottom: 10px; }
+.cbt-skeleton-metric .cbt-skeleton-line:first-child { width: 46%; height: 7px; }
+.cbt-skeleton-metric .cbt-skeleton-line:last-child { width: 76%; height: 11px; }
+.cbt-skeleton-list {
+  display: grid;
+  gap: 0;
+  padding: 2px 3px;
 }
-@keyframes cbtBall2 {
-  0%   { box-shadow: 30px 0 0 #97bf0d; }
-  50%  { box-shadow: 0 0 0 #97bf0d; margin-top: -20px; transform: translate(15px, 15px); }
-  100% { box-shadow: 30px 0 0 #97bf0d; margin-top: 0; }
+.cbt-skeleton-row {
+  display: grid;
+  grid-template-columns: 31px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 10px;
+  min-height: 43px;
+  border-bottom: 1px solid #f1f3f9;
 }
-
+.cbt-skeleton-row:last-child { border-bottom: 0; }
+.cbt-skeleton-row .cbt-skeleton-avatar {
+  width: 29px;
+  height: 29px;
+  flex-basis: 29px;
+  border-radius: 50%;
+}
+.cbt-skeleton-row .cbt-skeleton-copy { gap: 6px; }
+.cbt-skeleton-row .cbt-skeleton-line { height: 7px; }
+.cbt-skeleton-pill {
+  width: 45px;
+  height: 19px;
+  border-radius: 999px;
+}
+@keyframes cbtSkeletonShimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -120% 0; }
+}
+@media (max-width: 420px) {
+  .swal2-popup.swal2-loading {
+    width: min(400px, calc(100vw - 24px)) !important;
+    padding: 22px 18px 20px !important;
+  }
+  .cbt-loading-skeleton { gap: 11px; }
+  .cbt-skeleton-metrics { gap: 7px; }
+  .cbt-skeleton-metric { padding: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cbt-skeleton-block { animation: none; }
+}
 /* ============================================ */
 /* ➕ MATRIKS MATEMATIKA [[a,b],[c,d]]          */
 /* ============================================ */
@@ -2220,32 +2295,90 @@ window.MathJax = {
     const scriptUrl = "/portal.html";
 
     // ============================================
-    // AUTO-INJECT LOADER 4-BOLA KE SEMUA POPUP LOADING SWEETALERT
-    // (Tidak perlu mengedit fungsi satu per satu)
-    // ============================================
-    (function initCbtLoader() {
-      function syncLoader() {
-        const popup = document.querySelector('.swal2-popup');
-        if (!popup) return;
-        const isLoading = popup.classList.contains('swal2-loading');
-        let loader = popup.querySelector('.cbt-loader');
-        if (isLoading && !loader) {
-          loader = document.createElement('div');
-          loader.className = 'cbt-loader';
-          popup.appendChild(loader);
-        } else if (!isLoading && loader) {
-          loader.remove();
-        }
+    // AUTO-INJECT SKELETON KE SEMUA POPUP LOADING SWEETALERT
+    // Menjaga judul "Memuat Data..." dan mengganti indikator 4-bola
+    // dengan placeholder ringkasan serta baris data.
+    (function initCbtSkeletonLoader() {
+      const skeletonMarkup = `
+        <div class="cbt-loading-skeleton" aria-hidden="true">
+          <div class="cbt-skeleton-head">
+            <span class="cbt-skeleton-block cbt-skeleton-avatar"></span>
+            <div class="cbt-skeleton-copy">
+              <span class="cbt-skeleton-block cbt-skeleton-line is-long"></span>
+              <span class="cbt-skeleton-block cbt-skeleton-line is-short"></span>
+            </div>
+          </div>
+          <div class="cbt-skeleton-metrics">
+            <div class="cbt-skeleton-metric">
+              <span class="cbt-skeleton-block cbt-skeleton-line"></span>
+              <span class="cbt-skeleton-block cbt-skeleton-line"></span>
+            </div>
+            <div class="cbt-skeleton-metric">
+              <span class="cbt-skeleton-block cbt-skeleton-line"></span>
+              <span class="cbt-skeleton-block cbt-skeleton-line"></span>
+            </div>
+            <div class="cbt-skeleton-metric">
+              <span class="cbt-skeleton-block cbt-skeleton-line"></span>
+              <span class="cbt-skeleton-block cbt-skeleton-line"></span>
+            </div>
+          </div>
+          <div class="cbt-skeleton-list">
+            <div class="cbt-skeleton-row">
+              <span class="cbt-skeleton-block cbt-skeleton-avatar"></span>
+              <span class="cbt-skeleton-copy">
+                <span class="cbt-skeleton-block cbt-skeleton-line is-long"></span>
+                <span class="cbt-skeleton-block cbt-skeleton-line is-medium"></span>
+              </span>
+              <span class="cbt-skeleton-block cbt-skeleton-pill"></span>
+            </div>
+            <div class="cbt-skeleton-row">
+              <span class="cbt-skeleton-block cbt-skeleton-avatar"></span>
+              <span class="cbt-skeleton-copy">
+                <span class="cbt-skeleton-block cbt-skeleton-line is-medium"></span>
+                <span class="cbt-skeleton-block cbt-skeleton-line is-short"></span>
+              </span>
+              <span class="cbt-skeleton-block cbt-skeleton-pill"></span>
+            </div>
+            <div class="cbt-skeleton-row">
+              <span class="cbt-skeleton-block cbt-skeleton-avatar"></span>
+              <span class="cbt-skeleton-copy">
+                <span class="cbt-skeleton-block cbt-skeleton-line is-long"></span>
+                <span class="cbt-skeleton-block cbt-skeleton-line is-short"></span>
+              </span>
+              <span class="cbt-skeleton-block cbt-skeleton-pill"></span>
+            </div>
+          </div>
+        </div>`;
+
+      function syncSkeletonLoader() {
+        document.querySelectorAll('.swal2-popup').forEach(function (popup) {
+          const isLoading = popup.classList.contains('swal2-loading');
+          let skeleton = popup.querySelector('.cbt-loading-skeleton');
+          if (isLoading && !skeleton) {
+            const holder = document.createElement('div');
+            holder.innerHTML = skeletonMarkup.trim();
+            skeleton = holder.firstElementChild;
+            const htmlContainer = popup.querySelector('.swal2-html-container');
+            if (htmlContainer) htmlContainer.appendChild(skeleton);
+            else popup.appendChild(skeleton);
+          } else if (!isLoading && skeleton) {
+            skeleton.remove();
+          }
+        });
       }
-      // Pantau perubahan class (swal2-loading muncul/hilang) & keluar-masuknya popup
-      const obs = new MutationObserver(syncLoader);
-      obs.observe(document.documentElement, {
+
+      const observer = new MutationObserver(syncSkeletonLoader);
+      observer.observe(document.documentElement, {
         attributes: true,
         attributeFilter: ['class'],
         childList: true,
         subtree: true
       });
-      document.addEventListener('DOMContentLoaded', syncLoader);
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', syncSkeletonLoader, { once: true });
+      } else {
+        syncSkeletonLoader();
+      }
     })();
 
     let masterMapelData = [];
