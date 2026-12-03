@@ -1855,6 +1855,121 @@ function bukaKunciServer(nis) {
     return { status: 'error', unlocked: false, message: err && err.message ? err.message : 'Gagal membuka kunci siswa.' };
   }
 }
+function bukaKunciSemuaSiswaAdmin() {
+  const startedAt = Date.now();
+  const scriptLock = LockService.getScriptLock();
+  if (!scriptLock.tryLock(5000)) {
+    return { status: 'error', message: 'Sedang ada proses pengelolaan data lain. Silakan coba kembali beberapa saat lagi.' };
+  }
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Akun_Siswa');
+    if (!sheet) return { status: 'error', message: 'Sheet Akun_Siswa tidak ditemukan.' };
+    const lastRow = sheet.getLastRow();
+    if (lastRow < 2) {
+      return { status: 'success', unlockedCount: 0, skippedInactiveCount: 0, message: 'Belum ada data siswa.' };
+    }
+
+    const studentCount = lastRow - 1;
+    // Baca hanya kolom A:G: NIS, status akses, status ujian, dan IsLocked.
+    const students = sheet.getRange(2, 1, studentCount, 7).getValues();
+    const targets = [];
+    let skippedInactiveCount = 0;
+    for (let i = 0; i < students.length; i++) {
+      const row = students[i];
+      const nis = String(row[0] || '').trim();
+      if (!nis) continue;
+      const accessStatus = String(row[3] || '').trim().toUpperCase();
+      if (accessStatus === 'NON AKTIF') {
+        if (row[6] === true || String(row[6] || '').trim().toUpperCase() === 'TRUE') skippedInactiveCount++;
+        continue;
+      }
+      const isLocked = row[6] === true || String(row[6] || '').trim().toUpperCase() === 'TRUE';
+      if (isLocked) targets.push({ rowNumber: i + 2, nis: nis, restoreExamStatus: '' });
+    }
+
+    if (!targets.length) {
+      return {
+        status: 'success',
+        unlockedCount: 0,
+        skippedInactiveCount: skippedInactiveCount,
+        durationMs: Date.now() - startedAt,
+        message: 'Tidak ada siswa aktif yang sedang terkunci.'
+      };
+    }
+
+    // Satu pembacaan A:D untuk mempertahankan status sesi yang masih berjalan.
+    const usageSheet = ss.getSheetByName('Penggunaan_Token');
+    const activeSessionNis = new Set();
+    if (usageSheet) {
+      const lastUsageRow = usageSheet.getLastRow();
+      if (lastUsageRow >= 2) {
+        const usageRows = usageSheet.getRange(2, 1, lastUsageRow - 1, 4).getValues();
+        for (let i = 0; i < usageRows.length; i++) {
+          const usageNis = String(usageRows[i][0] || '').trim();
+          const usageStatus = String(usageRows[i][3] || '').trim().toUpperCase();
+          if (usageNis && (usageStatus === 'PROSES' || usageStatus === 'SEDANG UJIAN')) activeSessionNis.add(usageNis);
+        }
+      }
+    }
+    targets.forEach(item => {
+      item.restoreExamStatus = activeSessionNis.has(item.nis) ? 'SEDANG UJIAN' : '';
+    });
+
+    // Kelompokkan baris berurutan. Hanya kolom F:G dan K yang disentuh.
+    // Kolom H:J (mapel/waktu sesi) tidak ditulis ulang.
+    const runs = [];
+    targets.forEach(item => {
+      const lastRun = runs[runs.length - 1];
+      if (lastRun && item.rowNumber === lastRun.endRow + 1) {
+        lastRun.items.push(item);
+        lastRun.endRow = item.rowNumber;
+      } else {
+        runs.push({ startRow: item.rowNumber, endRow: item.rowNumber, items: [item] });
+      }
+    });
+    runs.forEach(run => {
+      const statusAndLockValues = run.items.map(item => [item.restoreExamStatus, false]);
+      sheet.getRange(run.startRow, 6, run.items.length, 2).setValues(statusAndLockValues);
+      sheet.getRange(run.startRow, 11, run.items.length, 1).clearContent();
+    });
+
+    SpreadsheetApp.flush();
+    const verifiedLocks = sheet.getRange(2, 7, studentCount, 1).getValues();
+    const failedTargets = targets.filter(item => {
+      const value = verifiedLocks[item.rowNumber - 2][0];
+      return value === true || String(value || '').trim().toUpperCase() === 'TRUE';
+    });
+    const unlockedCount = targets.length - failedTargets.length;
+    const durationMs = Date.now() - startedAt;
+    console.log('Buka kunci massal Admin: ' + unlockedCount + '/' + targets.length + ' siswa terverifikasi dalam ' + durationMs + ' ms.');
+
+    if (failedTargets.length) {
+      return {
+        status: 'error',
+        unlockedCount: unlockedCount,
+        failedCount: failedTargets.length,
+        skippedInactiveCount: skippedInactiveCount,
+        durationMs: durationMs,
+        message: unlockedCount + ' siswa berhasil dibuka, tetapi ' + failedTargets.length + ' siswa masih terdeteksi terkunci. Periksa kembali daftar Monitoring.'
+      };
+    }
+    return {
+      status: 'success',
+      unlockedCount: unlockedCount,
+      skippedInactiveCount: skippedInactiveCount,
+      activeSessionCount: targets.filter(item => item.restoreExamStatus === 'SEDANG UJIAN').length,
+      durationMs: durationMs,
+      message: unlockedCount + ' siswa berhasil dibuka kuncinya.'
+    };
+  } catch (err) {
+    console.error('Error bukaKunciSemuaSiswaAdmin:', err);
+    return { status: 'error', message: err && err.message ? err.message : 'Gagal membuka kunci semua siswa.' };
+  } finally {
+    try { scriptLock.releaseLock(); } catch (releaseError) {}
+  }
+}
+
 function getDataAdminPencarian(keyword) {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   const sheet = ss.getSheetByName("Akun_Siswa");
@@ -8357,7 +8472,7 @@ function _vercelRpcAllowlist_() {
   return {
     admin: [
       'authorizeExamRealtimeAdmin','aktifkanUlangArsip','arsipkanPeriode','auditPemisahanArsipJenisUjian','aturAksesSiswa','bersihkanUjianSalahKelas',
-      'bukaKunciServer','enableTokenUlang','getAkunData','getAkunSiswa','getArsipAdminPage',
+      'bukaKunciServer','bukaKunciSemuaSiswaAdmin','enableTokenUlang','getAkunData','getAkunSiswa','getArsipAdminPage',
       'getDaftarTahunAjaran','getArsipSoal','getArsipKoreksi','getRekapArsipNilai',
       'getDaftarToken','getDataMonitoring','getIdentitasSekolah','getListAksesSementara',
       'getMapelList','getMasterMapel','getOverviewRealtime','getRiwayatPenggunaanToken',
