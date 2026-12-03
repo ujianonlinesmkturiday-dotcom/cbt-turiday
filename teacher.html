@@ -583,7 +583,7 @@ button[type="button"].px-2 {
 .mtx td { padding: 1px 7px; text-align: center; }
 
   </style>
-  <link rel="stylesheet" href="/assets/ui-refresh.css?v=1">
+  
 <style>
 
 /* Kinby-inspired visual layer — presentation only; existing CBT behavior remains intact */
@@ -885,6 +885,7 @@ window.MathJax = {
 };
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <link rel="stylesheet" href="/assets/ui-refresh.css?v=4">
 </head>
 <body class="teacher-dashboard text-slate-800 font-sans">
 
@@ -903,13 +904,13 @@ window.MathJax = {
         </div>
         <div class="flex items-center gap-3">
           <div class="hidden sm:flex items-center gap-3 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 shadow-sm">
-            <div class="w-8 h-8 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex items-center justify-center text-white text-xs flex-shrink-0">👨‍🏫</div>
+            <div class="cbt-user-initial" aria-hidden="true">G</div>
             <div class="text-left min-w-0">
               <p class="text-sm font-bold text-slate-800 truncate max-w-[150px]" id="greetingName">Halo, Guru!</p>
               <p class="text-[10px] text-slate-500 font-medium" id="greetingTime">Memuat waktu...</p>
             </div>
           </div>
-          <button onclick="bukaEditProfilGuru()" class="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition" title="Edit Profil">⚙️</button><button type="button" onclick="openCbtNotifications()" class="relative p-2 text-slate-500 hover:text-blue-700 hover:bg-blue-50 rounded-lg" title="Notifikasi">🔔<span id="cbtNotifBadge" class="hidden absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-red-600 text-white text-[9px] font-bold items-center justify-center">0</span></button>
+          <button type="button" onclick="bukaEditProfilGuru()" class="cbt-icon-button" title="Edit profil" aria-label="Edit profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.09-.02a1.7 1.7 0 0 0-1.8.6l-.06.07h-3.4l-.04-.08a1.7 1.7 0 0 0-1.52-1.03h-.1l-1.7-2.94.06-.07A1.7 1.7 0 0 0 9.1 15l-.1-.02v-3.4l.1-.02a1.7 1.7 0 0 0 .34-1.88l-.06-.06 1.7-2.94.09.02a1.7 1.7 0 0 0 1.8-.6l.06-.07h3.4l.04.08a1.7 1.7 0 0 0 1.52 1.03h.1l1.7 2.94-.06.07A1.7 1.7 0 0 0 19.3 12l.1.02v3.4z"/></svg></button><button type="button" onclick="openCbtNotifications()" class="cbt-icon-button relative" title="Notifikasi" aria-label="Notifikasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="cbtNotifBadge" class="hidden absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-red-600 text-white text-[9px] font-bold items-center justify-center">0</span></button>
           <button onclick="logout()" class="group flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white rounded-xl font-semibold text-sm transition-all duration-300 shadow-lg hover:shadow-red-500/30 hover:scale-105 active:scale-95" title="Keluar dari Sistem">
           <svg class="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
@@ -959,7 +960,7 @@ window.MathJax = {
           <!-- KOLOM KIRI: FORM INPUT -->
           <div class="lg:col-span-2 bg-white p-5 rounded-xl shadow-sm border border-slate-200">
             <h3 class="text-base font-bold text-slate-700 mb-4 flex items-center gap-2">
-              <span class="w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center text-white text-sm">✏️</span>
+              <span class="cbt-section-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></span>
               Input Soal Manual
             </h3>
             <form id="soalForm" onsubmit="handleSimpanSoal(event)" class="space-y-3">
