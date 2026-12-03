@@ -768,15 +768,17 @@ body.teacher-dashboard .cbt-logout-button svg { width: 15px; height: 15px; }
 }
 html,
 body,
-body *:not(svg):not(svg *)
-  :not(.question-text):not(.question-text *)
-  :not(.option-text):not(.option-text *)
-  :not(#esaiInput)
-  :not(#previewSoalCard):not(#previewSoalCard *)
-  :not(#previewArsipBody):not(#previewArsipBody *)
-  :not(pre):not(pre *)
-  :not(code):not(code *)
-  :not(.code-text):not(.code-text *)
-  :not(.timer-badge):not(.timer-badge *) {
+body *:not(svg):not(svg *):not(.question-text):not(.question-text *):not(.option-text):not(.option-text *):not(#esaiInput):not(#previewSoalCard):not(#previewSoalCard *):not(#previewArsipBody):not(#previewArsipBody *) {
   font-family: var(--cbt-font-interface) !important;
+}
+body .question-text,
+body .question-text *,
+body .option-text,
+body .option-text *,
+body #esaiInput,
+body #previewSoalCard,
+body #previewSoalCard *,
+body #previewArsipBody,
+body #previewArsipBody * {
+  font-family: 'Times New Roman', Times, serif !important;
 }
