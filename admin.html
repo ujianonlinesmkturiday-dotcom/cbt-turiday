@@ -959,7 +959,7 @@
   #tab-token input:focus-visible, #tab-token th:focus-visible { outline: 2px solid #06b6d4; outline-offset: 2px; }
   #tab-token mark { background: rgba(6,182,212,.18); color: #0e7490; border-radius: 4px; padding: 0 1px; }
   </style>
-  <link rel="stylesheet" href="/assets/ui-refresh.css?v=1">
+  
 <style>
 
 /* Kinby-inspired visual layer — presentation only; existing CBT behavior remains intact */
@@ -2009,6 +2009,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
 }
 </style>
 
+  <link rel="stylesheet" href="/assets/ui-refresh.css?v=4">
 </head>
 <body class="bg-slate-50 admin-dashboard">
 
@@ -2029,7 +2030,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
         
         <!-- Logout -->
         <button onclick="logoutAdmin()" class="bg-red-50 text-red-600 px-4 py-2 rounded-lg font-bold text-sm hover:bg-red-100 transition flex items-center gap-2">
-          <span class="hidden sm:inline">🚪</span> Keluar
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Keluar</span>
         </button>
       </div>
       
@@ -2054,7 +2055,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
     <div class="flex items-center gap-2">
       <span id="overviewLastUpdate" class="text-[11px] text-slate-400 font-medium">Belum dimuat</span>
       <button onclick="loadOverviewData(true)" id="btnRefreshOverview" class="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-bold transition shadow-sm active:scale-95">
-        🔄 Refresh Semua
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg><span>Perbarui data</span>
       </button>
     </div>
   </div>
@@ -2188,12 +2189,12 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="bukaModalSiswaNonAktif()"
                       class="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-red-500 to-rose-600 text-white rounded-lg text-sm font-bold hover:from-red-600 hover:to-rose-700 transition shadow-md hover:shadow-lg active:scale-95">
-                <span>🚫</span><span>Siswa Non-Aktif</span>
+                <span>Siswa Non-Aktif</span>
                 <span id="badgeNonAktif" class="bg-white/20 px-2 py-0.5 rounded-full text-xs">0</span>
               </button>
               <button type="button" id="btnBukaKunciSemuaAdmin" onclick="bukaKunciSemuaAdmin()"
                       class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 text-white text-sm font-bold shadow-md hover:from-amber-600 hover:to-orange-600 transition active:scale-95">
-                <span aria-hidden="true">🔓</span><span>Buka Kunci Semua</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.7-1.5"/></svg><span>Buka Kunci Semua</span>
               </button>
             </div>
           </div>
@@ -3113,7 +3114,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
               <button onclick="tutupDetailAdmin()"
                       class="flex-1 py-2 bg-slate-200 rounded-lg font-bold text-slate-700 text-sm">Tutup</button>
               <button id="admDetailAksi"
-                      class="flex-1 py-2 rounded-lg font-bold text-sm bg-red-500 text-white">🔒 Kunci</button>
+                      class="flex-1 py-2 rounded-lg font-bold text-sm bg-red-500 text-white">Kunci</button>
           </div>
 
       </div>
@@ -3564,7 +3565,7 @@ function renderMonitoring(data) {
         const nisAman  = String(nis).replace(/'/g, "\\'");
         const sedangAktif = statusUp === 'SEDANG UJIAN' || statusUp === 'PROSES' || statusUp === 'OFFLINE' || statusUp === 'TIMEOUT';
         const aksiBtn  = isLocked
-            ? `<button onclick="bukaKunci('${nis}')" class="text-orange-600 font-bold text-xs bg-orange-50 px-3 py-1.5 rounded-lg hover:bg-orange-100 transition" title="Buka Kunci">🔓 Buka</button>`
+            ? `<button onclick="bukaKunci('${nis}')" class="text-orange-600 font-bold text-xs bg-orange-50 px-3 py-1.5 rounded-lg hover:bg-orange-100 transition" title="Buka Kunci">Buka kunci</button>`
             : `${sedangAktif ? `<button onclick="kickSesiAdmin('${nis}')" class="text-amber-700 font-bold text-xs bg-amber-50 px-3 py-1.5 rounded-lg hover:bg-amber-100 transition" title="Akhiri sesi setelah jadwal token">⏏ Kick</button>` : ''}<button onclick="kunciSiswa('${nis}')" class="text-red-600 font-bold text-xs bg-red-50 px-3 py-1.5 rounded-lg hover:bg-red-100 transition" title="Kunci Siswa">🔒 Kunci</button>`;
 
         html += `
@@ -3839,11 +3840,11 @@ function showDetailAdmin(nis) {
 
     const aksi = document.getElementById('admDetailAksi');
     if (s.isLocked) {
-        aksi.innerHTML = '🔓 Buka Kunci';
+        aksi.innerHTML = 'Buka kunci';
         aksi.className = 'flex-1 py-2 rounded-lg font-bold text-sm bg-orange-500 text-white';
         aksi.onclick   = function () { tutupDetailAdmin(); bukaKunci(nis); };
     } else {
-        aksi.innerHTML = '🔒 Kunci';
+        aksi.innerHTML = 'Kunci';
         aksi.className = 'flex-1 py-2 rounded-lg font-bold text-sm bg-red-500 text-white';
         aksi.onclick   = function () { tutupDetailAdmin(); kunciSiswa(nis); };
     }
