@@ -572,7 +572,7 @@
     }
 
   </style>
-  <link rel="stylesheet" href="/assets/ui-refresh.css?v=1">
+  
 <style>
 
 /* Kinby-inspired visual layer — presentation only; existing CBT behavior remains intact */
@@ -667,6 +667,7 @@ html, body, body *:not(svg):not(svg *) {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Arial, sans-serif !important;
 }
 </style>
+  <link rel="stylesheet" href="/assets/ui-refresh.css?v=4">
 </head>
 <body class="bg-slate-50 invigilator-dashboard">
 
@@ -697,7 +698,7 @@ html, body, body *:not(svg):not(svg *) {
            
           <!-- Logout Button -->
           <button onclick="logout()" class="bg-red-50 text-red-600 px-4 py-2 rounded-lg font-bold text-sm hover:bg-red-100 transition flex items-center gap-2">
-            <span class="hidden sm:inline">🚪</span> Keluar
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Keluar</span>
           </button>
         </div>
       </div>
@@ -720,7 +721,7 @@ html, body, body *:not(svg):not(svg *) {
             <p class="text-[10px] font-extrabold uppercase tracking-[.16em] text-blue-600">Agenda Pengawasan</p>
             <h3 id="jadwalPengawasTitle" class="mt-1 text-lg font-extrabold text-slate-800">Jadwal Tugas Pengawas</h3>
             <p class="mt-1 text-xs text-slate-500" id="jadwalTanggalHariIni">Memuat tanggal...</p>
-            <p class="mt-1 text-xs font-bold text-emerald-700" id="infoRuangPengawas">📍 Ruang tugas akan ditampilkan di sini</p>
+            <p class="mt-1 text-xs font-bold text-emerald-700" id="infoRuangPengawas">Ruang tugas akan ditampilkan di sini</p>
           </div>
         </div>
         <span class="inline-flex items-center self-start rounded-full bg-blue-50 px-3 py-1.5 text-[11px] font-bold text-blue-700">Jadwal Anda</span>
@@ -1246,9 +1247,9 @@ function renderTable(data) {
     const mobileTimerHtml = ((statusUjian === 'SEDANG UJIAN' || statusUjian === 'PROSES') && hasWaktuMulai)
       ? '<span class="timer-badge" id="timer-mobile-' + safeNis + '">--:--</span>' : '';
     const actionHtml = isLocked
-      ? '<button onclick="event.stopPropagation(); aksiBukaKunci(\'' + nis + '\')" class="mobile-action-unlock" title="Buka kunci siswa">🔓 Buka Kunci</button>'
+      ? '<button onclick="event.stopPropagation(); aksiBukaKunci(\'' + nis + '\')" class="mobile-action-unlock" title="Buka kunci siswa">Buka kunci</button>'
       : ((statusUjian === 'SEDANG UJIAN' || statusUjian === 'PROSES' || statusUjian === 'OFFLINE' || statusUjian === 'TIMEOUT')
-        ? '<div class="mobile-action-pair"><button onclick="event.stopPropagation(); kickSesiPengawas(\'' + nis + '\')" class="mobile-action-kick">⏏ Kick</button><button onclick="event.stopPropagation(); kunciSiswaPgw(\'' + nis + '\')" class="mobile-action-lock">🔒 Kunci</button></div>'
+        ? '<div class="mobile-action-pair"><button onclick="event.stopPropagation(); kickSesiPengawas(\'' + nis + '\')" class="mobile-action-kick">Akhiri sesi</button><button onclick="event.stopPropagation(); kunciSiswaPgw(\'' + nis + '\')" class="mobile-action-lock">Kunci</button></div>'
         : '<button onclick="event.stopPropagation(); kunciSiswaPgw(\'' + nis + '\')" class="mobile-action-lock">🔒 Kunci</button>');
 
     tableHtml += '<tr class="table-row ' + (isLocked ? 'bg-red-50' : '') + '" onclick="showDetailSiswa(\'' + nis + '\')">' +
