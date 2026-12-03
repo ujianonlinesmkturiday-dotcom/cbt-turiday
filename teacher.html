@@ -6170,8 +6170,10 @@ body.teacher-dashboard .bg-white.rounded-2xl{
   border:1px solid var(--guru-line)!important;
   box-shadow:0 3px 12px rgba(31,57,96,.045)!important;
 }
-body.teacher-dashboard h1,body.teacher-dashboard h2,body.teacher-dashboard h3,
-body.teacher-dashboard h4{color:var(--guru-ink)}
+body.teacher-dashboard h1:not([class*="text-"]),
+body.teacher-dashboard h2:not([class*="text-"]),
+body.teacher-dashboard h3:not([class*="text-"]),
+body.teacher-dashboard h4:not([class*="text-"]){color:var(--guru-ink)}
 body.teacher-dashboard p.text-slate-400,body.teacher-dashboard span.text-slate-400,
 body.teacher-dashboard label.text-slate-400{color:#64748b!important}
 body.teacher-dashboard .text-slate-500{color:#52627a!important}
