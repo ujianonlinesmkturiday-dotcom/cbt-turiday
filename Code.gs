@@ -1798,7 +1798,7 @@ function bukaKunciServer(nis) {
     // Cari NIS secara utuh dengan membaca kolom identitas saja.
     const lastStudentRow = sheet.getLastRow();
     if (lastStudentRow < 2) return { status: 'error', message: 'Siswa tidak ditemukan.' };
-    const nisValues = sheet.getRange(2, 1, lastStudentRow - 1, 1).getDisplayValues();
+    const nisValues = sheet.getRange(2, 1, lastStudentRow - 1, 1).getValues();
     let row = 0;
     for (let i = 0; i < nisValues.length; i++) {
       if (String(nisValues[i][0] || '').trim() === key) { row = i + 2; break; }
@@ -1818,7 +1818,7 @@ function bukaKunciServer(nis) {
     if (usageSheet) {
       const lastUsageRow = usageSheet.getLastRow();
       if (lastUsageRow >= 2) {
-        const usageRows = usageSheet.getRange(2, 1, lastUsageRow - 1, 4).getDisplayValues();
+        const usageRows = usageSheet.getRange(2, 1, lastUsageRow - 1, 4).getValues();
         for (let i = usageRows.length - 1; i >= 0; i--) {
           if (String(usageRows[i][0] || '').trim() !== key) continue;
           const usageStatus = String(usageRows[i][3] || '').trim().toUpperCase();
@@ -8447,7 +8447,7 @@ function _pengawasCanAccessSiswa_(usernamePengawas, nis) {
     if (!studentSchedule) return false;
     const lastRow = studentSchedule.getLastRow();
     if (lastRow < 2) return false;
-    const nisValues = studentSchedule.getRange(2, 2, lastRow - 1, 1).getDisplayValues();
+    const nisValues = studentSchedule.getRange(2, 2, lastRow - 1, 1).getValues();
 
     for (let i = 0; i < nisValues.length; i++) {
       const scheduledNis = String(nisValues[i][0] || '').replace(/[.\\s-]/g, '');
