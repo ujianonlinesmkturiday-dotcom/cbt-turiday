@@ -1633,6 +1633,72 @@ body.admin-dashboard #tab-akun .account-add-button:focus-visible{
 body.admin-dashboard #tab-akun .account-empty-state{
   padding:42px 18px!important;text-align:center;color:#8b98aa!important;font-size:12px!important
 }
+
+/* Full-tab account loading state: replaces the page content, never a modal. */
+body.admin-dashboard #tab-akun.account-page-loading > :not(#akunPageSkeleton){
+  display:none!important
+}
+body.admin-dashboard #tab-akun .account-page-loader{
+  display:none;position:relative;min-height:440px;padding:0 0 8px;gap:17px;
+  overflow:hidden;background:transparent
+}
+body.admin-dashboard #tab-akun.account-page-loading .account-page-loader{display:grid}
+body.admin-dashboard #tab-akun .account-loading-hero{
+  display:grid;grid-template-columns:minmax(210px,.8fr) minmax(0,1.2fr);
+  align-items:center;gap:24px;padding:23px 25px;border:1px solid #dce6f5;
+  border-radius:17px;background:linear-gradient(120deg,#f4f7ff,#edf3ff 58%,#eef8fb)
+}
+body.admin-dashboard #tab-akun .account-loading-copy{display:grid;gap:10px;max-width:390px}
+body.admin-dashboard #tab-akun .account-loading-roles{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px
+}
+body.admin-dashboard #tab-akun .account-loading-role{
+  display:grid;align-content:center;gap:9px;min-width:0;min-height:66px;
+  padding:11px;border:1px solid #dce5f1;border-radius:12px;background:rgba(255,255,255,.82)
+}
+body.admin-dashboard #tab-akun .account-loading-role span:first-child{width:34px;height:25px;border-radius:8px}
+body.admin-dashboard #tab-akun .account-loading-role span:last-child{width:72%;height:7px}
+body.admin-dashboard #tab-akun .account-loading-directory{
+  overflow:hidden;border:1px solid #e1e8f1;border-radius:16px;background:#fff;
+  box-shadow:0 8px 25px rgba(23,42,69,.05)
+}
+body.admin-dashboard #tab-akun .account-loading-heading{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  padding:20px 22px 17px;border-bottom:1px solid #e9eef5
+}
+body.admin-dashboard #tab-akun .account-loading-button{width:130px;height:40px;border-radius:10px}
+body.admin-dashboard #tab-akun .account-loading-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:13px 22px;background:#fbfcfe;border-bottom:1px solid #edf1f6
+}
+body.admin-dashboard #tab-akun .account-loading-search{width:min(100%,410px);height:39px;border-radius:9px}
+body.admin-dashboard #tab-akun .account-loading-table{padding:0 0 8px}
+body.admin-dashboard #tab-akun .account-loading-table-head,
+body.admin-dashboard #tab-akun .account-loading-row{
+  display:grid;grid-template-columns:1.1fr 1.2fr .7fr .62fr;align-items:center;gap:18px;
+  padding:14px 20px;border-bottom:1px solid #eef2f7
+}
+body.admin-dashboard #tab-akun .account-loading-table-head{background:#f5f8fc}
+body.admin-dashboard #tab-akun .account-loading-table-head span{width:68%;height:7px}
+body.admin-dashboard #tab-akun .account-loading-row{min-height:57px}
+body.admin-dashboard #tab-akun .account-loading-row>span{height:9px;width:72%}
+body.admin-dashboard #tab-akun .account-loading-row>span:nth-child(2){width:84%}
+body.admin-dashboard #tab-akun .account-loading-pill{width:58px!important;height:21px!important;border-radius:99px}
+body.admin-dashboard #tab-akun .account-loading-actions{width:78px!important;height:27px!important;border-radius:7px}
+@media(max-width:1000px){
+ body.admin-dashboard #tab-akun .account-loading-hero{grid-template-columns:1fr;gap:15px}
+}
+@media(max-width:640px){
+ body.admin-dashboard #tab-akun .account-page-loader{gap:12px;min-height:390px}
+ body.admin-dashboard #tab-akun .account-loading-hero{padding:17px 14px;gap:13px}
+ body.admin-dashboard #tab-akun .account-loading-roles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.admin-dashboard #tab-akun .account-loading-role{min-height:56px;padding:8px}
+ body.admin-dashboard #tab-akun .account-loading-heading{padding:15px 14px;gap:10px}
+ body.admin-dashboard #tab-akun .account-loading-toolbar{padding:11px 13px;align-items:flex-start;flex-direction:column}
+ body.admin-dashboard #tab-akun .account-loading-search{width:100%}
+ body.admin-dashboard #tab-akun .account-loading-table-head,
+ body.admin-dashboard #tab-akun .account-loading-row{grid-template-columns:1fr 1fr .65fr .55fr;gap:10px;padding:12px}
+}
 @media(max-width:1000px){
  body.admin-dashboard #tab-akun .account-workspace-hero{grid-template-columns:1fr;gap:17px}
 }
@@ -2256,6 +2322,47 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
     </div>
     <!-- TAB 2: MANAJEMEN AKUN -->
     <div id="tab-akun" class="tab-content">
+    <div class="account-page-loader cbt-loading-skeleton" id="akunPageSkeleton" aria-hidden="true" role="status" aria-label="Memuat daftar akun">
+      <div class="account-loading-hero">
+        <div class="account-loading-copy">
+          <span class="cbt-skeleton-block" style="width:38%;height:8px"></span>
+          <span class="cbt-skeleton-block" style="width:62%;height:21px;border-radius:7px"></span>
+          <span class="cbt-skeleton-block" style="width:76%;height:8px"></span>
+        </div>
+        <div class="account-loading-roles">
+          <div class="account-loading-role"><span class="cbt-skeleton-block"></span><span class="cbt-skeleton-block"></span></div>
+          <div class="account-loading-role"><span class="cbt-skeleton-block"></span><span class="cbt-skeleton-block"></span></div>
+          <div class="account-loading-role"><span class="cbt-skeleton-block"></span><span class="cbt-skeleton-block"></span></div>
+          <div class="account-loading-role"><span class="cbt-skeleton-block"></span><span class="cbt-skeleton-block"></span></div>
+        </div>
+      </div>
+      <div class="account-loading-directory">
+        <div class="account-loading-heading">
+          <div class="account-loading-copy">
+            <span class="cbt-skeleton-block" style="width:35%;height:7px"></span>
+            <span class="cbt-skeleton-block" style="width:48%;height:17px"></span>
+            <span class="cbt-skeleton-block" style="width:62%;height:7px"></span>
+          </div>
+          <span class="cbt-skeleton-block account-loading-button"></span>
+        </div>
+        <div class="account-loading-toolbar">
+          <span class="cbt-skeleton-block account-loading-search"></span>
+          <span class="cbt-skeleton-block" style="width:110px;height:9px"></span>
+        </div>
+        <div class="account-loading-table">
+          <div class="account-loading-table-head">
+            <span class="cbt-skeleton-block"></span><span class="cbt-skeleton-block"></span>
+            <span class="cbt-skeleton-block"></span><span class="cbt-skeleton-block"></span>
+          </div>
+          <div class="account-loading-row"><span class="cbt-skeleton-block"></span><span class="cbt-skeleton-block"></span><span class="cbt-skeleton-block account-loading-pill"></span><span class="cbt-skeleton-block account-loading-actions"></span></div>
+          <div class="account-loading-row"><span class="cbt-skeleton-block"></span><span class="cbt-skeleton-block"></span><span class="cbt-skeleton-block account-loading-pill"></span><span class="cbt-skeleton-block account-loading-actions"></span></div>
+          <div class="account-loading-row"><span class="cbt-skeleton-block"></span><span class="cbt-skeleton-block"></span><span class="cbt-skeleton-block account-loading-pill"></span><span class="cbt-skeleton-block account-loading-actions"></span></div>
+          <div class="account-loading-row"><span class="cbt-skeleton-block"></span><span class="cbt-skeleton-block"></span><span class="cbt-skeleton-block account-loading-pill"></span><span class="cbt-skeleton-block account-loading-actions"></span></div>
+          <div class="account-loading-row"><span class="cbt-skeleton-block"></span><span class="cbt-skeleton-block"></span><span class="cbt-skeleton-block account-loading-pill"></span><span class="cbt-skeleton-block account-loading-actions"></span></div>
+        </div>
+      </div>
+    </div>
+    
       <section class="account-workspace-hero" aria-label="Navigasi manajemen akun">
         <div class="account-workspace-copy">
           <span class="account-eyebrow">PUSAT PENGELOLAAN PENGGUNA</span>
@@ -4051,30 +4158,68 @@ function kunciSiswa(nis) {
     // --- MANAJEMEN AKUN ---
     function loadAkun(role) {
       currentRoleAkun = role;
+      const accountTab = document.getElementById('tab-akun');
       const accessPanel = document.getElementById('panelAksesSementara');
       const accountDirectory = document.querySelector('#tab-akun .account-directory');
+      const pageSkeleton = document.getElementById('akunPageSkeleton');
+
       if (accessPanel) accessPanel.hidden = true;
       if (accountDirectory) accountDirectory.hidden = false;
       document.querySelectorAll('#tab-akun .account-role-switch button').forEach(button => {
         button.setAttribute('aria-pressed', button.dataset.role === role ? 'true' : 'false');
       });
+
       const akunSearch = document.getElementById('akunSearchInput');
       if (akunSearch) akunSearch.value = '';
       const akunClear = document.getElementById('akunSearchClear');
       if (akunClear) akunClear.hidden = true;
-      document.getElementById('akunTitle').innerText =
+      const akunTitle = document.getElementById('akunTitle');
+      if (akunTitle) akunTitle.innerText =
         role === 'guru' ? 'Daftar Guru' : role === 'pengawas' ? 'Daftar Pengawas' : 'Daftar Siswa';
       const grpKelas = document.getElementById('groupKelasSiswa');
       if (grpKelas) grpKelas.classList.add('hidden');
-      Swal.fire({ title: 'Memuat...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+      // Ganti isi area tab Akun dengan skeleton halaman penuh.
+      // Tidak memakai SweetAlert agar konten tidak tertutup popup di tengah layar.
+      if (accountTab) {
+        accountTab.classList.add('account-page-loading');
+        accountTab.setAttribute('aria-busy', 'true');
+      }
+      if (pageSkeleton) pageSkeleton.setAttribute('aria-hidden', 'false');
+
+      function finishLoading() {
+        if (accountTab) {
+          accountTab.classList.remove('account-page-loading');
+          accountTab.setAttribute('aria-busy', 'false');
+        }
+        if (pageSkeleton) pageSkeleton.setAttribute('aria-hidden', 'true');
+      }
+
+      function showLoadError(err) {
+        finishLoading();
+        const tbody = document.getElementById('akunBody');
+        if (!tbody) return;
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 4;
+        td.className = 'account-empty-state text-red-600';
+        td.textContent = 'Gagal memuat akun: ' + (err && err.message ? err.message : 'Terjadi kesalahan koneksi.');
+        tr.appendChild(td);
+        tbody.replaceChildren(tr);
+        const count = document.getElementById('akunResultCount');
+        if (count) count.textContent = 'Data belum dapat dimuat';
+      }
+
       if (role === 'siswa') {
-        google.script.run.withSuccessHandler(data => {
-          Swal.close(); renderAkunSiswa(data);
-        }).withFailureHandler(err => { Swal.close(); Swal.fire('Error', err.message, 'error'); }).getAkunSiswa();
+        google.script.run
+          .withSuccessHandler(data => { finishLoading(); renderAkunSiswa(data); })
+          .withFailureHandler(showLoadError)
+          .getAkunSiswa();
       } else {
-        google.script.run.withSuccessHandler(data => {
-          Swal.close(); renderAkun(data);
-        }).withFailureHandler(err => { Swal.close(); Swal.fire('Error', err.message, 'error'); }).getAkunData(role);
+        google.script.run
+          .withSuccessHandler(data => { finishLoading(); renderAkun(data); })
+          .withFailureHandler(showLoadError)
+          .getAkunData(role);
       }
     }
 
