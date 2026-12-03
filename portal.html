@@ -175,7 +175,7 @@ html, body, body *:not(svg):not(svg *) {
 <nav class="main-nav" aria-label="Navigasi utama"><a href="#beranda" aria-current="page">Beranda</a><a href="#panduan">Panduan</a><a href="#kontak">Kontak</a></nav>
 </div></header>
 <main>
-<section id="beranda" class="portal-card">
+<section id="beranda" class="portal-card" data-scroll-reveal="beranda">
 <div class="portal-intro"><span class="portal-eyebrow">PLATFORM UJIAN DIGITAL</span><h1>Selamat Datang</h1><p>Silakan pilih ruang kerja untuk melanjutkan</p></div>
 <div class="role-grid" aria-label="Pilih ruang login">
 <a class="role-tile t-admin" href="/login.html?role=admin"><span class="role-icon"><img src="/assets/role-admin.svg" alt="" aria-hidden="true"></span><strong>Admin</strong><small>Pengaturan Sistem</small></a>
@@ -183,7 +183,7 @@ html, body, body *:not(svg):not(svg *) {
 <a class="role-tile t-guru" href="/login.html?role=guru"><span class="role-icon"><img src="/assets/role-guru.svg" alt="" aria-hidden="true"></span><strong>Guru</strong><small>Bank Soal &amp; Nilai</small></a>
 <a class="role-tile t-siswa" href="/login.html?role=siswa"><span class="role-icon"><img src="/assets/role-siswa.svg" alt="" aria-hidden="true"></span><strong>Siswa</strong><small>Mulai Ujian</small></a>
 </div></section>
-<section id="panduan" class="content-section">
+<section id="panduan" class="content-section" data-scroll-reveal="panduan">
 <div class="section-head"><span class="section-kicker">ALUR PENGGUNAAN</span><h2>Panduan Portal</h2><p>Ikuti langkah sesuai peran masing-masing agar penggunaan platform ujian berjalan lancar.</p></div>
 <div class="guide-tabs" role="tablist" aria-label="Pilih panduan berdasarkan peran">
 <button class="guide-tab" id="tab-siswa" type="button" role="tab" aria-selected="true" aria-controls="panel-siswa">Siswa</button>
@@ -209,7 +209,7 @@ html, body, body *:not(svg):not(svg *) {
 <div class="guide-steps"><div class="guide-step"><b>1</b><span>Masuk ke dashboard Admin.</span></div><div class="guide-step"><b>2</b><span>Kelola data akun dan hak akses pengguna.</span></div><div class="guide-step"><b>3</b><span>Atur kebutuhan ujian, jadwal, serta konfigurasi yang tersedia.</span></div><div class="guide-step"><b>4</b><span>Pantau pelaksanaan ujian dan periksa rekap data.</span></div><div class="guide-step"><b>5</b><span>Perbarui identitas sekolah dan informasi kontak melalui pengaturan website.</span></div></div>
 </section>
 </div></section>
-<section id="kontak" class="content-section">
+<section id="kontak" class="content-section" data-scroll-reveal="kontak">
 <div class="section-head"><span class="section-kicker">HUBUNGI SEKOLAH</span><h2>Kontak</h2><p>Informasi kontak resmi sekolah ditampilkan di bagian ini.</p></div>
 <div id="portalContact" class="contact-empty" aria-live="polite">Memuat informasi kontak sekolah…</div>
 </section>
@@ -220,17 +220,83 @@ html, body, body *:not(svg):not(svg *) {
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
 <script type="module">
 import { animate, inView } from 'https://cdn.jsdelivr.net/npm/motion@12.23.24/+esm';
-const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(!reduceMotion && window.gsap && window.ScrollTrigger){
- gsap.registerPlugin(ScrollTrigger);
- const lenis=window.Lenis?new Lenis({duration:1.05,smoothWheel:true,gestureOrientation:'vertical'}):null;window.portalLenis=lenis;
- if(lenis){lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);}
- gsap.from('.portal-intro > *',{y:22,opacity:0,duration:.75,stagger:.1,ease:'power3.out'});
- gsap.from('.role-tile',{y:24,opacity:0,duration:.6,stagger:.09,delay:.25,ease:'power2.out'});
- gsap.utils.toArray('.content-section').forEach(section=>gsap.from(section,{y:34,opacity:0,duration:.7,ease:'power2.out',scrollTrigger:{trigger:section,start:'top 86%',once:true}}));
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const revealSections = [...document.querySelectorAll('[data-scroll-reveal]')];
+
+function revealSmallItems(root = document) {
+  if (reduceMotion) return;
+  root.querySelectorAll('.guide-step, .contact-item').forEach((element) => {
+    if (element.dataset.revealBound === 'true') return;
+    element.dataset.revealBound = 'true';
+    inView(element, () => animate(
+      element,
+      { opacity: [0, 1], y: [16, 0] },
+      { duration: .48, easing: 'ease-out' }
+    ), { once: true });
+  });
 }
-if(!reduceMotion){document.querySelectorAll('.guide-card,.contact-item').forEach(el=>inView(el,()=>animate(el,{opacity:[0,1],y:[14,0]},{duration:.45,easing:'ease-out'}),{once:true}));}
-document.getElementById('year').textContent=new Date().getFullYear();
+window.initPortalRevealItems = revealSmallItems;
+
+if (!reduceMotion && window.gsap && window.ScrollTrigger) {
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Smooth scrolling remains connected to ScrollTrigger.
+  const lenis = window.Lenis
+    ? new Lenis({ duration: 1.05, smoothWheel: true, gestureOrientation: 'vertical' })
+    : null;
+  window.portalLenis = lenis;
+  if (lenis) {
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((time) => lenis.raf(time * 1000));
+    gsap.ticker.lagSmoothing(0);
+  }
+
+  // Reveal each portal menu section when it enters the viewport.
+  revealSections.forEach((section) => {
+    const targets = section.id === 'beranda'
+      ? [...section.querySelectorAll('.portal-intro > *, .role-tile')]
+      : section.id === 'panduan'
+        ? [...section.querySelectorAll('.section-head > *, .guide-tabs, .guide-panel:not([hidden])')]
+        : [...section.querySelectorAll('.section-head > *, #portalContact')];
+
+    if (!targets.length) return;
+    gsap.fromTo(targets,
+      { autoAlpha: 0, y: 24 },
+      {
+        autoAlpha: 1,
+        y: 0,
+        duration: .62,
+        stagger: .075,
+        ease: 'power2.out',
+        clearProps: 'willChange',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 86%',
+          once: true
+        }
+      }
+    );
+  });
+} else if (!reduceMotion) {
+  // Fallback scroll reveal if GSAP or ScrollTrigger is unavailable.
+  revealSections.forEach((section) => {
+    inView(section, () => animate(
+      section,
+      { opacity: [0, 1], y: [24, 0] },
+      { duration: .62, easing: 'ease-out' }
+    ), { once: true });
+  });
+}
+
+revealSmallItems();
+const contactTarget = document.getElementById('portalContact');
+if (contactTarget && 'MutationObserver' in window) {
+  const contactObserver = new MutationObserver(() => revealSmallItems(contactTarget));
+  contactObserver.observe(contactTarget, { childList: true, subtree: true });
+}
+const yearElement = document.getElementById('year');
+if (yearElement) yearElement.textContent = new Date().getFullYear();
 </script>
 <script>
 (function(){
