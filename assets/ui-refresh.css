@@ -691,3 +691,73 @@ body.portal-page footer {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Compact, consistent icon controls used in dashboard headers */
+.cbt-icon-button {
+  display: inline-flex !important;
+  width: 38px;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+  border: 1px solid #e7ebf2 !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  color: #61718a !important;
+  box-shadow: none !important;
+}
+.cbt-icon-button:hover {
+  border-color: #d2def1 !important;
+  background: #f4f7fc !important;
+  color: var(--cbt-primary) !important;
+}
+.cbt-icon-button svg { display: block; width: 18px; height: 18px; }
+.cbt-icon-button:disabled { opacity: .5; }
+
+.cbt-user-initial {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border: 1px solid #dce6fb;
+  border-radius: 11px;
+  background: #edf2ff;
+  color: var(--cbt-primary);
+  font-size: 12px;
+  font-weight: 800;
+}
+.cbt-section-icon {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  border: 1px solid #dfe8fb;
+  border-radius: 9px;
+  background: #eff3ff;
+  color: var(--cbt-primary);
+}
+.cbt-section-icon svg { width: 16px; height: 16px; }
+
+body.teacher-dashboard .cbt-logout-button {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px !important;
+  border: 1px solid #f0dfe0 !important;
+  border-radius: 10px !important;
+  background: #fff8f8 !important;
+  color: #b54751 !important;
+  box-shadow: none !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+body.teacher-dashboard .cbt-logout-button:hover {
+  border-color: #eccbce !important;
+  background: #fff1f2 !important;
+  box-shadow: none !important;
+}
+body.teacher-dashboard .cbt-logout-button svg { width: 15px; height: 15px; }
