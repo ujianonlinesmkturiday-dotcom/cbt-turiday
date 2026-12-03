@@ -1795,14 +1795,16 @@ function bukaKunciServer(nis) {
     const sheet = ss.getSheetByName('Akun_Siswa');
     if (!sheet) return { status: 'error', message: 'Sheet Akun_Siswa tidak ditemukan.' };
 
-    // Cocokkan NIS pada kolom A secara utuh agar baris yang dibuka tepat.
+    // Cari NIS secara utuh dengan membaca kolom identitas saja.
     const lastStudentRow = sheet.getLastRow();
     if (lastStudentRow < 2) return { status: 'error', message: 'Siswa tidak ditemukan.' };
-    const studentCell = sheet.getRange(2, 1, lastStudentRow - 1, 1)
-      .createTextFinder(key).matchEntireCell(true).findNext();
-    if (!studentCell) return { status: 'error', message: 'NIS ' + key + ' tidak ditemukan pada Akun_Siswa.' };
+    const nisValues = sheet.getRange(2, 1, lastStudentRow - 1, 1).getDisplayValues();
+    let row = 0;
+    for (let i = 0; i < nisValues.length; i++) {
+      if (String(nisValues[i][0] || '').trim() === key) { row = i + 2; break; }
+    }
+    if (!row) return { status: 'error', message: 'NIS ' + key + ' tidak ditemukan pada Akun_Siswa.' };
 
-    const row = studentCell.getRow();
     // Kolom F:K = Status_Ujian, IsLocked, Mapel, Waktu_Mulai, Waktu_Selesai, Alasan.
     const statusRange = sheet.getRange(row, 6, 1, 6);
     const statusValues = statusRange.getValues()[0];
@@ -1810,16 +1812,16 @@ function bukaKunciServer(nis) {
     statusValues[1] = false;    // G: IsLocked benar-benar dihapus
     statusValues[5] = '';       // K: Alasan_Terkunci
 
-    // Pertahankan status Mengerjakan bila masih ada penggunaan token berstatus PROSES.
+    // Satu pembacaan bulk A:D menggantikan TextFinder.findAll() + banyak getRange().
+    // Status sesi yang masih berjalan tetap dipertahankan.
     const usageSheet = ss.getSheetByName('Penggunaan_Token');
     if (usageSheet) {
       const lastUsageRow = usageSheet.getLastRow();
       if (lastUsageRow >= 2) {
-        const matches = usageSheet.getRange(2, 1, lastUsageRow - 1, 1)
-          .createTextFinder(key).matchEntireCell(true).findAll();
-        for (let x = matches.length - 1; x >= 0; x--) {
-          const usageRow = matches[x].getRow();
-          const usageStatus = String(usageSheet.getRange(usageRow, 4).getDisplayValue() || '').trim().toUpperCase();
+        const usageRows = usageSheet.getRange(2, 1, lastUsageRow - 1, 4).getDisplayValues();
+        for (let i = usageRows.length - 1; i >= 0; i--) {
+          if (String(usageRows[i][0] || '').trim() !== key) continue;
+          const usageStatus = String(usageRows[i][3] || '').trim().toUpperCase();
           if (usageStatus === 'PROSES' || usageStatus === 'SEDANG UJIAN') {
             statusValues[0] = 'SEDANG UJIAN';
             break;
@@ -1831,21 +1833,22 @@ function bukaKunciServer(nis) {
     statusRange.setValues([statusValues]);
     SpreadsheetApp.flush();
 
-    // Verifikasi nilai yang benar-benar tersimpan; jangan mengirim sukses palsu.
+    // Tetap verifikasi nilai yang tersimpan agar tidak mengirim sukses palsu.
     const verified = statusRange.getValues()[0];
     const stillLocked = verified[1] === true || String(verified[1] || '').trim().toUpperCase() === 'TRUE';
     if (stillLocked) {
       return { status: 'error', message: 'Perubahan belum tersimpan. IsLocked masih TRUE pada baris ' + row + '.' };
     }
 
-    console.log('Buka kunci terverifikasi untuk NIS ' + key + ' dalam ' + (Date.now() - startedAt) + ' ms');
+    const durationMs = Date.now() - startedAt;
+    console.log('Buka kunci terverifikasi untuk NIS ' + key + ' dalam ' + durationMs + ' ms');
     return {
       status: 'success',
       unlocked: true,
       isLocked: false,
       statusUjian: String(verified[0] || ''),
       message: 'Kunci berhasil dibuka dan sudah diverifikasi.',
-      durationMs: Date.now() - startedAt
+      durationMs: durationMs
     };
   } catch (err) {
     console.error('Error bukaKunciServer:', err);
@@ -8409,20 +8412,56 @@ function _getCbtDisplayName_(username, sheetName) {
 }
 
 function _pengawasCanAccessSiswa_(usernamePengawas, nis) {
-  const key = String(nis || '').replace(/[.\s-]/g, '');
-  if (!key) return false;
-  const rooms = getRuangPengawasHariIni(String(usernamePengawas || '').trim()) || [];
-  if (!rooms.length) return false;
-  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  const schedule = ss.getSheetByName('Jadwal_Ujian') || ss.getSheetByName('Sheet1');
-  if (!schedule) return false;
-  const rows = schedule.getDataRange().getValues();
-  for (let i = 1; i < rows.length; i++) {
-    const studentKey = String(rows[i][1] || '').replace(/[.\s-]/g, '');
-    const room = String(rows[i][7] || '').trim().replace(/\s+\)/g, ')');
-    if (studentKey === key) return rooms.indexOf(room) !== -1 && room.toUpperCase() !== 'REMOTE';
+  const startedAt = Date.now();
+  try {
+    const userKey = String(usernamePengawas || '').trim().toLowerCase();
+    const studentKey = String(nis || '').replace(/[.\\s-]/g, '');
+    if (!userKey || userKey === 'undefined' || !studentKey) return false;
+
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const assignmentSheet = ss.getSheetByName('Jadwal_Pengawas');
+    if (!assignmentSheet) return false;
+    const assignments = assignmentSheet.getDataRange().getValues();
+    if (assignments.length < 2) return false;
+
+    // Baca jadwal tugas sekali dan bentuk himpunan ruang milik Pengawas hari ini.
+    const headers = assignments[0].map(_normalisasiHeaderJadwal_);
+    const colUsername = headers.findIndex(h => ['username', 'user', 'pengawas', 'namapengawas', 'akunpengawas'].includes(h));
+    const colRuang = headers.findIndex(h => ['ruang', 'ruangan', 'namaruang'].includes(h));
+    const colTanggal = headers.findIndex(h => ['tanggal', 'tgl', 'tanggaltugas', 'tanggalujian'].includes(h));
+    if (colUsername < 0 || colRuang < 0 || colTanggal < 0) return false;
+
+    const todayStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy');
+    const allowedRooms = new Set();
+    for (let i = 1; i < assignments.length; i++) {
+      const row = assignments[i];
+      if (String(row[colUsername] || '').trim().toLowerCase() !== userKey) continue;
+      if (_tanggalJadwalString_(row[colTanggal]) !== todayStr) continue;
+      const room = _normalisasiNamaRuang_(row[colRuang]);
+      if (room && room.toUpperCase() !== 'REMOTE') allowedRooms.add(room);
+    }
+    if (!allowedRooms.size) return false;
+
+    // Ambil kolom NIS saja dari jadwal siswa, bukan seluruh tabel.
+    const studentSchedule = ss.getSheetByName('Jadwal_Ujian') || ss.getSheetByName('Sheet1');
+    if (!studentSchedule) return false;
+    const lastRow = studentSchedule.getLastRow();
+    if (lastRow < 2) return false;
+    const nisValues = studentSchedule.getRange(2, 2, lastRow - 1, 1).getDisplayValues();
+
+    for (let i = 0; i < nisValues.length; i++) {
+      const scheduledNis = String(nisValues[i][0] || '').replace(/[.\\s-]/g, '');
+      if (scheduledNis !== studentKey) continue;
+      const room = _normalisasiNamaRuang_(studentSchedule.getRange(i + 2, 8).getDisplayValue());
+      const allowed = allowedRooms.has(room) && room.toUpperCase() !== 'REMOTE';
+      console.log('Pemeriksaan ruang Pengawas selesai dalam ' + (Date.now() - startedAt) + ' ms.');
+      return allowed;
+    }
+    return false;
+  } catch (e) {
+    console.error('Error _pengawasCanAccessSiswa_:', e);
+    return false;
   }
-  return false;
 }
 
 function doPost(e) {
