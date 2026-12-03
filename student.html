@@ -1454,31 +1454,21 @@ pre, code, .code-text {
 :root { --tabs-indicator-color: linear-gradient(90deg,#3b82f6,#8b5cf6); }
 
 /* ============================================ */
-/* SKELETON LOADING — POPUP SWEETALERT */
-/* ============================================ */
-.swal2-popup.swal2-loading {
-  width: min(440px, calc(100vw - 32px)) !important;
-  max-width: 440px !important;
-  padding: 26px 26px 24px !important;
-  border-radius: 22px !important;
-  box-sizing: border-box !important;
-}
-.swal2-popup.swal2-loading .swal2-loader { display: none !important; }
-.swal2-popup.swal2-loading .swal2-title {
-  color: #1e293b !important;
-  font-size: 1.08rem !important;
-  font-weight: 750 !important;
-  line-height: 1.35 !important;
-  margin: 0 0 18px !important;
-}
-.swal2-popup.swal2-loading .swal2-html-container {
+/* SweetAlert action/loading popup: compact modal + brand-colored spinner */
+.swal2-popup.swal2-loading .swal2-loader {
   display: block !important;
-  width: 100% !important;
-  max-height: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow: hidden !important;
-  text-align: left !important;
+  width: 2.5em !important;
+  height: 2.5em !important;
+  border: .25em solid transparent !important;
+  border-top-color: #2563eb !important;
+  border-right-color: #8b5cf6 !important;
+  border-bottom-color: #4f46e5 !important;
+  border-left-color: #c4b5fd !important;
+  border-radius: 50% !important;
+  animation: cbtSwalSpin .85s linear infinite !important;
+}
+@keyframes cbtSwalSpin {
+  to { transform: rotate(360deg); }
 }
 
 .cbt-loading-skeleton {
@@ -1942,91 +1932,7 @@ window.MathJax = {
     const scriptUrl = "/portal.html";
 
     // ============================================
-    // AUTO-INJECT SKELETON KE SEMUA POPUP LOADING SWEETALERT
-    // Menjaga judul "Memuat Data..." dan mengganti indikator 4-bola
-    // dengan placeholder ringkasan serta baris data.
-    (function initCbtSkeletonLoader() {
-      const skeletonMarkup = `
-        <div class="cbt-loading-skeleton" aria-hidden="true">
-          <div class="cbt-skeleton-head">
-            <span class="cbt-skeleton-block cbt-skeleton-avatar"></span>
-            <div class="cbt-skeleton-copy">
-              <span class="cbt-skeleton-block cbt-skeleton-line is-long"></span>
-              <span class="cbt-skeleton-block cbt-skeleton-line is-short"></span>
-            </div>
-          </div>
-          <div class="cbt-skeleton-metrics">
-            <div class="cbt-skeleton-metric">
-              <span class="cbt-skeleton-block cbt-skeleton-line"></span>
-              <span class="cbt-skeleton-block cbt-skeleton-line"></span>
-            </div>
-            <div class="cbt-skeleton-metric">
-              <span class="cbt-skeleton-block cbt-skeleton-line"></span>
-              <span class="cbt-skeleton-block cbt-skeleton-line"></span>
-            </div>
-            <div class="cbt-skeleton-metric">
-              <span class="cbt-skeleton-block cbt-skeleton-line"></span>
-              <span class="cbt-skeleton-block cbt-skeleton-line"></span>
-            </div>
-          </div>
-          <div class="cbt-skeleton-list">
-            <div class="cbt-skeleton-row">
-              <span class="cbt-skeleton-block cbt-skeleton-avatar"></span>
-              <span class="cbt-skeleton-copy">
-                <span class="cbt-skeleton-block cbt-skeleton-line is-long"></span>
-                <span class="cbt-skeleton-block cbt-skeleton-line is-medium"></span>
-              </span>
-              <span class="cbt-skeleton-block cbt-skeleton-pill"></span>
-            </div>
-            <div class="cbt-skeleton-row">
-              <span class="cbt-skeleton-block cbt-skeleton-avatar"></span>
-              <span class="cbt-skeleton-copy">
-                <span class="cbt-skeleton-block cbt-skeleton-line is-medium"></span>
-                <span class="cbt-skeleton-block cbt-skeleton-line is-short"></span>
-              </span>
-              <span class="cbt-skeleton-block cbt-skeleton-pill"></span>
-            </div>
-            <div class="cbt-skeleton-row">
-              <span class="cbt-skeleton-block cbt-skeleton-avatar"></span>
-              <span class="cbt-skeleton-copy">
-                <span class="cbt-skeleton-block cbt-skeleton-line is-long"></span>
-                <span class="cbt-skeleton-block cbt-skeleton-line is-short"></span>
-              </span>
-              <span class="cbt-skeleton-block cbt-skeleton-pill"></span>
-            </div>
-          </div>
-        </div>`;
-
-      function syncSkeletonLoader() {
-        document.querySelectorAll('.swal2-popup').forEach(function (popup) {
-          const isLoading = popup.classList.contains('swal2-loading');
-          let skeleton = popup.querySelector('.cbt-loading-skeleton');
-          if (isLoading && !skeleton) {
-            const holder = document.createElement('div');
-            holder.innerHTML = skeletonMarkup.trim();
-            skeleton = holder.firstElementChild;
-            const htmlContainer = popup.querySelector('.swal2-html-container');
-            if (htmlContainer) htmlContainer.appendChild(skeleton);
-            else popup.appendChild(skeleton);
-          } else if (!isLoading && skeleton) {
-            skeleton.remove();
-          }
-        });
-      }
-
-      const observer = new MutationObserver(syncSkeletonLoader);
-      observer.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['class'],
-        childList: true,
-        subtree: true
-      });
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', syncSkeletonLoader, { once: true });
-      } else {
-        syncSkeletonLoader();
-      }
-    })();
+    
 
     // Kembali ke halaman login sebelum ujian dimulai.
     // Animasi keluar dibuat selaras dengan transisi pada halaman login.
