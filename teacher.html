@@ -722,6 +722,7 @@ body.teacher-dashboard .overflow-x-auto{border-radius:12px;-webkit-overflow-scro
 body.teacher-dashboard>nav{position:sticky!important;top:0!important;z-index:100!important}
 body.teacher-dashboard>nav #teacherMainNav{position:relative;z-index:101;display:flex!important;align-items:center;min-height:52px;pointer-events:auto}
 body.teacher-dashboard>nav #teacherMainNav button{position:relative;z-index:102;pointer-events:auto;cursor:pointer}
+body.teacher-dashboard>nav #teacherMainNav .tab-btn{flex:0 0 auto!important}
 body.teacher-dashboard body.teacher-dashboard>main,body.teacher-dashboard>main button{position:relative}
 
 /* Mobile workspace: keep primary navigation readable and prevent page-level overflow. */
@@ -6366,7 +6367,7 @@ function swapContainer(el, newHtml) {
         const prev = currentIndexOf.get(nav) || 0;
         window.__tabsDir = idx > prev ? 1 : -1;
         currentIndexOf.set(nav, idx);
-        moveIndicator(nav, btn, false);
+        requestAnimationFrame(() => moveIndicator(nav, activeBtn(nav), false));
       }, true);
     });
   }
