@@ -2257,7 +2257,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
             </select>
             <button onclick="exportMonitoringExcel()" title="Export hasil filter ke Excel"
                     class="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-bold transition shadow-sm active:scale-95">
-                📥 Excel
+                Excel
             </button>
             <button onclick="refreshData()" id="btnRefreshData" title="Refresh Data"
                     class="flex items-center justify-center px-4 py-2 bg-white border border-slate-200 hover:border-blue-400 hover:bg-blue-50 text-slate-500 hover:text-blue-600 rounded-lg transition-all shadow-sm hover:shadow-md active:scale-95 flex-shrink-0">
@@ -2556,7 +2556,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
                 <option value="25">25</option>
                 <option value="50">50</option>
             </select>
-            <button onclick="loadDaftarToken()" class="btn-compact" style="background: #eff6ff; color: #2563eb;"><span>🔄</span><span>Refresh</span></button>
+            <button onclick="loadDaftarToken()" class="btn-compact" style="background: #eff6ff; color: #2563eb;"><span>Refresh</span></button>
         </div>
         <p class="at-count" id="tokenCount" aria-live="polite" aria-atomic="true"></p>
           
@@ -2594,10 +2594,10 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
               <h2 class="text-lg font-bold text-slate-800">📋 Riwayat Penggunaan Token</h2>
               <div class="flex flex-wrap items-center gap-2">
                 <button onclick="bersihkanSalahKelas()" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-4 py-2 rounded-lg font-bold text-sm transition flex items-center gap-2" title="Hapus dampak ujian salah kelas/token lalu reset sesi siswa">
-                🧹 Batal Ujian Salah Kelas
+                Batal ujian salah kelas
                 </button>
                 <button onclick="refreshRiwayatToken()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-bold text-sm transition flex items-center gap-2">
-                🔄 Refresh
+                Refresh
                 </button>
               </div>
             </div>
@@ -2748,7 +2748,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
       </div>
       <p class="text-xs text-slate-500">Catatan: logo website dan kop surat PKL disimpan terpisah. Gambar akan dikompres otomatis agar dapat disimpan dengan aman.</p>
       <div class="flex flex-wrap items-center gap-3 pt-2">
-        <button type="button" id="btnSimpanIdentitas" onclick="simpanIdentitasUI()" class="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow-sm">💾 Simpan Pengaturan</button>
+        <button type="button" id="btnSimpanIdentitas" onclick="simpanIdentitasUI()" class="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow-sm">Simpan Pengaturan</button>
         <button type="button" onclick="muatIdentitasUI(true)" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-bold">⟳ Muat Ulang</button>
         <span id="setStatusIdentitas" class="text-xs text-slate-500"></span>
       </div>
@@ -2790,7 +2790,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
         <span class="text-sm font-bold text-slate-600">Tahun Ajaran Aktif:</span>
         <input type="text" id="inputTahunAjaranAktif" value="2025/2026" 
                class="px-3 py-2 border-2 border-blue-300 rounded-lg text-sm font-bold text-blue-700 w-32 text-center focus:ring-2 focus:ring-blue-500 outline-none">
-        <button onclick="simpanTahunAjaranAktif()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-blue-700 transition">💾 Set</button>
+        <button onclick="simpanTahunAjaranAktif()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-blue-700 transition">Set</button>
       </div>
     </div>
   </div>
@@ -2837,10 +2837,10 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
           </ul>
         </div>
         <button type="button" onclick="jalankanAuditArsipJenisUjian()" id="btnAuditArsipJenis" class="w-full bg-blue-50 border border-blue-200 text-blue-700 font-bold py-3 rounded-xl hover:bg-blue-100 transition flex items-center justify-center gap-2">
-          🔎 PERIKSA PEMISAHAN JENIS UJIAN (READ-ONLY)
+          Periksa pemisahan jenis ujian
         </button>
         <button onclick="prosesArsipkan()" id="btnArsipkan" class="w-full bg-gradient-to-r from-red-500 to-rose-600 text-white font-bold py-3 rounded-xl shadow-lg hover:shadow-red-200 transition flex items-center justify-center gap-2">
-          🔒 ARSIPKAN PERIODE INI
+          Arsipkan periode ini
         </button>
       </div>
     </div>
@@ -2878,7 +2878,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
           </select>
         </div>
         <button onclick="prosesAktifkanUlang()" id="btnAktifkanUlang" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold py-3 rounded-xl shadow-lg hover:shadow-emerald-200 transition flex items-center justify-center gap-2">
-          🔓 AKTIFKAN ULANG PERIODE INI
+          Aktifkan ulang periode ini
         </button>
       </div>
     </div>
@@ -2888,7 +2888,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
   <div class="glass-card mt-6">
     <div class="p-4 border-b border-slate-200 flex justify-between items-center">
       <h3 class="font-bold text-slate-700">📋 Daftar Periode Arsip</h3>
-      <button onclick="loadArsipAdmin()" class="text-sm px-4 py-2 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition flex items-center gap-2">🔄 Refresh</button>
+      <button onclick="loadArsipAdmin()" class="text-sm px-4 py-2 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition flex items-center gap-2">Refresh</button>
     </div>
     <div class="overflow-x-auto">
       <table class="w-full text-left text-sm">
@@ -4238,8 +4238,8 @@ function kunciSiswa(nis) {
           '<td class="px-4 py-3 hide-mobile">' + d.nama + '</td>' +
           '<td class="px-4 py-3"><span class="text-xs font-bold ' + (d.status==='AKTIF'?'text-emerald-600':'text-red-600') + '">' + d.status + '</span></td>' +
           '<td class="px-4 py-3 text-right flex justify-end gap-2">' +
-            '<button onclick="bukaEditAkun(\'' + d.username + '\', \'' + d.nama + '\', \'' + d.password + '\', \'' + d.status + '\')" class="text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-100 transition">✏️ Edit</button>' +
-            '<button onclick="hapusAkun(\'' + d.username + '\')" class="text-red-600 bg-red-50 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-100 transition">🗑️</button>' +
+            '<button onclick="bukaEditAkun(\'' + d.username + '\', \'' + d.nama + '\', \'' + d.password + '\', \'' + d.status + '\')" class="text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-100 transition">Edit</button>' +
+            '<button onclick="hapusAkun(\'' + d.username + '\')" class="text-red-600 bg-red-50 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-100 transition"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button>' +
           '</td></tr>';
       });
       tbody.innerHTML = html;
@@ -4271,7 +4271,7 @@ function kunciSiswa(nis) {
             '<button onclick="toggleStatusSiswa(\'' + escAttr(d.nis) + '\', \'' + (aktif ? 'NON AKTIF' : 'AKTIF') + '\')" class="' +
               (aktif ? 'text-amber-600 bg-amber-50 hover:bg-amber-100' : 'text-emerald-600 bg-emerald-50 hover:bg-emerald-100') +
               ' px-3 py-1.5 rounded-lg text-xs font-bold transition">' + (aktif ? '🚫 Nonaktifkan' : '✅ Aktifkan') + '</button>' +
-            '<button onclick="bukaEditAkunSiswa(\'' + escAttr(d.nis) + '\', \'' + escAttr(d.nama) + '\', \'' + escAttr(d.password) + '\', \'' + escAttr(d.status) + '\')" class="text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-100 transition">✏️ Edit</button>' +
+            '<button onclick="bukaEditAkunSiswa(\'' + escAttr(d.nis) + '\', \'' + escAttr(d.nama) + '\', \'' + escAttr(d.password) + '\', \'' + escAttr(d.status) + '\')" class="text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-100 transition">Edit</button>' +
           '</div></td></tr>';
       });
       tbody.innerHTML = html;
@@ -4509,7 +4509,7 @@ function loadRiwayatToken() {
               <button onclick="enableTokenUlang('${item.nis}', '${item.token}')" 
                 class="p-1.5 bg-emerald-50 text-emerald-600 rounded hover:bg-emerald-100 transition" 
                 title="Aktifkan Ulang (Hapus Riwayat)">
-                ♻️
+                Aktifkan ulang
               </button>
               
               <!-- TOMBOL HAPUS -->
@@ -4730,7 +4730,7 @@ function loadDaftarToken() {
     let html = '';
     data.forEach(item => {
       const jadwalText = (item.jamMulai && item.jamSelesai)
-        ? `📅 ${item.tanggal || '-'} | 🕐 ${item.jamMulai} - ${item.jamSelesai}`
+        ? ` ${item.tanggal || '-'} | 🕐 ${item.jamMulai} - ${item.jamSelesai}`
         : '<span style="color:#cbd5e1;">- - -</span>';
       const statusClass = item.status === 'AKTIF' ? 'status-aktif' : 'status-nonaktif';
       const statusText = item.status === 'AKTIF' ? '✓ Aktif' : '✗ Nonaktif';
@@ -4747,9 +4747,9 @@ function loadDaftarToken() {
             : '<span class="status-badge-elegant" style="background:linear-gradient(135deg,#e0e7ff,#c7d2fe);color:#3730a3;border:1px solid #a5b4fc;">🏫 Normal</span>'}</td>
           <td>
             <div class="action-buttons">
-              <button onclick="openEditToken('${item.token}')" class="btn-action btn-edit" title="Edit">✏️</button>
+              <button onclick="openEditToken('${item.token}')" class="btn-action btn-edit" title="Edit">Edit</button>
               <button onclick="toggleStatusToken('${item.token}', '${item.status}')" class="btn-action btn-toggle" title="${item.status === 'AKTIF' ? 'Nonaktifkan' : 'Aktifkan'}">${item.status === 'AKTIF' ? '🔴' : '🟢'}</button>
-              <button onclick="hapusTokenMaster('${item.token}')" class="btn-action btn-delete" title="Hapus">🗑️</button>
+              <button onclick="hapusTokenMaster('${item.token}')" class="btn-action btn-delete" title="Hapus"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button>
             </div>
           </td>
         </tr>`;
@@ -5342,7 +5342,7 @@ function loadArsipAdmin() {
       let html = '';
       data.forEach(function(item) {
         html += '<tr class="hover:bg-slate-50 transition">'
-          + '<td class="px-4 py-3 font-bold text-slate-800">📅 ' + item.tahunAjaran + '</td>'
+          + '<td class="px-4 py-3 font-bold text-slate-800"> ' + item.tahunAjaran + '</td>'
           + '<td class="px-4 py-3"><span class="bg-purple-100 text-purple-700 px-2 py-1 rounded-full text-xs font-bold">📚 ' + item.mapel + '</span></td>'
           + '<td class="px-4 py-3"><span class="bg-blue-100 text-blue-700 px-2 py-1 rounded-full text-xs font-bold">' + item.jenis + '</span></td>'
           + '<td class="px-4 py-3 font-bold text-slate-600">' + item.jumlahSoal + ' soal</td>'
@@ -5375,7 +5375,7 @@ function jalankanAuditArsipJenisUjian() {
   Swal.fire({ title: 'Memeriksa pemisahan data...', text: 'Pemeriksaan ini hanya membaca spreadsheet dan tidak mengubah data.', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
   google.script.run.withSuccessHandler(function(report) {
     Swal.close();
-    if (btn) { btn.disabled = false; btn.textContent = '🔎 PERIKSA PEMISAHAN JENIS UJIAN (READ-ONLY)'; }
+    if (btn) { btn.disabled = false; btn.textContent = 'Periksa pemisahan jenis ujian'; }
     if (!report || report.status !== 'success') return Swal.fire('Audit gagal', report && report.message ? report.message : 'Data audit tidak dapat dibaca.', 'error');
     const preview = { summary: report.summary, anomalies: (report.anomalies || []).slice(0, 25), anomalyListTruncated: !!report.anomalyListTruncated, readOnly: true };
     const count = Number(report.summary && report.summary.totalAnomali || 0);
@@ -5388,7 +5388,7 @@ function jalankanAuditArsipJenisUjian() {
     });
   }).withFailureHandler(function(err) {
     Swal.close();
-    if (btn) { btn.disabled = false; btn.textContent = '🔎 PERIKSA PEMISAHAN JENIS UJIAN (READ-ONLY)'; }
+    if (btn) { btn.disabled = false; btn.textContent = 'Periksa pemisahan jenis ujian'; }
     Swal.fire('Audit gagal', err && err.message ? err.message : String(err), 'error');
   }).auditPemisahanArsipJenisUjian();
 }
@@ -6061,8 +6061,8 @@ function renderTokenAdvanced() {
             ? '<span class="px-2 py-1 rounded-lg text-[10px] font-bold" style="background:linear-gradient(135deg,#f3e8ff,#e9d5ff);color:#6b21a8;border:1px solid #d8b4fe;">🏠 REMOTE</span>'
             : '<span class="at-pill at-pill--belum"><i class="at-dot"></i>NORMAL</span>';
         const jadwal = (item.jamMulai && item.jamSelesai)
-            ? '<span class="at-num">📅 ' + tkHl(item.tanggal || '-', q) + ' · 🕐 ' + tkHl(item.jamMulai, q) + '–' + tkHl(item.jamSelesai, q) + '</span>'
-            : '<span class="at-num">📅 ' + tkHl(item.tanggal || '-', q) + ' 🗓️</span>';
+            ? '<span class="at-num"> ' + tkHl(item.tanggal || '-', q) + ' · 🕐 ' + tkHl(item.jamMulai, q) + '–' + tkHl(item.jamSelesai, q) + '</span>'
+            : '<span class="at-num"> ' + tkHl(item.tanggal || '-', q) + ' 🗓️</span>';
         html += '<tr class="tk-adv-row">' +
             '<td class="px-4 py-3 font-mono font-bold text-xs at-num">' + tkHl(item.token, q) + '</td>' +
             '<td class="px-4 py-3 font-bold text-blue-600">' + tkHl(item.mapel, q) + '</td>' +
@@ -6072,9 +6072,9 @@ function renderTokenAdvanced() {
             '<td class="px-4 py-3">' + statusPill + '</td>' +
             '<td class="px-4 py-3">' + modePill + '</td>' +
             '<td class="px-4 py-3 text-right"><div class="flex justify-end gap-1">' +
-                '<button class="text-blue-600 font-bold text-xs bg-blue-50 px-2.5 py-1.5 rounded-lg hover:bg-blue-100 transition" title="Edit" onclick="tkEdit(\'' + item.token + '\')">✏️</button>' +
+                '<button class="text-blue-600 font-bold text-xs bg-blue-50 px-2.5 py-1.5 rounded-lg hover:bg-blue-100 transition" title="Edit" onclick="tkEdit(\'' + item.token + '\')">Edit</button>' +
                 '<button class="text-amber-600 font-bold text-xs bg-amber-50 px-2.5 py-1.5 rounded-lg hover:bg-amber-100 transition" title="Ganti status" onclick="tkToggle(\'' + item.token + '\')">' + (aktif ? '🔒' : '✅') + '</button>' +
-                '<button class="text-red-600 font-bold text-xs bg-red-50 px-2.5 py-1.5 rounded-lg hover:bg-red-100 transition" title="Hapus" onclick="hapusTokenMaster(\'' + item.token + '\')">🗑️</button>' +
+                '<button class="text-red-600 font-bold text-xs bg-red-50 px-2.5 py-1.5 rounded-lg hover:bg-red-100 transition" title="Hapus" onclick="hapusTokenMaster(\'' + item.token + '\')"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button>' +
             '</div></td></tr>';
     });
     tbody.innerHTML = html;
@@ -6323,7 +6323,7 @@ function simpanIdentitasUI() {
     var btn = document.getElementById('btnSimpanIdentitas');
     if (btn) { btn.disabled = true; btn.textContent = '⏳ Menyimpan...'; }
     google.script.run.withSuccessHandler(function (res) {
-        if (btn) { btn.disabled = false; btn.textContent = '💾 Simpan Pengaturan'; }
+        if (btn) { btn.disabled = false; btn.textContent = 'Simpan Pengaturan'; }
         if (res && res.status === 'success') {
             terapkanIdentitasHeader(app.trim(), school.trim(), SETTING_WEB_IMG.school_logo);
             var status = document.getElementById('setStatusIdentitas');
@@ -6331,7 +6331,7 @@ function simpanIdentitasUI() {
             Swal.fire({ icon: 'success', title: 'Pengaturan tersimpan', text: 'Identitas sekolah, logo, kop PKL, dan informasi kontak berhasil disimpan.', timer: 1900, showConfirmButton: false });
         } else Swal.fire('Gagal', (res && res.message) || 'Gagal menyimpan pengaturan.', 'error');
     }).withFailureHandler(function (e) {
-        if (btn) { btn.disabled = false; btn.textContent = '💾 Simpan Pengaturan'; }
+        if (btn) { btn.disabled = false; btn.textContent = 'Simpan Pengaturan'; }
         Swal.fire('Error', e.message || 'Gagal menyimpan pengaturan.', 'error');
     }).simpanIdentitasSekolah({ app_name: app.trim(), sekolah: school.trim(), school_logo: SETTING_WEB_IMG.school_logo, pkl_kop: SETTING_WEB_IMG.pkl_kop, contact_phone: contactPhone.trim(), contact_whatsapp: contactWhatsapp.trim(), contact_email: contactEmail.trim(), contact_address: contactAddress.trim() });
 }
@@ -6370,8 +6370,8 @@ function pasangPanelAkses() {
         '<option value="SEMUA">Semua</option><option value="AKTIF">Sementara aktif</option><option value="HABIS">Akses habis</option><option value="LUNAS">Lunas</option></select>' +
         '<button onclick="bukaTandaiAkses()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-lg text-sm font-bold">➕ Tandai Belum Bayar</button>' +
         '<button onclick="aksiAksesMassal(\'PERPANJANG\')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm font-bold">⏭️ +1 Hari (terpilih)</button>' +
-        '<button onclick="aksiAksesMassal(\'TANGGAL\')" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-bold">📅 Set Tanggal</button>' +
-        '<button onclick="aksiAksesMassal(\'LUNAS\')" class="bg-slate-700 hover:bg-slate-800 text-white px-3 py-2 rounded-lg text-sm font-bold">✅ Jadikan Lunas</button>' +
+        '<button onclick="aksiAksesMassal(\'TANGGAL\')" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-bold">Set tanggal</button>' +
+        '<button onclick="aksiAksesMassal(\'LUNAS\')" class="bg-slate-700 hover:bg-slate-800 text-white px-3 py-2 rounded-lg text-sm font-bold">Jadikan lunas</button>' +
         '<button onclick="loadAkses()" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-3 py-2 rounded-lg text-sm font-bold">⟳</button></div>' +
         '<div class="overflow-x-auto"><table class="w-full min-w-[820px] text-sm">' +
         '<thead class="bg-slate-50 text-slate-500 text-xs uppercase"><tr>' +
@@ -6433,7 +6433,7 @@ function renderAkses() {
             '<td class="px-3 py-2 text-xs text-slate-500">' + aksEsc(r.catatan || '–') + '</td>' +
             '<td class="px-3 py-2 text-right whitespace-nowrap">' +
             '<button onclick="aksiAksesSatu(\'' + aksEsc(r.nis) + '\',\'PERPANJANG\')" class="text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded text-xs font-bold" title="+1 hari">+1h</button> ' +
-            '<button onclick="aksiAksesSatu(\'' + aksEsc(r.nis) + '\',\'TANGGAL\')" class="text-blue-700 bg-blue-50 hover:bg-blue-100 px-2 py-1 rounded text-xs font-bold" title="Set tanggal">📅</button> ' +
+            '<button onclick="aksiAksesSatu(\'' + aksEsc(r.nis) + '\',\'TANGGAL\')" class="text-blue-700 bg-blue-50 hover:bg-blue-100 px-2 py-1 rounded text-xs font-bold" title="Set tanggal"></button> ' +
             '<button onclick="aksiAksesSatu(\'' + aksEsc(r.nis) + '\',\'LUNAS\')" class="text-slate-700 bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded text-xs font-bold" title="Jadikan lunas">✅</button>' +
             '</td></tr>';
     }).join('');
