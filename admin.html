@@ -840,6 +840,47 @@
   height: 19px;
   border-radius: 999px;
 }
+
+/* Skeleton tabel token: mengikuti area tabel, bukan modal popup */
+.cbt-table-skeleton {
+  display: grid;
+  width: 100%;
+  gap: 0;
+  padding: 2px 16px;
+  border-radius: 0;
+}
+.cbt-table-skeleton-row {
+  display: grid;
+  align-items: center;
+  gap: 14px;
+  min-height: 58px;
+  border-bottom: 1px solid #f0f2f7;
+}
+.cbt-table-skeleton-row:last-child { border-bottom: 0; }
+.cbt-table-skeleton-active {
+  grid-template-columns: 1.05fr 1.2fr .62fr .78fr 1.5fr .78fr .82fr .5fr;
+  min-width: 790px;
+}
+.cbt-table-skeleton-history {
+  grid-template-columns: 1.05fr .88fr 1.15fr 1.15fr .78fr .8fr .55fr;
+  min-width: 720px;
+}
+.cbt-table-skeleton-row .cbt-skeleton-block {
+  height: 10px;
+  border-radius: 999px;
+}
+.cbt-table-skeleton-row .cbt-skeleton-block.is-pill {
+  height: 22px;
+  border-radius: 999px;
+}
+.cbt-table-loading-cell {
+  padding: 0 !important;
+  background: #fff;
+}
+@media (max-width: 640px) {
+  .cbt-table-skeleton { padding-left: 12px; padding-right: 12px; }
+  .cbt-table-skeleton-row { gap: 10px; min-height: 54px; }
+}
 @keyframes cbtSkeletonSweep {
   to { transform: translateX(100%); }
 }
@@ -4236,17 +4277,41 @@ function kunciSiswa(nis) {
     }
 
     // --- RIWAYAT TOKEN ---
-    function loadRiwayatToken() {
-      Swal.fire({ title: 'Memuat data...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      google.script.run.withSuccessHandler(function(data) {
-        Swal.close();
-        riwayatTokenData = data || [];
-        filterRiwayatToken();
-      }).withFailureHandler(function(err) {
-        Swal.close();
-        Swal.fire('Error', 'Gagal memuat data: ' + err.message, 'error');
-      }).getRiwayatPenggunaanToken();
+    function renderTokenTableSkeleton(tbody, columnCount, type) {
+  if (!tbody) return;
+  const columns = type === 'history'
+    ? ['72%','46%','78%','66%','52%','58%','34%']
+    : ['62%','74%','48%','58%','86%','54%','58%','38%'];
+  const rowClass = type === 'history' ? 'cbt-table-skeleton-history' : 'cbt-table-skeleton-active';
+  const rows = Array.from({ length: 5 }, function(_, rowIndex) {
+    const cells = columns.map(function(width, index) {
+      const pill = (type === 'history' && index === 5) ||
+        (type !== 'history' && (index === 5 || index === 6));
+      const variedWidth = rowIndex % 2 === 1 && index % 3 === 0
+        ? '56%' : width;
+      return '<span class="cbt-skeleton-block' + (pill ? ' is-pill' : '') +
+        '" style="width:' + variedWidth + ';"></span>';
+    }).join('');
+    return '<div class="cbt-table-skeleton-row ' + rowClass + '">' + cells + '</div>';
+  }).join('');
+  tbody.innerHTML = '<tr><td colspan="' + columnCount +
+    '" class="cbt-table-loading-cell"><div class="cbt-loading-skeleton cbt-table-skeleton" aria-hidden="true">' +
+    rows + '</div></td></tr>';
+}
+
+function loadRiwayatToken() {
+  const tbody = document.getElementById('riwayatTokenBody');
+  renderTokenTableSkeleton(tbody, 7, 'history');
+  google.script.run.withSuccessHandler(function(data) {
+    riwayatTokenData = data || [];
+    filterRiwayatToken();
+  }).withFailureHandler(function(err) {
+    if (tbody) {
+      tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-red-500">Gagal memuat data: ' +
+        (err && err.message ? err.message : 'Kesalahan koneksi') + '</td></tr>';
     }
+  }).getRiwayatPenggunaanToken();
+}
 
     function filterRiwayatToken() {
       const search = document.getElementById('searchToken').value.toLowerCase().trim();
@@ -4498,56 +4563,51 @@ function updateDropdownMapelAdmin() {
 // Load daftar token saat tab token dibuka
 function loadDaftarToken() {
   const tbody = document.getElementById('bodyTokenAktif');
-  tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem; color: #94a3b8;">⏳ Memuat data...</td></tr>';
-  
+  if (!tbody) return;
+  renderTokenTableSkeleton(tbody, 8, 'active');
+
   google.script.run.withSuccessHandler(function(data) {
-     console.log('📥 Data token dari server:', data);
+    console.log('📥 Data token dari server:', data);
     if (!data || data.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem; color: #94a3b8;">📭 Belum ada token dibuat</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:2rem;color:#94a3b8;">📭 Belum ada token dibuat</td></tr>';
+      window.currentTokenData = [];
       return;
     }
-    
+
     window.currentTokenData = data;
     console.log('✅ Data disimpan ke window.currentTokenData');
-    
+
     let html = '';
     data.forEach(item => {
-      const jadwalText = (item.jamMulai && item.jamSelesai) 
+      const jadwalText = (item.jamMulai && item.jamSelesai)
         ? `📅 ${item.tanggal || '-'} | 🕐 ${item.jamMulai} - ${item.jamSelesai}`
-        : '<span style="color: #cbd5e1;">- - -</span>';
-      
+        : '<span style="color:#cbd5e1;">- - -</span>';
       const statusClass = item.status === 'AKTIF' ? 'status-aktif' : 'status-nonaktif';
       const statusText = item.status === 'AKTIF' ? '✓ Aktif' : '✗ Nonaktif';
-      
       html += `
         <tr>
-          <td><span style="font-family: monospace; font-weight: 600; color: #1e293b;">${item.token}</span></td>
-          <td><span style="font-weight: 600; color: #2563eb;">${item.mapel}</span></td>
+          <td><span style="font-family:monospace;font-weight:600;color:#1e293b;">${item.token}</span></td>
+          <td><span style="font-weight:600;color:#2563eb;">${item.mapel}</span></td>
           <td>${item.kelas}</td>
           <td>${item.jurusan}</td>
-          <td style="font-size: 0.8rem; color: #64748b;">${jadwalText}</td>
+          <td style="font-size:.8rem;color:#64748b;">${jadwalText}</td>
           <td><span class="status-badge-elegant ${statusClass}">${statusText}</span></td>
           <td>${item.mode === 'REMOTE'
-          ? '<span class="status-badge-elegant" style="background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e;border:1px solid #fcd34d;">🏠 Remote</span>'
-          : '<span class="status-badge-elegant" style="background:linear-gradient(135deg,#e0e7ff,#c7d2fe);color:#3730a3;border:1px solid #a5b4fc;">🏫 Normal</span>'}</td>
+            ? '<span class="status-badge-elegant" style="background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e;border:1px solid #fcd34d;">🏠 Remote</span>'
+            : '<span class="status-badge-elegant" style="background:linear-gradient(135deg,#e0e7ff,#c7d2fe);color:#3730a3;border:1px solid #a5b4fc;">🏫 Normal</span>'}</td>
           <td>
-          <div class="action-buttons">
-              <button onclick="openEditToken('${item.token}')" class="btn-action btn-edit" title="Edit">
-                ✏️
-              </button>
-              <button onclick="toggleStatusToken('${item.token}', '${item.status}')" class="btn-action btn-toggle" title="${item.status === 'AKTIF' ? 'Nonaktifkan' : 'Aktifkan'}">
-                ${item.status === 'AKTIF' ? '🔴' : '🟢'}
-              </button>
-              <button onclick="hapusTokenMaster('${item.token}')" class="btn-action btn-delete" title="Hapus">
-                  🗑️
-              </button>
+            <div class="action-buttons">
+              <button onclick="openEditToken('${item.token}')" class="btn-action btn-edit" title="Edit">✏️</button>
+              <button onclick="toggleStatusToken('${item.token}', '${item.status}')" class="btn-action btn-toggle" title="${item.status === 'AKTIF' ? 'Nonaktifkan' : 'Aktifkan'}">${item.status === 'AKTIF' ? '🔴' : '🟢'}</button>
+              <button onclick="hapusTokenMaster('${item.token}')" class="btn-action btn-delete" title="Hapus">🗑️</button>
             </div>
           </td>
-        </tr>
-      `;
+        </tr>`;
     });
     tbody.innerHTML = html;
-    
+  }).withFailureHandler(function(err) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:2rem;color:#dc2626;">Gagal memuat token: ' +
+      (err && err.message ? err.message : 'Kesalahan koneksi') + '</td></tr>';
   }).getDaftarToken();
 }
 
