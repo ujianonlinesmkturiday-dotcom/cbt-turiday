@@ -2184,14 +2184,18 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
       <div class="glass-card">
         <div class="p-4 border-b border-slate-200">
           <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
-            <h2 class="text-lg font-bold text-slate-800"> Monitoring Siswa</h2>
-            <!-- ✅ TOMBOL BARU: Lihat Siswa NON AKTIF -->
-            <button onclick="bukaModalSiswaNonAktif()" 
-                    class="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-red-500 to-rose-600 text-white rounded-lg text-sm font-bold hover:from-red-600 hover:to-rose-700 transition shadow-md hover:shadow-lg active:scale-95">
-              <span>🚫</span>
-              <span>Siswa Non-Aktif</span>
-              <span id="badgeNonAktif" class="bg-white/20 px-2 py-0.5 rounded-full text-xs">0</span>
-            </button>
+            <h2 class="text-lg font-bold text-slate-800">Monitoring Siswa</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="bukaModalSiswaNonAktif()"
+                      class="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-red-500 to-rose-600 text-white rounded-lg text-sm font-bold hover:from-red-600 hover:to-rose-700 transition shadow-md hover:shadow-lg active:scale-95">
+                <span>🚫</span><span>Siswa Non-Aktif</span>
+                <span id="badgeNonAktif" class="bg-white/20 px-2 py-0.5 rounded-full text-xs">0</span>
+              </button>
+              <button type="button" id="btnBukaKunciSemuaAdmin" onclick="bukaKunciSemuaAdmin()"
+                      class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 text-white text-sm font-bold shadow-md hover:from-amber-600 hover:to-orange-600 transition active:scale-95">
+                <span aria-hidden="true">🔓</span><span>Buka Kunci Semua</span>
+              </button>
+            </div>
           </div>
           <!-- Filters & Refresh dalam satu baris -->
           <div class="p-4 border-b border-slate-200">         
@@ -3973,6 +3977,100 @@ function tutupDetailAdmin() {
           .bukaKunciServer(nis);
       });
     }
+
+function bukaKunciSemuaAdmin() {
+  const monitoringData = Array.isArray(allDataAdmin) ? allDataAdmin : [];
+  if (!monitoringData.length) {
+    return Swal.fire('Data Belum Tersedia', 'Muat ulang Monitoring terlebih dahulu sebelum membuka kunci semua siswa.', 'info');
+  }
+
+  // allDataAdmin berisi daftar monitoring lengkap sebelum filter/pagination.
+  const lockedCount = monitoringData.filter(item => item && item.isLocked === true).length;
+  if (!lockedCount) {
+    return Swal.fire('Tidak Ada Siswa Terkunci', 'Tidak ditemukan siswa aktif yang sedang terkunci.', 'info');
+  }
+
+  Swal.fire({
+    title: 'Buka Kunci Semua Siswa?',
+    html: '<div style="text-align:left;font-size:13px;line-height:1.65;color:#475569">' +
+      '<p style="margin:0 0 10px">Ada <strong style="color:#c2410c;font-size:18px">' + lockedCount +
+      '</strong> siswa terkunci pada daftar monitoring.</p>' +
+      '<p style="margin:0 0 8px">Tindakan ini membuka kunci semua siswa aktif, termasuk yang tidak terlihat karena filter atau halaman tabel.</p>' +
+      '<ul style="padding-left:18px;margin:8px 0">' +
+      '<li>Akun <strong>NON AKTIF</strong> tidak diubah.</li>' +
+      '<li>Jawaban, token, nilai, jadwal, dan riwayat ujian tidak dihapus.</li>' +
+      '<li>Status sesi yang masih berjalan tetap dipertahankan.</li>' +
+      '</ul><p style="margin:10px 0 0;color:#b45309;font-weight:700">Pastikan tindakan ini memang diperlukan.</p></div>',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Ya, Buka Semua Kunci',
+    cancelButtonText: 'Batal',
+    confirmButtonColor: '#ea580c',
+    cancelButtonColor: '#64748b',
+    reverseButtons: true,
+    focusCancel: true
+  }).then(result => {
+    if (!result.isConfirmed) return;
+
+    const button = document.getElementById('btnBukaKunciSemuaAdmin');
+    if (button) button.disabled = true;
+    Swal.fire({
+      title: 'Membuka kunci semua siswa...',
+      text: 'Memperbarui status keamanan dan memverifikasi hasilnya.',
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      didOpen: () => Swal.showLoading()
+    });
+
+    google.script.run
+      .withSuccessHandler(res => {
+        Swal.close();
+        if (button) button.disabled = false;
+
+        if (res && res.status === 'success') {
+          const unlocked = Number(res.unlockedCount || 0);
+          const skipped = Number(res.skippedInactiveCount || 0);
+          const activeSessions = Number(res.activeSessionCount || 0);
+          const details = [
+            unlocked + ' siswa berhasil dibuka kuncinya.',
+            activeSessions ? activeSessions + ' sesi yang masih berjalan tetap berstatus Sedang Ujian.' : '',
+            skipped ? skipped + ' akun NON AKTIF tidak diubah.' : ''
+          ].filter(Boolean).join(' ');
+
+          if (!unlocked) {
+            Swal.fire({ icon: 'info', title: 'Tidak Ada Perubahan', text: res.message || 'Tidak ada siswa aktif yang terkunci.' })
+              .then(() => refreshData());
+            return;
+          }
+          Swal.fire({ icon: 'success', title: 'Buka Kunci Selesai', text: details, confirmButtonText: 'Selesai' })
+            .then(() => refreshData());
+          return;
+        }
+
+        const partial = Number(res && res.unlockedCount || 0);
+        const failed = Number(res && res.failedCount || 0);
+        const message = res && res.message
+          ? res.message
+          : 'Server belum dapat memastikan semua perubahan. Muat ulang Monitoring untuk memeriksa status terbaru.';
+        Swal.fire({
+          icon: 'error',
+          title: partial ? 'Sebagian Kunci Berhasil Dibuka' : 'Gagal Membuka Kunci',
+          text: message + (failed ? ' Siswa yang belum terverifikasi: ' + failed + '.' : ''),
+          confirmButtonText: 'Tutup'
+        }).then(() => refreshData());
+      })
+      .withFailureHandler(err => {
+        Swal.close();
+        if (button) button.disabled = false;
+        Swal.fire({
+          icon: 'error',
+          title: 'Gagal Menghubungi Server',
+          text: err && err.message ? err.message : 'Koneksi gagal. Status kunci belum dapat dipastikan.'
+        }).then(() => refreshData());
+      })
+      .bukaKunciSemuaSiswaAdmin();
+  });
+}
 
     function kickSesiAdmin(nis) {
   const siswa = allDataAdmin.find(s => String(s.nis) === String(nis));
