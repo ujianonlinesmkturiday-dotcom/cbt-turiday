@@ -662,12 +662,12 @@ function _cbtSrStartAttempt_(nis, tokenValue) {
     if (!participant || !['DISETUJUI','BERJALAN'].includes(String(participant.values[4] || '').trim().toUpperCase())) {
       throw new Error('Anda tidak terdaftar sebagai peserta sesi ini.');
     }
+    const active = _cbtSrExistingActiveAttempt_(ss, String(values[0]), cleanNis);
+    if (active) return _cbtSrAttemptResult_(active, session, token);
     const window = _cbtSrWindow_(values);
     const now = new Date();
     if (now < window.start) throw new Error('Sesi belum dibuka. Jadwal mulai ' + window.start.toLocaleString('id-ID') + '.');
     if (now > window.end) throw new Error('Waktu masuk sesi sudah ditutup.');
-    const active = _cbtSrExistingActiveAttempt_(ss, String(values[0]), cleanNis);
-    if (active) return _cbtSrAttemptResult_(active, session, token);
     const attempts = _cbtSrAttemptsForStudent_(ss, String(values[0]), cleanNis);
     const maximum = Math.max(1, Number(values[8]) || 1);
     if (attempts.length >= maximum) throw new Error('Kesempatan mengerjakan sesi ini sudah habis.');
@@ -957,8 +957,12 @@ function _cbtSrStudentSchedules_(nis) {
     if (!participant) return;
     let window;
     try { window = _cbtSrWindow_(r); } catch (e) { return; }
+    const activeAttempt = _cbtSrExistingActiveAttempt_(ss, String(r[0]), String(nis || '').trim());
+    const attempts = _cbtSrAttemptsForStudent_(ss, String(r[0]), String(nis || '').trim());
+    const maximum = Math.max(1, Number(r[8]) || 1);
     let status = 'AKAN_DATANG';
-    if (now >= window.start && now <= window.end) status = 'DIBUKA';
+    if (activeAttempt || (now >= window.start && now <= window.end && attempts.length < maximum)) status = 'DIBUKA';
+    else if (attempts.length >= maximum) status = 'KESEMPATAN_HABIS';
     else if (now > window.end) status = 'WAKTU_HABIS';
     result.push({
       idSesi: String(r[0]), token: String(r[2]), tokenInduk: String(r[1]),
