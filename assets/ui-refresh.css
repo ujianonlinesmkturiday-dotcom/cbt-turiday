@@ -558,15 +558,60 @@ body #previewArsipBody * {
 
 
 /* Student pre-exam schedule: layout follows the uploaded dashboard illustration. */
+html:has(#stateBelumMulai.active) {
+  height:auto!important;
+  min-height:100%!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+}
+body:has(#stateBelumMulai.active).cbt-modal-open {
+  overflow:hidden!important;
+}
 body:has(#stateBelumMulai.active) {
+  display:block!important;
+  position:relative!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:100vh!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:auto!important;
+  touch-action:pan-y!important;
   min-height:100vh!important;
   background:#f5f7fc!important;
   color:#17233d!important;
 }
 body:has(#stateBelumMulai.active)>header.header-modern {display:none!important}
 body:has(#stateBelumMulai.active)>main.main-content {
-  width:100%!important;max-width:none!important;min-height:100vh!important;
-  margin:0!important;padding:0!important;overflow:visible!important;
+  display:block!important;
+  position:relative!important;
+  flex:none!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:100vh!important;
+  max-height:none!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:visible!important;
+  overscroll-behavior-y:auto!important;
+  touch-action:pan-y!important;
+}
+body:has(#stateBelumMulai.active) .cbt-preexam-layout,
+body:has(#stateBelumMulai.active) .cbt-preexam-main,
+body:has(#stateBelumMulai.active) .cbt-student-home {
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+body:has(#stateBelumMulai.active) .cbt-preexam-main {
+  min-height:100vh!important;
+}
+body:has(#stateBelumMulai.active) .cbt-student-welcome,
+body:has(#stateBelumMulai.active) #siswaJadwalTitle,
+body:has(#stateBelumMulai.active) #siswaScheduleList {
+  scroll-margin-top:24px;
 }
 body:has(#stateBelumMulai.active) #stateBelumMulai {
   display:block!important;width:100%!important;max-width:none!important;
