@@ -4597,12 +4597,33 @@ function createEmptyResponse() {
   };
 }
 
-// ✅ Format tanggal jadi dd/MM/yyyy untuk tampilan
+// Format tanggal ke dd/MM/yyyy tanpa menafsirkan ulang teks tanggal dari Google Sheets.
 function fmtTanggalID(v) {
   if (!v) return '-';
-  const d = (v instanceof Date) ? v : new Date(v);
-  if (isNaN(d.getTime())) return String(v);
-  return d.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const timezone = Session.getScriptTimeZone();
+
+  if (v instanceof Date) {
+    return Utilities.formatDate(v, timezone, 'dd/MM/yyyy');
+  }
+
+  const value = String(v).trim();
+  const dmy = value.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+  if (dmy) {
+    return dmy[1].padStart(2, '0') + '/' +
+      dmy[2].padStart(2, '0') + '/' + dmy[3];
+  }
+
+  const iso = value.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (iso) {
+    return iso[3].padStart(2, '0') + '/' +
+      iso[2].padStart(2, '0') + '/' + iso[1];
+  }
+
+  const parsed = new Date(value);
+  if (!isNaN(parsed.getTime())) {
+    return Utilities.formatDate(parsed, timezone, 'dd/MM/yyyy');
+  }
+  return value;
 }
 
 // ==================== MANAJEMEN TOKEN (ADMIN) ====================
