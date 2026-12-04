@@ -1141,6 +1141,20 @@ function _cbtSrUpdateEssayGrade_(nis, questionId, scoreValue, mapel, usernameGur
 
     const essayIds = questions.filter(function (q) { return String(q.tipe || '').toLowerCase() === 'esai'; })
       .map(function (q) { return String(q.id || '').trim(); }).filter(Boolean);
+    const unanswered = essayIds.filter(function (id) {
+      const text = String(answers[id] || answers['soal_' + id] || '').trim();
+      const file = String(answers[id + '_file'] || answers['soal_' + id + '_file'] || '').trim();
+      return !text && !file;
+    });
+    const existingGradeRows = gradeSheet.getLastRow() > 1
+      ? gradeSheet.getRange(2, 1, gradeSheet.getLastRow() - 1, 7).getValues() : [];
+    unanswered.forEach(function (id) {
+      const alreadyRecorded = existingGradeRows.some(function (r) {
+        return String(r[0] || '').trim().toUpperCase() === cleanAttempt &&
+          String(r[1] || '').trim() === cleanNis && String(r[2] || '').trim() === id;
+      });
+      if (!alreadyRecorded) gradeSheet.appendRow([cleanAttempt, cleanNis, id, 0, token.mapel, new Date(), 'SISTEM_TIDAK_DIJAWAB']);
+    });
     const latestGrades = gradeSheet.getLastRow() > 1 ? gradeSheet.getRange(2, 1, gradeSheet.getLastRow() - 1, 7).getValues() : [];
     const gradeByQuestion = Object.create(null);
     latestGrades.forEach(function (r) {
