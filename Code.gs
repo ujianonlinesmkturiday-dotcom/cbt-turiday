@@ -7571,7 +7571,12 @@ function getModeUjianSiswa(nis) {
       const nisP = String(dataPakai[i][0] || '').trim();
       const st = String(dataPakai[i][3] || '').trim().toUpperCase();
       if (nisP === String(nis).trim() && (st === 'PROSES' || st === 'SEDANG UJIAN')) {
-        return modeToken[String(dataPakai[i][1] || '').trim()] || 'NORMAL';
+        const usageToken = String(dataPakai[i][1] || '').trim();
+        if (typeof _cbtSrModeForAttempt_ === 'function') {
+          const sessionMode = _cbtSrModeForAttempt_(ss, nis, usageToken);
+          if (sessionMode) return sessionMode;
+        }
+        return modeToken[usageToken] || 'NORMAL';
       }
     }
     return 'NORMAL';
