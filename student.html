@@ -1725,20 +1725,63 @@ window.MathJax = {
          STATE 1: BELUM MULAI
          ============================================ -->
     <div id="stateBelumMulai" class="state-container active">
-      <section class="cbt-student-home" aria-labelledby="studentHomeTitle">
+      <div class="cbt-preexam-layout">
+        <aside class="cbt-preexam-sidebar" aria-label="Navigasi siswa">
+          <a class="cbt-sidebar-brand" href="#studentSummary">
+            <span class="cbt-sidebar-brand-mark">
+              <img data-school-logo src="" alt="Logo sekolah" data-school-logo-fallback="studentSchoolLogoFallback" style="display:none">
+              <span id="studentSchoolLogoFallback" aria-hidden="true">ST</span>
+            </span>
+            <span class="cbt-sidebar-brand-copy"><strong data-app-name>SMK Turiday</strong><small>PORTAL UJIAN ONLINE</small></span>
+          </a>
+          <p class="cbt-sidebar-label">MENU SISWA</p>
+          <nav class="cbt-sidebar-nav">
+            <a href="#studentSummary" class="active" data-preexam-nav="dashboard" onclick="setStudentPreExamNav('dashboard')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard</a>
+            <a href="#siswaJadwalTitle" data-preexam-nav="schedule" onclick="setStudentPreExamNav('schedule')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3m-3 3h6"/></svg>Jadwal Ulangan</a>
+            <a href="#siswaJadwalTitle" data-preexam-nav="history" onclick="setStudentPreExamNav('history');filterJadwalSiswa('SELESAI')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/></svg>Riwayat Ujian</a>
+            <a href="#studentProfile" data-preexam-nav="profile" onclick="setStudentPreExamNav('profile')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profil Saya</a>
+          </nav>
+          <div class="cbt-sidebar-spacer"></div>
+          <div class="cbt-sidebar-help">
+            <span class="cbt-sidebar-help-icon" aria-hidden="true">?</span>
+            <strong>Butuh bantuan?</strong>
+            <p>Hubungi pengawas atau administrator jika ada kendala saat ujian.</p>
+          </div>
+          <div class="cbt-sidebar-profile" id="studentProfile">
+            <span class="cbt-sidebar-avatar" id="studentSidebarAvatar">S</span>
+            <span class="cbt-sidebar-profile-copy"><strong id="welcomeName">Siswa</strong><small><span id="studentSidebarClass">Siswa</span> · NIS <span id="studentSidebarNis">-</span></small></span>
+          </div>
+        </aside>
+        <div class="cbt-preexam-main">
+          <div class="cbt-preexam-topbar">
+            <div class="cbt-preexam-mobile-brand">
+              <span class="cbt-sidebar-brand-mark"><img data-school-logo src="" alt="Logo sekolah" data-school-logo-fallback="studentMobileLogoFallback" style="display:none"><span id="studentMobileLogoFallback" aria-hidden="true">ST</span></span>
+              <strong data-app-name>SMK Turiday</strong>
+            </div>
+            <div class="cbt-preexam-crumb"><span>Dashboard</span><span aria-hidden="true">›</span><strong>Jadwal Ulangan</strong></div>
+            <div class="cbt-preexam-actions">
+              <button type="button" class="cbt-preexam-notification" onclick="openCbtNotifications()" aria-label="Notifikasi" title="Notifikasi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
+              <div class="cbt-preexam-user">
+                <span class="cbt-preexam-user-avatar" id="studentTopAvatar">S</span>
+                <span class="cbt-preexam-user-copy"><strong id="studentTopName">Siswa</strong><small id="studentTopClass">Siswa</small></span>
+              </div>
+              <button id="btnKembaliLogin" type="button" class="cbt-preexam-logout" onclick="kembaliKeLoginSiswa()">Keluar</button>
+            </div>
+          </div>
+          <section class="cbt-student-home" aria-labelledby="studentHomeTitle">
         <div class="cbt-student-welcome">
           <div class="min-w-0">
-            <p class="cbt-home-eyebrow">AGENDA AKADEMIK</p>
-            <h2 id="studentHomeTitle">Halo, <span id="welcomeName">Siswa</span>! <span aria-hidden="true">👋</span></h2>
-            <p>Berikut jadwal ulangan untuk kelas dan jurusanmu.</p>
+            <p class="cbt-home-eyebrow">RUANG BELAJAR SISWA</p>
+            <h1 id="studentHomeTitle">Jadwal Ulangan</h1>
+            <p>Semua jadwal ujianmu dalam satu tempat. Persiapkan diri dan datang tepat waktu.</p>
           </div>
           <div class="cbt-student-date-chip">
-            <span aria-hidden="true">▦</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
             <span id="studentTodayDate">Jadwal ujian</span>
           </div>
         </div>
 
-        <section class="cbt-schedule-summary" aria-label="Ringkasan jadwal ujian">
+        <section id="studentSummary" class="cbt-schedule-summary" aria-label="Ringkasan jadwal ujian">
           <article class="cbt-summary-card upcoming"><span class="cbt-summary-icon" aria-hidden="true">▦</span><div><p>Akan Datang</p><strong id="summaryUpcomingCount">0</strong><small>Ujian terjadwal</small></div></article>
           <article class="cbt-summary-card live"><span class="cbt-summary-icon" aria-hidden="true">◷</span><div><p>Berlangsung</p><strong id="summaryLiveCount">0</strong><small>Perlu perhatian</small></div></article>
           <article class="cbt-summary-card done"><span class="cbt-summary-icon" aria-hidden="true">✓</span><div><p>Selesai</p><strong id="summaryDoneCount">0</strong><small>Ujian terlaksana</small></div></article>
@@ -1768,7 +1811,9 @@ window.MathJax = {
             <div class="cbt-schedule-empty">Memuat jadwal ujian...</div>
           </div>
         </section>
-      </section>
+          </section>
+        </div>
+      </div>
 
       <div id="modalKodeMasuk" class="cbt-entry-modal hidden" role="dialog" aria-modal="true" aria-labelledby="kodeMasukTitle" aria-describedby="kodeMasukDescription">
         <div class="cbt-entry-modal-card">
@@ -2416,6 +2461,23 @@ function saveState() {
    sinkronKodeOtp();
    hapusErrorOtp();
  }
+ function syncStudentPreExamIdentity(classText) {
+   const fullName = String(nama || 'Siswa').trim() || 'Siswa';
+   const className = String(classText || sessionStorage.getItem('cbt_kelas') || 'Siswa');
+   const nisText = String(nis || '-');
+   const initials = fullName.split(/\\s+/).slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase();
+   [['welcomeName', fullName], ['studentSidebarClass', className], ['studentSidebarNis', nisText],
+    ['studentSidebarAvatar', initials || 'S'], ['studentTopName', fullName], ['studentTopClass', className],
+    ['studentTopAvatar', initials || 'S']].forEach(pair => {
+      const node = document.getElementById(pair[0]);
+      if (node) node.textContent = pair[1];
+    });
+ }
+ function setStudentPreExamNav(active) {
+   document.querySelectorAll('[data-preexam-nav]').forEach(link => {
+     link.classList.toggle('active', link.dataset.preexamNav === active);
+   });
+ }
  function filterJadwalSiswa(status) {
    filterJadwalAktif = status;
    document.querySelectorAll('[data-schedule-filter]').forEach(button => {
@@ -2452,6 +2514,7 @@ function saveState() {
      empty.className = 'cbt-schedule-empty';
      empty.textContent = search ? 'Tidak ditemukan mata pelajaran yang cocok.' : filterJadwalAktif === 'AKAN_DATANG' ? 'Belum ada jadwal ujian berikutnya.' : filterJadwalAktif === 'BERLANGSUNG' ? 'Tidak ada ujian yang sedang berlangsung.' : filterJadwalAktif === 'SELESAI' ? 'Belum ada ujian yang selesai.' : 'Belum ada jadwal ujian untuk akun ini.';
      container.appendChild(empty);
+     if (window.refreshStudentScheduleMotion) window.refreshStudentScheduleMotion();
      return;
    }
    const groups = [
@@ -2508,6 +2571,7 @@ function saveState() {
      section.append(heading, grid);
      container.appendChild(section);
    });
+   if (window.refreshStudentScheduleMotion) window.refreshStudentScheduleMotion();
  }
  function loadJadwalUjianSiswa() {
    const container = document.getElementById('siswaScheduleList');
@@ -2515,7 +2579,10 @@ function saveState() {
    google.script.run.withSuccessHandler(function (res) {
      jadwalSiswaCache = res && res.status === 'success' && Array.isArray(res.jadwal) ? res.jadwal : [];
      const firstSchedule = jadwalSiswaCache[0];
-     if (classLabel && firstSchedule) classLabel.textContent = [firstSchedule.kelas, firstSchedule.jurusan].filter(Boolean).join(' ') || 'Siswa';
+     const classText = firstSchedule ? [firstSchedule.kelas, firstSchedule.jurusan].filter(Boolean).join(' ') : (sessionStorage.getItem('cbt_kelas') || 'Siswa');
+     syncStudentPreExamIdentity(classText || 'Siswa');
+     const subtitle = document.getElementById('studentScheduleSubtitle');
+     if (subtitle) subtitle.textContent = 'Jadwal yang ditetapkan untuk ' + (classText || 'kelas dan jurusanmu') + '.';
      renderJadwalSiswa();
    }).withFailureHandler(function () {
      jadwalSiswaCache = [];
@@ -3733,8 +3800,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     document.getElementById('headerNama').innerText = nama || 'Siswa';
     document.getElementById('headerNis').innerText = nis;
-    document.getElementById('welcomeName').innerText = nama || 'Siswa';
-    if (classLabel) classLabel.textContent = sessionStorage.getItem('cbt_kelas') || 'Siswa';
+    syncStudentPreExamIdentity(sessionStorage.getItem('cbt_kelas') || 'Siswa');
     const today = document.getElementById('studentTodayDate'); if (today) today.textContent = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
     const scheduleSearch = document.getElementById('siswaScheduleSearch'); if (scheduleSearch) scheduleSearch.addEventListener('input', renderJadwalSiswa);
     const entryModal = document.getElementById('modalKodeMasuk'); if (entryModal) entryModal.addEventListener('click', event => { if (event.target === entryModal) tutupModalKodeUjian(); });
@@ -6150,63 +6216,6 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
     .btn-back-login { min-height: 48px; border-radius: 14px; }
   }
 
-/* Student schedule layout: align with the approved agenda concept. */
-#studentMainContent{width:100%!important;max-width:1280px!important;margin-inline:auto!important;box-sizing:border-box!important}
-#stateBelumMulai{width:100%!important;max-width:none!important}
-#stateBelumMulai .cbt-student-home{width:100%;max-width:1240px;margin:0 auto;padding:30px 8px 48px}
-#stateBelumMulai .cbt-student-welcome{align-items:center;min-height:138px;margin-bottom:20px;padding:25px 28px}
-#stateBelumMulai .cbt-student-welcome h2{font-size:clamp(27px,3vw,34px)}
-#stateBelumMulai .cbt-student-welcome>div:first-child>p:last-child{font-size:13px}
-.cbt-student-date-chip{display:flex;align-items:center;gap:9px;padding:11px 14px;border:1px solid #e5eaf3;border-radius:13px;background:#fff;color:#63728a;font-size:11px;font-weight:750;white-space:nowrap}
-.cbt-student-date-chip span:first-child{color:#3978ed;font-size:17px}
-.cbt-schedule-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 16px}
-.cbt-summary-card{display:flex;align-items:center;justify-content:space-between;min-height:94px;padding:16px 18px;border:1px solid #e7edf6;border-radius:16px;background:#fff;box-shadow:0 5px 17px rgba(39,57,95,.035)}
-.cbt-summary-card p{margin:0;color:#77849a;font-size:11px;font-weight:700}
-.cbt-summary-card strong{display:block;margin-top:4px;color:#203453;font-size:25px;font-weight:850;line-height:1.1}
-.cbt-summary-card small{display:block;margin-top:4px;color:#9aa5b7;font-size:10px}
-.cbt-summary-icon{display:grid;width:42px;height:42px;place-items:center;border-radius:13px;background:#edf4ff;color:#3779ed;font-size:21px;font-weight:800}
-.cbt-summary-card.live .cbt-summary-icon{background:#e9f8f2;color:#15966b}
-.cbt-summary-card.done .cbt-summary-icon{background:#f1edff;color:#7860df}
-.cbt-schedule-notice{display:flex;align-items:center;gap:12px;margin-bottom:27px;padding:14px 16px;border:1px solid #e4e8ff;border-radius:15px;background:linear-gradient(100deg,#f0f4ff,#f8f5ff)}
-.cbt-notice-icon{display:grid;flex:0 0 32px;width:32px;height:32px;place-items:center;border-radius:10px;background:#fff;color:#6a64dc;font-size:18px}
-.cbt-schedule-notice strong{display:block;color:#33415d;font-size:11px}
-.cbt-schedule-notice p{margin:3px 0 0;color:#7c86a0;font-size:10px;line-height:1.5}
-#stateBelumMulai .cbt-schedule-section{padding:0 2px}
-#stateBelumMulai .cbt-schedule-heading{align-items:center;margin-bottom:13px}
-#stateBelumMulai .cbt-schedule-heading h2{font-size:18px}
-#stateBelumMulai .cbt-schedule-heading p{font-size:11px}
-#stateBelumMulai .cbt-schedule-filters{margin-bottom:18px}
-#stateBelumMulai .cbt-schedule-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-#stateBelumMulai .cbt-schedule-group{margin-bottom:24px}
-.cbt-schedule-group-heading{display:flex;align-items:center;gap:10px;margin:0 0 11px}
-.cbt-schedule-group-heading h3{margin:0;color:#2d3d59;font-size:13px;font-weight:850}
-.cbt-schedule-group-heading span{padding:4px 8px;border-radius:20px;background:#edf3ff;color:#4775ce;font-size:9px;font-weight:800}
-.cbt-schedule-subject-details{min-width:0;flex:1}
-#stateBelumMulai .cbt-schedule-card{min-height:198px;padding:16px 17px}
-#stateBelumMulai .cbt-schedule-card-title{display:block;overflow:visible;white-space:normal;text-overflow:clip;overflow-wrap:anywhere;font-size:13px;line-height:1.35}
-#stateBelumMulai .cbt-schedule-card-meta{overflow-wrap:anywhere}
-#stateBelumMulai .cbt-schedule-card-top{gap:12px}
-#stateBelumMulai .cbt-schedule-subject{flex:1}
-#stateBelumMulai .cbt-schedule-status{font-size:9px}
-#stateBelumMulai .cbt-schedule-card-info strong{font-size:11px}
-@media(max-width:760px){
- #stateBelumMulai .cbt-student-home{padding:18px 0 32px}
- #stateBelumMulai .cbt-student-welcome{align-items:flex-start;flex-direction:column;gap:14px;padding:19px;margin-bottom:16px}
- .cbt-schedule-summary{gap:8px}
- .cbt-summary-card{min-height:82px;padding:11px 10px}
- .cbt-summary-card p{font-size:9px}
- .cbt-summary-card strong{font-size:20px}
- .cbt-summary-card small{font-size:8px}
- .cbt-summary-icon{width:31px;height:31px;font-size:16px}
- .cbt-schedule-notice{align-items:flex-start;margin-bottom:20px;padding:12px}
- #stateBelumMulai .cbt-schedule-heading{align-items:stretch;flex-direction:column}
- #stateBelumMulai .cbt-schedule-search{width:100%}
- #stateBelumMulai .cbt-schedule-grid{grid-template-columns:1fr;gap:10px}
- #stateBelumMulai .cbt-schedule-card{min-height:190px}
- .cbt-student-date-chip{font-size:10px}
-}
-@media(prefers-reduced-motion:reduce){#stateBelumMulai .cbt-schedule-card{transition:none!important}}
-
 </style>
 
 
@@ -6268,6 +6277,135 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
 }
 </style>
 
-<style id="cbt-final-ui-import">@import url("/assets/ui-refresh.css?v=5");</style>
+<style id="cbt-final-ui-import">@import url("/assets/ui-refresh.css?v=6");</style>
+
+<link rel="stylesheet" href="https://unpkg.com/lenis@1.3.30/dist/lenis.css">
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js"></script>
+<script type="module">
+  try {
+    const Motion = await import('https://cdn.jsdelivr.net/npm/motion@14.14.0/+esm');
+    window.CBTMotion = Motion;
+    window.dispatchEvent(new Event('cbt-motion-ready'));
+  } catch (error) {
+    console.warn('[CBT motion] Motion module unavailable; CSS interactions remain active.');
+  }
+</script>
+<script>
+(function () {
+  'use strict';
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const preExamState = document.getElementById('stateBelumMulai');
+  const entryModal = document.getElementById('modalKodeMasuk');
+  let lenis = null;
+  let motionContext = null;
+  let observer = null;
+  let initialized = false;
+
+  function isPreExamActive() {
+    return !!(preExamState && preExamState.classList.contains('active'));
+  }
+
+  function bindMotionInteractions() {
+    const motion = window.CBTMotion;
+    if (!motion || typeof motion.hover !== 'function' || typeof motion.animate !== 'function') return;
+    document.querySelectorAll('.cbt-schedule-card:not([data-motion-bound])').forEach(card => {
+      card.dataset.motionBound = 'true';
+      motion.hover(card, element => {
+        motion.animate(element, { y: -4, scale: 1.008 }, { type: 'spring', stiffness: 420, damping: 30 });
+        return () => motion.animate(element, { y: 0, scale: 1 }, { type: 'spring', stiffness: 420, damping: 30 });
+      });
+    });
+    document.querySelectorAll('.cbt-schedule-filter:not([data-motion-bound])').forEach(button => {
+      button.dataset.motionBound = 'true';
+      motion.hover(button, element => {
+        motion.animate(element, { scale: 1.025 }, { type: 'spring', stiffness: 500, damping: 32 });
+        return () => motion.animate(element, { scale: 1 }, { type: 'spring', stiffness: 500, damping: 32 });
+      });
+    });
+  }
+
+  function refreshStudentScheduleMotion() {
+    if (!isPreExamActive() || reducedMotion.matches || !window.gsap || !window.ScrollTrigger) {
+      bindMotionInteractions();
+      return;
+    }
+    if (motionContext) motionContext.revert();
+    motionContext = window.gsap.context(() => {
+      window.gsap.fromTo('.cbt-student-welcome',
+        { autoAlpha: 0, y: 18 },
+        { autoAlpha: 1, y: 0, duration: .72, ease: 'power3.out', clearProps: 'transform' }
+      );
+      window.gsap.fromTo('.cbt-summary-card',
+        { autoAlpha: 0, y: 22 },
+        { autoAlpha: 1, y: 0, duration: .62, stagger: .11, ease: 'power2.out',
+          scrollTrigger: { trigger: '.cbt-schedule-summary', start: 'top 90%', once: true } }
+      );
+      window.gsap.fromTo('.cbt-schedule-notice',
+        { autoAlpha: 0, y: 18 },
+        { autoAlpha: 1, y: 0, duration: .58, ease: 'power2.out',
+          scrollTrigger: { trigger: '.cbt-schedule-notice', start: 'top 92%', once: true } }
+      );
+      window.gsap.utils.toArray('.cbt-schedule-group-heading').forEach(heading => {
+        window.gsap.fromTo(heading, { autoAlpha: 0, x: -12 }, {
+          autoAlpha: 1, x: 0, duration: .48, ease: 'power2.out',
+          scrollTrigger: { trigger: heading, start: 'top 94%', once: true }
+        });
+      });
+      window.gsap.utils.toArray('.cbt-schedule-card').forEach(card => {
+        window.gsap.fromTo(card, { autoAlpha: 0, y: 22 }, {
+          autoAlpha: 1, y: 0, duration: .56, ease: 'power2.out',
+          scrollTrigger: { trigger: card, start: 'top 94%', once: true }
+        });
+      });
+    }, preExamState);
+    window.ScrollTrigger.refresh();
+    bindMotionInteractions();
+  }
+
+  function syncSmoothScroll() {
+    if (!lenis) return;
+    const modalOpen = entryModal && !entryModal.classList.contains('hidden');
+    if (!isPreExamActive() || modalOpen) lenis.stop();
+    else lenis.start();
+  }
+
+  function initSmoothScroll() {
+    if (initialized || reducedMotion.matches || !isPreExamActive() || !window.Lenis || !window.gsap || !window.ScrollTrigger) return;
+    initialized = true;
+    window.gsap.registerPlugin(window.ScrollTrigger);
+    lenis = new window.Lenis({ autoRaf: false, anchors: true, smoothWheel: true, wheelMultiplier: .9, lerp: .085, syncTouch: false });
+    lenis.on('scroll', window.ScrollTrigger.update);
+    window.gsap.ticker.add(time => lenis && lenis.raf(time * 1000));
+    window.gsap.ticker.lagSmoothing(0);
+    syncSmoothScroll();
+  }
+
+  function init() {
+    if (!isPreExamActive()) return;
+    initSmoothScroll();
+    refreshStudentScheduleMotion();
+    if (window.MutationObserver && preExamState && entryModal && !observer) {
+      observer = new MutationObserver(syncSmoothScroll);
+      observer.observe(preExamState, { attributes: true, attributeFilter: ['class'] });
+      observer.observe(entryModal, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+
+  window.refreshStudentScheduleMotion = refreshStudentScheduleMotion;
+  window.addEventListener('cbt-motion-ready', bindMotionInteractions);
+  if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches) {
+      if (motionContext) motionContext.revert();
+      if (lenis) { lenis.destroy(); lenis = null; }
+      initialized = false;
+    } else if (isPreExamActive()) init();
+  });
+  window.addEventListener('load', init, { once: true });
+  if (document.readyState === 'complete') init();
+})();
+</script>
+
 </body>
 </html>
