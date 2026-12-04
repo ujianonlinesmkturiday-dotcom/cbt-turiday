@@ -54,13 +54,12 @@ function _cbtSrToken_(ss, tokenValue) {
   const rows = sh.getRange(2, 1, sh.getLastRow() - 1, Math.max(11, sh.getLastColumn())).getValues();
   for (let i = 0; i < rows.length; i++) {
     if (String(rows[i][0] || '').trim().toUpperCase() === token) {
-      if (String(rows[i][4] || '').trim().toUpperCase() !== 'AKTIF') throw new Error('Token ujian utama tidak aktif.');
       return {
         token: token, mapel: String(rows[i][1] || '').trim(), kelas: String(rows[i][2] || '').trim(),
         jurusan: String(rows[i][3] || '').trim(), jenis: String(rows[i][8] || 'SEMUA').trim(),
         mode: String(rows[i][9] || 'NORMAL').trim().toUpperCase(), tanggal: rows[i][5],
         jamMulai: rows[i][6], jamSelesai: rows[i][7], tanggalSelesai: rows[i][10] || '',
-        rowNumber: i + 2
+        status: String(rows[i][4] || '').trim().toUpperCase(), rowNumber: i + 2
       };
     }
   }
@@ -222,13 +221,14 @@ function getUjianIndukSusulanRemedialAdmin(username) {
       ? store.sheets.Ujian_Induk.getRange(2, 1, store.sheets.Ujian_Induk.getLastRow() - 1, 12).getValues() : [];
     const configByToken = Object.create(null);
     configs.forEach(function (r) { configByToken[String(r[0] || '').trim().toUpperCase()] = r; });
-    const items = rows.filter(function (r) { return String(r[4] || '').trim().toUpperCase() === 'AKTIF'; }).map(function (r) {
+    const items = rows.filter(function (r) { return String(r[0] || '').trim() !== ''; }).map(function (r) {
       const token = String(r[0] || '').trim();
       const config = configByToken[token.toUpperCase()] || [];
       return {
         token: token, mapel: String(r[1] || '').trim(), kelas: String(r[2] || '').trim(),
         jurusan: String(r[3] || '').trim(), jenisUjian: String(r[8] || 'SEMUA').trim(),
         tanggal: r[5] ? _tanggalJadwalString_(r[5]) : '',
+        statusToken: String(r[4] || '').trim().toUpperCase(),
         kkm: Number(config[6]) || 0, statusKonfigurasi: config.length ? 'TERKONFIGURASI' : 'BELUM_DIKONFIGURASI'
       };
     });
@@ -431,7 +431,7 @@ function buatDraftSesiLanjutanAdmin(username, data) {
     const maxAttempts = type === 'SUSULAN' ? 1 : Number(data.maksPercobaan);
     if (!Number.isInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 10) return { status: 'error', message: 'Kesempatan remedial harus 1 sampai 10 kali.' };
     const tokenSession = String(data.tokenSesi || '').trim().toUpperCase();
-    if (!/^[A-Z0-9_-]{6,32}$/.test(tokenSession)) return { status: 'error', message: 'Token manual sesi harus 6 sampai 32 karakter A-Z, angka, garis bawah, atau tanda hubung.' };
+    if (!/^SR-[A-Z0-9_-]{5,29}$/.test(tokenSession)) return { status: 'error', message: 'Token sesi wajib diawali SR- dan berisi minimal 5 karakter tambahan.' };
     const packageId = String(data.idPaket || '').trim();
     const packageRow = store.sheets.Paket_Ujian.getLastRow() > 1
       ? store.sheets.Paket_Ujian.getDataRange().getValues().slice(1).find(function (r) { return String(r[0]) === packageId && String(r[1]).trim().toUpperCase() === token.token.toUpperCase() && String(r[6]).toUpperCase() === 'AKTIF'; }) : null;
@@ -699,6 +699,7 @@ function _cbtSrAttemptsForStudent_(ss, sessionId, nis) {
 }
 
 function _cbtSrGetExamByAttempt_(attemptId, nis) {
+  if (!/^ATT-[A-Z0-9]{24}$/i.test(String(attemptId || '').trim())) return null;
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   const attempt = _cbtSrFindAttempt_(ss, attemptId);
   if (!attempt) return null;
@@ -736,6 +737,7 @@ function _cbtSrGetExamByAttempt_(attemptId, nis) {
 }
 
 function _cbtSrDraftContext_(nis, attemptId) {
+  if (!/^ATT-[A-Z0-9]{24}$/i.test(String(attemptId || '').trim())) return null;
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   const attempt = _cbtSrFindAttempt_(ss, attemptId);
   if (!attempt) return null;
@@ -796,6 +798,7 @@ function _cbtSrScoreAttempt_(questions, answers) {
 }
 
 function _cbtSrSubmitAttempt_(nis, attemptId, answers) {
+  if (!/^ATT-[A-Z0-9]{24}$/i.test(String(attemptId || '').trim())) return null;
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   const attempt = _cbtSrFindAttempt_(ss, attemptId);
   if (!attempt) return null;
@@ -803,7 +806,7 @@ function _cbtSrSubmitAttempt_(nis, attemptId, answers) {
   const answerSheet = ss.getSheetByName('Jawaban');
   if (!answerSheet) return { status: 'error', message: 'Sheet Jawaban tidak ditemukan.' };
   const tokenColumn = _cbtSrEnsureAnswerTokenColumn_(answerSheet);
-  if (String(attempt.values[5] || '').trim().toUpperCase() === 'SELESAI') {
+  if (['SELESAI','MENUNGGU_KOREKSI'].includes(String(attempt.values[5] || '').trim().toUpperCase())) {
     const saved = _cbtSrExistingAnswer_(answerSheet, tokenColumn, nis, attemptId);
     return saved || { status: 'error', message: 'Percobaan sudah dikumpulkan.' };
   }
@@ -830,7 +833,8 @@ function _cbtSrSubmitAttempt_(nis, attemptId, answers) {
     const answerRow = answerSheet.getLastRow() + 1;
     answerSheet.getRange(answerRow, 1, 1, row.length).setValues([row]);
     latest.sheet.getRange(latest.row, 6, 1, 7).setValues([[
-      'SELESAI', latest.values[6], new Date(), score.score, score.hasEssay ? '' : 0, score.hasEssay ? '' : score.score, answerRow
+      score.hasEssay ? 'MENUNGGU_KOREKSI' : 'SELESAI',
+      latest.values[6], new Date(), score.score, score.hasEssay ? '' : 0, score.hasEssay ? '' : score.score, answerRow
     ]]);
     _cbtSrUpdateParticipantBest_(ss, latest.values[1], nis, score);
     _cbtSrCompleteUsage_(ss, nis, attemptId);
