@@ -7137,16 +7137,18 @@ body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
   function srLoadParents(){
     srCall('getUjianIndukSusulanRemedialAdmin',[],res=>{
       if(res?.status!=='success'){srMessage('error',res?.message||'Gagal memuat ujian utama');return;}
+      const previousToken=srToken();
       srParents=res.items||[];
       srGet('srParentToken').innerHTML='<option value="">Pilih token ujian utama</option>'+srParents.map(p=>'<option value="'+srEsc(p.token)+'">'+srEsc(p.mapel)+' · '+srEsc(p.kelas)+' '+srEsc(p.jurusan)+' · '+srEsc(p.token)+'</option>').join('');
-      if(srParents.length){srGet('srParentToken').value=srParents[0].token;srParentChanged();}
+      const selectedToken=srParents.some(p=>p.token===previousToken)?previousToken:(srParents[0]?.token||'');
+      if(selectedToken){srGet('srParentToken').value=selectedToken;srParentChanged();}
       else srGet('srParentMeta').textContent='Belum ada token aktif yang dapat dijadikan ujian utama.';
     });
   }
   window.srParentChanged=function(){
     const p=srParents.find(x=>x.token===srToken());
     if(!p){srGet('srParentMeta').textContent='Pilih ujian utama.';return;}
-    srGet('srParentKkm').value=p.kkm||75;
+    srGet('srParentKkm').value=p.kkm===0?0:(p.kkm||75);
     srGet('srParentMeta').textContent=p.mapel+' · Kelas '+p.kelas+' '+p.jurusan+' · '+p.jenisUjian+' · '+(p.tanggal||'Tanggal tidak tercatat');
     srGet('srPackageName').value='Paket '+srType.toLowerCase()+' '+p.mapel;
     srGet('srPackageStatus').textContent=p.statusKonfigurasi==='TERKONFIGURASI'?'KKM sudah tersimpan.':'KKM belum disimpan.';
