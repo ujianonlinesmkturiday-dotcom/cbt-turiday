@@ -1221,8 +1221,8 @@ window.MathJax = {
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
                   </svg>
                 </div>
-                <h3 class="text-lg font-bold mb-1 text-indigo-200">Import Excel</h3>
-                <p class="text-indigo-200 text-xs">Upload banyak soal sekaligus</p>
+                <h3 class="text-lg font-bold mb-1 text-white">Import Excel</h3>
+                <p class="text-white/80 text-xs">Upload banyak soal sekaligus</p>
               </div>
               
               <input type="file" id="excelFile" accept=".xlsx,.xls" class="hidden" onchange="handleExcel(event)">
@@ -7414,5 +7414,31 @@ body.mobile-sidebar-open .mobile-main-sidebar{transform:translateX(0)}
 </script>
 
 <style id="cbt-final-ui-import">@import url("/assets/ui-refresh.css?v=5");</style>
+<style id="teacher-primary-nav-alignment">
+/* Primary navigation shares the same horizontal gutter as the dashboard content. */
+body.teacher-dashboard>nav>div:nth-of-type(2)>.max-w-7xl{
+  display:block!important;
+  width:100%!important;
+  max-width:1280px!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  padding-left:24px!important;
+  padding-right:24px!important;
+}
+body.teacher-dashboard>nav #teacherMainNav{
+  width:100%!important;
+  margin:0!important;
+  padding-left:0!important;
+  padding-right:0!important;
+  justify-content:flex-start!important;
+  transform:none!important;
+}
+@media(min-width:641px) and (max-width:900px){
+  body.teacher-dashboard>nav>div:nth-of-type(2)>.max-w-7xl{padding-left:18px!important;padding-right:18px!important}
+}
+@media(max-width:640px){
+  body.teacher-dashboard>nav>div:nth-of-type(2)>.max-w-7xl{padding-left:16px!important;padding-right:16px!important}
+}
+</style>
 </body>
 </html>
