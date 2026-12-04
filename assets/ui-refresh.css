@@ -1061,32 +1061,7 @@ body.student-dashboard a:focus-visible {
 }
 
 
-/* Student schedule cards: four across on wide screens, fluid below. */
-@media (min-width: 1200px) {
-  body.student-dashboard #stateBelumMulai .cbt-schedule-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    gap: 14px !important;
-  }
-}
-@media (min-width: 761px) and (max-width: 1199px) {
-  body.student-dashboard #stateBelumMulai .cbt-schedule-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 12px !important;
-  }
-}
-@media (max-width: 760px) {
-  body.student-dashboard #stateBelumMulai .cbt-schedule-grid {
-    grid-template-columns: minmax(0, 1fr) !important;
-  }
-}
-
-
-/* =========================================================
-   SKY BLUE BENTO — SECOND PASS
-   Compact landscape schedule cards and consistent geometry.
-   ========================================================= */
-
-/* Give the student workspace more usable horizontal space. */
+/* Student schedule layout: original card proportions, four across on desktop. */
 @media (min-width: 1200px) {
   body.student-dashboard .cbt-preexam-layout {
     grid-template-columns: 224px minmax(0, 1fr) !important;
@@ -1097,197 +1072,318 @@ body.student-dashboard a:focus-visible {
   body.student-dashboard .cbt-student-home {
     max-width: 1440px !important;
   }
-}
-
-/* Four cards remain in one row, with a compact landscape composition. */
-@media (min-width: 1200px) {
   body.student-dashboard #stateBelumMulai .cbt-schedule-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    align-items: stretch;
     gap: 14px !important;
-  }
-  body.student-dashboard #stateBelumMulai .cbt-schedule-card {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "top top"
-      "info info"
-      "room footer";
-    align-content: start;
-    align-items: center;
-    gap: 0 8px;
-    min-width: 0;
-    min-height: 154px !important;
-    padding: 13px !important;
-    border: 1px solid var(--cbt-line) !important;
-    border-radius: 14px !important;
-    background: #fff !important;
-    box-shadow: 0 5px 16px rgba(35, 73, 150, .055) !important;
-  }
-  body.student-dashboard #stateBelumMulai .cbt-schedule-card-top {
-    grid-area: top;
-    min-width: 0;
-    align-items: center;
-    gap: 7px;
-  }
-  body.student-dashboard #stateBelumMulai .cbt-schedule-subject {
-    gap: 9px;
-  }
-  body.student-dashboard #stateBelumMulai .cbt-schedule-subject-icon {
-    width: 34px;
-    height: 34px;
-    flex-basis: 34px;
-    border-radius: 10px !important;
-    font-size: 17px;
-  }
-  body.student-dashboard #stateBelumMulai .cbt-schedule-card-title {
-    font-size: 11px;
-    line-height: 1.3;
-  }
-  body.student-dashboard #stateBelumMulai .cbt-schedule-card-meta {
-    margin-top: 3px;
-    font-size: 8px;
-    line-height: 1.35;
-  }
-  body.student-dashboard #stateBelumMulai .cbt-schedule-status {
-    padding: 4px 6px;
-    border-radius: 7px !important;
-    font-size: 7px;
-  }
-  body.student-dashboard #stateBelumMulai .cbt-schedule-card-info {
-    grid-area: info;
-    grid-template-columns: 1.15fr 1fr;
-    gap: 8px;
-    margin-top: 9px;
-    padding: 8px 0;
-  }
-  body.student-dashboard #stateBelumMulai .cbt-schedule-card-info span {
-    font-size: 7px;
-  }
-  body.student-dashboard #stateBelumMulai .cbt-schedule-card-info strong {
-    overflow: hidden;
-    margin-top: 2px;
-    font-size: 8px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  body.student-dashboard #stateBelumMulai .cbt-schedule-card-room {
-    grid-area: room;
-    min-width: 0;
-    overflow: hidden;
-    margin: 0;
-    font-size: 8px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  body.student-dashboard #stateBelumMulai .cbt-schedule-card-footer {
-    grid-area: footer;
-    justify-content: flex-end;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-  body.student-dashboard #stateBelumMulai .cbt-schedule-card-footer small {
-    display: none;
-  }
-  body.student-dashboard #stateBelumMulai .cbt-schedule-action {
-    min-height: 30px;
-    padding: 0 9px;
-    border-radius: 8px !important;
-    font-size: 8px;
-    white-space: nowrap;
+    align-items: stretch;
   }
 }
 
-/* Tablet cards use two columns without excessive vertical stretching. */
+/* Keep the original vertical card anatomy and proportions. */
+body.student-dashboard #stateBelumMulai .cbt-schedule-card {
+  display: flex !important;
+  min-width: 0;
+  min-height: 188px !important;
+  flex-direction: column !important;
+  padding: 15px 16px 13px !important;
+  border: 1px solid var(--cbt-line) !important;
+  border-radius: 14px !important;
+  background: #fff !important;
+  box-shadow: 0 5px 16px rgba(35, 73, 150, .055) !important;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-card-top {
+  display: flex !important;
+  grid-area: auto !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 9px !important;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-subject {
+  display: flex !important;
+  min-width: 0;
+  flex: 1;
+  align-items: center !important;
+  gap: 11px !important;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-subject-icon {
+  width: 43px !important;
+  height: 43px !important;
+  flex: 0 0 43px !important;
+  border-radius: 11px !important;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-card-title {
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-card-meta {
+  margin-top: 4px !important;
+  font-size: 9px !important;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-status {
+  flex-shrink: 0;
+  border-radius: 8px !important;
+  padding: 5px 8px !important;
+  font-size: 8px !important;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-card-info {
+  display: grid !important;
+  grid-area: auto !important;
+  grid-template-columns: 1.15fr 1fr !important;
+  gap: 10px !important;
+  margin-top: 14px !important;
+  padding: 11px 0 !important;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-card-info span {
+  font-size: 8px !important;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-card-info strong {
+  margin-top: 3px !important;
+  font-size: 9px !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-card-room {
+  grid-area: auto !important;
+  margin: 9px 0 11px !important;
+  overflow-wrap: anywhere;
+  font-size: 9px !important;
+  white-space: normal !important;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-card-footer {
+  display: flex !important;
+  grid-area: auto !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  margin-top: auto !important;
+  padding-top: 10px !important;
+  border-top: 1px solid #f0f2f7 !important;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-card-footer small {
+  display: block !important;
+  font-size: 9px !important;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-action {
+  min-height: 34px !important;
+  padding: 0 12px !important;
+  border-radius: 9px !important;
+  font-size: 9px !important;
+  white-space: nowrap;
+}
+
+/* Four cards per page; layout adapts to available width. */
+body.student-dashboard #stateBelumMulai .cbt-schedule-list {
+  display: block !important;
+  min-width: 0;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+}
 @media (min-width: 761px) and (max-width: 1199px) {
   body.student-dashboard #stateBelumMulai .cbt-schedule-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 12px !important;
   }
-  body.student-dashboard #stateBelumMulai .cbt-schedule-card {
-    min-height: 164px !important;
-    padding: 13px !important;
-    border-radius: 14px !important;
-  }
 }
-
-/* Unified rectangle geometry: soft corners, never sharp or pill-shaped controls. */
-body.admin-dashboard > nav,
-body.teacher-dashboard > nav,
-body.invigilator-dashboard > nav,
-body.student-dashboard .cbt-preexam-topbar {
-  border-radius: 0 0 14px 14px !important;
-}
-body.admin-dashboard > nav .tab-btn,
-body.teacher-dashboard > nav .tab-btn,
-body.teacher-dashboard #teacherMainNav .tab-btn,
-body.invigilator-dashboard .invigilator-top-link,
-body.student-dashboard .cbt-sidebar-nav a,
-body.student-dashboard .cbt-preexam-notification,
-body.student-dashboard .cbt-preexam-logout,
-body.student-dashboard .cbt-schedule-filter,
-body.student-dashboard .cbt-schedule-action,
-body.student-dashboard .cbt-schedule-more {
-  border-radius: 10px !important;
-}
-body.admin-dashboard button,
-body.teacher-dashboard button,
-body.invigilator-dashboard button,
-body.student-dashboard .cbt-preexam-layout button {
-  border-radius: 10px;
-}
-body.admin-dashboard input:not([type="checkbox"]):not([type="radio"]),
-body.admin-dashboard select,
-body.admin-dashboard textarea,
-body.teacher-dashboard input:not([type="checkbox"]):not([type="radio"]),
-body.teacher-dashboard select,
-body.teacher-dashboard textarea,
-body.invigilator-dashboard input:not([type="checkbox"]):not([type="radio"]),
-body.invigilator-dashboard select,
-body.invigilator-dashboard textarea,
-body.student-dashboard .cbt-preexam-layout input:not([type="checkbox"]):not([type="radio"]),
-body.student-dashboard .cbt-preexam-layout select {
-  border-radius: 10px !important;
-}
-body.student-dashboard .cbt-preexam-sidebar {
-  border-radius: 0 !important;
-}
-body.student-dashboard .cbt-sidebar-nav a.active {
-  border-radius: 10px !important;
-}
-body.admin-dashboard .glass-card,
-body.admin-dashboard .overview-chart-card,
-body.admin-dashboard .overview-detail-card,
-body.teacher-dashboard .glass-card,
-body.teacher-dashboard .panel-view,
-body.invigilator-dashboard .monitor-card,
-body.invigilator-dashboard .glass-card,
-body.student-dashboard .cbt-summary-card,
-body.student-dashboard #stateBelumMulai .cbt-schedule-card {
-  border-radius: 14px !important;
-}
-body.admin-dashboard button:focus-visible,
-body.teacher-dashboard button:focus-visible,
-body.invigilator-dashboard button:focus-visible,
-body.student-dashboard .cbt-preexam-layout button:focus-visible {
-  outline-offset: 2px;
-}
-
-/* A compact mobile card keeps the same rectangle rhythm when stacked. */
 @media (max-width: 760px) {
+  body.student-dashboard #stateBelumMulai .cbt-schedule-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
   body.student-dashboard #stateBelumMulai .cbt-schedule-card {
-    min-height: 150px !important;
-    border-radius: 13px !important;
+    min-height: 178px !important;
+    padding: 13px !important;
   }
-  body.student-dashboard #stateBelumMulai .cbt-schedule-card-top {
-    gap: 8px;
+}
+
+/* Compact pagination aligned to the schedule grid. */
+body.student-dashboard #stateBelumMulai .cbt-schedule-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 12px 0 2px;
+  border-top: 1px solid var(--cbt-line);
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-pagination-summary {
+  color: #7d8aa0;
+  font-size: 10px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-page-button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #dfe6f2;
+  border-radius: 9px !important;
+  background: #fff;
+  color: #52627c;
+  font-size: 10px;
+  font-weight: 750;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-page-button.is-primary {
+  border-color: #2A5CE6;
+  background: #2A5CE6;
+  color: #fff;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-page-button:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-page-current {
+  min-width: 88px;
+  color: #42536f;
+  font-size: 10px;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Student header: clear brand, breadcrumb and actions on a single baseline. */
+body.student-dashboard .cbt-preexam-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 22px;
+  height: 74px !important;
+  margin: 0 -22px;
+  padding: 0 22px;
+  border-bottom: 1px solid var(--cbt-line) !important;
+  border-radius: 0 0 12px 12px !important;
+  background: rgba(255,255,255,.97) !important;
+}
+body.student-dashboard .cbt-preexam-mobile-brand {
+  display: flex !important;
+  min-width: 0;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+body.student-dashboard .cbt-preexam-crumb {
+  display: flex !important;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: #8793a7;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+body.student-dashboard .cbt-preexam-crumb span:first-child {
+  color: #8793a7;
+}
+body.student-dashboard .cbt-preexam-crumb span[aria-hidden="true"] {
+  color: #b6c0cf;
+  font-size: 15px;
+}
+body.student-dashboard .cbt-preexam-crumb strong {
+  overflow: hidden;
+  padding: 7px 10px;
+  border: 1px solid #dfe9ff;
+  border-radius: 8px;
+  background: #eef4ff;
+  color: #2A5CE6;
+  font-size: 10px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+}
+body.student-dashboard .cbt-preexam-actions {
+  display: flex !important;
+  align-items: center;
+  justify-self: end;
+  gap: 9px;
+  min-width: 0;
+}
+body.student-dashboard .cbt-preexam-notification,
+body.student-dashboard .cbt-preexam-logout {
+  width: 38px;
+  height: 38px;
+  min-height: 38px !important;
+  border: 1px solid var(--cbt-line) !important;
+  border-radius: 9px !important;
+  background: #fff !important;
+  color: #5f6f88 !important;
+}
+body.student-dashboard .cbt-preexam-notification:hover,
+body.student-dashboard .cbt-preexam-logout:hover {
+  border-color: #cbdaf7 !important;
+  background: #f5f8ff !important;
+  color: #2A5CE6 !important;
+}
+body.student-dashboard .cbt-preexam-logout {
+  width: auto;
+  min-width: 66px;
+  padding: 0 12px !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+}
+body.student-dashboard .cbt-preexam-user {
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  margin: 0 2px 0 4px;
+}
+body.student-dashboard .cbt-preexam-user-avatar {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border: 1px solid #dce7ff;
+  border-radius: 9px !important;
+  background: #eef4ff;
+  color: #2A5CE6;
+}
+body.student-dashboard .cbt-preexam-user-copy {
+  min-width: 0;
+}
+body.student-dashboard .cbt-preexam-user-copy strong,
+body.student-dashboard .cbt-preexam-user-copy small {
+  max-width: 132px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  body.student-dashboard .cbt-preexam-topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    height: 62px !important;
+    margin: 0 -16px;
+    padding: 0 16px;
+    gap: 10px;
+    border-radius: 0 !important;
   }
-  body.student-dashboard #stateBelumMulai .cbt-schedule-subject-icon {
-    border-radius: 10px !important;
+  body.student-dashboard .cbt-preexam-crumb,
+  body.student-dashboard .cbt-preexam-user {
+    display: none !important;
   }
-  body.student-dashboard #stateBelumMulai .cbt-schedule-status {
-    border-radius: 7px !important;
+  body.student-dashboard .cbt-preexam-actions {
+    gap: 7px;
+  }
+}
+@media (max-width: 360px) {
+  body.student-dashboard .cbt-preexam-mobile-brand strong {
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body.student-dashboard #stateBelumMulai .cbt-schedule-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  body.student-dashboard #stateBelumMulai .cbt-schedule-pagination-controls {
+    width: 100%;
+    justify-content: space-between;
   }
 }
