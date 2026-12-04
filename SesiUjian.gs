@@ -630,10 +630,23 @@ function _cbtSrExistingActiveAttempt_(ss, sessionId, nis) {
     if (String(rows[i][1] || '').trim() === sessionId &&
         String(rows[i][2] || '').trim() === nis &&
         String(rows[i][5] || '').trim().toUpperCase() === 'PROSES') {
-      return { row: i + 2, values: rows[i], sheet: sh };
+      const record = { row: i + 2, values: rows[i], sheet: sh };
+      const session = _cbtSrFindSession_(ss, sessionId, false);
+      if (_cbtSrExpireAttempt_(ss, record, session)) continue;
+      return record;
     }
   }
   return null;
+}
+
+function _cbtSrExpireAttempt_(ss, attempt, session) {
+  if (!session || String(attempt.values[5] || '').trim().toUpperCase() !== 'PROSES') return false;
+  const startedAt = new Date(attempt.values[6]).getTime();
+  const durationMs = Math.max(1, Number(session.values[7]) || 90) * 60000;
+  if (!Number.isFinite(startedAt) || Date.now() <= startedAt + durationMs + 120000) return false;
+  attempt.sheet.getRange(attempt.row, 6).setValue('KEDALUWARSA');
+  _cbtSrSetUsageStatus_(ss, attempt.values[2], attempt.values[0], 'TIMEOUT');
+  return true;
 }
 
 function _cbtSrAttemptResult_(attempt, session, token) {
@@ -694,7 +707,7 @@ function _cbtSrAttemptsForStudent_(ss, sessionId, nis) {
   if (!sh || sh.getLastRow() < 2) return [];
   return sh.getRange(2, 1, sh.getLastRow() - 1, 12).getValues().filter(function (r) {
     return String(r[1] || '').trim() === sessionId && String(r[2] || '').trim() === nis &&
-      ['SELESAI','MENUNGGU_KOREKSI','PROSES'].includes(String(r[5] || '').trim().toUpperCase());
+      ['SELESAI','MENUNGGU_KOREKSI','PROSES','KEDALUWARSA','KICKED'].includes(String(r[5] || '').trim().toUpperCase());
   });
 }
 
@@ -706,10 +719,11 @@ function _cbtSrGetExamByAttempt_(attemptId, nis) {
   if (String(attempt.values[2] || '').trim() !== String(nis || '').trim()) {
     return { status: 'error', message: 'Percobaan ujian tidak sesuai dengan akun siswa.' };
   }
+  const session = _cbtSrFindSession_(ss, attempt.values[1], false);
+  if (_cbtSrExpireAttempt_(ss, attempt, session)) return { status: 'error', message: 'Waktu pengerjaan percobaan ini sudah habis.' };
   if (String(attempt.values[5] || '').trim().toUpperCase() !== 'PROSES') {
     return { status: 'error', message: 'Percobaan ujian tidak lagi aktif.' };
   }
-  const session = _cbtSrFindSession_(ss, attempt.values[1], false);
   if (!session) return { status: 'error', message: 'Sesi ujian tidak ditemukan.' };
   const token = _cbtSrToken_(ss, session.values[1]);
   const questions = _cbtSrPackageQuestions_(ss, session.values[10]);
@@ -730,7 +744,7 @@ function _cbtSrGetExamByAttempt_(attemptId, nis) {
   student.sheet.getRange(student.row, 9).setValue(new Date());
   return {
     status: 'success', mapel: token.mapel, soal: examQuestions, jawaban: {},
-    isLocked: locked, durasi: Number(session.values[7]) || 90,
+    isLocked: locked, durasi: Math.max(0, (Number(session.values[7]) || 90) - (Date.now() - new Date(attempt.values[6]).getTime()) / 60000),
     modeUjian: token.mode || 'NORMAL', idSesi: String(session.values[0]),
     attemptId: String(attempt.values[0]), jenisSesi: String(session.values[3])
   };
@@ -810,8 +824,9 @@ function _cbtSrSubmitAttempt_(nis, attemptId, answers) {
     const saved = _cbtSrExistingAnswer_(answerSheet, tokenColumn, nis, attemptId);
     return saved || { status: 'error', message: 'Percobaan sudah dikumpulkan.' };
   }
-  if (String(attempt.values[5] || '').trim().toUpperCase() !== 'PROSES') return { status: 'error', message: 'Percobaan tidak aktif.' };
   const session = _cbtSrFindSession_(ss, attempt.values[1], false);
+  if (_cbtSrExpireAttempt_(ss, attempt, session)) return { status: 'error', message: 'Waktu pengerjaan percobaan ini sudah habis.' };
+  if (String(attempt.values[5] || '').trim().toUpperCase() !== 'PROSES') return { status: 'error', message: 'Percobaan tidak aktif.' };
   if (!session) return { status: 'error', message: 'Sesi ujian tidak ditemukan.' };
   const token = _cbtSrToken_(ss, session.values[1]);
   const questions = _cbtSrPackageQuestions_(ss, session.values[10]);
@@ -870,18 +885,22 @@ function _cbtSrExistingAnswer_(answerSheet, tokenColumn, nis, attemptId) {
   return null;
 }
 
-function _cbtSrCompleteUsage_(ss, nis, attemptId) {
+function _cbtSrSetUsageStatus_(ss, nis, attemptId, status) {
   const sh = ss.getSheetByName('Penggunaan_Token');
   if (!sh || sh.getLastRow() < 2) return;
   const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 4).getDisplayValues();
   for (let i = rows.length - 1; i >= 0; i--) {
     if (String(rows[i][0] || '').trim() === String(nis).trim() &&
         String(rows[i][1] || '').trim().toUpperCase() === String(attemptId).trim().toUpperCase()) {
-      sh.getRange(i + 2, 4).setValue('SELESAI');
+      sh.getRange(i + 2, 4).setValue(status);
       if (sh.getLastColumn() >= 6) sh.getRange(i + 2, 6).setValue(new Date());
       return;
     }
   }
+}
+
+function _cbtSrCompleteUsage_(ss, nis, attemptId) {
+  _cbtSrSetUsageStatus_(ss, nis, attemptId, 'SELESAI');
 }
 
 function _cbtSrUpdateParticipantBest_(ss, sessionId, nis, score) {
