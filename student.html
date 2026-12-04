@@ -6025,13 +6025,14 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
       const card=node('article','rounded-lg border border-slate-200 bg-slate-50 p-3');
       const top=node('div','flex items-center justify-between gap-2');
       const badge=node('span','rounded-md px-2 py-1 text-[10px] font-extrabold '+(item.jenis==='REMEDIAL'?'bg-amber-50 text-amber-700':'bg-blue-50 text-blue-700'),item.jenis);
-      const statusLabel=item.status==='DIBUKA'?'Sedang dibuka':item.status==='AKAN_DATANG'?'Belum dibuka':item.status==='KESEMPATAN_HABIS'?'Kesempatan habis':'Waktu masuk berakhir';
+      const statusLabel=item.status==='DIBUKA'?'Sedang dibuka':item.status==='AKAN_DATANG'?'Belum dibuka':item.status==='KESEMPATAN_HABIS'?'Kesempatan habis':item.status==='SELESAI'?'Selesai':item.status==='MENUNGGU_KOREKSI'?'Menunggu koreksi':'Waktu masuk berakhir';
       top.append(badge,node('span','text-[10px] font-bold text-slate-500',statusLabel));
       card.append(top,node('h3','mt-2 text-sm font-extrabold text-slate-800',item.mapel||'Ujian'));
       card.append(node('p','mt-1 text-xs text-slate-500',String(item.tanggal||'-')+' · '+String(item.jamMulai||'--:--')+'–'+String(item.jamSelesai||'--:--')));
       card.append(node('p','mt-1 text-[11px] text-slate-500','Kesempatan: '+Number(item.jumlahPercobaan||0)+' / '+Number(item.batasPercobaan||1)));
       if(item.nilaiTerbaik!==null&&item.nilaiTerbaik!==undefined)card.append(node('p','mt-1 text-[11px] font-semibold text-emerald-700','Nilai terbaik sementara: '+item.nilaiTerbaik));
-      const btn=node('button','mt-3 w-full rounded-lg px-3 py-2 text-xs font-bold '+(item.status==='DIBUKA'?'bg-blue-600 text-white hover:bg-blue-700':'bg-slate-200 text-slate-400 cursor-not-allowed'),item.status==='DIBUKA'?'Mulai sesi':(item.status==='KESEMPATAN_HABIS'?'Kesempatan habis':'Belum tersedia'));
+      const buttonLabel=item.status==='DIBUKA'?'Mulai sesi':item.status==='KESEMPATAN_HABIS'?'Kesempatan habis':item.status==='SELESAI'?'Sudah dikerjakan':item.status==='MENUNGGU_KOREKSI'?'Menunggu koreksi':'Belum tersedia';
+      const btn=node('button','mt-3 w-full rounded-lg px-3 py-2 text-xs font-bold '+(item.status==='DIBUKA'?'bg-blue-600 text-white hover:bg-blue-700':'bg-slate-200 text-slate-400 cursor-not-allowed'),buttonLabel);
       btn.type='button';btn.disabled=item.status!=='DIBUKA';
       btn.addEventListener('click',()=>{
         const input=document.getElementById('tokenInput');
