@@ -78,7 +78,13 @@ function _cbtSrQuestions_(ss, tokenInfo) {
   const sh = ss.getSheetByName('Soal');
   if (!sh || sh.getLastRow() < 2) return [];
   const rows = sh.getRange(2, 1, sh.getLastRow() - 1, Math.max(23, sh.getLastColumn())).getValues();
-  const ta = String(getTahunAjaranAktif() || '').trim();
+  let ta = String(getTahunAjaranAktif() || '').trim();
+  const configSheet = ss.getSheetByName('Ujian_Induk');
+  if (configSheet && configSheet.getLastRow() > 1) {
+    const configs = configSheet.getRange(2, 1, configSheet.getLastRow() - 1, 6).getDisplayValues();
+    const config = configs.find(function (r) { return String(r[0] || '').trim().toUpperCase() === tokenInfo.token.toUpperCase(); });
+    if (config && String(config[5] || '').trim()) ta = String(config[5]).trim();
+  }
   const seen = Object.create(null);
   return rows.filter(function (r) {
     const id = String(r[0] || '').trim();
