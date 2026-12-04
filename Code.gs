@@ -8732,7 +8732,7 @@ function _vercelRpcAllowlist_() {
       'authorizeExamRealtimeAdmin','aktifkanUlangArsip','arsipkanPeriode','auditPemisahanArsipJenisUjian','aturAksesSiswa','bersihkanUjianSalahKelas',
       'bukaKunciServer','bukaKunciSemuaSiswaAdmin','enableTokenUlang','getAkunData','getAkunSiswa','getArsipAdminPage',
       'getDaftarTahunAjaran','getArsipSoal','getArsipKoreksi','getRekapArsipNilai',
-      'getDaftarToken','getKodeMasukBergilir','getDataMonitoring','getIdentitasSekolah','getListAksesSementara',
+      'getDaftarToken','getKodeMasukBergilir','initModulSusulanRemedialAdmin','getUjianIndukSusulanRemedialAdmin','simpanKonfigurasiUjianIndukAdmin','getKandidatSusulanAdmin','getKandidatRemedialAdmin','getSoalUjianIndukAdmin','getPaketUjianAdmin','buatPaketUjianAdmin','getSesiUjianAdmin','buatDraftSesiLanjutanAdmin','batalkanDraftSesiLanjutanAdmin','getDataMonitoring','getIdentitasSekolah','getListAksesSementara',
       'getMapelList','getMasterMapel','getOverviewRealtime','getRiwayatPenggunaanToken',
       'getRiwayatSiswa','getSiswaNonAktif','getStatusPengawasRealtime','getStatusUploadPerGuru',
       'hapusAkun','hapusToken','hapusTokenMaster','hapusTokenRiwayat','lockSiswa',
@@ -8910,6 +8910,12 @@ function doPost(e) {
     const role = String(session.role || '').toLowerCase();
     const username = String(session.username || '').trim();
     const allowlist = _vercelRpcAllowlist_();
+    const adminSessionFunctions = [
+      'initModulSusulanRemedialAdmin','getUjianIndukSusulanRemedialAdmin','simpanKonfigurasiUjianIndukAdmin',
+      'getKandidatSusulanAdmin','getKandidatRemedialAdmin','getSoalUjianIndukAdmin','getPaketUjianAdmin',
+      'buatPaketUjianAdmin','getSesiUjianAdmin','buatDraftSesiLanjutanAdmin','batalkanDraftSesiLanjutanAdmin'
+    ];
+    if (role === 'admin' && adminSessionFunctions.indexOf(functionName) !== -1) args.unshift(username);
     const allowed = allowlist[role] || [];
     if (allowed.indexOf(functionName) === -1) {
       return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Akun tidak memiliki izin menjalankan fungsi ini.' });
