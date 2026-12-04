@@ -2033,6 +2033,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
         <button onclick="switchTab('monitoring', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Monitoring</button><button onclick="switchTab('notifikasi', this); loadPusatNotifikasiAdmin()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Notifikasi</button><button onclick="switchTab('health', this); loadHealthAdmin()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Kesehatan</button>
         <button onclick="switchTab('akun', this); loadAkun('guru')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Akun</button>
         <button onclick="switchTab('token', this); loadRiwayatToken()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Token</button>
+        <button onclick="switchTab('susulan-remedial', this); loadSusulanRemedialAdmin()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Susulan &amp; Remedial</button>
         <button onclick="switchTab('settings', this); loadBackupAdmin()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Sekolah</button>
         <button onclick="switchTab('arsip', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Arsip</button>
       </div>
@@ -2624,6 +2625,115 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
       </div>
 
     </div>   
+   <!-- TAB SUSULAN & REMEDIAL -->
+   <div id="tab-susulan-remedial" class="tab-content" style="display:none">
+     <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+       <div>
+         <h2 class="text-xl font-extrabold text-slate-800">Ujian Susulan &amp; Remedial</h2>
+         <p class="text-sm text-slate-500 mt-1">Kelola sesi lanjutan dari ujian utama.</p>
+       </div>
+       <button type="button" onclick="loadSusulanRemedialAdmin()" class="px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm font-bold">Muat ulang</button>
+     </div>
+
+     <section class="glass-card p-4 sm:p-5 mb-4">
+       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+         <div>
+           <h3 class="font-bold text-slate-800">1. Pilih ujian utama</h3>
+           <p class="text-xs text-slate-500 mt-1">KKM disimpan sebagai konfigurasi untuk ujian yang dipilih.</p>
+         </div>
+         <span id="srInitStatus" class="text-xs text-slate-500" aria-live="polite">Memeriksa struktur data…</span>
+       </div>
+       <div class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_140px_140px_auto] gap-3 items-end">
+         <label class="block">
+           <span class="block text-xs font-bold text-slate-500 mb-1.5">Token ujian utama</span>
+           <select id="srParentToken" class="w-full p-3 bg-white border border-slate-300 rounded-lg text-sm" onchange="srParentChanged()">
+             <option value="">Memuat ujian…</option>
+           </select>
+         </label>
+         <label class="block">
+           <span class="block text-xs font-bold text-slate-500 mb-1.5">KKM</span>
+           <input id="srParentKkm" type="number" min="0" max="100" value="75" class="w-full p-3 border border-slate-300 rounded-lg text-sm">
+         </label>
+         <label class="block">
+           <span class="block text-xs font-bold text-slate-500 mb-1.5">Durasi (menit)</span>
+           <input id="srParentDuration" type="number" min="15" max="360" value="90" class="w-full p-3 border border-slate-300 rounded-lg text-sm">
+         </label>
+         <button type="button" onclick="srSaveParentConfig()" class="px-4 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold">Simpan KKM</button>
+       </div>
+       <div id="srParentMeta" class="text-xs text-slate-500 mt-3">Pilih token ujian utama untuk melihat detailnya.</div>
+     </section>
+
+     <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-4">
+       <section class="glass-card p-4 sm:p-5">
+         <div class="flex items-center justify-between gap-2 mb-3">
+           <h3 class="font-bold text-slate-800">2. Paket soal</h3>
+           <span id="srQuestionCount" class="text-xs text-slate-500">0 soal tersedia</span>
+         </div>
+         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+           <label class="block">
+             <span class="block text-xs font-bold text-slate-500 mb-1">Sumber soal</span>
+             <select id="srPackageSource" onchange="srRenderQuestionPicker()" class="w-full p-3 border border-slate-300 rounded-lg text-sm">
+               <option value="SAMA">Soal sama dengan ujian utama</option>
+               <option value="PAKET">Pilih soal untuk paket berbeda</option>
+               <option value="BANK">Pilih soal dari bank soal</option>
+             </select>
+           </label>
+           <label class="block">
+             <span class="block text-xs font-bold text-slate-500 mb-1">Nama paket</span>
+             <input id="srPackageName" type="text" maxlength="100" value="Paket susulan" class="w-full p-3 border border-slate-300 rounded-lg text-sm">
+           </label>
+         </div>
+         <div id="srQuestionPicker" class="hidden max-h-64 overflow-y-auto border border-slate-200 rounded-lg p-2 mb-3"></div>
+         <button type="button" onclick="srCreatePackage()" class="w-full px-4 py-3 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 text-sm font-bold">Buat &amp; kunci snapshot paket</button>
+         <p id="srPackageStatus" class="text-xs text-slate-500 mt-2" aria-live="polite">Paket menyimpan salinan soal saat dibuat.</p>
+       </section>
+
+       <section class="glass-card p-4 sm:p-5">
+         <div class="flex items-center justify-between gap-2 mb-3">
+           <h3 class="font-bold text-slate-800">3. Peserta</h3>
+           <span id="srCandidateCount" class="text-xs text-slate-500">Belum dimuat</span>
+         </div>
+         <div class="flex flex-wrap gap-2 mb-3" role="group" aria-label="Jenis sesi">
+           <button type="button" id="srTypeSusulan" onclick="srSetSessionType('SUSULAN')" class="px-3 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold">Susulan</button>
+           <button type="button" id="srTypeRemedial" onclick="srSetSessionType('REMEDIAL')" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-bold">Remedial</button>
+           <button type="button" onclick="srLoadCandidates()" class="ml-auto px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-bold">Muat peserta</button>
+         </div>
+         <div id="srCandidates" class="max-h-80 overflow-y-auto border border-slate-200 rounded-lg p-2">
+           <p class="text-sm text-slate-400 text-center py-6">Pilih ujian utama lalu muat peserta.</p>
+         </div>
+       </section>
+     </div>
+
+     <section class="glass-card p-4 sm:p-5 mb-4">
+       <h3 class="font-bold text-slate-800 mb-3">4. Jadwalkan sesi sebagai draft</h3>
+       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+         <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">Tanggal</span><input id="srSessionDate" type="date" class="w-full p-3 border border-slate-300 rounded-lg text-sm"></label>
+         <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">Jam mulai</span><input id="srSessionStart" type="time" class="w-full p-3 border border-slate-300 rounded-lg text-sm" value="09:00"></label>
+         <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">Jam selesai</span><input id="srSessionEnd" type="time" class="w-full p-3 border border-slate-300 rounded-lg text-sm" value="10:30"></label>
+         <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">Durasi (menit)</span><input id="srSessionDuration" type="number" min="15" max="360" value="90" class="w-full p-3 border border-slate-300 rounded-lg text-sm"></label>
+         <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">Token manual sesi</span><input id="srSessionToken" type="text" maxlength="32" placeholder="SUSULAN01" class="w-full p-3 border border-slate-300 rounded-lg text-sm font-mono uppercase"></label>
+         <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">Paket soal</span><select id="srPackageSelect" class="w-full p-3 border border-slate-300 rounded-lg text-sm"><option value="">Buat paket soal terlebih dahulu</option></select></label>
+         <label id="srMaxAttemptsWrap" class="block"><span class="block text-xs font-bold text-slate-500 mb-1">Maks. kesempatan remedial</span><input id="srMaxAttempts" type="number" min="1" max="10" value="2" class="w-full p-3 border border-slate-300 rounded-lg text-sm"></label>
+         <div class="flex items-end"><button type="button" onclick="srCreateDraft()" class="w-full px-4 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold">Simpan draft sesi</button></div>
+       </div>
+       <p class="text-xs text-slate-500 mt-3">Susulan hanya untuk siswa yang belum memulai ujian utama dan wajib disertai alasan. Remedial hanya untuk siswa yang sudah selesai tetapi nilainya di bawah KKM.</p>
+       <p id="srSessionStatus" class="text-xs text-slate-500 mt-2" aria-live="polite"></p>
+     </section>
+
+     <section class="glass-card overflow-hidden">
+       <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+         <div><h3 class="font-bold text-slate-800">Draft sesi tersimpan</h3><p class="text-xs text-slate-500 mt-1">Belum diterbitkan ke daftar jadwal Siswa.</p></div>
+         <button type="button" onclick="srLoadSessions()" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700">Perbarui</button>
+       </div>
+       <div class="overflow-x-auto">
+         <table class="w-full text-sm text-left">
+           <thead class="bg-slate-50 text-slate-500 text-xs uppercase"><tr><th class="p-3">Jenis</th><th class="p-3">Jadwal</th><th class="p-3">Token</th><th class="p-3">Peserta</th><th class="p-3">Status</th><th class="p-3 text-right">Aksi</th></tr></thead>
+           <tbody id="srSessionRows"><tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada draft sesi.</td></tr></tbody>
+         </table>
+       </div>
+     </section>
+   </div>
+
    <!-- TAB 4: PENGATURAN SEKOLAH -->
 <div id="tab-settings" class="tab-content">
 <style>
@@ -7002,5 +7112,163 @@ body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
 </style>
 
 <style id="cbt-final-ui-import">@import url("/assets/ui-refresh-legacy.css?v=1");</style>
+
+<script>
+(function(){
+  let srParents=[], srQuestions=[], srCandidates=[], srPackages=[], srType='SUSULAN';
+  const srGet=id=>document.getElementById(id);
+  const srEsc=value=>typeof escHtmlAdmin==='function'?escHtmlAdmin(value):String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const srToken=()=>String(srGet('srParentToken')?.value||'').trim();
+  const srCall=(name,args,success)=>{
+    let runner=google.script.run.withFailureHandler(err=>srMessage('error',err?.message||'Koneksi gagal.'));
+    runner=runner.withSuccessHandler(success);
+    runner[name].apply(runner,args||[]);
+  };
+  function srMessage(icon,text){if(typeof Swal!=='undefined')Swal.fire({icon,title:text,timer:icon==='success'?1800:undefined,showConfirmButton:icon!=='success'});else alert(text);}
+  function srSetBusy(id,busy,label){const b=srGet(id);if(!b)return;b.disabled=busy;if(label&&!b.dataset.label)b.dataset.label=b.textContent;if(!busy&&b.dataset.label){b.textContent=b.dataset.label;delete b.dataset.label;}else if(busy&&label)b.textContent=label;}
+  window.loadSusulanRemedialAdmin=function(){
+    srGet('srInitStatus').textContent='Menyiapkan data…';
+    srCall('initModulSusulanRemedialAdmin',[],res=>{
+      if(res?.status!=='success'){srGet('srInitStatus').textContent=res?.message||'Gagal menyiapkan data';return;}
+      srGet('srInitStatus').textContent='Struktur data siap';
+      srLoadParents();
+    });
+  };
+  function srLoadParents(){
+    srCall('getUjianIndukSusulanRemedialAdmin',[],res=>{
+      if(res?.status!=='success'){srMessage('error',res?.message||'Gagal memuat ujian utama');return;}
+      srParents=res.items||[];
+      srGet('srParentToken').innerHTML='<option value="">Pilih token ujian utama</option>'+srParents.map(p=>'<option value="'+srEsc(p.token)+'">'+srEsc(p.mapel)+' · '+srEsc(p.kelas)+' '+srEsc(p.jurusan)+' · '+srEsc(p.token)+'</option>').join('');
+      if(srParents.length){srGet('srParentToken').value=srParents[0].token;srParentChanged();}
+      else srGet('srParentMeta').textContent='Belum ada token aktif yang dapat dijadikan ujian utama.';
+    });
+  }
+  window.srParentChanged=function(){
+    const p=srParents.find(x=>x.token===srToken());
+    if(!p){srGet('srParentMeta').textContent='Pilih ujian utama.';return;}
+    srGet('srParentKkm').value=p.kkm||75;
+    srGet('srParentMeta').textContent=p.mapel+' · Kelas '+p.kelas+' '+p.jurusan+' · '+p.jenisUjian+' · '+(p.tanggal||'Tanggal tidak tercatat');
+    srGet('srPackageName').value='Paket '+srType.toLowerCase()+' '+p.mapel;
+    srGet('srPackageStatus').textContent=p.statusKonfigurasi==='TERKONFIGURASI'?'KKM sudah tersimpan.':'KKM belum disimpan.';
+    srLoadQuestions();srLoadPackages();srLoadCandidates();srLoadSessions();
+  };
+  window.srSaveParentConfig=function(){
+    const payload={tokenInduk:srToken(),kkm:Number(srGet('srParentKkm').value),durasiMenit:Number(srGet('srParentDuration').value)};
+    if(!payload.tokenInduk)return srMessage('warning','Pilih ujian utama terlebih dahulu.');
+    srCall('simpanKonfigurasiUjianIndukAdmin',[payload],res=>{
+      if(res?.status!=='success')return srMessage('error',res?.message||'Gagal menyimpan KKM.');
+      srMessage('success','Konfigurasi KKM tersimpan.');
+      srLoadParents();
+    });
+  };
+  window.srSetSessionType=function(type){
+    srType=type==='REMEDIAL'?'REMEDIAL':'SUSULAN';
+    srGet('srTypeSusulan').className=srType==='SUSULAN'?'px-3 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold':'px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-bold';
+    srGet('srTypeRemedial').className=srType==='REMEDIAL'?'px-3 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold':'px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-bold';
+    srGet('srMaxAttemptsWrap').style.display=srType==='REMEDIAL'?'block':'none';
+    srGet('srPackageName').value='Paket '+srType.toLowerCase();
+    srRenderQuestionPicker();srRenderCandidates();
+  };
+  function srLoadQuestions(){
+    if(!srToken())return;
+    srCall('getSoalUjianIndukAdmin',[srToken()],res=>{
+      if(res?.status!=='success'){srGet('srQuestionCount').textContent=res?.message||'Gagal memuat soal';return;}
+      srQuestions=res.items||[];
+      srGet('srQuestionCount').textContent=srQuestions.length+' soal tersedia';
+      srRenderQuestionPicker();
+    });
+  }
+  window.srRenderQuestionPicker=function(){
+    const box=srGet('srQuestionPicker'),source=srGet('srPackageSource').value;
+    if(source==='SAMA'){box.classList.add('hidden');box.innerHTML='';return;}
+    box.classList.remove('hidden');
+    if(!srQuestions.length){box.innerHTML='<p class="p-3 text-sm text-slate-400">Soal ujian utama belum tersedia.</p>';return;}
+    box.innerHTML=srQuestions.map(q=>'<label class="flex items-start gap-2 p-2 border-b border-slate-100 text-xs"><input type="checkbox" class="sr-question-check mt-0.5" value="'+srEsc(q.id)+'"><span><b>'+srEsc(q.id)+'</b> · '+srEsc(q.tipe)+'<span class="block text-slate-600 mt-0.5">'+srEsc(q.pertanyaan).slice(0,150)+'</span></span></label>').join('');
+  };
+  window.srCreatePackage=function(){
+    const source=srGet('srPackageSource').value;
+    const questionIds=source==='SAMA'?[]:[...document.querySelectorAll('.sr-question-check:checked')].map(el=>el.value);
+    const payload={tokenInduk:srToken(),sumber:source,nama:srGet('srPackageName').value,durasiMenit:Number(srGet('srParentDuration').value),questionIds};
+    if(!payload.tokenInduk)return srMessage('warning','Pilih ujian utama terlebih dahulu.');
+    if(source!=='SAMA'&&!questionIds.length)return srMessage('warning','Pilih minimal satu soal untuk paket.');
+    srSetBusy('srCreatePackageBtn',true,'Menyimpan…');
+    srCall('buatPaketUjianAdmin',[payload],res=>{
+      srSetBusy('srCreatePackageBtn',false);
+      if(res?.status!=='success')return srMessage('error',res?.message||'Paket gagal dibuat.');
+      srGet('srPackageStatus').textContent=res.jumlahSoal+' soal berhasil dikunci dalam snapshot.';
+      srMessage('success','Paket soal berhasil dibuat.');
+      srLoadPackages();
+    });
+  };
+  function srLoadPackages(){
+    if(!srToken())return;
+    srCall('getPaketUjianAdmin',[srToken()],res=>{
+      srPackages=res?.items||[];
+      srGet('srPackageSelect').innerHTML=srPackages.length?srPackages.map(p=>'<option value="'+srEsc(p.idPaket)+'">'+srEsc(p.nama)+' · '+p.jumlahSoal+' soal</option>').join(''):'<option value="">Buat paket soal terlebih dahulu</option>';
+    });
+  }
+  window.srLoadCandidates=function(){
+    if(!srToken())return srMessage('warning','Pilih ujian utama terlebih dahulu.');
+    const fn=srType==='SUSULAN'?'getKandidatSusulanAdmin':'getKandidatRemedialAdmin';
+    srGet('srCandidates').innerHTML='<p class="text-sm text-slate-400 text-center py-6">Memuat peserta…</p>';
+    srCall(fn,[srToken()],res=>{
+      if(res?.status!=='success'){srGet('srCandidates').innerHTML='<p class="text-sm text-red-500 p-3">'+srEsc(res?.message||'Gagal memuat peserta')+'</p>';return;}
+      srCandidates=(res.items||[]).filter(x=>x.eligible);
+      srGet('srCandidateCount').textContent=srCandidates.length+' peserta memenuhi syarat';
+      srRenderCandidates();
+    });
+  };
+  function srRenderCandidates(){
+    const box=srGet('srCandidates');if(!box)return;
+    if(!srCandidates.length){box.innerHTML='<p class="text-sm text-slate-400 text-center py-6">Tidak ada peserta yang memenuhi syarat untuk '+srType.toLowerCase()+'.</p>';return;}
+    box.innerHTML=srCandidates.map(p=>'<div class="sr-candidate-row flex items-start gap-2 p-2.5 border-b border-slate-100" data-nis="'+srEsc(p.nis)+'"><input type="checkbox" class="sr-participant-check mt-1" value="'+srEsc(p.nis)+'"><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center justify-between gap-2"><b class="text-sm text-slate-700">'+srEsc(p.nama)+'</b><span class="text-xs font-mono text-slate-400">'+srEsc(p.nis)+'</span></div><p class="text-xs text-slate-500">'+srEsc(p.kelas)+' '+(srType==='REMEDIAL'?'· Nilai '+srEsc(p.nilai):'')+'</p>'+(srType==='SUSULAN'?'<input type="text" class="sr-absence-reason mt-2 w-full p-2 border border-slate-200 rounded-lg text-xs" maxlength="160" placeholder="Alasan ketidakhadiran">':'')+'</div></div>').join('');
+  }
+  window.srCreateDraft=function(){
+    const peserta=[...document.querySelectorAll('.sr-participant-check:checked')].map(box=>{
+      const row=box.closest('.sr-candidate-row');
+      return {nis:box.value,alasan:row?.querySelector('.sr-absence-reason')?.value||''};
+    });
+    const payload={
+      tokenInduk:srToken(),jenisSesi:srType,tanggal:srGet('srSessionDate').value,
+      jamMulai:srGet('srSessionStart').value,jamSelesai:srGet('srSessionEnd').value,
+      durasiMenit:Number(srGet('srSessionDuration').value),tokenSesi:srGet('srSessionToken').value.trim().toUpperCase(),
+      idPaket:srGet('srPackageSelect').value,maksPercobaan:srType==='SUSULAN'?1:Number(srGet('srMaxAttempts').value),peserta
+    };
+    if(!payload.tokenInduk||!payload.idPaket||!payload.tanggal||!payload.tokenSesi||!peserta.length)return srMessage('warning','Lengkapi ujian, paket, jadwal, token, dan peserta.');
+    if(srType==='SUSULAN'&&peserta.some(p=>p.alasan.trim().length<3))return srMessage('warning','Alasan ketidakhadiran wajib diisi untuk setiap peserta susulan.');
+    srGet('srSessionStatus').textContent='Menyimpan draft…';
+    srCall('buatDraftSesiLanjutanAdmin',[payload],res=>{
+      if(res?.status!=='success'){srGet('srSessionStatus').textContent=res?.message||'Draft gagal disimpan.';return srMessage('error',res?.message||'Draft gagal disimpan.');}
+      srGet('srSessionStatus').textContent=res.jumlahPeserta+' peserta tersimpan dalam draft.';
+      srGet('srSessionToken').value='';
+      srMessage('success','Draft sesi berhasil disimpan.');
+      srLoadSessions();
+    });
+  };
+  window.srLoadSessions=function(){
+    if(!srToken())return;
+    srCall('getSesiUjianAdmin',[srToken()],res=>{
+      const items=res?.items||[],tbody=srGet('srSessionRows');
+      if(!items.length){tbody.innerHTML='<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada sesi lanjutan.</td></tr>';return;}
+      tbody.innerHTML=items.map(x=>'<tr class="border-t border-slate-100"><td class="p-3"><b>'+srEsc(x.jenisSesi)+'</b></td><td class="p-3 whitespace-nowrap">'+srEsc(x.tanggal)+'<span class="block text-xs text-slate-500">'+srEsc(x.jamMulai)+'–'+srEsc(x.jamSelesai)+'</span></td><td class="p-3 font-mono">'+srEsc(x.tokenSesi)+'</td><td class="p-3">'+x.jumlahPeserta+'</td><td class="p-3"><span class="px-2 py-1 rounded-md bg-slate-100 text-slate-600 text-xs font-bold">'+srEsc(x.status)+'</span></td><td class="p-3 text-right">'+(x.status==='DRAFT'?'<button type="button" onclick="srCancelDraft(\''+srEsc(x.idSesi)+'\')" class="text-xs font-bold text-red-600">Batalkan</button>':'—')+'</td></tr>').join('');
+    });
+  };
+  window.srCancelDraft=function(id){
+    Swal.fire({title:'Batalkan draft sesi?',text:'Penugasan peserta dalam draft ini juga akan dihapus.',icon:'warning',showCancelButton:true,confirmButtonText:'Batalkan draft',cancelButtonText:'Kembali'}).then(result=>{
+      if(!result.isConfirmed)return;
+      srCall('batalkanDraftSesiLanjutanAdmin',[id],res=>{
+        if(res?.status!=='success')return srMessage('error',res?.message||'Draft gagal dibatalkan.');
+        srMessage('success','Draft dibatalkan.');srLoadSessions();
+      });
+    });
+  };
+  document.addEventListener('DOMContentLoaded',()=>{
+    if(srGet('srSessionDate')){const d=new Date();srGet('srSessionDate').value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
+    if(srGet('srMaxAttemptsWrap'))srGet('srMaxAttemptsWrap').style.display='none';
+    const source=srGet('srPackageSource');if(source)srRenderQuestionPicker();
+  });
+})();
+</script>
+
 </body>
 </html>
