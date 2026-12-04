@@ -229,7 +229,8 @@ function getUjianIndukSusulanRemedialAdmin(username) {
         jurusan: String(r[3] || '').trim(), jenisUjian: String(r[8] || 'SEMUA').trim(),
         tanggal: r[5] ? _tanggalJadwalString_(r[5]) : '',
         statusToken: String(r[4] || '').trim().toUpperCase(),
-        kkm: Number(config[6]) || 0, statusKonfigurasi: config.length ? 'TERKONFIGURASI' : 'BELUM_DIKONFIGURASI'
+        kkm: Number(config[6]) || 0, durasiMenit: Number(config[7]) || 90,
+        statusKonfigurasi: config.length ? 'TERKONFIGURASI' : 'BELUM_DIKONFIGURASI'
       };
     });
     return { status: 'success', items: items };
