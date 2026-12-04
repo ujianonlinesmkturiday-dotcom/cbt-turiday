@@ -1675,6 +1675,7 @@ window.MathJax = {
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
   
+  <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.30/dist/lenis.css" crossorigin="anonymous">
 </head>
 <body class="flex flex-col min-h-screen student-dashboard">
 
@@ -2465,7 +2466,7 @@ function saveState() {
    const fullName = String(nama || 'Siswa').trim() || 'Siswa';
    const className = String(classText || sessionStorage.getItem('cbt_kelas') || 'Siswa');
    const nisText = String(nis || '-');
-   const initials = fullName.split(/\\s+/).slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase();
+   const initials = fullName.split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase();
    [['welcomeName', fullName], ['studentSidebarClass', className], ['studentSidebarNis', nisText],
     ['studentSidebarAvatar', initials || 'S'], ['studentTopName', fullName], ['studentTopClass', className],
     ['studentTopAvatar', initials || 'S']].forEach(pair => {
