@@ -74,6 +74,14 @@ async function call(body, method = 'POST') {
     ok(res.statusCode === 200 && sent.body.functionName === 'bukaKunciSemuaSiswaAdmin' && sent.body.sessionToken === 'admin-session', 'allow and forward admin bulk unlock RPC');
 
     sent = null;
+    res = await call({ action: 'rpc', functionName: 'getKandidatSusulanAdmin', args: ['TOKEN-UTAMA'], sessionToken: 'admin-session' });
+    ok(res.statusCode === 200 && sent.body.functionName === 'getKandidatSusulanAdmin', 'allow susulan candidate RPC');
+
+    sent = null;
+    res = await call({ action: 'rpc', functionName: 'getJadwalUjianSiswa', args: ['1001'], sessionToken: 'student-session' });
+    ok(res.statusCode === 200 && sent.body.functionName === 'getJadwalUjianSiswa', 'allow student schedule RPC');
+
+    sent = null;
     res = await call({ action: 'logout', functionName: 'logoutCbtSession', args: [], sessionToken: 'existing-session' });
     ok(res.statusCode === 200 && sent.body.action === 'logout' && sent.body.sessionToken === 'existing-session', 'forward logout to Apps Script');
 
