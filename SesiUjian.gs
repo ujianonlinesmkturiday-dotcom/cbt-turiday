@@ -622,6 +622,25 @@ function _cbtSrCheckStudent_(ss, nis, token) {
   return student;
 }
 
+function _cbtSrValidateSessionEligibility_(ss, sessionValues, nis) {
+  const token = _cbtSrToken_(ss, sessionValues[1]);
+  const type = String(sessionValues[3] || '').trim().toUpperCase();
+  const usage = _cbtSrUsageStatus_(ss, nis, token.token);
+  if (type === 'SUSULAN') {
+    if (usage !== 'BELUM_MENGIKUTI') throw new Error('Susulan tidak dapat dimulai karena ujian utama sudah pernah diikuti.');
+    return token;
+  }
+  if (usage !== 'SELESAI') throw new Error('Remedial hanya dapat diikuti setelah ujian utama selesai.');
+  const config = ss.getSheetByName('Ujian_Induk');
+  const configRow = _cbtSrConfigRow_(config, token.token);
+  if (!configRow) throw new Error('Konfigurasi KKM ujian utama belum tersedia.');
+  const kkm = Number(config.getRange(configRow, 7).getValue());
+  const original = _cbtSrScore_(ss, nis, token, token.token);
+  if (!original || original.status !== 'DINILAI') throw new Error('Nilai ujian utama belum lengkap atau masih menunggu koreksi esai.');
+  if (original.nilaiAkhir >= kkm) throw new Error('Nilai ujian utama sudah mencapai KKM. Remedial tidak tersedia.');
+  return token;
+}
+
 function _cbtSrExistingActiveAttempt_(ss, sessionId, nis) {
   const sh = ss.getSheetByName('Percobaan_Ujian');
   if (!sh || sh.getLastRow() < 2) return null;
@@ -671,6 +690,7 @@ function _cbtSrStartAttempt_(nis, tokenValue) {
     if (String(values[12] || '').trim().toUpperCase() !== 'TERBIT') throw new Error('Sesi belum diterbitkan atau sudah ditutup.');
     const token = _cbtSrToken_(ss, values[1]);
     _cbtSrCheckStudent_(ss, cleanNis, token);
+    _cbtSrValidateSessionEligibility_(ss, values, cleanNis);
     const participant = _cbtSrFindParticipant_(ss, values[0], cleanNis);
     if (!participant || !['DISETUJUI','BERJALAN'].includes(String(participant.values[4] || '').trim().toUpperCase())) {
       throw new Error('Anda tidak terdaftar sebagai peserta sesi ini.');
@@ -974,6 +994,8 @@ function _cbtSrStudentSchedules_(nis) {
         ['DISETUJUI','BERJALAN'].includes(String(p[4] || '').trim().toUpperCase());
     });
     if (!participant) return;
+    try { _cbtSrValidateSessionEligibility_(ss, r, String(nis || '').trim()); }
+    catch (eligibilityError) { return; }
     let window;
     try { window = _cbtSrWindow_(r); } catch (e) { return; }
     const activeAttempt = _cbtSrExistingActiveAttempt_(ss, String(r[0]), String(nis || '').trim());
