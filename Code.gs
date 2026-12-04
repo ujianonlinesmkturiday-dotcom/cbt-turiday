@@ -1248,6 +1248,10 @@ function simpanJawabanSiswa(username, idSoal, jawaban) {
 function _getDraftUjianContext_(nis, token) {
   const cleanNis = String(nis || '').trim();
   const cleanToken = String(token || '').trim().toUpperCase();
+  if (typeof _cbtSrDraftContext_ === 'function') {
+    const sessionContext = _cbtSrDraftContext_(cleanNis, cleanToken);
+    if (sessionContext) return sessionContext;
+  }
   if (!cleanNis || !cleanToken) throw new Error('Identitas siswa atau token kosong.');
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   const usage = ss.getSheetByName('Penggunaan_Token');
@@ -1500,6 +1504,10 @@ function _ringkasanPGDariJawabanTersimpan_(sheetSoal, mapel, kelasToken, jurusan
 }
 
 function submitUjian(nis, tokenUsed, jawabanSiswa) {
+  if (typeof _cbtSrSubmitAttempt_ === 'function') {
+    const sessionResult = _cbtSrSubmitAttempt_(nis, tokenUsed, jawabanSiswa);
+    if (sessionResult) return sessionResult;
+  }
   const submitLock = LockService.getScriptLock();
   let submitLockHeld = false;
   try {
@@ -2531,6 +2539,10 @@ function getRekapNilai(usernameGuru) {
 // ==========================================
 function getUjianSekaligus(tokenInput, username) {
   try {
+    if (typeof _cbtSrGetExamByAttempt_ === 'function') {
+      const sessionExam = _cbtSrGetExamByAttempt_(tokenInput, username);
+      if (sessionExam) return sessionExam;
+    }
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     // 1. Cek Token
     const sheetToken = ss.getSheetByName('Token');
@@ -3305,6 +3317,7 @@ function getJadwalUjianSiswa(nis) {
         sortAt: window.start.getTime()
       });
     });
+    if (typeof _cbtSrStudentSchedules_ === 'function') schedule.push.apply(schedule, _cbtSrStudentSchedules_(cleanNis));
     schedule.sort(function (a, b) { return a.sortAt - b.sortAt; });
     schedule.forEach(function (item) { delete item.sortAt; });
     return { status: 'success', jadwal: schedule };
@@ -3360,6 +3373,10 @@ function cekKodeMasuk(nis, kode) {
 
 function cekToken(nis, token) {
     try {
+        if (typeof _cbtSrStartAttempt_ === 'function') {
+          const sessionAttempt = _cbtSrStartAttempt_(nis, token);
+          if (sessionAttempt) return sessionAttempt;
+        }
         // 🎟️ GERBANG AKSES SEMENTARA (belum bayar)
         const _aks = cekAksesSiswaInternal(nis);
         if (_aks.blokir) return { status: 'error', message: _aks.pesan };
@@ -8732,7 +8749,7 @@ function _vercelRpcAllowlist_() {
       'authorizeExamRealtimeAdmin','aktifkanUlangArsip','arsipkanPeriode','auditPemisahanArsipJenisUjian','aturAksesSiswa','bersihkanUjianSalahKelas',
       'bukaKunciServer','bukaKunciSemuaSiswaAdmin','enableTokenUlang','getAkunData','getAkunSiswa','getArsipAdminPage',
       'getDaftarTahunAjaran','getArsipSoal','getArsipKoreksi','getRekapArsipNilai',
-      'getDaftarToken','getKodeMasukBergilir','initModulSusulanRemedialAdmin','getUjianIndukSusulanRemedialAdmin','simpanKonfigurasiUjianIndukAdmin','getKandidatSusulanAdmin','getKandidatRemedialAdmin','getSoalUjianIndukAdmin','getPaketUjianAdmin','buatPaketUjianAdmin','getSesiUjianAdmin','buatDraftSesiLanjutanAdmin','batalkanDraftSesiLanjutanAdmin','getDataMonitoring','getIdentitasSekolah','getListAksesSementara',
+      'getDaftarToken','getKodeMasukBergilir','initModulSusulanRemedialAdmin','getUjianIndukSusulanRemedialAdmin','simpanKonfigurasiUjianIndukAdmin','getKandidatSusulanAdmin','getKandidatRemedialAdmin','getSoalUjianIndukAdmin','getPaketUjianAdmin','buatPaketUjianAdmin','getSesiUjianAdmin','buatDraftSesiLanjutanAdmin','batalkanDraftSesiLanjutanAdmin','terbitkanSesiLanjutanAdmin','getDataMonitoring','getIdentitasSekolah','getListAksesSementara',
       'getMapelList','getMasterMapel','getOverviewRealtime','getRiwayatPenggunaanToken',
       'getRiwayatSiswa','getSiswaNonAktif','getStatusPengawasRealtime','getStatusUploadPerGuru',
       'hapusAkun','hapusToken','hapusTokenMaster','hapusTokenRiwayat','lockSiswa',
@@ -8913,7 +8930,7 @@ function doPost(e) {
     const adminSessionFunctions = [
       'initModulSusulanRemedialAdmin','getUjianIndukSusulanRemedialAdmin','simpanKonfigurasiUjianIndukAdmin',
       'getKandidatSusulanAdmin','getKandidatRemedialAdmin','getSoalUjianIndukAdmin','getPaketUjianAdmin',
-      'buatPaketUjianAdmin','getSesiUjianAdmin','buatDraftSesiLanjutanAdmin','batalkanDraftSesiLanjutanAdmin'
+      'buatPaketUjianAdmin','getSesiUjianAdmin','buatDraftSesiLanjutanAdmin','batalkanDraftSesiLanjutanAdmin','terbitkanSesiLanjutanAdmin'
     ];
     if (role === 'admin' && adminSessionFunctions.indexOf(functionName) !== -1) args.unshift(username);
     const allowed = allowlist[role] || [];
