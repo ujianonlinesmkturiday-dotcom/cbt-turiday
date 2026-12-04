@@ -963,9 +963,11 @@ function _cbtSrStudentSchedules_(nis) {
       jamSelesai: window.endClock, durasi: Number(r[7]) || 90,
       status: status, jumlahPercobaan: Number(participant[10]) || 0,
       batasPercobaan: Number(r[8]) || 1,
-      nilaiTerbaik: participant[9] === '' ? null : Number(participant[9])
+      nilaiTerbaik: participant[9] === '' ? null : Number(participant[9]),
+      sortAt: window.start.getTime()
     });
   });
-  result.sort(function (a, b) { return String(a.tanggal).localeCompare(String(b.tanggal)); });
+  result.sort(function (a, b) { return a.sortAt - b.sortAt; });
+  result.forEach(function (item) { delete item.sortAt; });
   return result;
 }
