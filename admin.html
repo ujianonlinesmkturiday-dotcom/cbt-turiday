@@ -2711,7 +2711,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
          <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">Jam mulai</span><input id="srSessionStart" type="time" class="w-full p-3 border border-slate-300 rounded-lg text-sm" value="09:00"></label>
          <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">Jam selesai</span><input id="srSessionEnd" type="time" class="w-full p-3 border border-slate-300 rounded-lg text-sm" value="10:30"></label>
          <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">Durasi (menit)</span><input id="srSessionDuration" type="number" min="15" max="360" value="90" class="w-full p-3 border border-slate-300 rounded-lg text-sm"></label>
-         <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">Token manual sesi</span><input id="srSessionToken" type="text" maxlength="32" placeholder="SUSULAN01" class="w-full p-3 border border-slate-300 rounded-lg text-sm font-mono uppercase"></label>
+         <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">Token manual sesi</span><input id="srSessionToken" type="text" maxlength="32" placeholder="SR-SUSULAN01" class="w-full p-3 border border-slate-300 rounded-lg text-sm font-mono uppercase"></label>
          <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">Paket soal</span><select id="srPackageSelect" class="w-full p-3 border border-slate-300 rounded-lg text-sm"><option value="">Buat paket soal terlebih dahulu</option></select></label>
          <label id="srMaxAttemptsWrap" class="block"><span class="block text-xs font-bold text-slate-500 mb-1">Maks. kesempatan remedial</span><input id="srMaxAttempts" type="number" min="1" max="10" value="2" class="w-full p-3 border border-slate-300 rounded-lg text-sm"></label>
          <div class="flex items-end"><button type="button" onclick="srCreateDraft()" class="w-full px-4 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold">Simpan draft sesi</button></div>
@@ -7139,7 +7139,7 @@ body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
       if(res?.status!=='success'){srMessage('error',res?.message||'Gagal memuat ujian utama');return;}
       const previousToken=srToken();
       srParents=res.items||[];
-      srGet('srParentToken').innerHTML='<option value="">Pilih token ujian utama</option>'+srParents.map(p=>'<option value="'+srEsc(p.token)+'">'+srEsc(p.mapel)+' · '+srEsc(p.kelas)+' '+srEsc(p.jurusan)+' · '+srEsc(p.token)+'</option>').join('');
+      srGet('srParentToken').innerHTML='<option value="">Pilih token ujian utama</option>'+srParents.map(p=>'<option value="'+srEsc(p.token)+'">'+srEsc(p.mapel)+' · '+srEsc(p.kelas)+' '+srEsc(p.jurusan)+' · '+srEsc(p.token)+' · '+(p.statusToken==='AKTIF'?'Aktif':'Nonaktif')+'</option>').join('');
       const selectedToken=srParents.some(p=>p.token===previousToken)?previousToken:(srParents[0]?.token||'');
       if(selectedToken){srGet('srParentToken').value=selectedToken;srParentChanged();}
       else srGet('srParentMeta').textContent='Belum ada token aktif yang dapat dijadikan ujian utama.';
@@ -7149,7 +7149,7 @@ body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
     const p=srParents.find(x=>x.token===srToken());
     if(!p){srGet('srParentMeta').textContent='Pilih ujian utama.';return;}
     srGet('srParentKkm').value=p.kkm===0?0:(p.kkm||75);
-    srGet('srParentMeta').textContent=p.mapel+' · Kelas '+p.kelas+' '+p.jurusan+' · '+p.jenisUjian+' · '+(p.tanggal||'Tanggal tidak tercatat');
+    srGet('srParentMeta').textContent=p.mapel+' · Kelas '+p.kelas+' '+p.jurusan+' · '+p.jenisUjian+' · Token '+(p.statusToken||'')+' · '+(p.tanggal||'Tanggal tidak tercatat');
     srGet('srPackageName').value='Paket '+srType.toLowerCase()+' '+p.mapel;
     srGet('srPackageStatus').textContent=p.statusKonfigurasi==='TERKONFIGURASI'?'KKM sudah tersimpan.':'KKM belum disimpan.';
     srLoadQuestions();srLoadPackages();srLoadCandidates();srLoadSessions();
