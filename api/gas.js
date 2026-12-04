@@ -8,7 +8,7 @@ const ALLOWED_FUNCTIONS = new Set([
   'simpanRiwayatAnalisis', 'simpanSoalDariExcel', 'simpanSoalDenganGambarBase64', 'submitNilaiPkl',
   'updateAkun', 'updateNilaiEsai', 'updateSoalDenganGambar',
   'aktifkanUlangArsip', 'arsipkanPeriode', 'aturAksesSiswa', 'bersihkanUjianSalahKelas', 'bukaKunciSemuaSiswaAdmin', 'bukaKunciServer',
-  'enableTokenUlang', 'getAkunData', 'getAkunSiswa', 'getArsipAdminPage', 'getDaftarToken', 'getDataMonitoring',
+  'enableTokenUlang', 'getAkunData', 'getAkunSiswa', 'getArsipAdminPage', 'getDaftarToken', 'initModulSusulanRemedialAdmin', 'getUjianIndukSusulanRemedialAdmin', 'simpanKonfigurasiUjianIndukAdmin', 'getKandidatSusulanAdmin', 'getKandidatRemedialAdmin', 'getSoalUjianIndukAdmin', 'getPaketUjianAdmin', 'buatPaketUjianAdmin', 'getSesiUjianAdmin', 'buatDraftSesiLanjutanAdmin', 'batalkanDraftSesiLanjutanAdmin', 'getJadwalUjianSiswa', 'getDataMonitoring',
   'getListAksesSementara', 'getMapelList', 'getOverviewRealtime', 'getRiwayatPenggunaanToken',
   'getRiwayatSiswa', 'getSiswaNonAktif', 'getStatusPengawasRealtime', 'getStatusUploadPerGuru', 'hapusAkun',
   'hapusToken', 'hapusTokenMaster', 'hapusTokenRiwayat', 'resetTokenSiswa', 'setStatusSiswa',
