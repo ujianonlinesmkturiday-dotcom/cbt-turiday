@@ -259,6 +259,26 @@ function simpanKonfigurasiUjianIndukAdmin(username, data) {
   } catch (e) { return { status: 'error', message: e.message }; }
 }
 
+function _cbtSrHasPriorSusulan_(ss, tokenInduk, nis) {
+  const sessions = ss.getSheetByName('Sesi_Ujian');
+  const participants = ss.getSheetByName('Peserta_Sesi_Ujian');
+  if (!sessions || !participants || sessions.getLastRow() < 2 || participants.getLastRow() < 2) return false;
+  const sessionRows = sessions.getRange(2, 1, sessions.getLastRow() - 1, 16).getValues();
+  const priorIds = Object.create(null);
+  sessionRows.forEach(function (r) {
+    if (String(r[1] || '').trim().toUpperCase() === String(tokenInduk).trim().toUpperCase() &&
+        String(r[3] || '').trim().toUpperCase() === 'SUSULAN' &&
+        !['DIBATALKAN','ARSIP'].includes(String(r[12] || '').trim().toUpperCase())) priorIds[String(r[0] || '').trim()] = true;
+  });
+  if (!Object.keys(priorIds).length) return false;
+  const participantRows = participants.getRange(2, 1, participants.getLastRow() - 1, 11).getValues();
+  return participantRows.some(function (r) {
+    return priorIds[String(r[0] || '').trim()] &&
+      String(r[1] || '').trim() === String(nis).trim() &&
+      !['DIBATALKAN','DITOLAK'].includes(String(r[4] || '').trim().toUpperCase());
+  });
+}
+
 function getKandidatSusulanAdmin(username, tokenInduk) {
   try {
     _cbtSrAdmin_(username);
@@ -274,7 +294,12 @@ function getKandidatSusulanAdmin(username, tokenInduk) {
         '',token.mapel,token.kelas,token.jurusan,'AKTIF','','','','',token.mode,''
       ])) return;
       const status = _cbtSrUsageStatus_(ss, nis, token.token);
-      items.push({ nis: nis, nama: String(r[1] || '').trim(), kelas: String(r[4] || '').trim(), status: status, eligible: status === 'BELUM_MENGIKUTI' });
+      const alreadyAssigned = _cbtSrHasPriorSusulan_(ss, token.token, nis);
+      items.push({
+        nis: nis, nama: String(r[1] || '').trim(), kelas: String(r[4] || '').trim(),
+        status: alreadyAssigned ? 'SUDAH_DITUGASKAN' : status,
+        eligible: status === 'BELUM_MENGIKUTI' && !alreadyAssigned
+      });
     });
     items.sort(function (a,b) { return a.nama.localeCompare(b.nama, 'id'); });
     return { status: 'success', items: items };
@@ -457,6 +482,7 @@ function buatDraftSesiLanjutanAdmin(username, data) {
       if (type === 'SUSULAN') {
         const usageStatus = _cbtSrUsageStatus_(store.ss, nis, token.token);
         if (usageStatus !== 'BELUM_MENGIKUTI') throw new Error('Siswa ' + nis + ' sudah memulai atau menyelesaikan ujian utama; tidak dapat ditugaskan sebagai susulan.');
+        if (_cbtSrHasPriorSusulan_(store.ss, token.token, nis)) throw new Error('Siswa ' + nis + ' sudah pernah ditugaskan untuk sesi susulan ujian ini.');
         reason = String((data.peserta.find(function (p) { return String((p && p.nis) || '').trim() === nis; }) || {}).alasan || '').trim();
         if (reason.length < 3) throw new Error('Alasan ketidakhadiran wajib diisi untuk siswa ' + nis + '.');
       } else {
@@ -873,6 +899,15 @@ function _cbtSrSubmitAttempt_(nis, attemptId, answers) {
       latest.values[6], new Date(), score.score, score.hasEssay ? '' : 0, score.hasEssay ? '' : score.score, answerRow
     ]]);
     _cbtSrUpdateParticipantBest_(ss, latest.values[1], nis, score);
+    const participantAfterSubmit = _cbtSrFindParticipant_(ss, latest.values[1], nis);
+    if (participantAfterSubmit) {
+      const maximumAttempts = Math.max(1, Number(session.values[8]) || 1);
+      const isFinalAttempt = String(session.values[3]).toUpperCase() === 'SUSULAN' || Number(latest.values[3]) >= maximumAttempts;
+      const participantStatus = isFinalAttempt
+        ? (score.hasEssay ? 'MENUNGGU_KOREKSI' : 'SELESAI')
+        : 'DISETUJUI';
+      participantAfterSubmit.sheet.getRange(participantAfterSubmit.row, 5).setValue(participantStatus);
+    }
     _cbtSrCompleteUsage_(ss, nis, attemptId);
     const student = _cbtSrFindStudent_(ss, nis);
     if (student) {
@@ -1048,6 +1083,8 @@ function _cbtSrKickAttempt_(nis, attemptId, actor) {
     if (Date.now() <= window.end.getTime()) return { status: 'error', message: 'Sesi hanya dapat diakhiri setelah waktu masuk yang dijadwalkan berakhir.' };
     attempt.sheet.getRange(attempt.row, 6).setValue('KICKED');
     _cbtSrSetUsageStatus_(ss, cleanNis, attemptId, 'KICKED');
+    const participant = _cbtSrFindParticipant_(ss, attempt.values[1], cleanNis);
+    if (participant) participant.sheet.getRange(participant.row, 5).setValue('DIBATALKAN');
     const student = _cbtSrFindStudent_(ss, cleanNis);
     if (student) {
       student.sheet.getRange(student.row, 6, 1, 5).setValues([['', false, '', '', '']]);
