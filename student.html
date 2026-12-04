@@ -1808,7 +1808,7 @@ window.MathJax = {
             <button type="button" class="cbt-schedule-filter" data-schedule-filter="BERLANGSUNG" onclick="filterJadwalSiswa('BERLANGSUNG')">Berlangsung <span id="countJadwalLive">0</span></button>
             <button type="button" class="cbt-schedule-filter" data-schedule-filter="SELESAI" onclick="filterJadwalSiswa('SELESAI')">Selesai <span id="countJadwalSelesai">0</span></button>
           </div>
-          <div id="siswaScheduleList" class="cbt-schedule-grid" aria-live="polite">
+          <div id="siswaScheduleList" class="cbt-schedule-list" aria-live="polite">
             <div class="cbt-schedule-empty">Memuat jadwal ujian...</div>
           </div>
         </section>
@@ -2376,7 +2376,8 @@ function saveState() {
 
  let jadwalSiswaCache = [];
  let filterJadwalAktif = 'SEMUA';
- let jadwalSiswaExpanded = false;
+ let jadwalSiswaPage = 1;
+ const JADWAL_SISWA_PAGE_SIZE = 4;
 
  function ambilKodeOtp() {
    return Array.from(document.querySelectorAll('.cbt-otp-digit')).map(el => el.value).join('').replace(/\D/g, '').slice(0, 6);
@@ -2422,102 +2423,18 @@ function saveState() {
        if (event.key === 'ArrowRight' && cells[index + 1]) { event.preventDefault(); cells[index + 1].focus(); }
        if (event.key === 'Enter') mulaiUjian();
      });
-     cell.addEventListener('paste', function (event) {
-       const pasted = (event.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
-       if (!pasted) return;
-       event.preventDefault();
-       cells.forEach((item, i) => { item.value = pasted[i] || ''; });
-       sinkronKodeOtp();
-       hapusErrorOtp();
-       cells[Math.min(pasted.length, 5)].focus();
-     });
    });
  }
- function ikonMapelUjian(mapel) {
-   const value = String(mapel || '').toLowerCase();
-   if (value.includes('matematika')) return '📐';
-   if (value.includes('bahasa')) return value.includes('inggris') ? '🌐' : '📝';
-   if (value.includes('sejarah')) return '🏛️';
-   if (value.includes('produktif') || value.includes('kejuruan') || value.includes('teknik')) return '🛠️';
-   if (value.includes('agama')) return '📖';
-   if (value.includes('olahraga') || value.includes('pjok')) return '⚽';
-   if (value.includes('pkn') || value.includes('pancasila')) return '⚖️';
-   if (value.includes('informatika') || value.includes('komputer')) return '💻';
-   return '📚';
- }
- function bukaModalKodeUjian() {
-   const modal = document.getElementById('modalKodeMasuk');
-   const first = document.getElementById('otpDigit1');
-   document.querySelectorAll('.cbt-otp-digit').forEach(input => { input.value = ''; });
-   sinkronKodeOtp();
-   hapusErrorOtp();
-   if (modal) modal.classList.remove('hidden');
-   document.body.classList.add('cbt-modal-open');
-   window.setTimeout(() => { if (first) first.focus(); }, 60);
- }
- function tutupModalKodeUjian() {
-   const modal = document.getElementById('modalKodeMasuk');
-   if (modal) modal.classList.add('hidden');
-   document.body.classList.remove('cbt-modal-open');
-   document.querySelectorAll('.cbt-otp-digit').forEach(input => { input.value = ''; });
-   sinkronKodeOtp();
-   hapusErrorOtp();
- }
- function syncStudentPreExamIdentity(classText) {
-   const fullName = String(nama || 'Siswa').trim() || 'Siswa';
-   const className = String(classText || sessionStorage.getItem('cbt_kelas') || 'Siswa');
-   const nisText = String(nis || '-');
-   const initials = fullName.split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase();
-   [['welcomeName', fullName], ['studentSidebarClass', className], ['studentSidebarNis', nisText],
-    ['studentSidebarAvatar', initials || 'S'], ['studentTopName', fullName], ['studentTopClass', className],
-    ['studentTopAvatar', initials || 'S']].forEach(pair => {
-      const node = document.getElementById(pair[0]);
-      if (node) node.textContent = pair[1];
-    });
- }
- function setStudentPreExamNav(active) {
-   document.querySelectorAll('[data-preexam-nav]').forEach(link => {
-     const current = link.dataset.preexamNav === active;
-     link.classList.toggle('active', current);
-     if (current) link.setAttribute('aria-current', 'page');
-     else link.removeAttribute('aria-current');
-   });
- }
- window.goStudentPreExamSection = function(targetId, active) {
-   setStudentPreExamNav(active);
-   if (active === 'history') filterJadwalSiswa('SELESAI');
-   if (active === 'schedule') filterJadwalSiswa('SEMUA');
-   if (active === 'profile') {
-     const classText = [sessionStorage.getItem('cbt_kelas') || '', sessionStorage.getItem('cbt_jurusan') || ''].filter(Boolean).join(' • ') || 'Siswa';
-     Swal.fire({
-       title: 'Profil Saya',
-       text: 'Nama: ' + (nama || 'Siswa') + '\nNIS: ' + (nis || '-') + '\nKelas/Jurusan: ' + classText,
-       icon: 'info',
-       confirmButtonText: 'Tutup',
-       confirmButtonColor: '#2866c7'
-     });
-     return false;
-   }
-   const target = active === 'dashboard'
-     ? document.getElementById('studentHomeTitle')
-     : document.getElementById(targetId);
-   if (!target) return false;
-   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-   if (window.cbtLenis && !reduceMotion) {
-     window.cbtLenis.scrollTo(target, { offset: -22, duration: .72 });
-   } else {
-     target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-   }
-   return false;
- };
+
  function filterJadwalSiswa(status) {
    filterJadwalAktif = status;
-   jadwalSiswaExpanded = false;
+   jadwalSiswaPage = 1;
    document.querySelectorAll('[data-schedule-filter]').forEach(button => {
      button.classList.toggle('active', button.dataset.scheduleFilter === status);
    });
    renderJadwalSiswa();
  }
+
  function renderJadwalSiswa() {
    const container = document.getElementById('siswaScheduleList');
    if (!container) return;
@@ -2541,7 +2458,11 @@ function saveState() {
      const node = document.getElementById(pair[0]); if (node) node.textContent = pair[1];
    });
    const items = all.filter(item => filterJadwalAktif === 'SEMUA' || item.status === filterJadwalAktif);
-   const visibleItems = jadwalSiswaExpanded ? items : items.slice(0, 4);
+   const totalPages = Math.max(1, Math.ceil(items.length / JADWAL_SISWA_PAGE_SIZE));
+   jadwalSiswaPage = Math.min(Math.max(1, jadwalSiswaPage), totalPages);
+   const pageStart = (jadwalSiswaPage - 1) * JADWAL_SISWA_PAGE_SIZE;
+   const visibleItems = items.slice(pageStart, pageStart + JADWAL_SISWA_PAGE_SIZE);
+
    container.replaceChildren();
    if (!items.length) {
      const empty = document.createElement('div');
@@ -2551,6 +2472,7 @@ function saveState() {
      if (window.refreshStudentScheduleMotion) window.refreshStudentScheduleMotion();
      return;
    }
+
    const grid = document.createElement('div');
    grid.className = 'cbt-schedule-grid';
    visibleItems.forEach(item => {
@@ -2568,12 +2490,14 @@ function saveState() {
      else if (item.status === 'SELESAI') { status.classList.add('is-done'); status.textContent = 'Selesai'; }
      else { status.classList.add('is-upcoming'); status.textContent = 'Akan Datang'; }
      top.append(subject, status);
+
      const info = document.createElement('div'); info.className = 'cbt-schedule-card-info';
      const date = document.createElement('div'); date.innerHTML = '<span>Tanggal</span>';
      const dateValue = document.createElement('strong'); dateValue.textContent = item.tanggalSelesai ? item.tanggal + ' – ' + item.tanggalSelesai : item.tanggal || '-'; date.appendChild(dateValue);
      const time = document.createElement('div'); time.innerHTML = '<span>Waktu</span>';
      const timeValue = document.createElement('strong'); timeValue.textContent = (item.jamMulai || '--:--') + ' – ' + (item.jamSelesai || '--:--'); time.appendChild(timeValue);
      info.append(date, time);
+
      const room = document.createElement('p'); room.className = 'cbt-schedule-card-room'; room.textContent = '📍 ' + (item.ruang || 'Ruang belum ditentukan');
      const footer = document.createElement('div'); footer.className = 'cbt-schedule-card-footer';
      const hint = document.createElement('small');
@@ -2591,18 +2515,49 @@ function saveState() {
      grid.appendChild(card);
    });
    container.appendChild(grid);
-   if (items.length > 4) {
-     const toggle = document.createElement('button');
-     toggle.type = 'button';
-     toggle.className = 'cbt-schedule-more';
-     toggle.setAttribute('aria-expanded', String(jadwalSiswaExpanded));
-     toggle.textContent = jadwalSiswaExpanded ? 'Tampilkan lebih sedikit' : 'Lihat semua ' + items.length + ' ujian';
-     toggle.addEventListener('click', () => {
-       jadwalSiswaExpanded = !jadwalSiswaExpanded;
+
+   if (totalPages > 1) {
+     const pagination = document.createElement('nav');
+     pagination.className = 'cbt-schedule-pagination';
+     pagination.setAttribute('aria-label', 'Halaman jadwal ujian');
+
+     const summary = document.createElement('span');
+     summary.className = 'cbt-schedule-pagination-summary';
+     summary.textContent = (pageStart + 1) + '–' + Math.min(pageStart + JADWAL_SISWA_PAGE_SIZE, items.length) + ' dari ' + items.length + ' ujian';
+
+     const controls = document.createElement('div');
+     controls.className = 'cbt-schedule-pagination-controls';
+
+     const previous = document.createElement('button');
+     previous.type = 'button';
+     previous.className = 'cbt-schedule-page-button';
+     previous.textContent = '← Sebelumnya';
+     previous.disabled = jadwalSiswaPage === 1;
+     previous.addEventListener('click', () => {
+       jadwalSiswaPage -= 1;
        renderJadwalSiswa();
      });
-     container.appendChild(toggle);
+
+     const pageLabel = document.createElement('span');
+     pageLabel.className = 'cbt-schedule-page-current';
+     pageLabel.setAttribute('aria-live', 'polite');
+     pageLabel.textContent = 'Halaman ' + jadwalSiswaPage + ' / ' + totalPages;
+
+     const next = document.createElement('button');
+     next.type = 'button';
+     next.className = 'cbt-schedule-page-button is-primary';
+     next.textContent = 'Selanjutnya →';
+     next.disabled = jadwalSiswaPage === totalPages;
+     next.addEventListener('click', () => {
+       jadwalSiswaPage += 1;
+       renderJadwalSiswa();
+     });
+
+     controls.append(previous, pageLabel, next);
+     pagination.append(summary, controls);
+     container.appendChild(pagination);
    }
+
    if (window.refreshStudentScheduleMotion) window.refreshStudentScheduleMotion();
  }
  function loadJadwalUjianSiswa() {
@@ -3834,7 +3789,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('headerNis').innerText = nis;
     syncStudentPreExamIdentity(sessionStorage.getItem('cbt_kelas') || 'Siswa');
     const today = document.getElementById('studentTodayDate'); if (today) today.textContent = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
-    const scheduleSearch = document.getElementById('siswaScheduleSearch'); if (scheduleSearch) scheduleSearch.addEventListener('input', renderJadwalSiswa);
+    const scheduleSearch = document.getElementById('siswaScheduleSearch'); if (scheduleSearch) scheduleSearch.addEventListener('input', function () { jadwalSiswaPage = 1; renderJadwalSiswa(); });
     const entryModal = document.getElementById('modalKodeMasuk'); if (entryModal) entryModal.addEventListener('click', event => { if (event.target === entryModal) tutupModalKodeUjian(); });
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && entryModal && !entryModal.classList.contains('hidden')) tutupModalKodeUjian(); });
     initOtpInputs();
@@ -6294,7 +6249,7 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
 }
 </style>
 
-<style id="cbt-final-ui-import">@import url("/assets/ui-refresh.css?v=9");</style>
+<style id="cbt-final-ui-import">@import url("/assets/ui-refresh.css?v=10");</style>
 
 
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
