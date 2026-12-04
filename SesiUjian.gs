@@ -1030,20 +1030,25 @@ function _cbtSrStudentSchedules_(nis) {
     const participant = participants.find(function (p) {
       return String(p[0] || '').trim() === String(r[0] || '').trim() &&
         String(p[1] || '').trim() === String(nis || '').trim() &&
-        ['DISETUJUI','BERJALAN'].includes(String(p[4] || '').trim().toUpperCase());
+        ['DISETUJUI','BERJALAN','SELESAI','MENUNGGU_KOREKSI'].includes(String(p[4] || '').trim().toUpperCase());
     });
     if (!participant) return;
-    try { _cbtSrValidateSessionEligibility_(ss, r, String(nis || '').trim()); }
-    catch (eligibilityError) { return; }
     let window;
     try { window = _cbtSrWindow_(r); } catch (e) { return; }
     const activeAttempt = _cbtSrExistingActiveAttempt_(ss, String(r[0]), String(nis || '').trim());
     const attempts = _cbtSrAttemptsForStudent_(ss, String(r[0]), String(nis || '').trim());
     const maximum = Math.max(1, Number(r[8]) || 1);
-    let status = 'AKAN_DATANG';
-    if (activeAttempt || (now >= window.start && now <= window.end && attempts.length < maximum)) status = 'DIBUKA';
-    else if (attempts.length >= maximum) status = 'KESEMPATAN_HABIS';
-    else if (now > window.end) status = 'WAKTU_HABIS';
+    let status = String(participant[4] || '').trim().toUpperCase();
+    if (['SELESAI','MENUNGGU_KOREKSI'].includes(status)) {
+      // status akhir peserta tetap ditampilkan sebagai riwayat sesi
+    } else {
+      try { _cbtSrValidateSessionEligibility_(ss, r, String(nis || '').trim()); }
+      catch (eligibilityError) { return; }
+      status = 'AKAN_DATANG';
+      if (activeAttempt || (now >= window.start && now <= window.end && attempts.length < maximum)) status = 'DIBUKA';
+      else if (attempts.length >= maximum) status = 'KESEMPATAN_HABIS';
+      else if (now > window.end) status = 'WAKTU_HABIS';
+    }
     result.push({
       idSesi: String(r[0]), token: String(r[2]), tokenInduk: String(r[1]),
       mapel: String(_cbtSrToken_(ss, r[1]).mapel), jenis: String(r[3]),
