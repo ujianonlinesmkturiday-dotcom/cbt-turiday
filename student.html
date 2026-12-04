@@ -2423,9 +2423,17 @@ function saveState() {
        if (event.key === 'ArrowRight' && cells[index + 1]) { event.preventDefault(); cells[index + 1].focus(); }
        if (event.key === 'Enter') mulaiUjian();
      });
+     cell.addEventListener('paste', function (event) {
+       const pasted = (event.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+       if (!pasted) return;
+       event.preventDefault();
+       cells.forEach((item, i) => { item.value = pasted[i] || ''; });
+       sinkronKodeOtp();
+       hapusErrorOtp();
+       cells[Math.min(pasted.length, 5)].focus();
+     });
    });
  }
-
  function filterJadwalSiswa(status) {
    filterJadwalAktif = status;
    jadwalSiswaPage = 1;
@@ -2565,6 +2573,7 @@ function saveState() {
    if (!container || !nis) return;
    google.script.run.withSuccessHandler(function (res) {
      jadwalSiswaCache = res && res.status === 'success' && Array.isArray(res.jadwal) ? res.jadwal : [];
+     jadwalSiswaPage = 1;
      const firstSchedule = jadwalSiswaCache[0];
      const classText = firstSchedule ? [firstSchedule.kelas, firstSchedule.jurusan].filter(Boolean).join(' ') : (sessionStorage.getItem('cbt_kelas') || 'Siswa');
      syncStudentPreExamIdentity(classText || 'Siswa');
