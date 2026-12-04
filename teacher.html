@@ -3771,8 +3771,8 @@ function renderKoreksiList() {
   const groups = {};
   pass.forEach(function (si) {
     const s = koreksiStudents[si];
-    const k = (s.kelas || '-') + '||' + (s.mapel || '-') + '||' + (s.jenisUjian || 'UMUM') + '||' + (s.tahunAjaran || '-');
-    if (!groups[k]) groups[k] = { kelas: s.kelas || '-', mapel: s.mapel || '-', jenis: s.jenisUjian || 'UMUM', ta: s.tahunAjaran || '-', students: [] };
+    const k = (s.kelas || '-') + '||' + (s.mapel || '-') + '||' + (s.jenisUjian || 'UMUM') + '||' + (s.tahunAjaran || '-') + '||' + (s.sessionLabel || '');
+    if (!groups[k]) groups[k] = { kelas: s.kelas || '-', mapel: s.mapel || '-', jenis: s.jenisUjian || 'UMUM', ta: s.tahunAjaran || '-', sessionLabel: s.sessionLabel || '', students: [] };
     groups[k].students.push(si);
   });
 
@@ -3806,6 +3806,7 @@ function renderKoreksiList() {
     html +=       '<span class="text-[10px] font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full flex-shrink-0">' + g.mapel + '</span>';
     html +=       '<span class="text-[10px] font-bold bg-violet-100 text-violet-700 px-2 py-0.5 rounded-full flex-shrink-0">' + g.jenis + '</span>';
     html +=       '<span class="text-[10px] font-bold bg-teal-100 text-teal-700 px-2 py-0.5 rounded-full flex-shrink-0">' + g.ta + '</span>';
+    if (g.sessionLabel) html += '<span class="text-[10px] font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full flex-shrink-0">' + g.sessionLabel + '</span>';
     html +=       '<span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full flex-shrink-0">' + g.students.length + ' siswa</span>';
     html +=     '</button>';
     html +=     '<div class="flex items-center gap-1.5 flex-shrink-0">';
@@ -3897,7 +3898,7 @@ function renderModalKoreksi() {
   const item = allKoreksiData[s.items[currentSoalKoreksi]];
   
   document.getElementById('modalSiswaNama').innerText = s.nama;
-  document.getElementById('modalSiswaInfo').innerText = `NIS: ${s.username} • Kelas ${s.kelas} • ${s.mapel}`;
+  document.getElementById('modalSiswaInfo').innerText = `NIS: ${s.username} • Kelas ${s.kelas} • ${s.mapel}` + (s.sessionLabel ? ` • ${s.sessionLabel}` : '');
   document.getElementById('modalSoalLabel').innerText = `Soal Esai #${currentSoalKoreksi + 1}`;
   document.getElementById('modalSoalText').innerText = item.pertanyaan || '-';
   
@@ -4013,7 +4014,7 @@ function simpanNilaiModal(lanjut) {
     .withFailureHandler(function(err) {
       Swal.fire('Error', 'Gagal simpan: ' + err.message, 'error');
     })
-    .updateNilaiEsai(s.username, item.id, angka, s.mapel, getCurrentUser());
+    .updateNilaiEsai(s.username, item.id, angka, s.mapel, getCurrentUser(), item.attemptId || '');
 }
 
 // ==================== TUTUP MODAL ====================
@@ -4076,8 +4077,10 @@ function buildKoreksiStudents() {
         if (!map[key]) {
       map[key] = {
         username: item.username, nama: item.nama, kelas: item.kelas, mapel: item.mapel,
-        jenisUjian: item.jenisUjian || 'UMUM',        // ✅
-        tahunAjaran: item.tahunAjaran || '-',         // ✅
+        jenisUjian: item.jenisUjian || 'UMUM',
+        tahunAjaran: item.tahunAjaran || '-',
+        sessionLabel: item.sessionLabel || '',
+        attemptId: item.attemptId || '',
         items: []
       };
     }
@@ -6554,7 +6557,7 @@ function commitNilaiModal() {
         .withFailureHandler(function (err) {
             Swal.fire('Gagal menyimpan nilai', err.message, 'error');
         })
-        .updateNilaiEsai(s.username, item.id, angka, s.mapel, getCurrentUser());
+        .updateNilaiEsai(s.username, item.id, angka, s.mapel, getCurrentUser(), item.attemptId || '');
 }
 
 function simpanNilaiModal(lanjut) {
@@ -6581,7 +6584,7 @@ function simpanNilaiModal(lanjut) {
         .withFailureHandler(function (err) {
             Swal.fire('Error', 'Gagal simpan: ' + err.message, 'error');
         })
-        .updateNilaiEsai(s.username, item.id, angka, s.mapel, getCurrentUser());
+        .updateNilaiEsai(s.username, item.id, angka, s.mapel, getCurrentUser(), item.attemptId || '');
 }
 
 // Pindah soal: commit dulu → tidak ada nilai yang hilang lagi
@@ -6632,7 +6635,7 @@ function simpanNilaiModal(lanjut) {
             if (lanjut) navSoalKoreksi(1);
         })
         .withFailureHandler(function (err) { Swal.fire('Error', 'Gagal simpan: ' + err.message, 'error'); })
-        .updateNilaiEsai(s.username, item.id, angka, s.mapel, getCurrentUser());
+        .updateNilaiEsai(s.username, item.id, angka, s.mapel, getCurrentUser(), item.attemptId || '');
 }
 
 // Tutup modal: commit dulu agar ketikan terakhir tidak buang
