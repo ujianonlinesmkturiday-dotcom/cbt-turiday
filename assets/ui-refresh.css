@@ -1079,3 +1079,215 @@ body.student-dashboard a:focus-visible {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+
+/* =========================================================
+   SKY BLUE BENTO — SECOND PASS
+   Compact landscape schedule cards and consistent geometry.
+   ========================================================= */
+
+/* Give the student workspace more usable horizontal space. */
+@media (min-width: 1200px) {
+  body.student-dashboard .cbt-preexam-layout {
+    grid-template-columns: 224px minmax(0, 1fr) !important;
+  }
+  body.student-dashboard .cbt-preexam-main {
+    padding-inline: 22px !important;
+  }
+  body.student-dashboard .cbt-student-home {
+    max-width: 1440px !important;
+  }
+}
+
+/* Four cards remain in one row, with a compact landscape composition. */
+@media (min-width: 1200px) {
+  body.student-dashboard #stateBelumMulai .cbt-schedule-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    align-items: stretch;
+    gap: 14px !important;
+  }
+  body.student-dashboard #stateBelumMulai .cbt-schedule-card {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "top top"
+      "info info"
+      "room footer";
+    align-content: start;
+    align-items: center;
+    gap: 0 8px;
+    min-width: 0;
+    min-height: 154px !important;
+    padding: 13px !important;
+    border: 1px solid var(--cbt-line) !important;
+    border-radius: 14px !important;
+    background: #fff !important;
+    box-shadow: 0 5px 16px rgba(35, 73, 150, .055) !important;
+  }
+  body.student-dashboard #stateBelumMulai .cbt-schedule-card-top {
+    grid-area: top;
+    min-width: 0;
+    align-items: center;
+    gap: 7px;
+  }
+  body.student-dashboard #stateBelumMulai .cbt-schedule-subject {
+    gap: 9px;
+  }
+  body.student-dashboard #stateBelumMulai .cbt-schedule-subject-icon {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+    border-radius: 10px !important;
+    font-size: 17px;
+  }
+  body.student-dashboard #stateBelumMulai .cbt-schedule-card-title {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+  body.student-dashboard #stateBelumMulai .cbt-schedule-card-meta {
+    margin-top: 3px;
+    font-size: 8px;
+    line-height: 1.35;
+  }
+  body.student-dashboard #stateBelumMulai .cbt-schedule-status {
+    padding: 4px 6px;
+    border-radius: 7px !important;
+    font-size: 7px;
+  }
+  body.student-dashboard #stateBelumMulai .cbt-schedule-card-info {
+    grid-area: info;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 8px;
+    margin-top: 9px;
+    padding: 8px 0;
+  }
+  body.student-dashboard #stateBelumMulai .cbt-schedule-card-info span {
+    font-size: 7px;
+  }
+  body.student-dashboard #stateBelumMulai .cbt-schedule-card-info strong {
+    overflow: hidden;
+    margin-top: 2px;
+    font-size: 8px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  body.student-dashboard #stateBelumMulai .cbt-schedule-card-room {
+    grid-area: room;
+    min-width: 0;
+    overflow: hidden;
+    margin: 0;
+    font-size: 8px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  body.student-dashboard #stateBelumMulai .cbt-schedule-card-footer {
+    grid-area: footer;
+    justify-content: flex-end;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  body.student-dashboard #stateBelumMulai .cbt-schedule-card-footer small {
+    display: none;
+  }
+  body.student-dashboard #stateBelumMulai .cbt-schedule-action {
+    min-height: 30px;
+    padding: 0 9px;
+    border-radius: 8px !important;
+    font-size: 8px;
+    white-space: nowrap;
+  }
+}
+
+/* Tablet cards use two columns without excessive vertical stretching. */
+@media (min-width: 761px) and (max-width: 1199px) {
+  body.student-dashboard #stateBelumMulai .cbt-schedule-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  body.student-dashboard #stateBelumMulai .cbt-schedule-card {
+    min-height: 164px !important;
+    padding: 13px !important;
+    border-radius: 14px !important;
+  }
+}
+
+/* Unified rectangle geometry: soft corners, never sharp or pill-shaped controls. */
+body.admin-dashboard > nav,
+body.teacher-dashboard > nav,
+body.invigilator-dashboard > nav,
+body.student-dashboard .cbt-preexam-topbar {
+  border-radius: 0 0 14px 14px !important;
+}
+body.admin-dashboard > nav .tab-btn,
+body.teacher-dashboard > nav .tab-btn,
+body.teacher-dashboard #teacherMainNav .tab-btn,
+body.invigilator-dashboard .invigilator-top-link,
+body.student-dashboard .cbt-sidebar-nav a,
+body.student-dashboard .cbt-preexam-notification,
+body.student-dashboard .cbt-preexam-logout,
+body.student-dashboard .cbt-schedule-filter,
+body.student-dashboard .cbt-schedule-action,
+body.student-dashboard .cbt-schedule-more {
+  border-radius: 10px !important;
+}
+body.admin-dashboard button,
+body.teacher-dashboard button,
+body.invigilator-dashboard button,
+body.student-dashboard .cbt-preexam-layout button {
+  border-radius: 10px;
+}
+body.admin-dashboard input:not([type="checkbox"]):not([type="radio"]),
+body.admin-dashboard select,
+body.admin-dashboard textarea,
+body.teacher-dashboard input:not([type="checkbox"]):not([type="radio"]),
+body.teacher-dashboard select,
+body.teacher-dashboard textarea,
+body.invigilator-dashboard input:not([type="checkbox"]):not([type="radio"]),
+body.invigilator-dashboard select,
+body.invigilator-dashboard textarea,
+body.student-dashboard .cbt-preexam-layout input:not([type="checkbox"]):not([type="radio"]),
+body.student-dashboard .cbt-preexam-layout select {
+  border-radius: 10px !important;
+}
+body.student-dashboard .cbt-preexam-sidebar {
+  border-radius: 0 !important;
+}
+body.student-dashboard .cbt-sidebar-nav a.active {
+  border-radius: 10px !important;
+}
+body.admin-dashboard .glass-card,
+body.admin-dashboard .overview-chart-card,
+body.admin-dashboard .overview-detail-card,
+body.teacher-dashboard .glass-card,
+body.teacher-dashboard .panel-view,
+body.invigilator-dashboard .monitor-card,
+body.invigilator-dashboard .glass-card,
+body.student-dashboard .cbt-summary-card,
+body.student-dashboard #stateBelumMulai .cbt-schedule-card {
+  border-radius: 14px !important;
+}
+body.admin-dashboard button:focus-visible,
+body.teacher-dashboard button:focus-visible,
+body.invigilator-dashboard button:focus-visible,
+body.student-dashboard .cbt-preexam-layout button:focus-visible {
+  outline-offset: 2px;
+}
+
+/* A compact mobile card keeps the same rectangle rhythm when stacked. */
+@media (max-width: 760px) {
+  body.student-dashboard #stateBelumMulai .cbt-schedule-card {
+    min-height: 150px !important;
+    border-radius: 13px !important;
+  }
+  body.student-dashboard #stateBelumMulai .cbt-schedule-card-top {
+    gap: 8px;
+  }
+  body.student-dashboard #stateBelumMulai .cbt-schedule-subject-icon {
+    border-radius: 10px !important;
+  }
+  body.student-dashboard #stateBelumMulai .cbt-schedule-status {
+    border-radius: 7px !important;
+  }
+}
