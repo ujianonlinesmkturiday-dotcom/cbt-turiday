@@ -6300,9 +6300,10 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
   const preExamState = document.getElementById('stateBelumMulai');
   const entryModal = document.getElementById('modalKodeMasuk');
   let lenis = null;
-  let motionContext = null;
+  let lenisFrame = null;
+  let staticContext = null;
+  let listContext = null;
   let observer = null;
-  let initialized = false;
 
   function isPreExamActive() {
     return !!(preExamState && preExamState.classList.contains('active'));
@@ -6310,7 +6311,7 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
 
   function bindMotionInteractions() {
     const motion = window.CBTMotion;
-    if (!motion || typeof motion.hover !== 'function' || typeof motion.animate !== 'function') return;
+    if (!isPreExamActive() || reducedMotion.matches || !motion || typeof motion.hover !== 'function' || typeof motion.animate !== 'function') return;
     document.querySelectorAll('.cbt-schedule-card:not([data-motion-bound])').forEach(card => {
       card.dataset.motionBound = 'true';
       motion.hover(card, element => {
@@ -6327,13 +6328,9 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
     });
   }
 
-  function refreshStudentScheduleMotion() {
-    if (!isPreExamActive() || reducedMotion.matches || !window.gsap || !window.ScrollTrigger) {
-      bindMotionInteractions();
-      return;
-    }
-    if (motionContext) motionContext.revert();
-    motionContext = window.gsap.context(() => {
+  function initStaticReveals() {
+    if (staticContext || reducedMotion.matches || !window.gsap || !window.ScrollTrigger || !isPreExamActive()) return;
+    staticContext = window.gsap.context(() => {
       window.gsap.fromTo('.cbt-student-welcome',
         { autoAlpha: 0, y: 18 },
         { autoAlpha: 1, y: 0, duration: .72, ease: 'power3.out', clearProps: 'transform' }
@@ -6348,19 +6345,33 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
         { autoAlpha: 1, y: 0, duration: .58, ease: 'power2.out',
           scrollTrigger: { trigger: '.cbt-schedule-notice', start: 'top 92%', once: true } }
       );
-      window.gsap.utils.toArray('.cbt-schedule-group-heading').forEach(heading => {
-        window.gsap.fromTo(heading, { autoAlpha: 0, x: -12 }, {
-          autoAlpha: 1, x: 0, duration: .48, ease: 'power2.out',
-          scrollTrigger: { trigger: heading, start: 'top 94%', once: true }
-        });
-      });
-      window.gsap.utils.toArray('.cbt-schedule-card').forEach(card => {
-        window.gsap.fromTo(card, { autoAlpha: 0, y: 22 }, {
-          autoAlpha: 1, y: 0, duration: .56, ease: 'power2.out',
-          scrollTrigger: { trigger: card, start: 'top 94%', once: true }
-        });
-      });
     }, preExamState);
+  }
+
+  function refreshStudentScheduleMotion() {
+    if (!isPreExamActive() || reducedMotion.matches || !window.gsap || !window.ScrollTrigger) {
+      bindMotionInteractions();
+      return;
+    }
+    initStaticReveals();
+    if (listContext) listContext.revert();
+    const list = document.getElementById('siswaScheduleList');
+    if (list) {
+      listContext = window.gsap.context(() => {
+        window.gsap.utils.toArray('.cbt-schedule-group-heading').forEach(heading => {
+          window.gsap.fromTo(heading, { autoAlpha: 0, x: -12 }, {
+            autoAlpha: 1, x: 0, duration: .48, ease: 'power2.out',
+            scrollTrigger: { trigger: heading, start: 'top 94%', once: true }
+          });
+        });
+        window.gsap.utils.toArray('.cbt-schedule-card').forEach(card => {
+          window.gsap.fromTo(card, { autoAlpha: 0, y: 22 }, {
+            autoAlpha: 1, y: 0, duration: .56, ease: 'power2.out',
+            scrollTrigger: { trigger: card, start: 'top 94%', once: true }
+          });
+        });
+      }, list);
+    }
     window.ScrollTrigger.refresh();
     bindMotionInteractions();
   }
@@ -6372,39 +6383,60 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
     else lenis.start();
   }
 
+  function destroySmoothScroll() {
+    if (lenisFrame && window.gsap) window.gsap.ticker.remove(lenisFrame);
+    lenisFrame = null;
+    if (lenis) lenis.destroy();
+    lenis = null;
+  }
+
   function initSmoothScroll() {
-    if (initialized || reducedMotion.matches || !isPreExamActive() || !window.Lenis || !window.gsap || !window.ScrollTrigger) return;
-    initialized = true;
+    if (lenis || reducedMotion.matches || !isPreExamActive() || !window.Lenis || !window.gsap || !window.ScrollTrigger) return;
     window.gsap.registerPlugin(window.ScrollTrigger);
     lenis = new window.Lenis({ autoRaf: false, anchors: true, smoothWheel: true, wheelMultiplier: .9, lerp: .085, syncTouch: false });
     lenis.on('scroll', window.ScrollTrigger.update);
-    window.gsap.ticker.add(time => lenis && lenis.raf(time * 1000));
+    lenisFrame = time => { if (lenis) lenis.raf(time * 1000); };
+    window.gsap.ticker.add(lenisFrame);
     window.gsap.ticker.lagSmoothing(0);
     syncSmoothScroll();
   }
 
-  function init() {
-    if (!isPreExamActive()) return;
-    initSmoothScroll();
-    refreshStudentScheduleMotion();
-    if (window.MutationObserver && preExamState && entryModal && !observer) {
-      observer = new MutationObserver(syncSmoothScroll);
-      observer.observe(preExamState, { attributes: true, attributeFilter: ['class'] });
-      observer.observe(entryModal, { attributes: true, attributeFilter: ['class'] });
+  function clearReveals() {
+    if (staticContext) staticContext.revert();
+    if (listContext) listContext.revert();
+    staticContext = null;
+    listContext = null;
+  }
+
+  function syncPageState() {
+    if (!isPreExamActive()) {
+      destroySmoothScroll();
+      clearReveals();
+      return;
     }
+    initSmoothScroll();
+    syncSmoothScroll();
+    refreshStudentScheduleMotion();
   }
 
   window.refreshStudentScheduleMotion = refreshStudentScheduleMotion;
   window.addEventListener('cbt-motion-ready', bindMotionInteractions);
   if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', () => {
     if (reducedMotion.matches) {
-      if (motionContext) motionContext.revert();
-      if (lenis) { lenis.destroy(); lenis = null; }
-      initialized = false;
-    } else if (isPreExamActive()) init();
+      destroySmoothScroll();
+      clearReveals();
+    } else if (isPreExamActive()) {
+      initSmoothScroll();
+      refreshStudentScheduleMotion();
+    }
   });
-  window.addEventListener('load', init, { once: true });
-  if (document.readyState === 'complete') init();
+  window.addEventListener('load', syncPageState, { once: true });
+  if (document.readyState === 'complete') syncPageState();
+  if (window.MutationObserver && preExamState && entryModal) {
+    observer = new MutationObserver(syncPageState);
+    observer.observe(preExamState, { attributes: true, attributeFilter: ['class'] });
+    observer.observe(entryModal, { attributes: true, attributeFilter: ['class'] });
+  }
 })();
 </script>
 
