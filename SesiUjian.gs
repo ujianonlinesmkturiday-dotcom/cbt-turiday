@@ -841,7 +841,7 @@ function _cbtSrSubmitAttempt_(nis, attemptId, answers) {
   if (!answerSheet) return { status: 'error', message: 'Sheet Jawaban tidak ditemukan.' };
   const tokenColumn = _cbtSrEnsureAnswerTokenColumn_(answerSheet);
   if (['SELESAI','MENUNGGU_KOREKSI'].includes(String(attempt.values[5] || '').trim().toUpperCase())) {
-    const saved = _cbtSrExistingAnswer_(answerSheet, tokenColumn, nis, attemptId);
+    const saved = _cbtSrExistingAnswer_(ss, answerSheet, tokenColumn, nis, attemptId);
     return saved || { status: 'error', message: 'Percobaan sudah dikumpulkan.' };
   }
   const session = _cbtSrFindSession_(ss, attempt.values[1], false);
@@ -892,14 +892,17 @@ function _cbtSrSubmitAttempt_(nis, attemptId, answers) {
   }
 }
 
-function _cbtSrExistingAnswer_(answerSheet, tokenColumn, nis, attemptId) {
+function _cbtSrExistingAnswer_(ss, answerSheet, tokenColumn, nis, attemptId) {
   if (answerSheet.getLastRow() < 2) return null;
   const rows = answerSheet.getRange(2, 1, answerSheet.getLastRow() - 1, Math.max(tokenColumn, 9)).getValues();
   for (let i = rows.length - 1; i >= 0; i--) {
     if (String(rows[i][1] || '').trim() === String(nis).trim() &&
         String(rows[i][tokenColumn - 1] || '').trim().toUpperCase() === String(attemptId).trim().toUpperCase()) {
       const score = Number(rows[i][3]) || 0;
-      return { status: 'success', skorAkhir: score, nilaiTerbaik: score, message: 'Jawaban sudah tersimpan sebelumnya.' };
+      const attempt = _cbtSrFindAttempt_(ss, attemptId);
+      const participant = attempt ? _cbtSrFindParticipant_(ss, attempt.values[1], nis) : null;
+      const best = participant ? (Number(participant.values[9]) || 0) : score;
+      return { status: 'success', skorAkhir: score, nilaiTerbaik: best, message: 'Jawaban sudah tersimpan sebelumnya.' };
     }
   }
   return null;
