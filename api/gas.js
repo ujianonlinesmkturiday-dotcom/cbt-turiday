@@ -7,7 +7,7 @@ const ALLOWED_FUNCTIONS = new Set([
   'getSoalById', 'getBankSoal', 'hapusRiwayatAnalisis', 'hapusSoalBulk', 'hapusSoalById',
   'simpanRiwayatAnalisis', 'simpanSoalDariExcel', 'simpanSoalDenganGambarBase64', 'submitNilaiPkl',
   'updateAkun', 'updateNilaiEsai', 'updateSoalDenganGambar',
-  'aktifkanUlangArsip', 'arsipkanPeriode', 'aturAksesSiswa', 'bersihkanUjianSalahKelas', 'bukaKunciServer',
+  'aktifkanUlangArsip', 'arsipkanPeriode', 'aturAksesSiswa', 'bersihkanUjianSalahKelas', 'bukaKunciSemuaSiswaAdmin', 'bukaKunciServer',
   'enableTokenUlang', 'getAkunData', 'getAkunSiswa', 'getArsipAdminPage', 'getDaftarToken', 'getDataMonitoring',
   'getListAksesSementara', 'getMapelList', 'getOverviewRealtime', 'getRiwayatPenggunaanToken',
   'getRiwayatSiswa', 'getSiswaNonAktif', 'getStatusPengawasRealtime', 'getStatusUploadPerGuru', 'hapusAkun',
