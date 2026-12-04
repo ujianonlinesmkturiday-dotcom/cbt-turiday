@@ -1725,55 +1725,73 @@ window.MathJax = {
          STATE 1: BELUM MULAI
          ============================================ -->
     <div id="stateBelumMulai" class="state-container active">
-      <section class="card-token token-entry-card token-entry-compact" aria-labelledby="tokenEntryTitle">
-        <div class="token-card-heading">
-          <h2 id="tokenEntryTitle">Halo, <span id="welcomeName">Siswa</span>!</h2>
-          <p>Masukkan kode masuk dari pengawas untuk melanjutkan.</p>
-        </div>
-        <div class="token-entry-form">
-          <label id="kodeMasukLabel">Kode masuk ujian</label>
-          <div class="cbt-otp-grid" id="otpGrid" role="group" aria-labelledby="kodeMasukLabel">
-            <input class="cbt-otp-digit" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Digit 1" data-otp-index="0">
-            <input class="cbt-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" data-otp-index="1">
-            <input class="cbt-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" data-otp-index="2">
-            <input class="cbt-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" data-otp-index="3">
-            <input class="cbt-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" data-otp-index="4">
-            <input class="cbt-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" data-otp-index="5">
+      <section class="cbt-student-home" aria-labelledby="studentHomeTitle">
+        <div class="cbt-student-welcome">
+          <div class="min-w-0">
+            <p class="cbt-home-eyebrow">AGENDA AKADEMIK</p>
+            <h2 id="studentHomeTitle">Halo, <span id="welcomeName">Siswa</span>! <span aria-hidden="true">👋</span></h2>
+            <p>Berikut jadwal ulangan untuk kelas dan jurusanmu.</p>
           </div>
-          <input type="hidden" id="tokenInput" value="">
-          <p id="otpError" class="cbt-otp-error-message" role="alert" aria-live="polite"></p>
-          <button onclick="mulaiUjian()" class="btn btn-primary w-full" id="btnMulai">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-            MULAI UJIAN
-          </button>
-          <p class="token-entry-note">Kode diperbarui setiap 15 menit. Masukkan kode terbaru dari pengawas.</p>
-          <div class="token-entry-back-wrap">
-            <button type="button" id="btnKembaliLogin" class="btn-back-login" onclick="kembaliKeLoginSiswa()" aria-label="Kembali ke halaman login">
-              <svg class="arrow-icon" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-              </svg>
-              <span>Kembali ke Halaman Login</span>
-            </button>
+          <div class="cbt-student-identity">
+            <span class="cbt-identity-avatar" id="studentInitials">S</span>
+            <span><strong id="studentClassLabel">Siswa</strong><small>NIS: <span id="studentNisLabel">-</span></small></span>
+            <button id="btnKembaliLogin" type="button" class="cbt-preexam-logout" onclick="kembaliKeLoginSiswa()">Keluar</button>
           </div>
         </div>
+
+        <section class="cbt-schedule-section" aria-labelledby="siswaJadwalTitle">
+          <div class="cbt-schedule-heading">
+            <div>
+              <h2 id="siswaJadwalTitle">Jadwal Ulangan</h2>
+              <p>Pilih ujian yang sedang berlangsung untuk memasukkan kode dari pengawas.</p>
+            </div>
+            <label class="cbt-schedule-search" for="siswaScheduleSearch">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+              <input id="siswaScheduleSearch" type="search" placeholder="Cari mata pelajaran" autocomplete="off">
+            </label>
+          </div>
+          <div class="cbt-schedule-filters" role="group" aria-label="Filter jadwal ujian">
+            <button type="button" class="cbt-schedule-filter active" data-schedule-filter="SEMUA" onclick="filterJadwalSiswa('SEMUA')">Semua <span id="countJadwalSemua">0</span></button>
+            <button type="button" class="cbt-schedule-filter" data-schedule-filter="AKAN_DATANG" onclick="filterJadwalSiswa('AKAN_DATANG')">Akan Datang <span id="countJadwalAkan">0</span></button>
+            <button type="button" class="cbt-schedule-filter" data-schedule-filter="BERLANGSUNG" onclick="filterJadwalSiswa('BERLANGSUNG')">Berlangsung <span id="countJadwalLive">0</span></button>
+            <button type="button" class="cbt-schedule-filter" data-schedule-filter="SELESAI" onclick="filterJadwalSiswa('SELESAI')">Selesai <span id="countJadwalSelesai">0</span></button>
+          </div>
+          <div id="siswaScheduleList" class="cbt-schedule-grid" aria-live="polite">
+            <div class="cbt-schedule-empty">Memuat jadwal ujian...</div>
+          </div>
+        </section>
       </section>
-    <section id="siswaJadwalSection" class="mt-5 sm:mt-7" aria-labelledby="siswaJadwalTitle">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
-        <div>
-          <p class="text-[10px] font-extrabold uppercase tracking-[.16em] text-blue-600">Agenda akademik</p>
-          <h2 id="siswaJadwalTitle" class="text-lg sm:text-xl font-extrabold text-slate-800 mt-1">Jadwal Ulangan</h2>
-          <p class="text-xs text-slate-500 mt-1">Lihat mata pelajaran, tanggal, dan waktu ujian.</p>
-        </div>
-        <div class="flex flex-wrap gap-2" role="group" aria-label="Filter jadwal ujian">
-          <button type="button" class="cbt-schedule-filter active" data-schedule-filter="AKAN_DATANG" onclick="filterJadwalSiswa('AKAN_DATANG')">Akan Datang</button>
-          <button type="button" class="cbt-schedule-filter" data-schedule-filter="BERLANGSUNG" onclick="filterJadwalSiswa('BERLANGSUNG')">Berlangsung</button>
-          <button type="button" class="cbt-schedule-filter" data-schedule-filter="SELESAI" onclick="filterJadwalSiswa('SELESAI')">Selesai</button>
+
+      <div id="modalKodeMasuk" class="cbt-entry-modal hidden" role="dialog" aria-modal="true" aria-labelledby="kodeMasukTitle" aria-describedby="kodeMasukDescription">
+        <div class="cbt-entry-modal-card">
+          <button type="button" class="cbt-entry-close" onclick="tutupModalKodeUjian()" aria-label="Tutup">&times;</button>
+          <div class="cbt-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7l-8-4Z"></path><path d="m9 12 2 2 4-4"></path></svg></div>
+          <div class="cbt-entry-heading">
+            <p class="cbt-home-eyebrow">VERIFIKASI UJIAN</p>
+            <h2 id="kodeMasukTitle">Masukkan Kode Ujian</h2>
+            <p id="kodeMasukDescription">Masukkan 6 digit kode aktif yang ditampilkan pengawas. Sistem akan mencocokkan kode dengan jadwal ujianmu.</p>
+          </div>
+          <div class="cbt-entry-form">
+            <label id="kodeMasukLabel" for="otpDigit1">Kode masuk ujian</label>
+            <div class="cbt-otp-grid" id="otpGrid" role="group" aria-labelledby="kodeMasukLabel">
+              <input id="otpDigit1" class="cbt-otp-digit" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Digit 1" data-otp-index="0">
+              <input class="cbt-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" data-otp-index="1">
+              <input class="cbt-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" data-otp-index="2">
+              <input class="cbt-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" data-otp-index="3">
+              <input class="cbt-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" data-otp-index="4">
+              <input class="cbt-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" data-otp-index="5">
+            </div>
+            <input type="hidden" id="tokenInput" value="">
+            <p id="otpError" class="cbt-otp-error-message" role="alert" aria-live="polite"></p>
+            <button type="button" onclick="mulaiUjian()" class="btn btn-primary w-full" id="btnMulai">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+              MULAI UJIAN
+            </button>
+            <p class="token-entry-note">Kode diperbarui setiap 15 menit. Gunakan kode terbaru dari pengawas.</p>
+            <button type="button" class="cbt-entry-cancel" onclick="tutupModalKodeUjian()">Batal, kembali ke jadwal</button>
+          </div>
         </div>
       </div>
-      <div id="siswaScheduleList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3" aria-live="polite">
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-400">Memuat jadwal ujian...</div>
-      </div>
-    </section>
     </div>
 
     <!-- ============================================
@@ -1979,7 +1997,6 @@ window.MathJax = {
     let nama = sessionStorage.getItem('cbt_nama') || '';
     let soalData = [], jawabanSiswa = {}, currentIndex = 0, mapelAktif = '';
     let currentToken = "";
-
     // TIMER PERSISTENT VARIABLES
     let timerInterval = null;
     let examStartTime = null;
@@ -1996,7 +2013,8 @@ window.MathJax = {
     let lastActivityTime = Date.now();
 
     // ✅ ZOOM FEATURE VARIABLES (SMOOTH)
-    let currentZoom = 1;    const zoomStep = 0.15;  // langkah kecil → terasa halus
+    let currentZoom = 1;
+    const zoomStep = 0.15;  // langkah kecil → terasa halus
     const minZoom = 0.7;    // tidak terlalu kecil
     const maxZoom = 2;      // tidak raksasa, tetap rapi di card
 
@@ -2303,7 +2321,7 @@ function saveState() {
       }
 
  let jadwalSiswaCache = [];
- let filterJadwalAktif = 'AKAN_DATANG';
+ let filterJadwalAktif = 'SEMUA';
 
  function ambilKodeOtp() {
    return Array.from(document.querySelectorAll('.cbt-otp-digit')).map(el => el.value).join('').replace(/\D/g, '').slice(0, 6);
@@ -2363,14 +2381,32 @@ function saveState() {
  function ikonMapelUjian(mapel) {
    const value = String(mapel || '').toLowerCase();
    if (value.includes('matematika')) return '📐';
-   if (value.includes('bahasa')) return '📝';
-   if (value.includes('inggris')) return '🌐';
+   if (value.includes('bahasa')) return value.includes('inggris') ? '🌐' : '📝';
    if (value.includes('sejarah')) return '🏛️';
-   if (value.includes('produktif') || value.includes('kejuruan')) return '🛠️';
+   if (value.includes('produktif') || value.includes('kejuruan') || value.includes('teknik')) return '🛠️';
    if (value.includes('agama')) return '📖';
    if (value.includes('olahraga') || value.includes('pjok')) return '⚽';
    if (value.includes('pkn') || value.includes('pancasila')) return '⚖️';
+   if (value.includes('informatika') || value.includes('komputer')) return '💻';
    return '📚';
+ }
+ function bukaModalKodeUjian() {
+   const modal = document.getElementById('modalKodeMasuk');
+   const first = document.getElementById('otpDigit1');
+   document.querySelectorAll('.cbt-otp-digit').forEach(input => { input.value = ''; });
+   sinkronKodeOtp();
+   hapusErrorOtp();
+   if (modal) modal.classList.remove('hidden');
+   document.body.classList.add('cbt-modal-open');
+   window.setTimeout(() => { if (first) first.focus(); }, 60);
+ }
+ function tutupModalKodeUjian() {
+   const modal = document.getElementById('modalKodeMasuk');
+   if (modal) modal.classList.add('hidden');
+   document.body.classList.remove('cbt-modal-open');
+   document.querySelectorAll('.cbt-otp-digit').forEach(input => { input.value = ''; });
+   sinkronKodeOtp();
+   hapusErrorOtp();
  }
  function filterJadwalSiswa(status) {
    filterJadwalAktif = status;
@@ -2382,41 +2418,61 @@ function saveState() {
  function renderJadwalSiswa() {
    const container = document.getElementById('siswaScheduleList');
    if (!container) return;
-   const items = jadwalSiswaCache.filter(item => item.status === filterJadwalAktif);
+   const search = String((document.getElementById('siswaScheduleSearch') || {}).value || '').trim().toLowerCase();
+   const all = jadwalSiswaCache.filter(item => !search || String(item.mapel || '').toLowerCase().includes(search));
+   const counts = {
+     SEMUA: all.length,
+     AKAN_DATANG: all.filter(item => item.status === 'AKAN_DATANG').length,
+     BERLANGSUNG: all.filter(item => item.status === 'BERLANGSUNG').length,
+     SELESAI: all.filter(item => item.status === 'SELESAI').length
+   };
+   [['countJadwalSemua', counts.SEMUA], ['countJadwalAkan', counts.AKAN_DATANG], ['countJadwalLive', counts.BERLANGSUNG], ['countJadwalSelesai', counts.SELESAI]].forEach(pair => {
+     const node = document.getElementById(pair[0]); if (node) node.textContent = pair[1];
+   });
+   const items = all.filter(item => filterJadwalAktif === 'SEMUA' || item.status === filterJadwalAktif);
    container.replaceChildren();
    if (!items.length) {
      const empty = document.createElement('div');
-     empty.className = 'col-span-full rounded-2xl border border-dashed border-slate-200 bg-white px-5 py-8 text-center text-sm text-slate-400';
-     empty.textContent = filterJadwalAktif === 'AKAN_DATANG' ? 'Belum ada jadwal ujian berikutnya.' : filterJadwalAktif === 'BERLANGSUNG' ? 'Tidak ada ujian yang sedang berlangsung.' : 'Belum ada ujian yang selesai.';
+     empty.className = 'cbt-schedule-empty';
+     empty.textContent = search ? 'Tidak ditemukan mata pelajaran yang cocok.' : filterJadwalAktif === 'AKAN_DATANG' ? 'Belum ada jadwal ujian berikutnya.' : filterJadwalAktif === 'BERLANGSUNG' ? 'Tidak ada ujian yang sedang berlangsung.' : filterJadwalAktif === 'SELESAI' ? 'Belum ada ujian yang selesai.' : 'Belum ada jadwal ujian untuk akun ini.';
      container.appendChild(empty);
      return;
    }
    items.forEach(item => {
      const card = document.createElement('article');
      card.className = 'cbt-schedule-card';
-     const top = document.createElement('div');
-     top.className = 'flex items-start justify-between gap-3';
-     const subject = document.createElement('div');
-     subject.className = 'flex items-center gap-3 min-w-0';
-     const icon = document.createElement('span');
-     icon.className = 'subject-icon shrink-0'; icon.textContent = ikonMapelUjian(item.mapel);
-     const titleWrap = document.createElement('div'); titleWrap.className = 'min-w-0';
-     const title = document.createElement('h3'); title.className = 'font-extrabold text-slate-800 text-sm truncate'; title.textContent = item.mapel || 'Ujian';
-     const sub = document.createElement('p'); sub.className = 'text-[11px] text-slate-500 mt-1'; sub.textContent = [item.kelas, item.jurusan].filter(Boolean).join(' • ');
-     titleWrap.append(title, sub); subject.append(icon, titleWrap);
-     const status = document.createElement('span');
-     status.className = 'shrink-0 rounded-full px-2.5 py-1 text-[10px] font-extrabold ' + (item.status === 'BERLANGSUNG' ? 'bg-emerald-50 text-emerald-700' : item.status === 'SELESAI' ? 'bg-slate-100 text-slate-500' : 'bg-blue-50 text-blue-700');
-     status.textContent = item.status === 'BERLANGSUNG' ? 'Berlangsung' : item.status === 'SELESAI' ? 'Selesai' : 'Akan Datang';
+     const top = document.createElement('div'); top.className = 'cbt-schedule-card-top';
+     const subject = document.createElement('div'); subject.className = 'cbt-schedule-subject';
+     const icon = document.createElement('span'); icon.className = 'cbt-schedule-subject-icon'; icon.textContent = ikonMapelUjian(item.mapel);
+     const details = document.createElement('div'); details.className = 'min-w-0';
+     const title = document.createElement('h3'); title.className = 'cbt-schedule-card-title'; title.textContent = item.mapel || 'Ujian';
+     const meta = document.createElement('p'); meta.className = 'cbt-schedule-card-meta'; meta.textContent = [item.kelas, item.jurusan, item.jenis].filter(Boolean).join(' • ');
+     details.append(title, meta); subject.append(icon, details);
+     const status = document.createElement('span'); status.className = 'cbt-schedule-status';
+     if (item.status === 'BERLANGSUNG') { status.classList.add('is-live'); status.textContent = 'Berlangsung'; }
+     else if (item.status === 'SELESAI') { status.classList.add('is-done'); status.textContent = 'Selesai'; }
+     else { status.classList.add('is-upcoming'); status.textContent = 'Akan Datang'; }
      top.append(subject, status);
-     const line = document.createElement('div'); line.className = 'mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-3';
-     const date = document.createElement('div'); date.innerHTML = '<span class="block text-[10px] font-bold uppercase tracking-wide text-slate-400">Tanggal</span>';
-     const dateValue = document.createElement('span'); dateValue.className = 'block mt-1 text-xs font-bold text-slate-700'; dateValue.textContent = item.tanggalSelesai ? item.tanggal + ' – ' + item.tanggalSelesai : item.tanggal;
-     date.appendChild(dateValue);
-     const time = document.createElement('div'); time.innerHTML = '<span class="block text-[10px] font-bold uppercase tracking-wide text-slate-400">Waktu</span>';
-     const timeValue = document.createElement('span'); timeValue.className = 'block mt-1 text-xs font-bold text-slate-700'; timeValue.textContent = (item.jamMulai || '--:--') + ' – ' + (item.jamSelesai || '--:--');
-     time.appendChild(timeValue); line.append(date, time);
-     const room = document.createElement('p'); room.className = 'mt-3 text-[11px] text-slate-500'; room.textContent = '📍 ' + (item.ruang || 'Ruang belum ditentukan') + '  •  ' + (item.jenis || 'Ujian');
-     card.append(top, line, room); container.appendChild(card);
+     const info = document.createElement('div'); info.className = 'cbt-schedule-card-info';
+     const date = document.createElement('div'); date.innerHTML = '<span>Tanggal</span>';
+     const dateValue = document.createElement('strong'); dateValue.textContent = item.tanggalSelesai ? item.tanggal + ' – ' + item.tanggalSelesai : item.tanggal || '-'; date.appendChild(dateValue);
+     const time = document.createElement('div'); time.innerHTML = '<span>Waktu</span>';
+     const timeValue = document.createElement('strong'); timeValue.textContent = (item.jamMulai || '--:--') + ' – ' + (item.jamSelesai || '--:--'); time.appendChild(timeValue);
+     info.append(date, time);
+     const room = document.createElement('p'); room.className = 'cbt-schedule-card-room'; room.textContent = '📍 ' + (item.ruang || 'Ruang belum ditentukan');
+     const footer = document.createElement('div'); footer.className = 'cbt-schedule-card-footer';
+     const hint = document.createElement('small');
+     const action = document.createElement('button'); action.type = 'button'; action.className = 'cbt-schedule-action';
+     if (item.status === 'BERLANGSUNG') {
+       hint.textContent = 'Siapkan kode dari pengawas'; action.textContent = 'Masukkan Kode';
+       action.addEventListener('click', () => bukaModalKodeUjian());
+     } else if (item.status === 'SELESAI') {
+       hint.textContent = 'Waktu ujian telah berakhir'; action.textContent = 'Selesai'; action.disabled = true; action.classList.add('is-disabled');
+     } else {
+       hint.textContent = 'Menunggu waktu pelaksanaan'; action.textContent = 'Belum Dimulai'; action.disabled = true; action.classList.add('is-disabled');
+     }
+     footer.append(hint, action);
+     card.append(top, info, room, footer); container.appendChild(card);
    });
  }
  function loadJadwalUjianSiswa() {
@@ -2424,12 +2480,16 @@ function saveState() {
    if (!container || !nis) return;
    google.script.run.withSuccessHandler(function (res) {
      jadwalSiswaCache = res && res.status === 'success' && Array.isArray(res.jadwal) ? res.jadwal : [];
+     const firstSchedule = jadwalSiswaCache[0];
+     const classLabel = document.getElementById('studentClassLabel');
+     if (classLabel && firstSchedule) classLabel.textContent = [firstSchedule.kelas, firstSchedule.jurusan].filter(Boolean).join(' ') || 'Siswa';
      renderJadwalSiswa();
    }).withFailureHandler(function () {
      jadwalSiswaCache = [];
-     renderJadwalSiswa();
+     if (container) container.textContent = 'Jadwal belum dapat dimuat. Periksa koneksi dan coba muat ulang halaman.';
    }).getJadwalUjianSiswa(nis);
  }
+
 
  function mulaiUjian() {
     const kodeMasuk = ambilKodeOtp();
@@ -2474,14 +2534,14 @@ function saveState() {
             if (!resToken || resToken.status !== 'success') {
                 resetBtnMulai();
                 tampilkanErrorOtp((resToken && resToken.message) || 'Kode salah atau sudah berganti.');
-                Swal.fire('Kode Tidak Valid', (resToken && resToken.message) || 'Minta kode terbaru kepada pengawas.', 'error');
+                Swal.close();
                 return;
             }
             const tokenMaster = String(resToken.tokenUjian || '').trim();
             if (!tokenMaster) {
                 resetBtnMulai();
-                tampilkanErrorOtp('Kode belum dapat dihubungkan ke sesi ujian. Minta kode terbaru kepada pengawas.');
-                Swal.fire('Kode Tidak Valid', (resToken && resToken.message) || 'Kode ujian belum dapat diverifikasi.', 'error');
+                tampilkanErrorOtp('Kode belum dapat dihubungkan ke sesi ujian. Minta kode terbaru dari pengawas.');
+                Swal.close();
                 return;
             }
             hapusErrorOtp();
@@ -2493,6 +2553,7 @@ function saveState() {
                         return Swal.fire('Gagal Memuat Soal', (resUjian && resUjian.message) || 'Coba lagi', 'error');
                     }
                     currentToken = tokenMaster;
+                    tutupModalKodeUjian();
                     soalData     = resUjian.soal;
                     mapelAktif   = resUjian.mapel || '';
                     setModeUjian(resUjian.modeUjian);
@@ -2533,8 +2594,7 @@ function saveState() {
         .withFailureHandler(function (err) {           // ✅ BARU: handler gagal cek token
             Swal.close();
             resetBtnMulai();
-            tampilkanErrorOtp('Verifikasi kode gagal: ' + (err && err.message ? err.message : 'periksa koneksi.'));
-            Swal.fire('Gangguan Koneksi', 'Kode belum dapat diverifikasi. Periksa koneksi lalu coba lagi.', 'error');
+            tampilkanErrorOtp('Verifikasi kode gagal. Periksa koneksi, lalu coba kembali.');
         })
         .cekKodeMasuk(nis, kodeMasuk);
 }
@@ -2935,8 +2995,7 @@ function handleFileUpload(soalId, input) {
         return;
     }
 
-    Swal.fire({ 
-        title: 'Mengompres & Upload Foto...',
+    Swal.fire({         title: 'Mengompres & Upload Foto...',
         text: 'Mohon tunggu, jangan tutup halaman.', 
         allowOutsideClick: false, 
         didOpen: () => Swal.showLoading() 
@@ -2995,7 +3054,8 @@ function removeUploadedFile(soalId) {
         if (result.isConfirmed) {
             delete jawabanSiswa[`${soalId}_file`];
             delete jawabanSiswa[`${soalId}_filename`];
-            saveState();            renderSoal();
+            saveState();
+            renderSoal();
             
             Swal.fire({
                 icon: 'success',
@@ -3640,8 +3700,13 @@ document.addEventListener('DOMContentLoaded', () => {
     
     document.getElementById('headerNama').innerText = nama || 'Siswa';
     document.getElementById('headerNis').innerText = nis;
-    document.getElementById('welcomeName').innerText = nama ? nama.split(' ')[0] : 'Siswa';
-    
+    document.getElementById('welcomeName').innerText = nama || 'Siswa';
+    const nisLabel = document.getElementById('studentNisLabel'); if (nisLabel) nisLabel.textContent = nis;
+    const initials = document.getElementById('studentInitials'); if (initials) initials.textContent = String(nama || 'S').split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase();
+    const classLabel = document.getElementById('studentClassLabel'); if (classLabel) classLabel.textContent = sessionStorage.getItem('cbt_kelas') || 'Siswa';
+    const scheduleSearch = document.getElementById('siswaScheduleSearch'); if (scheduleSearch) scheduleSearch.addEventListener('input', renderJadwalSiswa);
+    const entryModal = document.getElementById('modalKodeMasuk'); if (entryModal) entryModal.addEventListener('click', event => { if (event.target === entryModal) tutupModalKodeUjian(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && entryModal && !entryModal.classList.contains('hidden')) tutupModalKodeUjian(); });
     initOtpInputs();
     loadJadwalUjianSiswa();
       // ✅ Cek status kunci sekali saat load (misal siswa refresh saat terkunci)
@@ -3929,7 +3994,6 @@ function enableAntiCheat() {
         }
     }, { capture: true, passive: false });
 }
-
 let watermarkInterval = null;
 // Fungsi Setup Watermark
 function setupWatermark() {
@@ -3994,7 +4058,8 @@ function handleOrientationChange() {
 }
 
 // Resize dipantau, tetapi layout hanya berubah bila orientasi fisik berubah.
-let lastPhysicalLandscape = getPhysicalLandscapeState();window.addEventListener('resize', function() {
+let lastPhysicalLandscape = getPhysicalLandscapeState();
+window.addEventListener('resize', function() {
     const next = getPhysicalLandscapeState();
     if (next !== lastPhysicalLandscape) {
         lastPhysicalLandscape = next;
@@ -4928,8 +4993,7 @@ body.essay-keyboard-open {--essay-keyboard-mode:1}
  if(!nav) return;
  const header=nav.querySelector('.flex.justify-between.items-center');
  if(header && !nav.querySelector('.nav-sheet-close')){
-   const close=document.createElement('button');
-   close.type='button';close.className='nav-sheet-close';
+   const close=document.createElement('button');   close.type='button';close.className='nav-sheet-close';
    close.textContent='Tutup Daftar Soal';
    close.addEventListener('click',function(){
      state.classList.remove('nav-open');
@@ -4993,7 +5057,8 @@ body.essay-keyboard-open {--essay-keyboard-mode:1}
     display:block!important;flex:1 1 0!important;
     width:100%!important;max-width:none!important;
     height:calc(100dvh - 58px)!important;min-height:0!important;max-height:calc(100dvh - 58px)!important;
-    padding:8px 10px 72px!important;margin:0!important;overflow:hidden!important;box-sizing:border-box!important;  }
+    padding:8px 10px 72px!important;margin:0!important;overflow:hidden!important;box-sizing:border-box!important;
+  }
   body.force-landscape #stateSedangUjian {
     height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important;
   }
@@ -5927,8 +5992,7 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
     min-height: 48px;
     padding: .75rem 1.25rem;
     overflow: hidden;
-    border: 1.5px solid #e2e8f0;
-    border-radius: 14px;
+    border: 1.5px solid #e2e8f0;    border-radius: 14px;
     background: #f8fafc;
     color: #64748b;
     font: inherit;
@@ -5992,9 +6056,57 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
   .cbt-otp-error-message{min-height:18px;margin-top:7px;color:#dc2626;font-size:12px;font-weight:600}
   .cbt-otp-error-message:empty{display:none}
   @keyframes cbtOtpShake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-  .cbt-schedule-filter{padding:8px 12px;border:1px solid #e2e8f0;border-radius:999px;background:#fff;color:#64748b;font-size:11px;font-weight:700;transition:all .2s}  .cbt-schedule-filter.active{background:#2563eb;border-color:#2563eb;color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.18)}
-  .cbt-schedule-card{min-width:0;border:1px solid #e7edf6;border-radius:16px;background:#fff;padding:16px;box-shadow:0 6px 22px rgba(31,52,89,.045)}
-  .cbt-schedule-card .subject-icon{display:flex;width:42px;height:42px;align-items:center;justify-content:center;border-radius:13px;background:#eff5ff;font-size:21px}
+  .cbt-student-home{max-width:1180px;margin:0 auto;padding:26px 2px 42px}
+  .cbt-student-welcome{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:30px;padding:22px 24px;border:1px solid #e7edf6;border-radius:20px;background:linear-gradient(112deg,#fff 0%,#fbfcff 68%,#f2f5ff 100%);box-shadow:0 8px 26px rgba(31,52,89,.045)}
+  .cbt-home-eyebrow{margin:0 0 7px;color:#3978ed;font-size:10px;font-weight:850;letter-spacing:.15em}
+  .cbt-student-welcome h2{margin:0;color:#1e3150;font-size:clamp(22px,2.4vw,29px);font-weight:850;letter-spacing:-.045em}
+  .cbt-student-welcome p{margin:6px 0 0;color:#77849a;font-size:12px}
+  .cbt-student-identity{display:flex;align-items:center;gap:10px;flex-shrink:0;padding:8px 12px;border:1px solid #e7edf6;border-radius:14px;background:#fff}
+  .cbt-identity-avatar{display:grid;width:38px;height:38px;place-items:center;border-radius:12px;background:#eaf1ff;color:#3769c3;font-size:13px;font-weight:850}
+  .cbt-student-identity strong,.cbt-student-identity small{display:block}.cbt-student-identity strong{color:#40516b;font-size:11px}.cbt-student-identity small{margin-top:3px;color:#8b98aa;font-size:10px}
+  .cbt-schedule-section{padding:0 2px}
+  .cbt-schedule-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:15px}
+  .cbt-schedule-heading h2{margin:0;color:#233651;font-size:19px;font-weight:850;letter-spacing:-.035em}
+  .cbt-schedule-heading p{margin:5px 0 0;color:#8190a5;font-size:11px}
+  .cbt-schedule-search{display:flex;width:min(260px,100%);height:39px;align-items:center;gap:8px;padding:0 11px;border:1px solid #e1e8f2;border-radius:11px;background:#fff;color:#93a0b2}
+  .cbt-schedule-search svg{width:16px;height:16px;flex-shrink:0}.cbt-schedule-search input{width:100%;min-width:0;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;font-size:12px!important;color:#34445e}
+  .cbt-schedule-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .cbt-schedule-filter{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid #e2e8f0;border-radius:999px;background:#fff;color:#66768d;font-size:10px;font-weight:800;transition:all .18s}
+  .cbt-schedule-filter span{display:inline-grid;min-width:17px;height:17px;place-items:center;border-radius:999px;background:#f1f4f8;color:#8190a4;font-size:9px}
+  .cbt-schedule-filter.active{border-color:#2563eb;background:#2563eb;color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.18)}.cbt-schedule-filter.active span{background:rgba(255,255,255,.18);color:#fff}
+  .cbt-schedule-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .cbt-schedule-card{display:flex;min-width:0;min-height:225px;flex-direction:column;padding:16px;border:1px solid #e7edf6;border-radius:17px;background:#fff;box-shadow:0 6px 22px rgba(31,52,89,.045);transition:transform .18s,box-shadow .18s,border-color .18s}
+  .cbt-schedule-card:hover{transform:translateY(-2px);border-color:#d8e3f3;box-shadow:0 12px 28px rgba(31,52,89,.075)}
+  .cbt-schedule-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .cbt-schedule-subject{display:flex;min-width:0;align-items:center;gap:11px}
+  .cbt-schedule-subject-icon{display:grid;width:43px;height:43px;flex-shrink:0;place-items:center;border-radius:13px;background:#eff5ff;font-size:21px}
+  .cbt-schedule-card-title{overflow:hidden;margin:0;color:#293b57;font-size:13px;font-weight:850;text-overflow:ellipsis;white-space:nowrap}
+  .cbt-schedule-card-meta{margin:4px 0 0;color:#8a97a9;font-size:10px;line-height:1.45}
+  .cbt-schedule-status{flex-shrink:0;padding:5px 8px;border-radius:999px;font-size:9px;font-weight:850;white-space:nowrap}
+  .cbt-schedule-status.is-live{background:#e9f8f1;color:#16835c}.cbt-schedule-status.is-upcoming{background:#eef3ff;color:#3967bd}.cbt-schedule-status.is-done{background:#f0f2f5;color:#7b8798}
+  .cbt-schedule-card-info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px;padding-top:13px;border-top:1px solid #edf1f6}
+  .cbt-schedule-card-info span{display:block;color:#94a0b1;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+  .cbt-schedule-card-info strong{display:block;margin-top:4px;color:#455670;font-size:11px;font-weight:800;line-height:1.4}
+  .cbt-schedule-card-room{margin:11px 0 15px;color:#78879b;font-size:10px}
+  .cbt-schedule-card-footer{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-top:auto;padding-top:12px;border-top:1px solid #edf1f6}
+  .cbt-schedule-card-footer small{color:#94a0b1;font-size:9px}
+  .cbt-schedule-action{min-height:34px;padding:0 12px;border:0;border-radius:9px;background:#edf3ff;color:#3769c3;font-size:10px;font-weight:850;white-space:nowrap;transition:background .18s,transform .18s}
+  .cbt-schedule-action:hover:not(:disabled){transform:translateY(-1px);background:#dfeaff}.cbt-schedule-action.is-disabled{background:#f2f4f7;color:#939eae;cursor:not-allowed}
+  .cbt-schedule-empty{grid-column:1/-1;padding:38px 18px;border:1px dashed #dfe6f0;border-radius:16px;background:#fff;color:#8a97a9;text-align:center;font-size:12px}
+  .cbt-entry-modal.hidden{display:none!important}
+  .cbt-entry-modal{position:fixed;z-index:1200;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(19,32,55,.48);backdrop-filter:blur(5px)}
+  .cbt-entry-modal-card{position:relative;width:min(100%,430px);padding:27px 28px 25px;border:1px solid #e8edf5;border-radius:22px;background:#fff;box-shadow:0 24px 80px rgba(18,34,60,.22);animation:cbtModalIn .25s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes cbtModalIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .cbt-entry-close{position:absolute;top:13px;right:14px;display:grid;width:32px;height:32px;place-items:center;border:0;border-radius:10px;background:#f4f6fa;color:#7c8ba0;font-size:22px;line-height:1}
+  .cbt-entry-icon{display:grid;width:43px;height:43px;place-items:center;border-radius:13px;background:#edf3ff;color:#3978ed}.cbt-entry-icon svg{width:23px;height:23px}
+  .cbt-entry-heading{margin-top:16px}.cbt-entry-heading h2{margin:0;color:#203453;font-size:22px;font-weight:850;letter-spacing:-.04em}.cbt-entry-heading>p:not(.cbt-home-eyebrow){margin:7px 0 0;color:#8491a5;font-size:12px;line-height:1.55}.cbt-entry-subject{display:inline-flex;margin-top:11px;padding:6px 10px;border:1px solid #e0e9fb;border-radius:9px;background:#f5f8ff;color:#3d65b2;font-size:11px}
+  .cbt-entry-form{margin-top:20px}.cbt-entry-form>label{display:block;margin-bottom:8px;color:#52627b;font-size:11px;font-weight:800}
+  .cbt-entry-form .cbt-otp-grid{margin-top:0}.cbt-entry-form #btnMulai{margin-top:11px;min-height:48px;border-radius:12px}
+  .cbt-entry-form .token-entry-note{margin:11px 0 0;color:#8c99ac;font-size:10px;line-height:1.45;text-align:center}
+  .cbt-entry-cancel{display:block;width:100%;margin-top:13px;padding:9px;border:0;background:transparent;color:#718199;font-size:11px;font-weight:750}
+  body.cbt-modal-open{overflow:hidden}
+  @media(max-width:1023px){.cbt-schedule-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:640px){.cbt-student-home{padding:17px 0 30px}.cbt-student-welcome{align-items:flex-start;padding:17px;margin-bottom:23px;border-radius:16px}.cbt-student-identity{padding:6px 8px}.cbt-identity-avatar{width:33px;height:33px}.cbt-preexam-logout{margin-left:2px;padding:7px 8px}.cbt-schedule-heading{align-items:stretch;flex-direction:column}.cbt-schedule-search{width:100%}.cbt-schedule-grid{grid-template-columns:1fr;gap:11px}.cbt-schedule-card{min-height:205px;padding:14px}.cbt-entry-modal{align-items:flex-end;padding:10px}.cbt-entry-modal-card{padding:23px 19px 20px;border-radius:20px 20px 16px 16px}.cbt-entry-heading h2{font-size:20px}}
   @media(prefers-reduced-motion:reduce){#otpGrid.cbt-otp-shake{animation:none!important}}
 
   @keyframes studentTokenCardSlideUp {
