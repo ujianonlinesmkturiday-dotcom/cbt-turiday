@@ -2052,6 +2052,10 @@ function updateStatusSiswaServer(username, statusBaru) {
 }
 
 function kickSesiUjian(nis, token, sumber) {
+  if (typeof _cbtSrKickAttempt_ === 'function') {
+    const sessionKick = _cbtSrKickAttempt_(nis, token, sumber);
+    if (sessionKick) return sessionKick;
+  }
   const lock = LockService.getScriptLock();
   try {
     lock.waitLock(15000);
