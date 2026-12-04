@@ -7149,6 +7149,8 @@ body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
     const p=srParents.find(x=>x.token===srToken());
     if(!p){srGet('srParentMeta').textContent='Pilih ujian utama.';return;}
     srGet('srParentKkm').value=p.kkm===0?0:(p.kkm||75);
+    srGet('srParentDuration').value=p.durasiMenit||90;
+    srGet('srSessionDuration').value=p.durasiMenit||90;
     srGet('srParentMeta').textContent=p.mapel+' · Kelas '+p.kelas+' '+p.jurusan+' · '+p.jenisUjian+' · Token '+(p.statusToken||'')+' · '+(p.tanggal||'Tanggal tidak tercatat');
     srGet('srPackageName').value='Paket '+srType.toLowerCase()+' '+p.mapel;
     srGet('srPackageStatus').textContent=p.statusKonfigurasi==='TERKONFIGURASI'?'KKM sudah tersimpan.':'KKM belum disimpan.';
