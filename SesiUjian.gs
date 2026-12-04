@@ -518,3 +518,454 @@ function batalkanDraftSesiLanjutanAdmin(username, idSesi) {
   } catch (e) { return { status: 'error', message: e.message }; }
   finally { if (lock) { try { lock.releaseLock(); } catch (e) {} } }
 }
+
+
+function _cbtSrFindSession_(ss, idOrToken, byToken) {
+  const sh = ss.getSheetByName('Sesi_Ujian');
+  if (!sh || sh.getLastRow() < 2) return null;
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 16).getValues();
+  const needle = String(idOrToken || '').trim().toUpperCase();
+  for (let i = 0; i < rows.length; i++) {
+    const actual = String(rows[i][byToken ? 2 : 0] || '').trim().toUpperCase();
+    if (actual === needle) return { row: i + 2, values: rows[i], sheet: sh };
+  }
+  return null;
+}
+
+function _cbtSrFindAttempt_(ss, attemptId) {
+  const sh = ss.getSheetByName('Percobaan_Ujian');
+  if (!sh || sh.getLastRow() < 2) return null;
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 12).getValues();
+  const needle = String(attemptId || '').trim().toUpperCase();
+  for (let i = 0; i < rows.length; i++) {
+    if (String(rows[i][0] || '').trim().toUpperCase() === needle) {
+      return { row: i + 2, values: rows[i], sheet: sh };
+    }
+  }
+  return null;
+}
+
+function _cbtSrFindParticipant_(ss, sessionId, nis) {
+  const sh = ss.getSheetByName('Peserta_Sesi_Ujian');
+  if (!sh || sh.getLastRow() < 2) return null;
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 11).getValues();
+  for (let i = 0; i < rows.length; i++) {
+    if (String(rows[i][0] || '').trim() === String(sessionId).trim() &&
+        String(rows[i][1] || '').trim() === String(nis).trim()) {
+      return { row: i + 2, values: rows[i], sheet: sh };
+    }
+  }
+  return null;
+}
+
+function _cbtSrFindStudent_(ss, nis) {
+  const sh = ss.getSheetByName('Akun_Siswa');
+  if (!sh || sh.getLastRow() < 2) return null;
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 11).getValues();
+  for (let i = 0; i < rows.length; i++) {
+    if (String(rows[i][0] || '').trim() === String(nis).trim()) {
+      return { row: i + 2, values: rows[i], sheet: sh };
+    }
+  }
+  return null;
+}
+
+function _cbtSrClock_(value) {
+  if (value instanceof Date) return Utilities.formatDate(value, Session.getScriptTimeZone(), 'HH:mm');
+  return String(value || '').trim();
+}
+
+function _cbtSrWindow_(sessionValues) {
+  const dateValue = sessionValues[4];
+  const startClock = _cbtSrClock_(sessionValues[5]);
+  const endClock = _cbtSrClock_(sessionValues[6]);
+  const date = dateValue instanceof Date ? new Date(dateValue) : new Date(dateValue);
+  if (isNaN(date.getTime())) throw new Error('Tanggal sesi tidak valid.');
+  const startParts = startClock.split(':').map(Number);
+  const endParts = endClock.split(':').map(Number);
+  if (startParts.length !== 2 || endParts.length !== 2 ||
+      !Number.isInteger(startParts[0]) || !Number.isInteger(startParts[1]) ||
+      !Number.isInteger(endParts[0]) || !Number.isInteger(endParts[1])) {
+    throw new Error('Jam sesi tidak valid.');
+  }
+  const start = new Date(date.getFullYear(), date.getMonth(), date.getDate(), startParts[0], startParts[1]);
+  const end = new Date(date.getFullYear(), date.getMonth(), date.getDate(), endParts[0], endParts[1]);
+  if (end <= start) throw new Error('Jadwal sesi tidak valid.');
+  return { start: start, end: end, startClock: startClock, endClock: endClock, date: date };
+}
+
+function _cbtSrPackageQuestions_(ss, packageId) {
+  const sh = ss.getSheetByName('Paket_Ujian_Detail');
+  if (!sh || sh.getLastRow() < 2) return [];
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues();
+  return rows.filter(function (r) { return String(r[0] || '').trim() === String(packageId).trim(); })
+    .sort(function (a, b) { return Number(a[1]) - Number(b[1]); })
+    .map(function (r) {
+      let snapshot;
+      try { snapshot = JSON.parse(String(r[3] || '{}')); } catch (e) { throw new Error('Snapshot paket soal rusak.'); }
+      if (!snapshot || !snapshot.id) throw new Error('Snapshot paket soal tidak lengkap.');
+      return snapshot;
+    });
+}
+
+function _cbtSrCheckStudent_(ss, nis, token) {
+  const student = _cbtSrFindStudent_(ss, nis);
+  if (!student) throw new Error('Akun siswa tidak ditemukan.');
+  const row = student.values;
+  if (String(row[3] || '').trim().toUpperCase() !== 'AKTIF') throw new Error('Akun siswa tidak aktif.');
+  const locked = row[6] === true || String(row[6] || '').trim().toUpperCase() === 'TRUE' ||
+    String(row[5] || '').trim().toUpperCase() === 'TERKUNCI';
+  if (locked) throw new Error('Akun ujian Anda masih terkunci. Hubungi pengawas.');
+  if (!_cbtSiswaSesuaiToken_(row, ['', token.mapel, token.kelas, token.jurusan, 'AKTIF', '', '', '', '', token.mode, ''])) {
+    throw new Error('Siswa tidak sesuai kelas atau jurusan sesi.');
+  }
+  return student;
+}
+
+function _cbtSrExistingActiveAttempt_(ss, sessionId, nis) {
+  const sh = ss.getSheetByName('Percobaan_Ujian');
+  if (!sh || sh.getLastRow() < 2) return null;
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 12).getValues();
+  for (let i = rows.length - 1; i >= 0; i--) {
+    if (String(rows[i][1] || '').trim() === sessionId &&
+        String(rows[i][2] || '').trim() === nis &&
+        String(rows[i][5] || '').trim().toUpperCase() === 'PROSES') {
+      return { row: i + 2, values: rows[i], sheet: sh };
+    }
+  }
+  return null;
+}
+
+function _cbtSrAttemptResult_(attempt, session, token) {
+  const row = attempt.values;
+  return {
+    status: 'success', tokenUjian: String(row[0]), attemptId: String(row[0]),
+    idSesi: String(row[1]), tokenSesi: String(row[4]), nomorPercobaan: Number(row[3]) || 1,
+    mapel: token.mapel, modeUjian: token.mode || 'NORMAL',
+    jenisSesi: String(session.values[3]), durasi: Number(session.values[7]) || 90
+  };
+}
+
+function _cbtSrStartAttempt_(nis, tokenValue) {
+  const cleanNis = String(nis || '').trim();
+  const tokenSession = String(tokenValue || '').trim().toUpperCase();
+  if (!cleanNis || !tokenSession) return null;
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const session = _cbtSrFindSession_(ss, tokenSession, true);
+  if (!session) return null;
+  try {
+    const values = session.values;
+    if (String(values[12] || '').trim().toUpperCase() !== 'TERBIT') throw new Error('Sesi belum diterbitkan atau sudah ditutup.');
+    const token = _cbtSrToken_(ss, values[1]);
+    _cbtSrCheckStudent_(ss, cleanNis, token);
+    const participant = _cbtSrFindParticipant_(ss, values[0], cleanNis);
+    if (!participant || !['DISETUJUI','BERJALAN'].includes(String(participant.values[4] || '').trim().toUpperCase())) {
+      throw new Error('Anda tidak terdaftar sebagai peserta sesi ini.');
+    }
+    const window = _cbtSrWindow_(values);
+    const now = new Date();
+    if (now < window.start) throw new Error('Sesi belum dibuka. Jadwal mulai ' + window.start.toLocaleString('id-ID') + '.');
+    if (now > window.end) throw new Error('Waktu masuk sesi sudah ditutup.');
+    const active = _cbtSrExistingActiveAttempt_(ss, String(values[0]), cleanNis);
+    if (active) return _cbtSrAttemptResult_(active, session, token);
+    const attempts = _cbtSrAttemptsForStudent_(ss, String(values[0]), cleanNis);
+    const maximum = Math.max(1, Number(values[8]) || 1);
+    if (attempts.length >= maximum) throw new Error('Kesempatan mengerjakan sesi ini sudah habis.');
+    if (String(values[3]).toUpperCase() === 'SUSULAN' && attempts.length > 0) throw new Error('Kesempatan susulan hanya satu kali.');
+    const questions = _cbtSrPackageQuestions_(ss, values[10]);
+    if (!questions.length) throw new Error('Paket soal sesi belum tersedia.');
+    const attemptId = 'ATT-' + Utilities.getUuid().replace(/-/g, '').slice(0, 24).toUpperCase();
+    const attemptNumber = attempts.length + 1;
+    const attemptSheet = ss.getSheetByName('Percobaan_Ujian');
+    attemptSheet.appendRow([attemptId, String(values[0]), cleanNis, attemptNumber, tokenSession, 'PROSES', now, '', '', '', '', '']);
+    participant.sheet.getRange(participant.row, 5).setValue('BERJALAN');
+    participant.sheet.getRange(participant.row, 11).setValue(attemptNumber);
+    const usage = ss.getSheetByName('Penggunaan_Token');
+    if (usage) usage.appendRow([cleanNis, attemptId, now, 'PROSES', token.mapel, '']);
+    SpreadsheetApp.flush();
+    return _cbtSrAttemptResult_({ values: [attemptId, String(values[0]), cleanNis, attemptNumber, tokenSession] }, session, token);
+  } catch (e) {
+    return { status: 'error', message: e.message || 'Sesi lanjutan tidak dapat dimulai.' };
+  }
+}
+
+function _cbtSrAttemptsForStudent_(ss, sessionId, nis) {
+  const sh = ss.getSheetByName('Percobaan_Ujian');
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 12).getValues().filter(function (r) {
+    return String(r[1] || '').trim() === sessionId && String(r[2] || '').trim() === nis &&
+      ['SELESAI','MENUNGGU_KOREKSI','PROSES'].includes(String(r[5] || '').trim().toUpperCase());
+  });
+}
+
+function _cbtSrGetExamByAttempt_(attemptId, nis) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const attempt = _cbtSrFindAttempt_(ss, attemptId);
+  if (!attempt) return null;
+  if (String(attempt.values[2] || '').trim() !== String(nis || '').trim()) {
+    return { status: 'error', message: 'Percobaan ujian tidak sesuai dengan akun siswa.' };
+  }
+  if (String(attempt.values[5] || '').trim().toUpperCase() !== 'PROSES') {
+    return { status: 'error', message: 'Percobaan ujian tidak lagi aktif.' };
+  }
+  const session = _cbtSrFindSession_(ss, attempt.values[1], false);
+  if (!session) return { status: 'error', message: 'Sesi ujian tidak ditemukan.' };
+  const token = _cbtSrToken_(ss, session.values[1]);
+  const questions = _cbtSrPackageQuestions_(ss, session.values[10]);
+  const examQuestions = questions.map(function (q) {
+    return {
+      id: String(q.id), tipe: String(q.tipe || 'pg').toLowerCase(),
+      tanya: String(q.pertanyaan || ''), opsi: (q.opsi || []).map(function (o) {
+        return { teks: String(o.text || ''), gambar: String(o.image || '') };
+      }), gambarSoal: String(q.gambarSoal || '')
+    };
+  });
+  if (!examQuestions.length) return { status: 'error', message: 'Paket sesi tidak memiliki soal.' };
+  const student = _cbtSrFindStudent_(ss, nis);
+  if (!student) return { status: 'error', message: 'Akun siswa tidak ditemukan.' };
+  const locked = student.values[6] === true || String(student.values[6] || '').trim().toUpperCase() === 'TRUE';
+  student.sheet.getRange(student.row, 6).setValue('SEDANG UJIAN');
+  student.sheet.getRange(student.row, 8).setValue(token.mapel);
+  student.sheet.getRange(student.row, 9).setValue(new Date());
+  return {
+    status: 'success', mapel: token.mapel, soal: examQuestions, jawaban: {},
+    isLocked: locked, durasi: Number(session.values[7]) || 90,
+    modeUjian: token.mode || 'NORMAL', idSesi: String(session.values[0]),
+    attemptId: String(attempt.values[0]), jenisSesi: String(session.values[3])
+  };
+}
+
+function _cbtSrDraftContext_(nis, attemptId) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const attempt = _cbtSrFindAttempt_(ss, attemptId);
+  if (!attempt) return null;
+  if (String(attempt.values[2] || '').trim() !== String(nis || '').trim()) throw new Error('Percobaan tidak sesuai dengan akun siswa.');
+  if (String(attempt.values[5] || '').trim().toUpperCase() !== 'PROSES') throw new Error('Percobaan ujian tidak aktif.');
+  const session = _cbtSrFindSession_(ss, attempt.values[1], false);
+  if (!session) throw new Error('Sesi ujian tidak ditemukan.');
+  const questions = _cbtSrPackageQuestions_(ss, session.values[10]);
+  const allowed = Object.create(null);
+  questions.forEach(function (q) { allowed[String(q.id)] = String(q.tipe || 'pg').toLowerCase(); });
+  return { ss: ss, nis: String(nis).trim(), token: String(attemptId).trim().toUpperCase(), allowed: allowed };
+}
+
+function _cbtSrEnsureAnswerTokenColumn_(sheet) {
+  const width = Math.max(sheet.getLastColumn(), 9);
+  const headers = sheet.getRange(1, 1, 1, width).getDisplayValues()[0];
+  let column = headers.findIndex(function (h) { return String(h || '').trim().toLowerCase() === 'token_ujian'; }) + 1;
+  if (!column) {
+    column = Math.max(width + 1, 10);
+    sheet.getRange(1, column).setValue('Token_Ujian');
+  }
+  return column;
+}
+
+function _cbtSrCleanAnswers_(questions, answers) {
+  if (!answers || typeof answers !== 'object' || Array.isArray(answers) || Object.keys(answers).length > 600) {
+    throw new Error('Format jawaban tidak valid.');
+  }
+  const byId = Object.create(null);
+  questions.forEach(function (q) { byId[String(q.id)] = String(q.tipe || 'pg').toLowerCase(); });
+  const clean = Object.create(null);
+  Object.keys(answers).forEach(function (key) {
+    if (key.endsWith('_filename')) return;
+    const file = key.endsWith('_file');
+    const id = file ? key.slice(0, -5) : key;
+    const type = byId[id];
+    if (!type || typeof answers[key] !== 'string') return;
+    if (file) {
+      if (type === 'esai' && /^https:\/\/drive\.google\.com\/thumbnail\?id=[A-Za-z0-9_-]+(?:&sz=w\d{1,4})?$/.test(answers[key])) clean[key] = answers[key];
+    } else if (type === 'pg') {
+      const choice = answers[key].trim().toUpperCase();
+      if (/^[A-E]$/.test(choice)) clean[key] = choice;
+    } else if (type === 'esai') clean[key] = answers[key].slice(0, 10000);
+  });
+  return clean;
+}
+
+function _cbtSrScoreAttempt_(questions, answers) {
+  let right = 0, total = 0, hasEssay = false;
+  questions.forEach(function (q) {
+    if (String(q.tipe || '').toLowerCase() === 'esai') { hasEssay = true; return; }
+    if (String(q.tipe || '').toLowerCase() !== 'pg') return;
+    total++;
+    const key = String(q.jawabanBenar || '').trim().toUpperCase();
+    if (key && String(answers[String(q.id)] || '').trim().toUpperCase() === key) right++;
+  });
+  return { right: right, total: total, score: total ? Math.round(right / total * 100) : 0, hasEssay: hasEssay };
+}
+
+function _cbtSrSubmitAttempt_(nis, attemptId, answers) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const attempt = _cbtSrFindAttempt_(ss, attemptId);
+  if (!attempt) return null;
+  if (String(attempt.values[2] || '').trim() !== String(nis || '').trim()) return { status: 'error', message: 'Percobaan tidak sesuai dengan akun siswa.' };
+  const answerSheet = ss.getSheetByName('Jawaban');
+  if (!answerSheet) return { status: 'error', message: 'Sheet Jawaban tidak ditemukan.' };
+  const tokenColumn = _cbtSrEnsureAnswerTokenColumn_(answerSheet);
+  if (String(attempt.values[5] || '').trim().toUpperCase() === 'SELESAI') {
+    const saved = _cbtSrExistingAnswer_(answerSheet, tokenColumn, nis, attemptId);
+    return saved || { status: 'error', message: 'Percobaan sudah dikumpulkan.' };
+  }
+  if (String(attempt.values[5] || '').trim().toUpperCase() !== 'PROSES') return { status: 'error', message: 'Percobaan tidak aktif.' };
+  const session = _cbtSrFindSession_(ss, attempt.values[1], false);
+  if (!session) return { status: 'error', message: 'Sesi ujian tidak ditemukan.' };
+  const token = _cbtSrToken_(ss, session.values[1]);
+  const questions = _cbtSrPackageQuestions_(ss, session.values[10]);
+  const clean = _cbtSrCleanAnswers_(questions, answers);
+  const score = _cbtSrScoreAttempt_(questions, clean);
+  const config = ss.getSheetByName('Ujian_Induk');
+  const configRow = _cbtSrConfigRow_(config, token.token);
+  const ta = configRow ? String(config.getRange(configRow, 6).getDisplayValue() || '') : String(getTahunAjaranAktif() || '');
+  const row = [new Date(), String(nis).trim(), JSON.stringify(clean), score.score, token.mapel, '', '', ta, 'TERKIRIM'];
+  while (row.length < tokenColumn - 1) row.push('');
+  row[tokenColumn - 1] = String(attemptId).trim().toUpperCase();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const duplicate = _cbtSrExistingAnswer_(answerSheet, tokenColumn, nis, attemptId);
+    if (duplicate) return duplicate;
+    const latest = _cbtSrFindAttempt_(ss, attemptId);
+    if (!latest || String(latest.values[5]).toUpperCase() !== 'PROSES') return { status: 'error', message: 'Percobaan sudah tidak aktif.' };
+    const answerRow = answerSheet.getLastRow() + 1;
+    answerSheet.getRange(answerRow, 1, 1, row.length).setValues([row]);
+    latest.sheet.getRange(latest.row, 6, 1, 7).setValues([[
+      'SELESAI', latest.values[6], new Date(), score.score, score.hasEssay ? '' : 0, score.hasEssay ? '' : score.score, answerRow
+    ]]);
+    _cbtSrUpdateParticipantBest_(ss, latest.values[1], nis, score);
+    _cbtSrCompleteUsage_(ss, nis, attemptId);
+    const student = _cbtSrFindStudent_(ss, nis);
+    if (student) {
+      student.sheet.getRange(student.row, 6).setValue('SELESAI');
+      student.sheet.getRange(student.row, 10).setValue(new Date());
+    }
+    SpreadsheetApp.flush();
+    _deleteDraftJawabanUjian_(nis, attemptId);
+    const participant = _cbtSrFindParticipant_(ss, latest.values[1], nis);
+    const best = participant ? Number(participant.values[9]) || 0 : score.score;
+    return {
+      status: 'success', skorAkhir: score.score, pgBenar: score.right, totalPG: score.total,
+      nilaiTerbaik: best, statusNilai: score.hasEssay ? 'MENUNGGU_KOREKSI' : 'DINILAI',
+      message: 'Jawaban sesi lanjutan berhasil dikumpulkan.'
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function _cbtSrExistingAnswer_(answerSheet, tokenColumn, nis, attemptId) {
+  if (answerSheet.getLastRow() < 2) return null;
+  const rows = answerSheet.getRange(2, 1, answerSheet.getLastRow() - 1, Math.max(tokenColumn, 9)).getValues();
+  for (let i = rows.length - 1; i >= 0; i--) {
+    if (String(rows[i][1] || '').trim() === String(nis).trim() &&
+        String(rows[i][tokenColumn - 1] || '').trim().toUpperCase() === String(attemptId).trim().toUpperCase()) {
+      const score = Number(rows[i][3]) || 0;
+      return { status: 'success', skorAkhir: score, nilaiTerbaik: score, message: 'Jawaban sudah tersimpan sebelumnya.' };
+    }
+  }
+  return null;
+}
+
+function _cbtSrCompleteUsage_(ss, nis, attemptId) {
+  const sh = ss.getSheetByName('Penggunaan_Token');
+  if (!sh || sh.getLastRow() < 2) return;
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 4).getDisplayValues();
+  for (let i = rows.length - 1; i >= 0; i--) {
+    if (String(rows[i][0] || '').trim() === String(nis).trim() &&
+        String(rows[i][1] || '').trim().toUpperCase() === String(attemptId).trim().toUpperCase()) {
+      sh.getRange(i + 2, 4).setValue('SELESAI');
+      if (sh.getLastColumn() >= 6) sh.getRange(i + 2, 6).setValue(new Date());
+      return;
+    }
+  }
+}
+
+function _cbtSrUpdateParticipantBest_(ss, sessionId, nis, score) {
+  const participant = _cbtSrFindParticipant_(ss, sessionId, nis);
+  if (!participant) throw new Error('Data peserta sesi tidak ditemukan.');
+  const row = participant.values;
+  if (!score.hasEssay) {
+    const previous = Number(row[9]) || 0;
+    if (score.score > previous) participant.sheet.getRange(participant.row, 10).setValue(score.score);
+  }
+}
+
+function terbitkanSesiLanjutanAdmin(username, idSesi) {
+  let lock;
+  try {
+    _cbtSrAdmin_(username);
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const store = _cbtSrStore_();
+    const session = _cbtSrFindSession_(ss, idSesi, false);
+    if (!session) return { status: 'error', message: 'Sesi tidak ditemukan.' };
+    if (String(session.values[12] || '').trim().toUpperCase() !== 'DRAFT') return { status: 'error', message: 'Hanya draft yang dapat diterbitkan.' };
+    const window = _cbtSrWindow_(session.values);
+    if (window.end <= new Date()) return { status: 'error', message: 'Jadwal sesi sudah berlalu.' };
+    const questions = _cbtSrPackageQuestions_(ss, session.values[10]);
+    if (!questions.length) return { status: 'error', message: 'Paket soal belum tersedia.' };
+    const participants = _cbtSrFindSessionParticipants_(ss, idSesi);
+    if (!participants.length) return { status: 'error', message: 'Sesi belum memiliki peserta.' };
+    const token = String(session.values[2] || '').trim().toUpperCase();
+    const tokenSheet = ss.getSheetByName('Token');
+    if (tokenSheet && tokenSheet.getLastRow() > 0) {
+      const tokens = tokenSheet.getRange(1, 1, tokenSheet.getLastRow(), 1).getDisplayValues();
+      if (tokens.some(function (r) { return String(r[0] || '').trim().toUpperCase() === token; })) {
+        return { status: 'error', message: 'Token sesi sudah digunakan oleh token ujian lain.' };
+      }
+    }
+    lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    const fresh = _cbtSrFindSession_(ss, idSesi, false);
+    if (!fresh || String(fresh.values[12]).toUpperCase() !== 'DRAFT') return { status: 'error', message: 'Status draft berubah. Muat ulang daftar sesi.' };
+    fresh.sheet.getRange(fresh.row, 13).setValue('TERBIT');
+    fresh.sheet.getRange(fresh.row, 16).setValue(new Date());
+    SpreadsheetApp.flush();
+    return { status: 'success', message: 'Sesi berhasil diterbitkan dan tersedia untuk siswa terpilih.' };
+  } catch (e) { return { status: 'error', message: e.message }; }
+  finally { if (lock) { try { lock.releaseLock(); } catch (e) {} } }
+}
+
+function _cbtSrFindSessionParticipants_(ss, sessionId) {
+  const sh = ss.getSheetByName('Peserta_Sesi_Ujian');
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 11).getValues().filter(function (r) {
+    return String(r[0] || '').trim() === String(sessionId).trim() &&
+      String(r[4] || '').trim().toUpperCase() === 'DISETUJUI';
+  });
+}
+
+function _cbtSrStudentSchedules_(nis) {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sessionSheet = ss.getSheetByName('Sesi_Ujian');
+  const participantSheet = ss.getSheetByName('Peserta_Sesi_Ujian');
+  if (!sessionSheet || !participantSheet || sessionSheet.getLastRow() < 2 || participantSheet.getLastRow() < 2) return [];
+  const sessions = sessionSheet.getRange(2, 1, sessionSheet.getLastRow() - 1, 16).getValues();
+  const participants = participantSheet.getRange(2, 1, participantSheet.getLastRow() - 1, 11).getValues();
+  const now = new Date();
+  const result = [];
+  sessions.forEach(function (r) {
+    if (String(r[12] || '').trim().toUpperCase() !== 'TERBIT') return;
+    const participant = participants.find(function (p) {
+      return String(p[0] || '').trim() === String(r[0] || '').trim() &&
+        String(p[1] || '').trim() === String(nis || '').trim() &&
+        ['DISETUJUI','BERJALAN'].includes(String(p[4] || '').trim().toUpperCase());
+    });
+    if (!participant) return;
+    let window;
+    try { window = _cbtSrWindow_(r); } catch (e) { return; }
+    let status = 'AKAN_DATANG';
+    if (now >= window.start && now <= window.end) status = 'DIBUKA';
+    else if (now > window.end) status = 'WAKTU_HABIS';
+    result.push({
+      idSesi: String(r[0]), token: String(r[2]), tokenInduk: String(r[1]),
+      mapel: String(_cbtSrToken_(ss, r[1]).mapel), jenis: String(r[3]),
+      tanggal: _tanggalJadwalString_(r[4]), jamMulai: window.startClock,
+      jamSelesai: window.endClock, durasi: Number(r[7]) || 90,
+      status: status, jumlahPercobaan: Number(participant[10]) || 0,
+      batasPercobaan: Number(r[8]) || 1,
+      nilaiTerbaik: participant[9] === '' ? null : Number(participant[9])
+    });
+  });
+  result.sort(function (a, b) { return String(a.tanggal).localeCompare(String(b.tanggal)); });
+  return result;
+}
