@@ -1719,7 +1719,7 @@ window.MathJax = {
   <!-- ============================================
        MAIN CONTENT
        ============================================ -->
-  <main class="flex-1 p-2 sm:p-4 max-w-7xl mx-auto w-full main-content question-scroll">
+  <main id="studentMainContent" class="flex-1 p-2 sm:p-4 max-w-7xl mx-auto w-full main-content question-scroll">
 
     <!-- ============================================
          STATE 1: BELUM MULAI
@@ -1732,18 +1732,26 @@ window.MathJax = {
             <h2 id="studentHomeTitle">Halo, <span id="welcomeName">Siswa</span>! <span aria-hidden="true">👋</span></h2>
             <p>Berikut jadwal ulangan untuk kelas dan jurusanmu.</p>
           </div>
-          <div class="cbt-student-identity">
-            <span class="cbt-identity-avatar" id="studentInitials">S</span>
-            <span><strong id="studentClassLabel">Siswa</strong><small>NIS: <span id="studentNisLabel">-</span></small></span>
-            <button id="btnKembaliLogin" type="button" class="cbt-preexam-logout" onclick="kembaliKeLoginSiswa()">Keluar</button>
+          <div class="cbt-student-date-chip">
+            <span aria-hidden="true">▦</span>
+            <span id="studentTodayDate">Jadwal ujian</span>
           </div>
         </div>
 
+        <section class="cbt-schedule-summary" aria-label="Ringkasan jadwal ujian">
+          <article class="cbt-summary-card upcoming"><span class="cbt-summary-icon" aria-hidden="true">▦</span><div><p>Akan Datang</p><strong id="summaryUpcomingCount">0</strong><small>Ujian terjadwal</small></div></article>
+          <article class="cbt-summary-card live"><span class="cbt-summary-icon" aria-hidden="true">◷</span><div><p>Berlangsung</p><strong id="summaryLiveCount">0</strong><small>Perlu perhatian</small></div></article>
+          <article class="cbt-summary-card done"><span class="cbt-summary-icon" aria-hidden="true">✓</span><div><p>Selesai</p><strong id="summaryDoneCount">0</strong><small>Ujian terlaksana</small></div></article>
+        </section>
+        <aside class="cbt-schedule-notice">
+          <span class="cbt-notice-icon" aria-hidden="true">ⓘ</span>
+          <div><strong>Perhatikan jadwal ujianmu</strong><p>Pastikan kamu siap sebelum waktu mulai. Tombol masuk ujian aktif mengikuti jadwal yang ditetapkan sekolah.</p></div>
+        </aside>
         <section class="cbt-schedule-section" aria-labelledby="siswaJadwalTitle">
           <div class="cbt-schedule-heading">
             <div>
-              <h2 id="siswaJadwalTitle">Jadwal Ulangan</h2>
-              <p>Pilih ujian yang sedang berlangsung untuk memasukkan kode dari pengawas.</p>
+              <h2 id="siswaJadwalTitle">Daftar Ujian</h2>
+              <p id="studentScheduleSubtitle">Jadwal yang ditetapkan untuk kelas dan jurusanmu.</p>
             </div>
             <label class="cbt-schedule-search" for="siswaScheduleSearch">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
@@ -1751,7 +1759,7 @@ window.MathJax = {
             </label>
           </div>
           <div class="cbt-schedule-filters" role="group" aria-label="Filter jadwal ujian">
-            <button type="button" class="cbt-schedule-filter active" data-schedule-filter="SEMUA" onclick="filterJadwalSiswa('SEMUA')">Semua <span id="countJadwalSemua">0</span></button>
+            <button type="button" class="cbt-schedule-filter active" data-schedule-filter="SEMUA" onclick="filterJadwalSiswa('SEMUA')">Semua Jadwal <span id="countJadwalSemua">0</span></button>
             <button type="button" class="cbt-schedule-filter" data-schedule-filter="AKAN_DATANG" onclick="filterJadwalSiswa('AKAN_DATANG')">Akan Datang <span id="countJadwalAkan">0</span></button>
             <button type="button" class="cbt-schedule-filter" data-schedule-filter="BERLANGSUNG" onclick="filterJadwalSiswa('BERLANGSUNG')">Berlangsung <span id="countJadwalLive">0</span></button>
             <button type="button" class="cbt-schedule-filter" data-schedule-filter="SELESAI" onclick="filterJadwalSiswa('SELESAI')">Selesai <span id="countJadwalSelesai">0</span></button>
@@ -2429,6 +2437,14 @@ function saveState() {
    [['countJadwalSemua', counts.SEMUA], ['countJadwalAkan', counts.AKAN_DATANG], ['countJadwalLive', counts.BERLANGSUNG], ['countJadwalSelesai', counts.SELESAI]].forEach(pair => {
      const node = document.getElementById(pair[0]); if (node) node.textContent = pair[1];
    });
+   const totalCounts = {
+     upcoming: jadwalSiswaCache.filter(item => item.status === 'AKAN_DATANG').length,
+     live: jadwalSiswaCache.filter(item => item.status === 'BERLANGSUNG').length,
+     done: jadwalSiswaCache.filter(item => item.status === 'SELESAI').length
+   };
+   [['summaryUpcomingCount', totalCounts.upcoming], ['summaryLiveCount', totalCounts.live], ['summaryDoneCount', totalCounts.done]].forEach(pair => {
+     const node = document.getElementById(pair[0]); if (node) node.textContent = pair[1];
+   });
    const items = all.filter(item => filterJadwalAktif === 'SEMUA' || item.status === filterJadwalAktif);
    container.replaceChildren();
    if (!items.length) {
@@ -2438,41 +2454,59 @@ function saveState() {
      container.appendChild(empty);
      return;
    }
-   items.forEach(item => {
-     const card = document.createElement('article');
-     card.className = 'cbt-schedule-card';
-     const top = document.createElement('div'); top.className = 'cbt-schedule-card-top';
-     const subject = document.createElement('div'); subject.className = 'cbt-schedule-subject';
-     const icon = document.createElement('span'); icon.className = 'cbt-schedule-subject-icon'; icon.textContent = ikonMapelUjian(item.mapel);
-     const details = document.createElement('div'); details.className = 'min-w-0';
-     const title = document.createElement('h3'); title.className = 'cbt-schedule-card-title'; title.textContent = item.mapel || 'Ujian';
-     const meta = document.createElement('p'); meta.className = 'cbt-schedule-card-meta'; meta.textContent = [item.kelas, item.jurusan, item.jenis].filter(Boolean).join(' • ');
-     details.append(title, meta); subject.append(icon, details);
-     const status = document.createElement('span'); status.className = 'cbt-schedule-status';
-     if (item.status === 'BERLANGSUNG') { status.classList.add('is-live'); status.textContent = 'Berlangsung'; }
-     else if (item.status === 'SELESAI') { status.classList.add('is-done'); status.textContent = 'Selesai'; }
-     else { status.classList.add('is-upcoming'); status.textContent = 'Akan Datang'; }
-     top.append(subject, status);
-     const info = document.createElement('div'); info.className = 'cbt-schedule-card-info';
-     const date = document.createElement('div'); date.innerHTML = '<span>Tanggal</span>';
-     const dateValue = document.createElement('strong'); dateValue.textContent = item.tanggalSelesai ? item.tanggal + ' – ' + item.tanggalSelesai : item.tanggal || '-'; date.appendChild(dateValue);
-     const time = document.createElement('div'); time.innerHTML = '<span>Waktu</span>';
-     const timeValue = document.createElement('strong'); timeValue.textContent = (item.jamMulai || '--:--') + ' – ' + (item.jamSelesai || '--:--'); time.appendChild(timeValue);
-     info.append(date, time);
-     const room = document.createElement('p'); room.className = 'cbt-schedule-card-room'; room.textContent = '📍 ' + (item.ruang || 'Ruang belum ditentukan');
-     const footer = document.createElement('div'); footer.className = 'cbt-schedule-card-footer';
-     const hint = document.createElement('small');
-     const action = document.createElement('button'); action.type = 'button'; action.className = 'cbt-schedule-action';
-     if (item.status === 'BERLANGSUNG') {
-       hint.textContent = 'Siapkan kode dari pengawas'; action.textContent = 'Masukkan Kode';
-       action.addEventListener('click', () => bukaModalKodeUjian());
-     } else if (item.status === 'SELESAI') {
-       hint.textContent = 'Waktu ujian telah berakhir'; action.textContent = 'Selesai'; action.disabled = true; action.classList.add('is-disabled');
-     } else {
-       hint.textContent = 'Menunggu waktu pelaksanaan'; action.textContent = 'Belum Dimulai'; action.disabled = true; action.classList.add('is-disabled');
-     }
-     footer.append(hint, action);
-     card.append(top, info, room, footer); container.appendChild(card);
+   const groups = [
+     { status: 'AKAN_DATANG', label: 'Akan Datang' },
+     { status: 'BERLANGSUNG', label: 'Sedang Berlangsung' },
+     { status: 'SELESAI', label: 'Selesai' }
+   ].map(group => ({ ...group, items: items.filter(item => item.status === group.status) }))
+    .filter(group => group.items.length);
+   groups.forEach(group => {
+     const section = document.createElement('section');
+     section.className = 'cbt-schedule-group';
+     const heading = document.createElement('div');
+     heading.className = 'cbt-schedule-group-heading';
+     const title = document.createElement('h3'); title.textContent = group.label;
+     const count = document.createElement('span'); count.textContent = group.items.length + ' ujian';
+     heading.append(title, count);
+     const grid = document.createElement('div'); grid.className = 'cbt-schedule-grid';
+     group.items.forEach(item => {
+       const card = document.createElement('article');
+       card.className = 'cbt-schedule-card';
+       const top = document.createElement('div'); top.className = 'cbt-schedule-card-top';
+       const subject = document.createElement('div'); subject.className = 'cbt-schedule-subject';
+       const icon = document.createElement('span'); icon.className = 'cbt-schedule-subject-icon'; icon.textContent = ikonMapelUjian(item.mapel);
+       const details = document.createElement('div'); details.className = 'cbt-schedule-subject-details';
+       const title = document.createElement('h3'); title.className = 'cbt-schedule-card-title'; title.textContent = item.mapel || 'Ujian';
+       const meta = document.createElement('p'); meta.className = 'cbt-schedule-card-meta'; meta.textContent = [item.kelas, item.jurusan, item.jenis].filter(Boolean).join(' • ');
+       details.append(title, meta); subject.append(icon, details);
+       const status = document.createElement('span'); status.className = 'cbt-schedule-status';
+       if (item.status === 'BERLANGSUNG') { status.classList.add('is-live'); status.textContent = 'Berlangsung'; }
+       else if (item.status === 'SELESAI') { status.classList.add('is-done'); status.textContent = 'Selesai'; }
+       else { status.classList.add('is-upcoming'); status.textContent = 'Akan Datang'; }
+       top.append(subject, status);
+       const info = document.createElement('div'); info.className = 'cbt-schedule-card-info';
+       const date = document.createElement('div'); date.innerHTML = '<span>Tanggal</span>';
+       const dateValue = document.createElement('strong'); dateValue.textContent = item.tanggalSelesai ? item.tanggal + ' – ' + item.tanggalSelesai : item.tanggal || '-'; date.appendChild(dateValue);
+       const time = document.createElement('div'); time.innerHTML = '<span>Waktu</span>';
+       const timeValue = document.createElement('strong'); timeValue.textContent = (item.jamMulai || '--:--') + ' – ' + (item.jamSelesai || '--:--'); time.appendChild(timeValue);
+       info.append(date, time);
+       const room = document.createElement('p'); room.className = 'cbt-schedule-card-room'; room.textContent = '📍 ' + (item.ruang || 'Ruang belum ditentukan');
+       const footer = document.createElement('div'); footer.className = 'cbt-schedule-card-footer';
+       const hint = document.createElement('small');
+       const action = document.createElement('button'); action.type = 'button'; action.className = 'cbt-schedule-action';
+       if (item.status === 'BERLANGSUNG') {
+         hint.textContent = 'Siapkan kode dari pengawas'; action.textContent = 'Masukkan Kode';
+         action.addEventListener('click', () => bukaModalKodeUjian());
+       } else if (item.status === 'SELESAI') {
+         hint.textContent = 'Waktu ujian telah berakhir'; action.textContent = 'Selesai'; action.disabled = true; action.classList.add('is-disabled');
+       } else {
+         hint.textContent = 'Menunggu waktu pelaksanaan'; action.textContent = 'Belum Dimulai'; action.disabled = true; action.classList.add('is-disabled');
+       }
+       footer.append(hint, action);
+       card.append(top, info, room, footer); grid.appendChild(card);
+     });
+     section.append(heading, grid);
+     container.appendChild(section);
    });
  }
  function loadJadwalUjianSiswa() {
@@ -2481,7 +2515,6 @@ function saveState() {
    google.script.run.withSuccessHandler(function (res) {
      jadwalSiswaCache = res && res.status === 'success' && Array.isArray(res.jadwal) ? res.jadwal : [];
      const firstSchedule = jadwalSiswaCache[0];
-     const classLabel = document.getElementById('studentClassLabel');
      if (classLabel && firstSchedule) classLabel.textContent = [firstSchedule.kelas, firstSchedule.jurusan].filter(Boolean).join(' ') || 'Siswa';
      renderJadwalSiswa();
    }).withFailureHandler(function () {
@@ -3701,9 +3734,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('headerNama').innerText = nama || 'Siswa';
     document.getElementById('headerNis').innerText = nis;
     document.getElementById('welcomeName').innerText = nama || 'Siswa';
-    const nisLabel = document.getElementById('studentNisLabel'); if (nisLabel) nisLabel.textContent = nis;
-    const initials = document.getElementById('studentInitials'); if (initials) initials.textContent = String(nama || 'S').split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase();
-    const classLabel = document.getElementById('studentClassLabel'); if (classLabel) classLabel.textContent = sessionStorage.getItem('cbt_kelas') || 'Siswa';
+    if (classLabel) classLabel.textContent = sessionStorage.getItem('cbt_kelas') || 'Siswa';
+    const today = document.getElementById('studentTodayDate'); if (today) today.textContent = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
     const scheduleSearch = document.getElementById('siswaScheduleSearch'); if (scheduleSearch) scheduleSearch.addEventListener('input', renderJadwalSiswa);
     const entryModal = document.getElementById('modalKodeMasuk'); if (entryModal) entryModal.addEventListener('click', event => { if (event.target === entryModal) tutupModalKodeUjian(); });
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && entryModal && !entryModal.classList.contains('hidden')) tutupModalKodeUjian(); });
@@ -6117,6 +6149,64 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
     .token-entry-back-wrap { margin-top: .8rem; }
     .btn-back-login { min-height: 48px; border-radius: 14px; }
   }
+
+/* Student schedule layout: align with the approved agenda concept. */
+#studentMainContent{width:100%!important;max-width:1280px!important;margin-inline:auto!important;box-sizing:border-box!important}
+#stateBelumMulai{width:100%!important;max-width:none!important}
+#stateBelumMulai .cbt-student-home{width:100%;max-width:1240px;margin:0 auto;padding:30px 8px 48px}
+#stateBelumMulai .cbt-student-welcome{align-items:center;min-height:138px;margin-bottom:20px;padding:25px 28px}
+#stateBelumMulai .cbt-student-welcome h2{font-size:clamp(27px,3vw,34px)}
+#stateBelumMulai .cbt-student-welcome>div:first-child>p:last-child{font-size:13px}
+.cbt-student-date-chip{display:flex;align-items:center;gap:9px;padding:11px 14px;border:1px solid #e5eaf3;border-radius:13px;background:#fff;color:#63728a;font-size:11px;font-weight:750;white-space:nowrap}
+.cbt-student-date-chip span:first-child{color:#3978ed;font-size:17px}
+.cbt-schedule-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 16px}
+.cbt-summary-card{display:flex;align-items:center;justify-content:space-between;min-height:94px;padding:16px 18px;border:1px solid #e7edf6;border-radius:16px;background:#fff;box-shadow:0 5px 17px rgba(39,57,95,.035)}
+.cbt-summary-card p{margin:0;color:#77849a;font-size:11px;font-weight:700}
+.cbt-summary-card strong{display:block;margin-top:4px;color:#203453;font-size:25px;font-weight:850;line-height:1.1}
+.cbt-summary-card small{display:block;margin-top:4px;color:#9aa5b7;font-size:10px}
+.cbt-summary-icon{display:grid;width:42px;height:42px;place-items:center;border-radius:13px;background:#edf4ff;color:#3779ed;font-size:21px;font-weight:800}
+.cbt-summary-card.live .cbt-summary-icon{background:#e9f8f2;color:#15966b}
+.cbt-summary-card.done .cbt-summary-icon{background:#f1edff;color:#7860df}
+.cbt-schedule-notice{display:flex;align-items:center;gap:12px;margin-bottom:27px;padding:14px 16px;border:1px solid #e4e8ff;border-radius:15px;background:linear-gradient(100deg,#f0f4ff,#f8f5ff)}
+.cbt-notice-icon{display:grid;flex:0 0 32px;width:32px;height:32px;place-items:center;border-radius:10px;background:#fff;color:#6a64dc;font-size:18px}
+.cbt-schedule-notice strong{display:block;color:#33415d;font-size:11px}
+.cbt-schedule-notice p{margin:3px 0 0;color:#7c86a0;font-size:10px;line-height:1.5}
+#stateBelumMulai .cbt-schedule-section{padding:0 2px}
+#stateBelumMulai .cbt-schedule-heading{align-items:center;margin-bottom:13px}
+#stateBelumMulai .cbt-schedule-heading h2{font-size:18px}
+#stateBelumMulai .cbt-schedule-heading p{font-size:11px}
+#stateBelumMulai .cbt-schedule-filters{margin-bottom:18px}
+#stateBelumMulai .cbt-schedule-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#stateBelumMulai .cbt-schedule-group{margin-bottom:24px}
+.cbt-schedule-group-heading{display:flex;align-items:center;gap:10px;margin:0 0 11px}
+.cbt-schedule-group-heading h3{margin:0;color:#2d3d59;font-size:13px;font-weight:850}
+.cbt-schedule-group-heading span{padding:4px 8px;border-radius:20px;background:#edf3ff;color:#4775ce;font-size:9px;font-weight:800}
+.cbt-schedule-subject-details{min-width:0;flex:1}
+#stateBelumMulai .cbt-schedule-card{min-height:198px;padding:16px 17px}
+#stateBelumMulai .cbt-schedule-card-title{display:block;overflow:visible;white-space:normal;text-overflow:clip;overflow-wrap:anywhere;font-size:13px;line-height:1.35}
+#stateBelumMulai .cbt-schedule-card-meta{overflow-wrap:anywhere}
+#stateBelumMulai .cbt-schedule-card-top{gap:12px}
+#stateBelumMulai .cbt-schedule-subject{flex:1}
+#stateBelumMulai .cbt-schedule-status{font-size:9px}
+#stateBelumMulai .cbt-schedule-card-info strong{font-size:11px}
+@media(max-width:760px){
+ #stateBelumMulai .cbt-student-home{padding:18px 0 32px}
+ #stateBelumMulai .cbt-student-welcome{align-items:flex-start;flex-direction:column;gap:14px;padding:19px;margin-bottom:16px}
+ .cbt-schedule-summary{gap:8px}
+ .cbt-summary-card{min-height:82px;padding:11px 10px}
+ .cbt-summary-card p{font-size:9px}
+ .cbt-summary-card strong{font-size:20px}
+ .cbt-summary-card small{font-size:8px}
+ .cbt-summary-icon{width:31px;height:31px;font-size:16px}
+ .cbt-schedule-notice{align-items:flex-start;margin-bottom:20px;padding:12px}
+ #stateBelumMulai .cbt-schedule-heading{align-items:stretch;flex-direction:column}
+ #stateBelumMulai .cbt-schedule-search{width:100%}
+ #stateBelumMulai .cbt-schedule-grid{grid-template-columns:1fr;gap:10px}
+ #stateBelumMulai .cbt-schedule-card{min-height:190px}
+ .cbt-student-date-chip{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){#stateBelumMulai .cbt-schedule-card{transition:none!important}}
+
 </style>
 
 
