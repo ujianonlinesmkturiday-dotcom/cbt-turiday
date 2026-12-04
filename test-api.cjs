@@ -85,7 +85,7 @@ async function call(body, method = 'POST') {
     res = await call({ action: 'logout', functionName: 'logoutCbtSession', args: [], sessionToken: 'existing-session' });
     ok(res.statusCode === 200 && sent.body.action === 'logout' && sent.body.sessionToken === 'existing-session', 'forward logout to Apps Script');
 
-    global.fetch = async () => ({ ok: true, status: 200, text: async () => '<html>not json</html>' });
+    global.fetch = async () => ({ ok: true, status: 200, url: 'https://script.google.com/macros/s/DEPLOYMENT_ID/exec', headers: { get: name => name === 'content-type' ? 'text/html' : null }, text: async () => '<html>not json</html>' });
     res = await call({ action: 'rpc', functionName: 'getAkunData', args: [], sessionToken: 's' });
     ok(res.statusCode === 502 && res.body.code === 'BAD_GAS_RESPONSE', 'reject non-JSON upstream response');
 
