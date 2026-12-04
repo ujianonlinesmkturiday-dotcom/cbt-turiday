@@ -861,7 +861,7 @@ function _cbtSrSubmitAttempt_(nis, attemptId, answers) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    const duplicate = _cbtSrExistingAnswer_(answerSheet, tokenColumn, nis, attemptId);
+    const duplicate = _cbtSrExistingAnswer_(ss, answerSheet, tokenColumn, nis, attemptId);
     if (duplicate) return duplicate;
     const latest = _cbtSrFindAttempt_(ss, attemptId);
     if (!latest || String(latest.values[5]).toUpperCase() !== 'PROSES') return { status: 'error', message: 'Percobaan sudah tidak aktif.' };
