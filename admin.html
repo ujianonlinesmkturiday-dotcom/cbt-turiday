@@ -2684,7 +2684,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
            </label>
          </div>
          <div id="srQuestionPicker" class="hidden max-h-64 overflow-y-auto border border-slate-200 rounded-lg p-2 mb-3"></div>
-         <button type="button" onclick="srCreatePackage()" class="w-full px-4 py-3 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 text-sm font-bold">Buat &amp; kunci snapshot paket</button>
+         <button id="srCreatePackageBtn" type="button" onclick="srCreatePackage()" class="w-full px-4 py-3 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 text-sm font-bold">Buat &amp; kunci snapshot paket</button>
          <p id="srPackageStatus" class="text-xs text-slate-500 mt-2" aria-live="polite">Paket menyimpan salinan soal saat dibuat.</p>
        </section>
 
@@ -7167,7 +7167,7 @@ body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
     srGet('srTypeRemedial').className=srType==='REMEDIAL'?'px-3 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold':'px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-bold';
     srGet('srMaxAttemptsWrap').style.display=srType==='REMEDIAL'?'block':'none';
     srGet('srPackageName').value='Paket '+srType.toLowerCase();
-    srRenderQuestionPicker();srRenderCandidates();
+    srRenderQuestionPicker();srLoadCandidates();
   };
   function srLoadQuestions(){
     if(!srToken())return;
