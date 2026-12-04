@@ -14,7 +14,7 @@ Vercel Production sudah dibangun dengan halaman login/dashboard dan endpoint API
 
 ## Persiapan backend wajib
 1. Backup project Apps Script dan spreadsheet sebelum mengganti backend.
-2. Ganti isi `Code.gs` utama di Apps Script dengan file `Code.gs` di paket ini. Jangan menghapus file `.gs` tambahan yang berisi fungsi/library lain yang memang diperlukan project asal.
+2. Ganti isi `Code.gs` utama di Apps Script dengan file `Code.gs` di paket ini. Tambahkan file script baru bernama `SesiUjian.gs` dan salin isi file `SesiUjian.gs` dari paket ini. Jangan menghapus file `.gs` tambahan lain yang memang diperlukan project asal.
 3. Jalankan `generateVercelApiSecret()` sekali dari editor Apps Script. Secret disimpan sebagai Script Property bernama `VERCEL_API_SECRET`; salin dari Project Settings → Script Properties, jangan masukkan ke kode frontend atau chat.
 4. Deploy sebagai Web App dengan Execute as `Me` dan akses `Anyone`. Salin URL `/exec`.
 5. Atur dua environment variables pada project Vercel untuk Production dan Preview:
