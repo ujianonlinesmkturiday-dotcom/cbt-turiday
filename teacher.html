@@ -3771,7 +3771,10 @@ function renderKoreksiList() {
   const groups = {};
   pass.forEach(function (si) {
     const s = koreksiStudents[si];
-    const k = (s.kelas || '-') + '||' + (s.mapel || '-') + '||' + (s.jenisUjian || 'UMUM') + '||' + (s.tahunAjaran || '-') + '||' + (s.sessionLabel || '');
+    const k = [
+      s.kelas || '-', s.mapel || '-', s.jenisUjian || 'UMUM', s.tahunAjaran || '-',
+      s.idSesi || '', s.attemptId || ''
+    ].join('||');
     if (!groups[k]) groups[k] = { kelas: s.kelas || '-', mapel: s.mapel || '-', jenis: s.jenisUjian || 'UMUM', ta: s.tahunAjaran || '-', sessionLabel: s.sessionLabel || '', students: [] };
     groups[k].students.push(si);
   });
@@ -4073,13 +4076,17 @@ function buildKoreksiStudents() {
     allKoreksiData.forEach((item, idx) => {
         // ✅ KEY BARU: pisahkan per JENIS UJIAN & TAHUN AJARAN
         //    agar esai ASTS tidak bercampur dengan esai UH dalam satu modal
-        const key = item.username + '|' + item.mapel + '|' + (item.jenisUjian || 'UMUM') + '|' + (item.tahunAjaran || '-');
+        const key = [
+          item.username, item.mapel, item.jenisUjian || 'UMUM', item.tahunAjaran || '-',
+          item.idSesi || '', item.attemptId || ''
+        ].join('|');
         if (!map[key]) {
       map[key] = {
         username: item.username, nama: item.nama, kelas: item.kelas, mapel: item.mapel,
         jenisUjian: item.jenisUjian || 'UMUM',
         tahunAjaran: item.tahunAjaran || '-',
         sessionLabel: item.sessionLabel || '',
+        idSesi: item.idSesi || '',
         attemptId: item.attemptId || '',
         items: []
       };
