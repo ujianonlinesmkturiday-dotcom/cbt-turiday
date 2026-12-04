@@ -890,6 +890,7 @@ function _cbtSrSubmitAttempt_(nis, attemptId, answers) {
   const questions = _cbtSrPackageQuestions_(ss, session.values[10]);
   const clean = _cbtSrCleanAnswers_(questions, answers);
   const score = _cbtSrScoreAttempt_(questions, clean);
+  const essayGradeSheet = score.hasEssay ? _cbtSrEssayGradeSheet_(ss) : null;
   const config = ss.getSheetByName('Ujian_Induk');
   const configRow = _cbtSrConfigRow_(config, token.token);
   const ta = configRow ? String(config.getRange(configRow, 6).getDisplayValue() || '') : String(getTahunAjaranAktif() || '');
@@ -910,7 +911,7 @@ function _cbtSrSubmitAttempt_(nis, attemptId, answers) {
     let essayScore = 0;
     if (score.hasEssay) {
       const essayQuestions = questions.filter(function (q) { return String(q.tipe || '').toLowerCase() === 'esai'; });
-      const gradeSheet = _cbtSrEssayGradeSheet_(ss);
+      const gradeSheet = essayGradeSheet;
       const gradeRows = gradeSheet.getLastRow() > 1
         ? gradeSheet.getRange(2, 1, gradeSheet.getLastRow() - 1, 7).getValues() : [];
       let answeredEssayCount = 0;
