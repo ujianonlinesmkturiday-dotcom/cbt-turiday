@@ -12,6 +12,19 @@ Paket ini memindahkan tampilan login dan enam dashboard dari Google Apps Script 
 ## Status
 Vercel Production sudah dibangun dengan halaman login/dashboard dan endpoint API. API akan mengembalikan `503 BACKEND_NOT_CONFIGURED` sampai `GAS_WEBAPP_URL` dan `GAS_API_SECRET` ditambahkan ke Environment Variables Vercel. Oleh karena itu aplikasi belum siap dipakai untuk ujian langsung.
 
+## Uji cabang Susulan & Remedial — wajib memakai sandbox
+
+**Jangan memasang cabang fitur ini pada Apps Script atau spreadsheet yang dipakai website Production.** File `Code.gs` masih memiliki ID spreadsheet dan folder gambar dari konfigurasi sumber. Pengujian harus menggunakan salinan yang terpisah.
+
+1. Buat salinan spreadsheet CBT Turiday di Google Drive, termasuk semua tab dan struktur datanya. Buat juga salinan folder gambar yang digunakan soal.
+2. Buat project Apps Script terpisah untuk sandbox. Salin kode backend yang diperlukan dari project asal, lalu pada `Code.gs` sandbox ganti `SPREADSHEET_ID` dan `FOLDER_ID_GAMBAR` agar menunjuk ke dua salinan tersebut. Jangan mengirim ID atau secret ke chat.
+3. Buat Script Property `VERCEL_API_SECRET` khusus sandbox, lalu deploy sebagai Web App terpisah. Jangan mengubah deployment Web App produksi.
+4. Arahkan konfigurasi lokal (`.env.local`) atau Environment Vercel **Development/Preview** ke URL Web App dan secret sandbox. Jangan mengubah Environment **Production**.
+5. Buka dashboard Admin sandbox lalu tab **Susulan & Remedial**. Pemanggilan inisialisasi akan membuat tujuh sheet modul secara otomatis, termasuk `Nilai_Esai_Percobaan`. Jangan membuat atau mengubah header sheet ini secara manual.
+6. Jalankan uji dengan akun siswa dan guru tiruan. Cek susulan, beberapa percobaan remedial, nilai esai, koreksi ulang nilai, nilai terbaik, dan status peserta sebelum menilai hasil UI.
+
+Jika salinan spreadsheet atau folder gambar belum tersedia, hentikan pengujian backend. Jangan menekan inisialisasi modul saat konfigurasi masih menunjuk ke data produksi.
+
 ## Persiapan backend wajib
 1. Backup project Apps Script dan spreadsheet sebelum mengganti backend.
 2. Ganti isi `Code.gs` utama di Apps Script dengan file `Code.gs` di paket ini. Tambahkan file script baru bernama `SesiUjian.gs` dan salin isi file `SesiUjian.gs` dari paket ini. Jangan menghapus file `.gs` tambahan lain yang memang diperlukan project asal.
