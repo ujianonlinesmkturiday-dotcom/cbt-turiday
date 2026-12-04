@@ -2340,8 +2340,11 @@ function getListKoreksi(usernameGuru) {
       });
     }
     const regularItems = Object.values(itemMap);
-    const sessionItems = typeof _cbtSrGetEssayCorrectionItems_ === 'function'
-      ? _cbtSrGetEssayCorrectionItems_(ss, user) : [];
+    let sessionItems = [];
+    if (typeof _cbtSrGetEssayCorrectionItems_ === 'function') {
+      try { sessionItems = _cbtSrGetEssayCorrectionItems_(ss, user) || []; }
+      catch (sessionError) { console.error('Error koreksi esai sesi lanjutan:', sessionError); }
+    }
     return regularItems.concat(sessionItems);
   } catch (e) { console.error('Error getListKoreksi:', e); return []; }
 }
