@@ -2132,6 +2132,7 @@ window.MathJax = {
         localStorage.removeItem('cbt_exam_duration_' + nisToClear);
         localStorage.removeItem('cbt_exam_end_' + nisToClear);
         localStorage.removeItem('cbt_token_' + nisToClear);
+        localStorage.removeItem('cbt_token_input_' + nisToClear);
         localStorage.removeItem('cbt_soal_' + nisToClear);
         localStorage.removeItem('cbt_jawaban_' + nisToClear);
         localStorage.removeItem('cbt_jawaban_updated_' + nisToClear);
@@ -2367,7 +2368,7 @@ function saveState() {
                         return;
                     }
                     soalData     = resUjian.soal;
-                    currentToken = token;
+                    currentToken = savedToken;
                     mapelAktif   = resUjian.mapel || '';
                     setModeUjian(resUjian.modeUjian);
                     examEndTime   = parseInt(savedEndTime);
@@ -3120,7 +3121,7 @@ function handleExamRealtimeStatus(res) {
     stopLockPolling();
     if (timerInterval) clearInterval(timerInterval);
     antiCheatActive = false;
-    ['cbt_exam_end_', 'cbt_token_', 'cbt_exam_start_', 'cbt_exam_duration_', 'cbt_soal_', 'cbt_mapel_', 'cbt_mode_'].forEach(key => localStorage.removeItem(key + nis));
+    ['cbt_exam_end_', 'cbt_token_', 'cbt_token_input_', 'cbt_exam_start_', 'cbt_exam_duration_', 'cbt_soal_', 'cbt_mapel_', 'cbt_mode_'].forEach(key => localStorage.removeItem(key + nis));
     Swal.fire({
       icon: 'warning',
       title: 'Sesi Ujian Diakhiri',
@@ -3544,6 +3545,7 @@ function logout() {
             saveState();
             sessionStorage.clear();
             localStorage.removeItem('cbt_token_' + nis);
+            localStorage.removeItem('cbt_token_input_' + nis);
             try {
                 window.top.location.href = scriptUrl + '?page=Portal';
             } catch(e) {
