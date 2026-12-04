@@ -905,17 +905,46 @@ function _cbtSrSubmitAttempt_(nis, attemptId, answers) {
     if (!latest || String(latest.values[5]).toUpperCase() !== 'PROSES') return { status: 'error', message: 'Percobaan sudah tidak aktif.' };
     const answerRow = answerSheet.getLastRow() + 1;
     answerSheet.getRange(answerRow, 1, 1, row.length).setValues([row]);
+    let essayPending = false;
+    let finalScore = score.score;
+    let essayScore = 0;
+    if (score.hasEssay) {
+      const essayQuestions = questions.filter(function (q) { return String(q.tipe || '').toLowerCase() === 'esai'; });
+      const gradeSheet = _cbtSrEssayGradeSheet_(ss);
+      const gradeRows = gradeSheet.getLastRow() > 1
+        ? gradeSheet.getRange(2, 1, gradeSheet.getLastRow() - 1, 7).getValues() : [];
+      let answeredEssayCount = 0;
+      essayQuestions.forEach(function (q) {
+        const id = String(q.id || '').trim();
+        const text = String(clean[id] || clean['soal_' + id] || '').trim();
+        const file = String(clean[id + '_file'] || clean['soal_' + id + '_file'] || '').trim();
+        if (text || file) {
+          answeredEssayCount++;
+          return;
+        }
+        const exists = gradeRows.some(function (r) {
+          return String(r[0] || '').trim().toUpperCase() === String(attemptId).trim().toUpperCase() &&
+            String(r[1] || '').trim() === String(nis).trim() && String(r[2] || '').trim() === id;
+        });
+        if (!exists) gradeSheet.appendRow([String(attemptId).trim().toUpperCase(), String(nis).trim(), id, 0, token.mapel, new Date(), 'SISTEM_TIDAK_DIJAWAB']);
+      });
+      essayPending = answeredEssayCount > 0;
+      if (!essayPending) finalScore = Math.round(score.score * 0.5 * 100) / 100;
+    }
+    const attemptStatus = essayPending ? 'MENUNGGU_KOREKSI' : 'SELESAI';
     latest.sheet.getRange(latest.row, 6, 1, 7).setValues([[
-      score.hasEssay ? 'MENUNGGU_KOREKSI' : 'SELESAI',
-      latest.values[6], new Date(), score.score, score.hasEssay ? '' : 0, score.hasEssay ? '' : score.score, answerRow
+      attemptStatus, latest.values[6], new Date(), score.score,
+      essayPending ? '' : essayScore, essayPending ? '' : finalScore, answerRow
     ]]);
-    _cbtSrUpdateParticipantBest_(ss, latest.values[1], nis, score);
+    _cbtSrUpdateParticipantBest_(ss, latest.values[1], nis, {
+      hasEssay: essayPending, score: finalScore
+    });
     const participantAfterSubmit = _cbtSrFindParticipant_(ss, latest.values[1], nis);
     if (participantAfterSubmit) {
       const maximumAttempts = Math.max(1, Number(session.values[8]) || 1);
       const isFinalAttempt = String(session.values[3]).toUpperCase() === 'SUSULAN' || Number(latest.values[3]) >= maximumAttempts;
       const participantStatus = isFinalAttempt
-        ? (score.hasEssay ? 'MENUNGGU_KOREKSI' : 'SELESAI')
+        ? (essayPending ? 'MENUNGGU_KOREKSI' : 'SELESAI')
         : 'DISETUJUI';
       participantAfterSubmit.sheet.getRange(participantAfterSubmit.row, 5).setValue(participantStatus);
     }
@@ -928,10 +957,10 @@ function _cbtSrSubmitAttempt_(nis, attemptId, answers) {
     SpreadsheetApp.flush();
     _deleteDraftJawabanUjian_(nis, attemptId);
     const participant = _cbtSrFindParticipant_(ss, latest.values[1], nis);
-    const best = participant ? Number(participant.values[9]) || 0 : score.score;
+    const best = participant ? Number(participant.sheet.getRange(participant.row, 10).getValue()) || 0 : finalScore;
     return {
-      status: 'success', skorAkhir: score.score, pgBenar: score.right, totalPG: score.total,
-      nilaiTerbaik: best, statusNilai: score.hasEssay ? 'MENUNGGU_KOREKSI' : 'DINILAI',
+      status: 'success', skorAkhir: finalScore, pgBenar: score.right, totalPG: score.total,
+      nilaiTerbaik: best, statusNilai: essayPending ? 'MENUNGGU_KOREKSI' : 'DINILAI',
       message: 'Jawaban sesi lanjutan berhasil dikumpulkan.'
     };
   } finally {
