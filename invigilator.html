@@ -722,14 +722,6 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
       <div id="jadwalListContainer" class="mt-5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
     </section>
 
-    <section id="kodeBergilirPengawasPanel" class="monitor-card p-5 sm:p-6 mb-6" aria-labelledby="kodeBergilirPengawasTitle">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-        <div><p class="text-[10px] font-extrabold uppercase tracking-[.15em] text-blue-600">Kode untuk peserta</p><h3 id="kodeBergilirPengawasTitle" class="mt-1 text-lg font-extrabold text-slate-800">Kode Masuk Ujian</h3><p class="mt-1 text-xs text-slate-500">Kode ruang tugas Anda, sama dengan yang ditampilkan Admin.</p></div>
-        <span id="kodeBergilirPengawasExpiry" class="text-[11px] font-semibold text-slate-500">Memuat kode...</span>
-      </div>
-      <div id="kodeBergilirPengawasList" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"><p class="text-xs text-slate-400">Memuat kode ujian...</p></div>
-    </section>
-
     <!-- STATISTIK CARD (NEW!) -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
       <div class="monitor-card p-4 border-l-4 border-l-blue-500">
@@ -997,6 +989,7 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
 
     // Sound effect untuk notifikasi
     const alertSound = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE');
+
     // --- PROFIL PENGAWAS ---
     function loadProfilPgw() {
       const namaLengkap = sessionStorage.getItem('cbt_nama') || 'Pengawas';
@@ -1996,7 +1989,8 @@ function kunciSiswaPgw(nis) {
           .withSuccessHandler(res => {
             Swal.close();
             if (res && res.status === 'success') {
-              Swal.fire({ icon: 'success', title: 'Siswa Terkunci', text: `${nama} telah dikunci`, timer: 1500, showConfirmButton: false });              refreshMonitor();
+              Swal.fire({ icon: 'success', title: 'Siswa Terkunci', text: `${nama} telah dikunci`, timer: 1500, showConfirmButton: false });
+              refreshMonitor();
             } else {
               Swal.fire('Gagal', res ? res.message : 'Terjadi kesalahan', 'error');
             }
@@ -2065,37 +2059,6 @@ function kunciSiswaPgw(nis) {
         }
       });
     }
-    function loadKodeMasukPengawas() {
-      const container = document.getElementById('kodeBergilirPengawasList');
-      const expiry = document.getElementById('kodeBergilirPengawasExpiry');
-      if (!container) return;
-      google.script.run.withSuccessHandler(function (res) {
-        container.replaceChildren();
-        if (!res || res.status !== 'success') {
-          const error = document.createElement('p'); error.className = 'text-xs text-rose-600';
-          error.textContent = (res && res.message) || 'Kode belum dapat dimuat.'; container.appendChild(error); return;
-        }
-        const list = Array.isArray(res.kodeList) ? res.kodeList : [];
-        if (expiry && res.expiresAt) expiry.textContent = 'Berganti ' + new Date(res.expiresAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-        if (!list.length) {
-          const empty = document.createElement('p'); empty.className = 'col-span-full rounded-xl border border-dashed border-slate-200 p-5 text-center text-xs text-slate-400';
-          empty.textContent = 'Belum ada ujian aktif di ruang tugas Anda.'; container.appendChild(empty); return;
-        }
-        list.forEach(function (item) {
-          const card = document.createElement('article'); card.className = 'rounded-xl border border-slate-200 bg-white p-4';
-          const meta = document.createElement('p'); meta.className = 'text-xs font-bold text-slate-500'; meta.textContent = [item.kelas, item.jurusan, item.jenis].filter(Boolean).join(' • ');
-          const title = document.createElement('h4'); title.className = 'mt-1 text-sm font-extrabold text-slate-800'; title.textContent = item.mapel || 'Ujian';
-          const codeRow = document.createElement('div'); codeRow.className = 'mt-3 flex items-center justify-between gap-3';
-          const code = document.createElement('strong'); code.className = 'font-mono text-2xl tracking-[.2em] text-blue-700'; code.textContent = item.kode;
-          const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'rounded-lg bg-blue-50 px-3 py-2 text-[10px] font-bold text-blue-700'; copy.textContent = 'Salin';
-          copy.addEventListener('click', async function () { try { await navigator.clipboard.writeText(item.kode); copy.textContent = 'Tersalin'; } catch (e) { copy.textContent = 'Gagal'; } });
-          codeRow.append(code, copy);
-          const time = document.createElement('p'); time.className = 'mt-2 text-[10px] text-slate-400'; time.textContent = item.jamMulai + '–' + item.jamSelesai + (item.ruang ? ' • ' + item.ruang : '');
-          card.append(meta, title, codeRow, time); container.appendChild(card);
-        });
-      }).withFailureHandler(function () { container.textContent = 'Koneksi kode masuk belum tersedia.'; }).getKodeMasukBergilir();
-    }
-
     // ==================== PEMBERITAHUAN JADWAL TUGAS PENGAWAS ====================
     function loadJadwalPengawas() {
       const username = currentPgwUser || sessionStorage.getItem('cbt_user') || '';
@@ -2171,10 +2134,7 @@ function kunciSiswaPgw(nis) {
       refreshMonitor();
       setInterval(refreshMonitor, 15000);
       loadInfoRuangPengawas();
-      loadJadwalPengawas();
-      loadKodeMasukPengawas();
-      if (window.cbtKodePengawasTimer) clearInterval(window.cbtKodePengawasTimer);
-      window.cbtKodePengawasTimer = setInterval(loadKodeMasukPengawas, 30000);
+      loadJadwalPengawas(); 
       startHeartbeatPengawas(); // ✅ TAMBAHKAN BARIS INI
     });
 
@@ -2424,6 +2384,6 @@ if(!reduceMotion){
 
 
 
-<style id="cbt-final-ui-import">@import url("/assets/ui-refresh.css?v=5");</style>
+<style id="cbt-final-ui-import">@import url("/assets/ui-refresh-legacy.css?v=1");</style>
 </body>
 </html>

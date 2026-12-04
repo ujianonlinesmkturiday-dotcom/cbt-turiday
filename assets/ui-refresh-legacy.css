@@ -1,0 +1,583 @@
+:root{--ui-blue:#2563eb;--ui-indigo:#4f46e5;--ui-purple:#7048b8;--ui-ink:#101d55;--ui-muted:#64748b;--ui-bg:#f3f6ff;--ui-line:#e4eaf7;--ui-shadow:0 10px 28px rgba(35,65,130,.10);--ui-radius:18px}
+html{background:var(--ui-bg)}
+body{font-family:Inter,ui-sans-serif,system-ui,sans-serif!important;background:var(--ui-bg)!important;color:#172554}
+button{transition:background-color .18s,border-color .18s,box-shadow .18s,transform .18s}
+nav,header.header-modern{background:#fff!important;border-color:var(--ui-line)!important;box-shadow:0 3px 16px rgba(30,55,110,.07)!important}
+nav .tab-btn,.tab-btn{border-radius:12px}
+main{scrollbar-gutter:stable}
+.glass-card,.monitor-card,.card-token,.login-card,.panel-view,.state-container{border:1px solid var(--ui-line)!important;border-radius:var(--ui-radius)!important;box-shadow:var(--ui-shadow)!important}
+.glass-card,.monitor-card,.card-token,.login-card{background:#fff}
+button.bg-blue-600,.btn-primary,.btn-login{background:linear-gradient(110deg,var(--ui-blue),var(--ui-indigo))!important;box-shadow:0 7px 16px rgba(37,99,235,.18)}
+button.bg-blue-600:hover,.btn-primary:hover,.btn-login:hover{filter:brightness(1.04)}
+input,select,textarea,.input-field{border-radius:12px!important}
+input:focus,select:focus,textarea:focus,.input-field:focus{outline:none;box-shadow:0 0 0 3px rgba(59,130,246,.13)}
+table thead{background:#f5f8ff!important}
+@media(max-width:640px){
+ body{background:#f3f6ff!important}
+ main{padding-left:14px!important;padding-right:14px!important}
+ nav{box-shadow:0 3px 14px rgba(30,55,110,.07)!important}
+ .glass-card,.monitor-card,.card-token{border-radius:16px!important}
+}
+
+
+
+
+
+/* STUDENT TOKEN ENTRY — compact & elegant */
+body:has(#stateBelumMulai.active){background:#f4f6fb!important;color:#172b4d}
+body:has(#stateBelumMulai.active)>header.header-modern{background:#fff!important;color:#172b4d;border:0!important;border-bottom:1px solid #e8edf4!important;border-radius:0!important;box-shadow:0 2px 10px rgba(25,45,80,.04)!important;padding:14px 18px}
+body:has(#stateBelumMulai.active)>header.header-modern h1{color:#172b4d!important;font-size:14px!important}
+body:has(#stateBelumMulai.active)>header.header-modern p{color:#7b8799!important}
+body:has(#stateBelumMulai.active)>main.main-content{max-width:680px!important;padding:clamp(24px,6vh,58px) 18px 42px!important}
+body:has(#stateBelumMulai.active) #stateBelumMulai{border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-compact{display:block;position:relative;width:min(100%,440px);margin:0 auto;padding:28px!important;overflow:visible!important;border:1px solid #e5eaf2!important;border-radius:18px!important;background:#fff!important;box-shadow:0 12px 32px rgba(26,48,83,.065)!important;text-align:left}
+body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-compact:before,body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-compact:after{content:none!important;display:none!important}
+body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-compact #aksesBanner{margin:0 0 14px!important}
+body:has(#stateBelumMulai.active) #stateBelumMulai .token-card-heading{display:block;width:100%;margin:0 0 23px;padding:0 0 18px;border-bottom:1px solid #eef1f6;text-align:left}
+body:has(#stateBelumMulai.active) #stateBelumMulai .token-card-heading h2{display:block;width:100%;margin:0 0 5px!important;padding:2px 0 4px!important;color:#1c3152!important;font-size:clamp(24px,4vw,28px)!important;font-weight:800!important;letter-spacing:-.04em;line-height:1.4!important;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere}
+body:has(#stateBelumMulai.active) #stateBelumMulai .token-card-heading h2 span{color:#2864c8}
+body:has(#stateBelumMulai.active) #stateBelumMulai .token-card-heading p{margin:0!important;padding:0 0 2px;color:#7b8799!important;font-size:13px!important;line-height:1.6!important}
+body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-form{display:block}
+body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-form label{display:block;margin:0 0 8px;color:#30425f;font-size:12px;font-weight:700}
+body:has(#stateBelumMulai.active) #stateBelumMulai input#tokenInput{display:block;width:100%;min-height:52px;margin:0 0 12px!important;padding:0 15px!important;border:1.5px solid #dce4ef!important;border-radius:11px!important;background:#fff!important;color:#172b4d!important;-webkit-text-fill-color:#172b4d!important;font-size:14px!important;font-weight:600;letter-spacing:.025em;text-align:left!important;opacity:1!important;box-shadow:none}
+body:has(#stateBelumMulai.active) #stateBelumMulai input#tokenInput::placeholder{color:#9aa6b7!important;-webkit-text-fill-color:#9aa6b7!important;opacity:1!important;font-weight:400;letter-spacing:0}
+body:has(#stateBelumMulai.active) #stateBelumMulai input#tokenInput:focus{border-color:#3977d4!important;box-shadow:0 0 0 3px rgba(57,119,212,.11)!important}
+body:has(#stateBelumMulai.active) #stateBelumMulai #btnMulai{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;border:0!important;border-radius:11px!important;background:#2864c8!important;box-shadow:0 5px 12px rgba(40,100,200,.15)!important;color:#fff!important;font-size:12px;font-weight:800;letter-spacing:.06em}
+body:has(#stateBelumMulai.active) #stateBelumMulai #btnMulai:hover{background:#2057b2!important;transform:translateY(-1px)}
+body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-note{margin:12px 0 0;color:#8b96a7;font-size:11px;line-height:1.5;text-align:center}
+@media(max-width:640px){body:has(#stateBelumMulai.active)>header.header-modern{padding:12px 14px}body:has(#stateBelumMulai.active)>main.main-content{padding:26px 14px 34px!important}body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-compact{padding:22px 19px!important;border-radius:16px!important}body:has(#stateBelumMulai.active) #stateBelumMulai .token-card-heading{margin-bottom:19px;padding-bottom:15px}body:has(#stateBelumMulai.active) #stateBelumMulai .token-card-heading h2{font-size:25px!important;line-height:1.45!important}}
+@media(prefers-reduced-motion:reduce){body:has(#stateBelumMulai.active) #stateBelumMulai .token-entry-compact,body:has(#stateBelumMulai.active) #stateBelumMulai #btnMulai{animation:none!important;transition:none!important}}
+
+
+/* =========================================================
+   CBT TURIDAY — CONSISTENT PRODUCT UI
+   Applied after page styles; presentation only.
+   ========================================================= */
+:root {
+  --cbt-primary: #2f63c8;
+  --cbt-primary-hover: #244fa8;
+  --cbt-indigo: #5d57c7;
+  --cbt-lavender: #f1f2ff;
+  --cbt-ink: #1d2a3f;
+  --cbt-muted: #68778d;
+  --cbt-line: #e5eaf1;
+  --cbt-canvas: #f5f7fb;
+  --cbt-surface: #ffffff;
+  --cbt-radius: 16px;
+  --cbt-shadow: 0 5px 18px rgba(25, 45, 80, .055);
+  --cbt-shadow-hover: 0 9px 24px rgba(25, 45, 80, .085);
+}
+
+html { background: var(--cbt-canvas); }
+body {
+  color: var(--cbt-ink);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body.admin-dashboard,
+body.teacher-dashboard,
+body.invigilator-dashboard,
+body.student-dashboard,
+body.login-page,
+body.portal-page {
+  background: var(--cbt-canvas) !important;
+  color: var(--cbt-ink);
+}
+body.admin-dashboard > nav,
+body.teacher-dashboard > nav,
+body.invigilator-dashboard > nav,
+body.student-dashboard > header.header-modern,
+body.login-page > header {
+  background: rgba(255,255,255,.97) !important;
+  border-bottom: 1px solid var(--cbt-line) !important;
+  box-shadow: 0 2px 10px rgba(26, 45, 78, .035) !important;
+  backdrop-filter: blur(12px);
+}
+body.admin-dashboard > nav > div,
+body.teacher-dashboard > nav > div,
+body.invigilator-dashboard > nav > div {
+  max-width: 1440px;
+}
+body.admin-dashboard > main,
+body.teacher-dashboard > main,
+body.invigilator-dashboard > main {
+  width: min(100% - 48px, 1440px);
+  max-width: 1440px !important;
+  margin-inline: auto;
+  padding: 28px 0 48px !important;
+}
+body.admin-dashboard h1,
+body.teacher-dashboard h1,
+body.invigilator-dashboard h1 {
+  letter-spacing: -.025em;
+}
+body.admin-dashboard h2,
+body.teacher-dashboard h2,
+body.invigilator-dashboard h2 {
+  color: var(--cbt-ink);
+  letter-spacing: -.025em;
+}
+
+/* Surfaces */
+body.admin-dashboard .glass-card,
+body.admin-dashboard .overview-chart-card,
+body.admin-dashboard .overview-detail-card,
+body.admin-dashboard .account-directory,
+body.admin-dashboard .account-loading-directory,
+body.teacher-dashboard .glass-card,
+body.teacher-dashboard .panel-view,
+body.invigilator-dashboard .monitor-card,
+body.invigilator-dashboard .glass-card,
+body.student-dashboard .card-token,
+body.student-dashboard .question-card,
+body.login-page .login-card {
+  border: 1px solid var(--cbt-line) !important;
+  border-radius: var(--cbt-radius) !important;
+  background: var(--cbt-surface) !important;
+  box-shadow: var(--cbt-shadow) !important;
+}
+body.admin-dashboard .glass-card,
+body.admin-dashboard .overview-chart-card,
+body.teacher-dashboard .panel-view,
+body.invigilator-dashboard .monitor-card {
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+body.admin-dashboard .glass-card:hover,
+body.admin-dashboard .overview-chart-card:hover,
+body.teacher-dashboard .panel-view:hover,
+body.invigilator-dashboard .monitor-card:hover {
+  border-color: #d7e0ef !important;
+  box-shadow: var(--cbt-shadow-hover) !important;
+}
+
+/* Navigation as a calm segmented control */
+body.admin-dashboard > nav .tab-btn,
+body.teacher-dashboard #teacherMainNav .tab-btn,
+body.teacher-dashboard nav .tab-btn,
+body.invigilator-dashboard .invigilator-top-link {
+  min-height: 40px;
+  padding: 9px 15px !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: #64748b !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  letter-spacing: 0;
+  box-shadow: none !important;
+  transition: color .16s ease, background .16s ease, border-color .16s ease;
+}
+body.admin-dashboard > nav .tab-btn:hover,
+body.teacher-dashboard #teacherMainNav .tab-btn:hover,
+body.teacher-dashboard nav .tab-btn:hover,
+body.invigilator-dashboard .invigilator-top-link:hover {
+  background: #f3f6fb !important;
+  color: #314766 !important;
+}
+body.admin-dashboard > nav .tab-btn.active,
+body.teacher-dashboard #teacherMainNav .tab-btn.active,
+body.teacher-dashboard nav .tab-btn.active,
+body.invigilator-dashboard .invigilator-top-link.active {
+  background: #edf2ff !important;
+  border-color: #dce6ff !important;
+  color: var(--cbt-primary) !important;
+  box-shadow: inset 0 0 0 1px rgba(47,99,200,.025) !important;
+}
+body.admin-dashboard > nav .tab-btn:focus-visible,
+body.teacher-dashboard #teacherMainNav .tab-btn:focus-visible,
+body.invigilator-dashboard .invigilator-top-link:focus-visible {
+  outline: 2px solid #86a8ec !important;
+  outline-offset: 2px;
+}
+body.teacher-dashboard #teacherMainNav {
+  gap: 5px !important;
+  padding: 8px 0 !important;
+  scrollbar-width: thin;
+}
+body.teacher-dashboard > nav > div:nth-child(2) {
+  background: #fff !important;
+  border-top: 1px solid #f0f2f6 !important;
+}
+body.invigilator-dashboard .invigilator-top-menu {
+  display: flex;
+  gap: 5px;
+  padding: 8px 0 10px;
+  border-top: 1px solid #f0f2f6;
+}
+body.invigilator-dashboard .invigilator-top-link[aria-selected="true"] {
+  background: #edf2ff !important;
+  border-color: #dce6ff !important;
+  color: var(--cbt-primary) !important;
+}
+
+/* Controls */
+body.admin-dashboard button,
+body.teacher-dashboard button,
+body.invigilator-dashboard button,
+body.login-page button,
+body.portal-page button {
+  font-family: inherit;
+}
+body.admin-dashboard button:not(:disabled),
+body.teacher-dashboard button:not(:disabled),
+body.invigilator-dashboard button:not(:disabled),
+body.login-page button:not(:disabled),
+body.portal-page button:not(:disabled) {
+  -webkit-tap-highlight-color: transparent;
+}
+body.admin-dashboard button:focus-visible,
+body.teacher-dashboard button:focus-visible,
+body.invigilator-dashboard button:focus-visible,
+body.student-dashboard button:focus-visible,
+body.login-page button:focus-visible,
+body.portal-page button:focus-visible,
+body.admin-dashboard a:focus-visible,
+body.teacher-dashboard a:focus-visible,
+body.invigilator-dashboard a:focus-visible,
+body.portal-page a:focus-visible {
+  outline: 2px solid #85a7e8;
+  outline-offset: 2px;
+}
+body.admin-dashboard button:disabled,
+body.teacher-dashboard button:disabled,
+body.invigilator-dashboard button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+  transform: none !important;
+  box-shadow: none !important;
+}
+body.admin-dashboard button.bg-blue-600,
+body.teacher-dashboard button.bg-blue-600,
+body.invigilator-dashboard button.bg-blue-600,
+body.admin-dashboard .btn-primary,
+body.teacher-dashboard .btn-primary,
+body.invigilator-dashboard .btn-primary,
+body.login-page .btn-login,
+body.student-dashboard .btn-primary {
+  border: 1px solid var(--cbt-primary) !important;
+  border-radius: 10px !important;
+  background: var(--cbt-primary) !important;
+  color: #fff !important;
+  box-shadow: 0 3px 8px rgba(47,99,200,.14) !important;
+  font-weight: 700 !important;
+  transition: background .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+body.admin-dashboard button.bg-blue-600:hover,
+body.teacher-dashboard button.bg-blue-600:hover,
+body.invigilator-dashboard button.bg-blue-600:hover,
+body.admin-dashboard .btn-primary:hover,
+body.teacher-dashboard .btn-primary:hover,
+body.invigilator-dashboard .btn-primary:hover,
+body.login-page .btn-login:hover,
+body.student-dashboard .btn-primary:hover {
+  background: var(--cbt-primary-hover) !important;
+  border-color: var(--cbt-primary-hover) !important;
+  box-shadow: 0 5px 12px rgba(47,99,200,.18) !important;
+  transform: translateY(-1px);
+}
+body.admin-dashboard button,
+body.teacher-dashboard button,
+body.invigilator-dashboard button {
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+body.admin-dashboard button[class*="rounded"],
+body.teacher-dashboard button[class*="rounded"],
+body.invigilator-dashboard button[class*="rounded"] {
+  border-radius: 10px;
+}
+body.admin-dashboard button[class*="shadow-lg"],
+body.teacher-dashboard button[class*="shadow-lg"],
+body.invigilator-dashboard button[class*="shadow-lg"] {
+  box-shadow: 0 3px 9px rgba(26,45,78,.09) !important;
+}
+body.admin-dashboard button[class*="active:scale"],
+body.teacher-dashboard button[class*="active:scale"],
+body.invigilator-dashboard button[class*="active:scale"] {
+  transform: none;
+}
+
+/* Forms */
+body.admin-dashboard input:not([type="checkbox"]):not([type="radio"]),
+body.admin-dashboard select,
+body.admin-dashboard textarea,
+body.teacher-dashboard input:not([type="checkbox"]):not([type="radio"]),
+body.teacher-dashboard select,
+body.teacher-dashboard textarea,
+body.invigilator-dashboard input:not([type="checkbox"]):not([type="radio"]),
+body.invigilator-dashboard select,
+body.invigilator-dashboard textarea,
+body.login-page input:not([type="checkbox"]):not([type="radio"]) {
+  min-height: 40px;
+  border: 1px solid #dce3ed !important;
+  border-radius: 10px !important;
+  background: #fff;
+  color: var(--cbt-ink);
+  box-shadow: none;
+}
+body.admin-dashboard textarea,
+body.teacher-dashboard textarea,
+body.invigilator-dashboard textarea { min-height: 86px; }
+body.admin-dashboard input:focus,
+body.admin-dashboard select:focus,
+body.admin-dashboard textarea:focus,
+body.teacher-dashboard input:focus,
+body.teacher-dashboard select:focus,
+body.teacher-dashboard textarea:focus,
+body.invigilator-dashboard input:focus,
+body.invigilator-dashboard select:focus,
+body.invigilator-dashboard textarea:focus,
+body.login-page input:focus {
+  border-color: #7fa1e2 !important;
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(47,99,200,.11) !important;
+}
+
+/* Tables */
+body.admin-dashboard table thead th,
+body.teacher-dashboard table thead th,
+body.invigilator-dashboard table thead th {
+  color: #68778d;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .055em;
+}
+body.admin-dashboard table tbody td,
+body.teacher-dashboard table tbody td,
+body.invigilator-dashboard table tbody td {
+  border-color: #edf0f5;
+}
+body.admin-dashboard table tbody tr:hover,
+body.teacher-dashboard table tbody tr:hover,
+body.invigilator-dashboard table tbody tr:hover {
+  background-color: #f7f9fd;
+}
+body.admin-dashboard .table-scroll,
+body.teacher-dashboard .table-scroll,
+body.invigilator-dashboard .table-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+/* Statistics and status hierarchy */
+body.admin-dashboard .stat-card,
+body.invigilator-dashboard .stat-card {
+  border: 1px solid var(--cbt-line) !important;
+  border-left-width: 3px !important;
+  border-radius: 14px !important;
+  background: #fff !important;
+  box-shadow: var(--cbt-shadow) !important;
+}
+body.admin-dashboard .stat-card p,
+body.invigilator-dashboard .stat-card p {
+  color: #748197 !important;
+  font-size: 10px !important;
+  font-weight: 750 !important;
+  letter-spacing: .075em;
+}
+body.admin-dashboard .stat-card h3,
+body.invigilator-dashboard .stat-card h3 {
+  color: var(--cbt-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Admin, teacher and invigilator page spacing */
+body.admin-dashboard .tab-content > .glass-card,
+body.admin-dashboard .tab-content > section,
+body.teacher-dashboard .tab-content > .glass-card,
+body.teacher-dashboard .tab-content > .panel-view,
+body.invigilator-dashboard main > section {
+  margin-bottom: 20px;
+}
+body.admin-dashboard .overview-card-heading,
+body.admin-dashboard .overview-card-heading h3 {
+  color: var(--cbt-ink);
+}
+body.admin-dashboard .overview-eyebrow {
+  color: #7c8ba3;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .09em;
+}
+body.teacher-dashboard .panel-view {
+  padding: 20px !important;
+}
+body.teacher-dashboard .border-b.border-slate-200 {
+  border-color: var(--cbt-line) !important;
+}
+body.teacher-dashboard .tab-content {
+  scroll-margin-top: 130px;
+}
+
+/* Student experience: retain exam controls and anti-cheat behavior */
+body.student-dashboard > header.header-modern {
+  padding-block: 10px;
+}
+body.student-dashboard > main.main-content {
+  max-width: 1240px !important;
+}
+body.student-dashboard .card-token,
+body.student-dashboard .question-card {
+  border-radius: 15px !important;
+  box-shadow: var(--cbt-shadow) !important;
+}
+body.student-dashboard .timer-badge {
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}
+body.student-dashboard .option-card {
+  border-radius: 11px;
+  border-color: #e0e6ef;
+}
+body.student-dashboard .option-card:focus-within {
+  border-color: #81a2e0;
+  box-shadow: 0 0 0 3px rgba(47,99,200,.1);
+}
+
+/* Login */
+body.login-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background:
+    radial-gradient(circle at 12% 12%, rgba(93,87,199,.08), transparent 27%),
+    radial-gradient(circle at 88% 88%, rgba(47,99,200,.07), transparent 28%),
+    var(--cbt-canvas) !important;
+}
+body.login-page .login-card {
+  width: min(100%, 430px);
+  padding: clamp(24px, 4vw, 34px) !important;
+  box-shadow: 0 18px 45px rgba(27,47,82,.09) !important;
+}
+body.login-page .btn-login {
+  width: 100%;
+  min-height: 48px;
+  justify-content: center;
+}
+
+/* Responsive refinements */
+@media (max-width: 760px) {
+  body.admin-dashboard > main,
+  body.teacher-dashboard > main,
+  body.invigilator-dashboard > main {
+    width: calc(100% - 28px);
+    padding: 18px 0 34px !important;
+  }
+  body.admin-dashboard > nav .tab-btn,
+  body.teacher-dashboard #teacherMainNav .tab-btn,
+  body.invigilator-dashboard .invigilator-top-link {
+    min-height: 38px;
+    padding: 8px 12px !important;
+    font-size: 11px !important;
+  }
+  body.teacher-dashboard .panel-view { padding: 14px !important; }
+}
+@media (max-width: 390px) {
+  body.admin-dashboard > main,
+  body.teacher-dashboard > main,
+  body.invigilator-dashboard > main { width: calc(100% - 20px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.admin-dashboard *,
+  body.teacher-dashboard *,
+  body.invigilator-dashboard *,
+  body.student-dashboard *,
+  body.login-page *,
+  body.portal-page * {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Compact, consistent icon controls used in dashboard headers */
+.cbt-icon-button {
+  display: inline-flex !important;
+  width: 38px;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+  border: 1px solid #e7ebf2 !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  color: #61718a !important;
+  box-shadow: none !important;
+}
+.cbt-icon-button:hover {
+  border-color: #d2def1 !important;
+  background: #f4f7fc !important;
+  color: var(--cbt-primary) !important;
+}
+.cbt-icon-button svg { display: block; width: 18px; height: 18px; }
+.cbt-icon-button:disabled { opacity: .5; }
+
+.cbt-user-initial {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border: 1px solid #dce6fb;
+  border-radius: 11px;
+  background: #edf2ff;
+  color: var(--cbt-primary);
+  font-size: 12px;
+  font-weight: 800;
+}
+.cbt-section-icon {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  border: 1px solid #dfe8fb;
+  border-radius: 9px;
+  background: #eff3ff;
+  color: var(--cbt-primary);
+}
+.cbt-section-icon svg { width: 16px; height: 16px; }
+
+body.teacher-dashboard .cbt-logout-button {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px !important;
+  border: 1px solid #f0dfe0 !important;
+  border-radius: 10px !important;
+  background: #fff8f8 !important;
+  color: #b54751 !important;
+  box-shadow: none !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+body.teacher-dashboard .cbt-logout-button:hover {
+  border-color: #eccbce !important;
+  background: #fff1f2 !important;
+  box-shadow: none !important;
+}
+body.teacher-dashboard .cbt-logout-button svg { width: 15px; height: 15px; }
+
+/* CBT FONT POLICY — Inter for the interface, preserve exam typography. */
+:root {
+  --cbt-font-interface: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+html,
+body,
+body *:not(svg):not(svg *):not(.question-text):not(.question-text *):not(.option-text):not(.option-text *):not(#esaiInput):not(#previewSoalCard):not(#previewSoalCard *):not(#previewArsipBody):not(#previewArsipBody *) {
+  font-family: var(--cbt-font-interface) !important;
+}
+body .question-text,
+body .question-text *,
+body .option-text,
+body .option-text *,
+body #esaiInput,
+body #previewSoalCard,
+body #previewSoalCard *,
+body #previewArsipBody,
+body #previewArsipBody * {
+  font-family: 'Times New Roman', Times, serif !important;
+}
