@@ -559,6 +559,16 @@ function _cbtSrFindSession_(ss, idOrToken, byToken) {
   return null;
 }
 
+function _cbtSrModeForAttempt_(ss, nis, attemptId) {
+  if (!/^ATT-[A-Z0-9]{24}$/i.test(String(attemptId || '').trim())) return null;
+  const attempt = _cbtSrFindAttempt_(ss, attemptId);
+  if (!attempt || String(attempt.values[2] || '').trim() !== String(nis || '').trim()) return null;
+  if (String(attempt.values[5] || '').trim().toUpperCase() !== 'PROSES') return null;
+  const session = _cbtSrFindSession_(ss, attempt.values[1], false);
+  if (!session) return null;
+  return _cbtSrToken_(ss, session.values[1]).mode || 'NORMAL';
+}
+
 function _cbtSrFindAttempt_(ss, attemptId) {
   const sh = ss.getSheetByName('Percobaan_Ujian');
   if (!sh || sh.getLastRow() < 2) return null;
