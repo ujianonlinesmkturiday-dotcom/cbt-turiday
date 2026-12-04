@@ -1020,3 +1020,47 @@ function _cbtSrStudentSchedules_(nis) {
   result.forEach(function (item) { delete item.sortAt; });
   return result;
 }
+
+
+function _cbtSrKickAttempt_(nis, attemptId, actor) {
+  if (!/^ATT-[A-Z0-9]{24}$/i.test(String(attemptId || '').trim())) return null;
+  const cleanNis = String(nis || '').trim();
+  const source = String(actor || '').trim();
+  if (source !== 'Admin' && source !== 'Pengawas') return { status: 'error', message: 'Sumber tindakan tidak diizinkan.' };
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const attempt = _cbtSrFindAttempt_(ss, attemptId);
+    if (!attempt || String(attempt.values[2] || '').trim() !== cleanNis) {
+      return { status: 'error', message: 'Percobaan siswa tidak ditemukan.' };
+    }
+    const status = String(attempt.values[5] || '').trim().toUpperCase();
+    if (status === 'KICKED') return { status: 'success', message: 'Sesi siswa sudah diakhiri sebelumnya.' };
+    if (status !== 'PROSES') return { status: 'error', message: 'Percobaan ini sudah tidak aktif.' };
+    const session = _cbtSrFindSession_(ss, attempt.values[1], false);
+    if (!session) return { status: 'error', message: 'Sesi ujian tidak ditemukan.' };
+    const window = _cbtSrWindow_(session.values);
+    if (Date.now() <= window.end.getTime()) return { status: 'error', message: 'Sesi hanya dapat diakhiri setelah waktu masuk yang dijadwalkan berakhir.' };
+    attempt.sheet.getRange(attempt.row, 6).setValue('KICKED');
+    _cbtSrSetUsageStatus_(ss, cleanNis, attemptId, 'KICKED');
+    const student = _cbtSrFindStudent_(ss, cleanNis);
+    if (student) {
+      student.sheet.getRange(student.row, 6, 1, 5).setValues([['', false, '', '', '']]);
+      student.sheet.getRange(student.row, 11).setValue('');
+    }
+    const draft = ss.getSheetByName('Draft_Jawaban');
+    if (draft && draft.getLastRow() > 1) {
+      const rows = draft.getRange(2, 1, draft.getLastRow() - 1, 2).getDisplayValues();
+      for (let i = rows.length - 1; i >= 0; i--) {
+        if (String(rows[i][0] || '').trim() === cleanNis &&
+            String(rows[i][1] || '').trim().toUpperCase() === String(attemptId).trim().toUpperCase()) {
+          draft.getRange(i + 2, 6).setValue(new Date(Date.now() + 7 * 86400000));
+        }
+      }
+    }
+    SpreadsheetApp.flush();
+    return { status: 'success', message: 'Sesi lanjutan diakhiri. Draft jawaban dipertahankan selama 7 hari.' };
+  } catch (e) { return { status: 'error', message: e.message || 'Gagal mengakhiri sesi.' }; }
+  finally { try { lock.releaseLock(); } catch (e) {} }
+}
