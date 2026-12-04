@@ -10,7 +10,8 @@ const CBT_SR_SHEETS = {
   Peserta_Sesi_Ujian: ['ID_Sesi','NIS','Nama','Kelas','Status_Peserta','Alasan_Ketidakhadiran','Disetujui_Oleh','Disetujui_Pada','Nilai_Ujian_Induk','Nilai_Terbaik','Percobaan_Terpakai'],
   Paket_Ujian: ['ID_Paket','Token_Induk','Nama_Paket','Sumber','Jumlah_Soal','Durasi_Menit','Status','Dibuat_Pada','Dibuat_Oleh'],
   Paket_Ujian_Detail: ['ID_Paket','Urutan','ID_Soal','Snapshot_JSON'],
-  Percobaan_Ujian: ['ID_Percobaan','ID_Sesi','NIS','Nomor_Percobaan','Token_Sesi','Status','Mulai_Pada','Selesai_Pada','Nilai_PG','Nilai_Esai','Nilai_Akhir','Baris_Jawaban']
+  Percobaan_Ujian: ['ID_Percobaan','ID_Sesi','NIS','Nomor_Percobaan','Token_Sesi','Status','Mulai_Pada','Selesai_Pada','Nilai_PG','Nilai_Esai','Nilai_Akhir','Baris_Jawaban'],
+  Nilai_Esai_Percobaan: ['ID_Percobaan','NIS','ID_Soal','Nilai','Mapel','Waktu_Update','Dinilai_Oleh']
 };
 
 function _cbtSrAdmin_(username) {
@@ -980,6 +981,208 @@ function _cbtSrUpdateParticipantBest_(ss, sessionId, nis, score) {
     const previous = Number(row[9]) || 0;
     if (score.score > previous) participant.sheet.getRange(participant.row, 10).setValue(score.score);
   }
+}
+
+function _cbtSrEssayGradeSheet_(ss) {
+  const headers = CBT_SR_SHEETS.Nilai_Esai_Percobaan;
+  let sh = ss.getSheetByName('Nilai_Esai_Percobaan');
+  if (!sh) {
+    sh = ss.insertSheet('Nilai_Esai_Percobaan');
+    sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sh.setFrozenRows(1);
+  } else {
+    if (sh.getLastColumn() < headers.length) throw new Error('Struktur sheet Nilai_Esai_Percobaan tidak lengkap.');
+    const actual = sh.getRange(1, 1, 1, headers.length).getDisplayValues()[0].map(function (v) { return String(v || '').trim(); });
+    if (actual.join('|') !== headers.join('|')) throw new Error('Header sheet Nilai_Esai_Percobaan tidak sesuai.');
+  }
+  return sh;
+}
+
+function _cbtSrTeacherCanGrade_(ss, username, token) {
+  const teacher = String(username || '').trim();
+  if (!teacher) return false;
+  const sh = ss.getSheetByName('Akses_Guru');
+  if (!sh || sh.getLastRow() < 2) return false;
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, Math.max(4, sh.getLastColumn())).getDisplayValues();
+  return rows.some(function (r) {
+    if (String(r[0] || '').trim() !== teacher || String(r[1] || '').trim() !== token.mapel) return false;
+    const classRule = String(r[2] || '').trim();
+    if (classRule && (!token.kelas || !_cbtClassMatches_(token.kelas, classRule))) return false;
+    const majorRule = String(r[3] || '').trim();
+    if (majorRule && majorRule.toLowerCase() !== 'semua') {
+      const majors = String(token.jurusan || '').split(',').map(function (v) { return v.trim().toUpperCase(); });
+      if (!majors.includes(majorRule.toUpperCase())) return false;
+    }
+    return true;
+  });
+}
+
+function _cbtSrGetEssayCorrectionItems_(ss, usernameGuru) {
+  const attemptsSheet = ss.getSheetByName('Percobaan_Ujian');
+  const answerSheet = ss.getSheetByName('Jawaban');
+  const studentSheet = ss.getSheetByName('Akun_Siswa');
+  if (!attemptsSheet || attemptsSheet.getLastRow() < 2 || !answerSheet || !studentSheet) return [];
+  const gradeSheet = _cbtSrEssayGradeSheet_(ss);
+  const gradeRows = gradeSheet.getLastRow() > 1
+    ? gradeSheet.getRange(2, 1, gradeSheet.getLastRow() - 1, 7).getValues() : [];
+  const grades = Object.create(null);
+  gradeRows.forEach(function (r) {
+    const key = [String(r[0] || '').trim().toUpperCase(), String(r[1] || '').trim(), String(r[2] || '').trim()].join('|');
+    if (Number.isFinite(Number(r[3]))) grades[key] = Number(r[3]);
+  });
+  const students = studentSheet.getLastRow() > 1
+    ? studentSheet.getRange(2, 1, studentSheet.getLastRow() - 1, Math.max(5, studentSheet.getLastColumn())).getValues() : [];
+  const studentMap = Object.create(null);
+  students.forEach(function (r) {
+    studentMap[String(r[0] || '').trim()] = { nama: String(r[1] || '').trim(), kelas: String(r[4] || '').trim() };
+  });
+  const tokenColumn = _cbtSrEnsureAnswerTokenColumn_(answerSheet);
+  const attempts = attemptsSheet.getRange(2, 1, attemptsSheet.getLastRow() - 1, 12).getValues();
+  const result = [];
+  attempts.forEach(function (row) {
+    const attemptId = String(row[0] || '').trim().toUpperCase();
+    const status = String(row[5] || '').trim().toUpperCase();
+    const nis = String(row[2] || '').trim();
+    if (!/^ATT-[A-Z0-9]{24}$/.test(attemptId) || !nis || !['MENUNGGU_KOREKSI','SELESAI'].includes(status)) return;
+    const session = _cbtSrFindSession_(ss, row[1], false);
+    if (!session) return;
+    let token;
+    try { token = _cbtSrToken_(ss, session.values[1]); } catch (e) { return; }
+    if (!_cbtSrTeacherCanGrade_(ss, usernameGuru, token)) return;
+    const info = studentMap[nis];
+    if (!info) return;
+    const answerRowNumber = Number(row[11]) || 0;
+    if (answerRowNumber < 2 || answerRowNumber > answerSheet.getLastRow()) return;
+    const answerRow = answerSheet.getRange(answerRowNumber, 1, 1, Math.max(tokenColumn, 9)).getValues()[0];
+    if (String(answerRow[1] || '').trim() !== nis ||
+        String(answerRow[tokenColumn - 1] || '').trim().toUpperCase() !== attemptId) return;
+    let answers = {};
+    try { answers = JSON.parse(String(answerRow[2] || '{}')); } catch (e) { return; }
+    const questions = _cbtSrPackageQuestions_(ss, session.values[10]);
+    const config = ss.getSheetByName('Ujian_Induk');
+    const configRow = _cbtSrConfigRow_(config, token.token);
+    const tahunAjaran = configRow ? String(config.getRange(configRow, 6).getDisplayValue() || '').trim() : '';
+    questions.forEach(function (q) {
+      if (String(q.tipe || '').toLowerCase() !== 'esai') return;
+      const id = String(q.id || '').trim();
+      if (!id) return;
+      const answerText = String(answers[id] || answers['soal_' + id] || '').trim();
+      const answerFile = String(answers[id + '_file'] || answers['soal_' + id + '_file'] || '').trim();
+      if (!answerText && !answerFile) return;
+      const gradeKey = [attemptId, nis, id].join('|');
+      result.push({
+        username: nis, nama: info.nama, kelas: info.kelas, mapel: token.mapel,
+        jenisUjian: _cbtNormalisasiJenisUjianArsip_(q.jenisUjian || token.jenis || session.values[3]),
+        tahunAjaran: String(q.tahunAjaran || tahunAjaran || getTahunAjaranAktif() || '-'),
+        id: id, pertanyaan: String(q.pertanyaan || ''), gambarSoal: String(q.gambarSoal || ''),
+        jawabanTeks: answerText, jawabanFile: answerFile,
+        nilai: Object.prototype.hasOwnProperty.call(grades, gradeKey) ? grades[gradeKey] : '',
+        attemptId: attemptId, idSesi: String(session.values[0] || ''),
+        sessionLabel: String(session.values[3] || '').toUpperCase() + ' · Percobaan ' + (Number(row[3]) || 1)
+      });
+    });
+  });
+  return result;
+}
+
+function _cbtSrUpdateEssayGrade_(nis, questionId, scoreValue, mapel, usernameGuru, attemptId) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+    const cleanAttempt = String(attemptId || '').trim().toUpperCase();
+    const cleanNis = String(nis || '').trim();
+    const cleanQuestion = String(questionId || '').trim();
+    if (!/^ATT-[A-Z0-9]{24}$/.test(cleanAttempt) || !cleanNis || !cleanQuestion) {
+      return { status: 'error', message: 'Identitas percobaan atau soal tidak valid.' };
+    }
+    const nilai = Number(scoreValue);
+    if (!Number.isFinite(nilai) || nilai < 0 || nilai > 100) return { status: 'error', message: 'Nilai esai harus berada pada rentang 0 sampai 100.' };
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const attempt = _cbtSrFindAttempt_(ss, cleanAttempt);
+    if (!attempt || String(attempt.values[2] || '').trim() !== cleanNis) return { status: 'error', message: 'Percobaan siswa tidak ditemukan.' };
+    if (!['MENUNGGU_KOREKSI','SELESAI'].includes(String(attempt.values[5] || '').trim().toUpperCase())) {
+      return { status: 'error', message: 'Percobaan belum dikumpulkan atau tidak dapat dikoreksi.' };
+    }
+    const session = _cbtSrFindSession_(ss, attempt.values[1], false);
+    if (!session) return { status: 'error', message: 'Sesi ujian tidak ditemukan.' };
+    const token = _cbtSrToken_(ss, session.values[1]);
+    if (String(mapel || '').trim() !== token.mapel || !_cbtSrTeacherCanGrade_(ss, usernameGuru, token)) {
+      return { status: 'error', message: 'Anda tidak memiliki akses untuk mengoreksi percobaan ini.' };
+    }
+    const questions = _cbtSrPackageQuestions_(ss, session.values[10]);
+    const question = questions.find(function (q) { return String(q.id || '').trim() === cleanQuestion && String(q.tipe || '').toLowerCase() === 'esai'; });
+    if (!question) return { status: 'error', message: 'Soal esai tidak termasuk dalam paket percobaan ini.' };
+    const answerSheet = ss.getSheetByName('Jawaban');
+    const answerRowNumber = Number(attempt.values[11]) || 0;
+    if (!answerSheet || answerRowNumber < 2 || answerRowNumber > answerSheet.getLastRow()) return { status: 'error', message: 'Data jawaban percobaan tidak ditemukan.' };
+    const tokenColumn = _cbtSrEnsureAnswerTokenColumn_(answerSheet);
+    const answerRow = answerSheet.getRange(answerRowNumber, 1, 1, Math.max(tokenColumn, 9)).getValues()[0];
+    if (String(answerRow[1] || '').trim() !== cleanNis ||
+        String(answerRow[tokenColumn - 1] || '').trim().toUpperCase() !== cleanAttempt) {
+      return { status: 'error', message: 'Data jawaban tidak cocok dengan percobaan siswa.' };
+    }
+    let answers = {};
+    try { answers = JSON.parse(String(answerRow[2] || '{}')); } catch (e) { return { status: 'error', message: 'Format jawaban esai tidak dapat dibaca.' }; }
+    const hasText = String(answers[cleanQuestion] || answers['soal_' + cleanQuestion] || '').trim();
+    const hasFile = String(answers[cleanQuestion + '_file'] || answers['soal_' + cleanQuestion + '_file'] || '').trim();
+    if (!hasText && !hasFile) return { status: 'error', message: 'Jawaban esai siswa tidak ditemukan.' };
+
+    const gradeSheet = _cbtSrEssayGradeSheet_(ss);
+    const gradeRows = gradeSheet.getLastRow() > 1 ? gradeSheet.getRange(2, 1, gradeSheet.getLastRow() - 1, 7).getValues() : [];
+    let gradeRow = 0;
+    for (let i = 0; i < gradeRows.length; i++) {
+      if (String(gradeRows[i][0] || '').trim().toUpperCase() === cleanAttempt &&
+          String(gradeRows[i][1] || '').trim() === cleanNis &&
+          String(gradeRows[i][2] || '').trim() === cleanQuestion) { gradeRow = i + 2; break; }
+    }
+    const now = new Date();
+    if (gradeRow) gradeSheet.getRange(gradeRow, 4, 1, 4).setValues([[nilai, token.mapel, now, String(usernameGuru || '').trim()]]);
+    else gradeSheet.appendRow([cleanAttempt, cleanNis, cleanQuestion, nilai, token.mapel, now, String(usernameGuru || '').trim()]);
+
+    const essayIds = questions.filter(function (q) { return String(q.tipe || '').toLowerCase() === 'esai'; })
+      .map(function (q) { return String(q.id || '').trim(); }).filter(Boolean);
+    const latestGrades = gradeSheet.getLastRow() > 1 ? gradeSheet.getRange(2, 1, gradeSheet.getLastRow() - 1, 7).getValues() : [];
+    const gradeByQuestion = Object.create(null);
+    latestGrades.forEach(function (r) {
+      if (String(r[0] || '').trim().toUpperCase() === cleanAttempt && String(r[1] || '').trim() === cleanNis) {
+        const qid = String(r[2] || '').trim();
+        const n = Number(r[3]);
+        if (essayIds.includes(qid) && Number.isFinite(n)) gradeByQuestion[qid] = n;
+      }
+    });
+    const gradedCount = essayIds.filter(function (id) { return Object.prototype.hasOwnProperty.call(gradeByQuestion, id); }).length;
+    if (gradedCount !== essayIds.length) {
+      SpreadsheetApp.flush();
+      return { status: 'success', statusNilai: 'MENUNGGU_KOREKSI', dinilai: gradedCount, totalEsai: essayIds.length };
+    }
+
+    const nilaiEsai = essayIds.reduce(function (sum, id) { return sum + gradeByQuestion[id]; }, 0) / essayIds.length;
+    const nilaiPG = Number(attempt.values[8]) || 0;
+    const nilaiAkhir = Math.round((nilaiPG * 0.5 + nilaiEsai * 0.5) * 100) / 100;
+    attempt.sheet.getRange(attempt.row, 6).setValue('SELESAI');
+    attempt.sheet.getRange(attempt.row, 10, 1, 2).setValues([[Math.round(nilaiEsai * 100) / 100, nilaiAkhir]]);
+
+    const participant = _cbtSrFindParticipant_(ss, session.values[0], cleanNis);
+    if (participant && nilaiAkhir > (Number(participant.values[9]) || 0)) {
+      participant.sheet.getRange(participant.row, 10).setValue(nilaiAkhir);
+    }
+    const allAttempts = _cbtSrAttemptsForStudent_(ss, session.values[0], cleanNis);
+    const hasActive = allAttempts.some(function (r) { return String(r[5] || '').trim().toUpperCase() === 'PROSES'; });
+    const hasPending = allAttempts.some(function (r) { return String(r[5] || '').trim().toUpperCase() === 'MENUNGGU_KOREKSI'; });
+    const maxAttempts = Math.max(1, Number(session.values[8]) || 1);
+    const isFinal = String(session.values[3] || '').trim().toUpperCase() === 'SUSULAN' || allAttempts.length >= maxAttempts;
+    if (participant && !hasActive) {
+      const nextStatus = isFinal ? (hasPending ? 'MENUNGGU_KOREKSI' : 'SELESAI') : 'DISETUJUI';
+      participant.sheet.getRange(participant.row, 5).setValue(nextStatus);
+    }
+    SpreadsheetApp.flush();
+    return {
+      status: 'success', statusNilai: 'DINILAI', nilaiPG: nilaiPG,
+      nilaiEsai: Math.round(nilaiEsai * 100) / 100, nilaiAkhir: nilaiAkhir,
+      nilaiTerbaik: participant ? Math.max(Number(participant.values[9]) || 0, nilaiAkhir) : nilaiAkhir
+    };
+  } catch (e) { return { status: 'error', message: e.message || 'Nilai esai gagal disimpan.' }; }
+  finally { try { lock.releaseLock(); } catch (e) {} }
 }
 
 function terbitkanSesiLanjutanAdmin(username, idSesi) {
