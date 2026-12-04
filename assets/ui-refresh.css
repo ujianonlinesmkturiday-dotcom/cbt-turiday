@@ -714,6 +714,13 @@ body:has(#stateBelumMulai.active) #stateBelumMulai {
  .cbt-entry-modal-card{padding:23px 19px 20px;border-radius:20px 20px 16px 16px}
  .cbt-entry-heading h2{font-size:20px}
 }
+@media(max-width:420px){
+ .cbt-summary-card{gap:5px;padding:8px}
+ .cbt-summary-card>div{min-width:0}
+ .cbt-summary-card p{font-size:8px;line-height:1.25;overflow-wrap:anywhere}
+ .cbt-summary-icon{width:27px;height:27px;flex-basis:27px;border-radius:9px}
+ .cbt-summary-icon svg{width:14px;height:14px}
+}
 @media(max-width:360px){
  .cbt-summary-card{align-items:flex-start}
  .cbt-summary-icon{display:none}

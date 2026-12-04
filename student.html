@@ -6303,7 +6303,8 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
   let lenisFrame = null;
   let staticContext = null;
   let listContext = null;
-  let observer = null;
+  let stateObserver = null;
+  let modalObserver = null;
 
   function isPreExamActive() {
     return !!(preExamState && preExamState.classList.contains('active'));
@@ -6432,10 +6433,13 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
   });
   window.addEventListener('load', syncPageState, { once: true });
   if (document.readyState === 'complete') syncPageState();
-  if (window.MutationObserver && preExamState && entryModal) {
-    observer = new MutationObserver(syncPageState);
-    observer.observe(preExamState, { attributes: true, attributeFilter: ['class'] });
-    observer.observe(entryModal, { attributes: true, attributeFilter: ['class'] });
+  if (window.MutationObserver && preExamState) {
+    stateObserver = new MutationObserver(syncPageState);
+    stateObserver.observe(preExamState, { attributes: true, attributeFilter: ['class'] });
+  }
+  if (window.MutationObserver && entryModal) {
+    modalObserver = new MutationObserver(syncSmoothScroll);
+    modalObserver.observe(entryModal, { attributes: true, attributeFilter: ['class'] });
   }
 })();
 </script>
