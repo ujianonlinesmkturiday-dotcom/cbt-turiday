@@ -7252,7 +7252,17 @@ body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
     srCall('getSesiUjianAdmin',[srToken()],res=>{
       const items=res?.items||[],tbody=srGet('srSessionRows');
       if(!items.length){tbody.innerHTML='<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada sesi lanjutan.</td></tr>';return;}
-      tbody.innerHTML=items.map(x=>'<tr class="border-t border-slate-100"><td class="p-3"><b>'+srEsc(x.jenisSesi)+'</b></td><td class="p-3 whitespace-nowrap">'+srEsc(x.tanggal)+'<span class="block text-xs text-slate-500">'+srEsc(x.jamMulai)+'–'+srEsc(x.jamSelesai)+'</span></td><td class="p-3 font-mono">'+srEsc(x.tokenSesi)+'</td><td class="p-3">'+x.jumlahPeserta+'</td><td class="p-3"><span class="px-2 py-1 rounded-md bg-slate-100 text-slate-600 text-xs font-bold">'+srEsc(x.status)+'</span></td><td class="p-3 text-right">'+(x.status==='DRAFT'?'<button type="button" onclick="srCancelDraft(\''+srEsc(x.idSesi)+'\')" class="text-xs font-bold text-red-600">Batalkan</button>':'—')+'</td></tr>').join('');
+      tbody.innerHTML=items.map(x=>'<tr class="border-t border-slate-100"><td class="p-3"><b>'+srEsc(x.jenisSesi)+'</b></td><td class="p-3 whitespace-nowrap">'+srEsc(x.tanggal)+'<span class="block text-xs text-slate-500">'+srEsc(x.jamMulai)+'–'+srEsc(x.jamSelesai)+'</span></td><td class="p-3 font-mono">'+srEsc(x.tokenSesi)+'</td><td class="p-3">'+x.jumlahPeserta+'</td><td class="p-3"><span class="px-2 py-1 rounded-md bg-slate-100 text-slate-600 text-xs font-bold">'+srEsc(x.status)+'</span></td><td class="p-3 text-right">'+(x.status==='DRAFT'?'<div class="flex justify-end gap-3"><button type="button" onclick="srPublishSession(\''+srEsc(x.idSesi)+'\')" class="text-xs font-bold text-blue-600">Terbitkan</button><button type="button" onclick="srCancelDraft(\''+srEsc(x.idSesi)+'\')" class="text-xs font-bold text-red-600">Batalkan</button></div>':(x.status==='TERBIT'?'<span class="text-xs font-semibold text-emerald-700">Tersedia</span>':'—'))+'</td></tr>').join('');
+    });
+  };
+  window.srPublishSession=function(id){
+    Swal.fire({title:'Terbitkan sesi?',text:'Token sesi akan dapat digunakan siswa yang sudah disetujui pada jadwal ini.',icon:'question',showCancelButton:true,confirmButtonText:'Terbitkan sesi',cancelButtonText:'Kembali'}).then(result=>{
+      if(!result.isConfirmed)return;
+      srCall('terbitkanSesiLanjutanAdmin',[id],res=>{
+        if(res?.status!=='success')return srMessage('error',res?.message||'Sesi gagal diterbitkan.');
+        srMessage('success','Sesi sudah diterbitkan.');
+        srLoadSessions();
+      });
     });
   };
   window.srCancelDraft=function(id){
