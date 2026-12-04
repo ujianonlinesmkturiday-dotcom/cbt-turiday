@@ -2434,6 +2434,83 @@ function saveState() {
      });
    });
  }
+ function ikonMapelUjian(mapel) {
+   const value = String(mapel || '').toLowerCase();
+   if (value.includes('matematika')) return '📐';
+   if (value.includes('bahasa')) return value.includes('inggris') ? '🌐' : '📝';
+   if (value.includes('sejarah')) return '🏛️';
+   if (value.includes('produktif') || value.includes('kejuruan') || value.includes('teknik')) return '🛠️';
+   if (value.includes('agama')) return '📖';
+   if (value.includes('olahraga') || value.includes('pjok')) return '⚽';
+   if (value.includes('pkn') || value.includes('pancasila')) return '⚖️';
+   if (value.includes('informatika') || value.includes('komputer')) return '💻';
+   return '📚';
+ }
+ function bukaModalKodeUjian() {
+   const modal = document.getElementById('modalKodeMasuk');
+   const first = document.getElementById('otpDigit1');
+   document.querySelectorAll('.cbt-otp-digit').forEach(input => { input.value = ''; });
+   sinkronKodeOtp();
+   hapusErrorOtp();
+   if (modal) modal.classList.remove('hidden');
+   document.body.classList.add('cbt-modal-open');
+   window.setTimeout(() => { if (first) first.focus(); }, 60);
+ }
+ function tutupModalKodeUjian() {
+   const modal = document.getElementById('modalKodeMasuk');
+   if (modal) modal.classList.add('hidden');
+   document.body.classList.remove('cbt-modal-open');
+   document.querySelectorAll('.cbt-otp-digit').forEach(input => { input.value = ''; });
+   sinkronKodeOtp();
+   hapusErrorOtp();
+ }
+ function syncStudentPreExamIdentity(classText) {
+   const fullName = String(nama || 'Siswa').trim() || 'Siswa';
+   const className = String(classText || sessionStorage.getItem('cbt_kelas') || 'Siswa');
+   const nisText = String(nis || '-');
+   const initials = fullName.split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase();
+   [['welcomeName', fullName], ['studentSidebarClass', className], ['studentSidebarNis', nisText],
+    ['studentSidebarAvatar', initials || 'S'], ['studentTopName', fullName], ['studentTopClass', className],
+    ['studentTopAvatar', initials || 'S']].forEach(pair => {
+      const node = document.getElementById(pair[0]);
+      if (node) node.textContent = pair[1];
+    });
+ }
+ function setStudentPreExamNav(active) {
+   document.querySelectorAll('[data-preexam-nav]').forEach(link => {
+     const current = link.dataset.preexamNav === active;
+     link.classList.toggle('active', current);
+     if (current) link.setAttribute('aria-current', 'page');
+     else link.removeAttribute('aria-current');
+   });
+ }
+ window.goStudentPreExamSection = function(targetId, active) {
+   setStudentPreExamNav(active);
+   if (active === 'history') filterJadwalSiswa('SELESAI');
+   if (active === 'schedule') filterJadwalSiswa('SEMUA');
+   if (active === 'profile') {
+     const classText = [sessionStorage.getItem('cbt_kelas') || '', sessionStorage.getItem('cbt_jurusan') || ''].filter(Boolean).join(' • ') || 'Siswa';
+     Swal.fire({
+       title: 'Profil Saya',
+       text: 'Nama: ' + (nama || 'Siswa') + '\nNIS: ' + (nis || '-') + '\nKelas/Jurusan: ' + classText,
+       icon: 'info',
+       confirmButtonText: 'Tutup',
+       confirmButtonColor: '#2866c7'
+     });
+     return false;
+   }
+   const target = active === 'dashboard'
+     ? document.getElementById('studentHomeTitle')
+     : document.getElementById(targetId);
+   if (!target) return false;
+   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+   if (window.cbtLenis && !reduceMotion) {
+     window.cbtLenis.scrollTo(target, { offset: -22, duration: .72 });
+   } else {
+     target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+   }
+   return false;
+ };
  function filterJadwalSiswa(status) {
    filterJadwalAktif = status;
    jadwalSiswaPage = 1;
