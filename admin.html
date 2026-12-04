@@ -997,7 +997,6 @@ tbody tr:hover{background:#f6f9ff!important}
 .admin-brand-pair{display:flex;align-items:center;flex:0 0 auto}
 .admin-school-logo{width:38px;height:38px;flex:0 0 38px;object-fit:contain;border-radius:11px;background:#fff;border:1px solid #e8edf5;padding:3px}
 @media(max-width:480px){.admin-school-logo{width:34px;height:34px;flex-basis:34px}}
-
 /* ADMIN OVERVIEW — visual analytics layer */
 body.admin-dashboard .overview-insight-grid{display:grid;grid-template-columns:1.05fr 1fr .9fr;gap:16px;margin-bottom:22px}
 body.admin-dashboard .overview-chart-card{padding:19px 20px;min-width:0}
@@ -1997,8 +1996,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
 @media(prefers-reduced-motion:reduce) {
   body.admin-dashboard *,body.admin-dashboard *::before,body.admin-dashboard *::after {
     scroll-behavior:auto!important; animation-duration:.01ms!important;
-    animation-iteration-count:1!important; transition-duration:.01ms!important;
-  }
+    animation-iteration-count:1!important; transition-duration:.01ms!important;  }
 }
 </style>
 
@@ -2422,6 +2420,15 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
           </button>
         </div>
       </div>
+
+      <!-- KODE MASUK BERGILIR -->
+      <section id="kodeBergilirAdminPanel" class="mb-5 rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-4 sm:p-5" aria-labelledby="kodeBergilirAdminTitle">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div><p class="text-[10px] font-extrabold uppercase tracking-[.15em] text-blue-600">Akses ujian</p><h3 id="kodeBergilirAdminTitle" class="mt-1 text-base font-extrabold text-slate-800">Kode Masuk Bergilir</h3><p class="mt-1 text-xs text-slate-500">Kode aktif berubah otomatis setiap 15 menit.</p></div>
+          <span id="kodeBergilirAdminExpiry" class="text-[11px] font-semibold text-slate-500">Memuat kode...</span>
+        </div>
+        <div id="kodeBergilirAdminList" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"><div class="rounded-xl border border-blue-100 bg-white p-4 text-xs text-slate-400">Memuat kode ujian aktif...</div></div>
+      </section>
 
       <!-- PANEL 1: INPUT TOKEN (COMPACT LAYOUT) -->
       <div id="panel-token-aktif" class="token-workspace-grid">
@@ -2988,8 +2995,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
               <option value="TPM">TPM</option>
               <option value="Semua">Semua</option>
             </select>
-          </div>
-        </div>
+          </div>        </div>
 
         <!-- Row 3: Jenis & Mode -->
         <div class="grid grid-cols-2 gap-4">
@@ -3383,8 +3389,14 @@ function switchTab(tabId, btn) {
   if (tabId === 'overview') loadOverviewData();
   else if (tabId === 'monitoring') startMonitoringAutoRefresh();
   else if (tabId === 'akun') loadAkun('guru');
-  else if (tabId === 'token') { loadDaftarToken(); loadRiwayatToken(); }
-  else if (tabId === 'arsip') loadArsipAdmin();
+  else if (tabId === 'token') {
+    loadDaftarToken(); loadRiwayatToken(); loadKodeMasukAdmin();
+    if (window.cbtKodeAdminTimer) clearInterval(window.cbtKodeAdminTimer);
+    window.cbtKodeAdminTimer = setInterval(loadKodeMasukAdmin, 30000);
+  } else {
+    if (window.cbtKodeAdminTimer) { clearInterval(window.cbtKodeAdminTimer); window.cbtKodeAdminTimer = null; }
+    if (tabId === 'arsip') loadArsipAdmin();
+  }
 }
 
     // --- LOGOUT ---
@@ -3983,7 +3995,6 @@ function bukaKunciSemuaAdmin() {
   if (!lockedCount) {
     return Swal.fire('Tidak Ada Siswa Terkunci', 'Tidak ditemukan siswa aktif yang sedang terkunci.', 'info');
   }
-
   Swal.fire({
     title: 'Buka Kunci Semua Siswa?',
     html: '<div style="text-align:left;font-size:13px;line-height:1.65;color:#475569">' +
@@ -4703,6 +4714,45 @@ function updateDropdownMapelAdmin() {
   });
 }
 
+function loadKodeMasukAdmin() {
+  const container = document.getElementById('kodeBergilirAdminList');
+  const expiry = document.getElementById('kodeBergilirAdminExpiry');
+  if (!container) return;
+  google.script.run.withSuccessHandler(function (res) {
+    container.replaceChildren();
+    if (!res || res.status !== 'success') {
+      const message = document.createElement('p'); message.className = 'text-xs text-rose-600';
+      message.textContent = (res && res.message) || 'Kode masuk belum dapat dimuat.'; container.appendChild(message); return;
+    }
+    const list = Array.isArray(res.kodeList) ? res.kodeList : [];
+    if (expiry && res.expiresAt) expiry.textContent = 'Kode berikutnya diperbarui ' + new Date(res.expiresAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    if (!list.length) {
+      const empty = document.createElement('p'); empty.className = 'col-span-full rounded-xl border border-dashed border-blue-100 bg-white p-5 text-center text-xs text-slate-400';
+      empty.textContent = 'Belum ada ujian yang sedang berlangsung.'; container.appendChild(empty); return;
+    }
+    list.forEach(function (item) {
+      const card = document.createElement('article'); card.className = 'rounded-xl border border-blue-100 bg-white p-4 min-w-0';
+      const head = document.createElement('div'); head.className = 'flex items-start justify-between gap-2';
+      const title = document.createElement('div'); title.className = 'min-w-0';
+      const subject = document.createElement('p'); subject.className = 'text-sm font-extrabold text-slate-800 truncate'; subject.textContent = item.mapel || 'Ujian';
+      const meta = document.createElement('p'); meta.className = 'mt-1 text-[11px] text-slate-500'; meta.textContent = [item.kelas, item.jurusan, item.jenis].filter(Boolean).join(' • ');
+      title.append(subject, meta);
+      const code = document.createElement('strong'); code.className = 'font-mono text-xl tracking-[.18em] text-blue-700 shrink-0'; code.textContent = item.kode;
+      head.append(title, code);
+      const foot = document.createElement('div'); foot.className = 'mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-3';
+      const time = document.createElement('span'); time.className = 'text-[10px] text-slate-400'; time.textContent = item.jamMulai + '–' + item.jamSelesai;
+      const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'rounded-lg bg-blue-50 px-3 py-1.5 text-[10px] font-bold text-blue-700'; copy.textContent = 'Salin kode';
+      copy.addEventListener('click', async function () {
+        try { await navigator.clipboard.writeText(item.kode); copy.textContent = 'Tersalin'; }
+        catch (e) { copy.textContent = 'Salin gagal'; }
+      });
+      foot.append(time, copy); card.append(head, foot); container.appendChild(card);
+    });
+  }).withFailureHandler(function () {
+    container.textContent = 'Koneksi kode masuk belum tersedia.';
+  }).getKodeMasukBergilir();
+}
+
 // Load daftar token saat tab token dibuka
 function loadDaftarToken() {
   const tbody = document.getElementById('bodyTokenAktif');
@@ -4943,8 +4993,7 @@ function simpanToken(event) {
 }
     // Fungsi Sapaan Admin
     function tampilkanSapaanAdmin() {
-    const namaLengkap = sessionStorage.getItem('cbt_nama') || 'Administrator';
-    const el = document.getElementById('adminGreeting');
+    const namaLengkap = sessionStorage.getItem('cbt_nama') || 'Administrator';    const el = document.getElementById('adminGreeting');
     if (el) {
     const jam = new Date().getHours();
     let waktu = '🌙 Selamat Malam';
@@ -5944,7 +5993,6 @@ function swapContainer(el, newHtml) {
         initTableScrollShadow();
         updateSortIndicators();
     });
-
     // =========================================================
 // 🧩 ADVANCED TABLE — DAFTAR TOKEN (gaya sama dengan Monitoring)
 // =========================================================
@@ -6943,8 +6991,7 @@ body.admin-dashboard #tab-token #tokenSearchWrap{
  width:100%!important;min-width:0!important;max-width:none!important;
 }
 body.admin-dashboard #tab-token #tokenSearchWrap .at-mag{
- position:absolute!important;left:11px!important;top:50%!important;
- transform:translateY(-50%)!important;display:flex!important;align-items:center!important;
+ position:absolute!important;left:11px!important;top:50%!important; transform:translateY(-50%)!important;display:flex!important;align-items:center!important;
  color:#71819a!important;z-index:1;
 }
 body.admin-dashboard #tab-token #tokenSearchInput{

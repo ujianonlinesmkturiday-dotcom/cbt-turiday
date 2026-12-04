@@ -6,6 +6,7 @@
 // KONFIGURASI DATABASE UTAMA
 // Dipulihkan dari versi Code.gs sebelum pembaruan arsip ASTS/ASAS.
 // =========================================================
+/* Development safety: this file keeps the current spreadsheet and image-folder IDs. For an isolated test deployment, duplicate the data spreadsheet and image folder, then replace both IDs below before publishing a separate Apps Script Web App. Do not publish this file directly over the production Web App for localhost testing. */
 const SPREADSHEET_ID = '1tfe84CWcH3SMKpwmVRIZmLLxB-IfGcMRCNtiL79cxrs';
 const FOLDER_ID_GAMBAR = '1HYFqtsConhDdYESWfbPTrK-9HmOl-JZg';
 
@@ -996,8 +997,7 @@ function getArsipSoal(usernameGuru, tahunAjaran, jenis) {
 // 🗄️ ARSIP: GURU — REKAP NILAI ARSIP (dengan Jenis per baris)
 // =========================================================
 function getRekapArsipNilai(usernameGuru, tahunAjaran, jenis) {
-  return _cbtBangunRekapNilaiGuru_(usernameGuru, true, tahunAjaran || 'SEMUA', jenis || 'SEMUA');
-}
+  return _cbtBangunRekapNilaiGuru_(usernameGuru, true, tahunAjaran || 'SEMUA', jenis || 'SEMUA');}
 
 function getArsipKoreksi(usernameGuru, tahunAjaran, jenis) {
   try {
@@ -1996,8 +1996,7 @@ function updateStatusSiswaServer(username, statusBaru) {
       sheet.getRange(i + 1, 4).setValue(statusBaru); // ✅ Kolom D: Status Akses
       return { status: 'success', message: 'Status diubah.' };
     }
-  }
-  return { status: 'error', message: 'Siswa tidak ditemukan' };
+  }  return { status: 'error', message: 'Siswa tidak ditemukan' };
 }
 
     function lockSiswa(nis, alasan, sumber) {
@@ -2996,8 +2995,7 @@ function hapusTokenRiwayat(nis, token) {
 // =========================================================
 // 🧹 BERSIHKAN UJIAN SALAH KELAS / SALAH TOKEN
 // Menghapus: baris Jawaban, Nilai_Esai, Penggunaan_Token,
-// lalu me-reset sesi siswa agar bisa ujian ulang dengan token benar.
-// =========================================================
+// lalu me-reset sesi siswa agar bisa ujian ulang dengan token benar.// =========================================================
 function bersihkanUjianSalahKelas(nis, mapel) {
   try {
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
@@ -3109,6 +3107,255 @@ function getMapelList() {
     console.error(e);
     return [];
   }
+}
+
+function _cbtRotatingCodeSecret_() {
+  const props = PropertiesService.getScriptProperties();
+  let secret = props.getProperty('CBT_ROTATING_CODE_SECRET');
+  if (secret) return secret;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    secret = props.getProperty('CBT_ROTATING_CODE_SECRET');
+    if (!secret) {
+      secret = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+      props.setProperty('CBT_ROTATING_CODE_SECRET', secret);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  return secret;
+}
+
+function _cbtKodeMasukUntukSlot_(tokenMaster, slot) {
+  const signature = Utilities.computeHmacSha256Signature(
+    String(tokenMaster) + ':' + String(slot),
+    _cbtRotatingCodeSecret_()
+  );
+  const number = (signature[0] & 255) * 16777216 +
+    (signature[1] & 255) * 65536 +
+    (signature[2] & 255) * 256 +
+    (signature[3] & 255);
+  return String(number % 1000000).padStart(6, '0');
+}
+
+function _cbtParseTanggalToken_(value) {
+  if (value instanceof Date && !isNaN(value.getTime())) {
+    return Utilities.formatDate(value, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  }
+  const raw = String(value || '').trim();
+  let m = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+  m = raw.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/);
+  if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+  const parsed = new Date(raw);
+  return isNaN(parsed.getTime()) ? '' : Utilities.formatDate(parsed, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+}
+
+function _cbtParseJamToken_(value) {
+  if (value instanceof Date && !isNaN(value.getTime())) {
+    return Utilities.formatDate(value, Session.getScriptTimeZone(), 'HH:mm');
+  }
+  const m = String(value || '').trim().match(/^(\d{1,2}):(\d{2})/);
+  return m ? m[1].padStart(2, '0') + ':' + m[2] : '';
+}
+
+function _cbtJendelaToken_(row) {
+  const startDate = _cbtParseTanggalToken_(row[5]);
+  const startClock = _cbtParseJamToken_(row[6]);
+  const endDate = _cbtParseTanggalToken_(row[10]) || startDate;
+  const endClock = _cbtParseJamToken_(row[7]);
+  if (!startDate || !startClock || !endClock) return null;
+  const timezone = Session.getScriptTimeZone();
+  const start = Utilities.parseDate(startDate + ' ' + startClock, timezone, 'yyyy-MM-dd HH:mm');
+  const end = Utilities.parseDate(endDate + ' ' + endClock, timezone, 'yyyy-MM-dd HH:mm');
+  if (isNaN(start.getTime()) || isNaN(end.getTime()) || end < start) return null;
+  return { start: start, end: end, startDate: startDate, endDate: endDate, startClock: startClock, endClock: endClock };
+}
+
+function _cbtStatusJadwalToken_(window, now) {
+  if (now < window.start) return 'AKAN_DATANG';
+  if (now <= window.end) return 'BERLANGSUNG';
+  return 'SELESAI';
+}
+
+function _cbtSiswaSesuaiToken_(studentRow, tokenRow) {
+  const accountClass = String(studentRow[4] || '').trim().toUpperCase();
+  const classParts = accountClass.split(/\s+/);
+  const studentLevel = classParts[0] || '';
+  const studentMajor = classParts[1] || '';
+  const tokenLevel = String(tokenRow[2] || '').trim().toUpperCase();
+  const tokenMajor = String(tokenRow[3] || '').trim().toUpperCase();
+  return (!tokenLevel || tokenLevel === studentLevel) &&
+    (!tokenMajor || tokenMajor === 'SEMUA' || tokenMajor === studentMajor);
+}
+
+function _cbtInfoKodeToken_(row, now, slot) {
+  const window = _cbtJendelaToken_(row);
+  if (!window || now < window.start || now > window.end || String(row[4] || '').trim().toUpperCase() !== 'AKTIF') return null;
+  const expiry = (slot + 1) * 15 * 60 * 1000;
+  return {
+    kode: _cbtKodeMasukUntukSlot_(row[0], slot),
+    mapel: String(row[1] || '').trim(),
+    kelas: String(row[2] || '').trim(),
+    jurusan: String(row[3] || '').trim(),
+    jenis: String(row[8] || 'SEMUA').trim(),
+    mode: String(row[9] || 'NORMAL').trim().toUpperCase(),
+    tanggal: _tanggalJadwalString_(row[5]),
+    tanggalSelesai: row[10] ? _tanggalJadwalString_(row[10]) : '',
+    jamMulai: window.startClock,
+    jamSelesai: window.endClock,
+    expiresAt: expiry
+  };
+}
+
+function getKodeMasukBergilir(role, username) {
+  try {
+    const accessRole = String(role || '').trim().toLowerCase();
+    const userKey = String(username || '').trim().toLowerCase();
+    if (accessRole !== 'admin' && accessRole !== 'pengawas') return { status: 'error', message: 'Akses tidak diizinkan.' };
+    if (accessRole === 'pengawas' && !userKey) return { status: 'error', message: 'Identitas pengawas tidak ditemukan.' };
+
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const tokenSheet = ss.getSheetByName('Token');
+    if (!tokenSheet) return { status: 'error', message: 'Sheet Token tidak ditemukan.' };
+    const rows = tokenSheet.getLastRow() > 1 ? tokenSheet.getRange(2, 1, tokenSheet.getLastRow() - 1, 11).getValues() : [];
+    const now = new Date();
+    const slot = Math.floor(now.getTime() / 900000);
+    const codes = [];
+
+    let studentRows = [];
+    let roomByNis = {};
+    let allowedRooms = [];
+    if (accessRole === 'pengawas') {
+      allowedRooms = getRuangPengawasHariIni(userKey).map(_normalisasiNamaRuang_);
+      if (!allowedRooms.length) return { status: 'success', kodeList: [], expiresAt: (slot + 1) * 900000 };
+      const studentSheet = ss.getSheetByName('Akun_Siswa');
+      studentRows = studentSheet && studentSheet.getLastRow() > 1
+        ? studentSheet.getRange(2, 1, studentSheet.getLastRow() - 1, 11).getValues() : [];
+      const roomSheet = ss.getSheetByName('Jadwal_Ujian') || ss.getSheetByName('Sheet1');
+      if (roomSheet && roomSheet.getLastRow() > 1) {
+        const roomRows = roomSheet.getRange(2, 2, roomSheet.getLastRow() - 1, 7).getValues();
+        roomRows.forEach(function (r) {
+          const nisKey = String(r[0] || '').replace(/[.\s-]/g, '');
+          const room = _normalisasiNamaRuang_(r[6]);
+          if (nisKey && room) roomByNis[nisKey] = room;
+        });
+      }
+    }
+
+    rows.forEach(function (row) {
+      const info = _cbtInfoKodeToken_(row, now, slot);
+      if (!info) return;
+      if (accessRole === 'pengawas') {
+        const roomsForToken = [];
+        studentRows.forEach(function (student) {
+          const status = String(student[3] || '').trim().toUpperCase();
+          if (!student[0] || status === 'NON AKTIF' || !_cbtSiswaSesuaiToken_(student, row)) return;
+          const nisKey = String(student[0]).replace(/[.\s-]/g, '');
+          const room = roomByNis[nisKey] || '';
+          if (room && room !== 'REMOTE' && allowedRooms.indexOf(room) !== -1 && roomsForToken.indexOf(room) === -1) roomsForToken.push(room);
+        });
+        if (!roomsForToken.length) return;
+        info.ruang = roomsForToken.join(', ');
+      }
+      codes.push(info);
+    });
+    codes.sort(function (a, b) { return (a.kelas + a.mapel).localeCompare(b.kelas + b.mapel); });
+    return { status: 'success', kodeList: codes, expiresAt: (slot + 1) * 900000 };
+  } catch (e) {
+    console.error('getKodeMasukBergilir gagal:', e);
+    return { status: 'error', message: 'Kode masuk belum dapat dimuat.' };
+  }
+}
+
+function getJadwalUjianSiswa(nis) {
+  try {
+    const cleanNis = String(nis || '').trim();
+    if (!cleanNis) return { status: 'error', message: 'NIS tidak valid.', jadwal: [] };
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const studentSheet = ss.getSheetByName('Akun_Siswa');
+    const tokenSheet = ss.getSheetByName('Token');
+    if (!studentSheet || !tokenSheet) return { status: 'error', message: 'Data jadwal belum tersedia.', jadwal: [] };
+    const studentRows = studentSheet.getLastRow() > 1 ? studentSheet.getRange(2, 1, studentSheet.getLastRow() - 1, 11).getValues() : [];
+    const student = studentRows.find(function (r) { return String(r[0] || '').trim() === cleanNis; });
+    if (!student) return { status: 'error', message: 'Akun siswa tidak ditemukan.', jadwal: [] };
+    const tokenRows = tokenSheet.getLastRow() > 1 ? tokenSheet.getRange(2, 1, tokenSheet.getLastRow() - 1, 11).getValues() : [];
+    const roomSheet = ss.getSheetByName('Jadwal_Ujian') || ss.getSheetByName('Sheet1');
+    let room = '';
+    if (roomSheet && roomSheet.getLastRow() > 1) {
+      const roomRows = roomSheet.getRange(2, 2, roomSheet.getLastRow() - 1, 7).getValues();
+      const scheduled = roomRows.find(function (r) { return String(r[0] || '').replace(/[.\s-]/g, '') === cleanNis.replace(/[.\s-]/g, ''); });
+      if (scheduled) room = _normalisasiNamaRuang_(scheduled[6]);
+    }
+    const now = new Date();
+    const schedule = [];
+    tokenRows.forEach(function (row) {
+      if (String(row[4] || '').trim().toUpperCase() !== 'AKTIF' || !_cbtSiswaSesuaiToken_(student, row)) return;
+      const window = _cbtJendelaToken_(row);
+      if (!window) return;
+      schedule.push({
+        mapel: String(row[1] || '').trim(), kelas: String(row[2] || '').trim(),
+        jurusan: String(row[3] || '').trim(), jenis: String(row[8] || 'SEMUA').trim(),
+        mode: String(row[9] || 'NORMAL').trim().toUpperCase(),
+        tanggal: _tanggalJadwalString_(row[5]),
+        tanggalSelesai: row[10] ? _tanggalJadwalString_(row[10]) : '',
+        jamMulai: window.startClock, jamSelesai: window.endClock,
+        ruang: room || 'Belum ditentukan', status: _cbtStatusJadwalToken_(window, now),
+        sortAt: window.start.getTime()
+      });
+    });
+    schedule.sort(function (a, b) { return a.sortAt - b.sortAt; });
+    schedule.forEach(function (item) { delete item.sortAt; });
+    return { status: 'success', jadwal: schedule };
+  } catch (e) {
+    console.error('getJadwalUjianSiswa gagal:', e);
+    return { status: 'error', message: 'Jadwal ujian belum dapat dimuat.', jadwal: [] };
+  }
+}
+
+function cekKodeMasuk(nis, kode) {
+  const cleanNis = String(nis || '').trim();
+  const cleanCode = String(kode || '').replace(/\s/g, '');
+  if (!/^\d{6}$/.test(cleanCode)) return { status: 'error', message: 'Masukkan kode ujian 6 digit.' };
+  const nisHash = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, cleanNis, Utilities.Charset.UTF_8)
+    .map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('').slice(0, 24);
+  const cache = CacheService.getScriptCache();
+  const failKey = 'cbt_code_fail_' + nisHash;
+  const failures = Number(cache.get(failKey) || 0);
+  if (failures >= 8) return { status: 'error', message: 'Terlalu banyak percobaan kode. Coba kembali 15 menit lagi.' };
+
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const studentSheet = ss.getSheetByName('Akun_Siswa');
+  const tokenSheet = ss.getSheetByName('Token');
+  if (!studentSheet || !tokenSheet) return { status: 'error', message: 'Data ujian belum tersedia.' };
+  const studentRows = studentSheet.getLastRow() > 1 ? studentSheet.getRange(2, 1, studentSheet.getLastRow() - 1, 11).getValues() : [];
+  const student = studentRows.find(function (r) { return String(r[0] || '').trim() === cleanNis; });
+  if (!student) return { status: 'error', message: 'Akun siswa tidak ditemukan.' };
+
+  const now = new Date();
+  const slot = Math.floor(now.getTime() / 900000);
+  const rows = tokenSheet.getLastRow() > 1 ? tokenSheet.getRange(2, 1, tokenSheet.getLastRow() - 1, 11).getValues() : [];
+  const matches = rows.filter(function (row) {
+    if (String(row[4] || '').trim().toUpperCase() !== 'AKTIF' || !_cbtSiswaSesuaiToken_(student, row)) return false;
+    const window = _cbtJendelaToken_(row);
+    return !!window && now >= window.start && now <= window.end && _cbtKodeMasukUntukSlot_(row[0], slot) === cleanCode;
+  });
+  if (matches.length !== 1) {
+    cache.put(failKey, String(failures + 1), 900);
+    return { status: 'error', message: matches.length > 1 ? 'Kode masuk tidak unik. Hubungi administrator.' : 'Kode tidak cocok atau sudah berganti. Minta kode terbaru kepada pengawas.' };
+  }
+
+  const masterToken = String(matches[0][0] || '').trim();
+  const result = cekToken(cleanNis, masterToken);
+  if (!result || result.status !== 'success') {
+    cache.put(failKey, String(failures + 1), 900);
+    return result || { status: 'error', message: 'Kode belum dapat diverifikasi.' };
+  }
+  cache.remove(failKey);
+  result.tokenUjian = masterToken;
+  result.kodeExpiresAt = (slot + 1) * 900000;
+  return result;
 }
 
 function cekToken(nis, token) {
@@ -3747,8 +3994,7 @@ function simpanSoalDenganGambarDariURL(soalData) {
       soalData.pembuat || '',                // B: Pembuat
       soalData.tipe || 'pg',                 // C: Tipe
       soalData.pertanyaan || '',             // D: Pertanyaan
-      soalData.opsiA || '',                  // E: Opsi A
-      soalData.opsiB || '',                  // F: Opsi B
+      soalData.opsiA || '',                  // E: Opsi A      soalData.opsiB || '',                  // F: Opsi B
       soalData.opsiC || '',                  // G: Opsi C
       soalData.opsiD || '',                  // H: Opsi D
       soalData.opsiE || '',                  // I: Opsi E
@@ -4747,7 +4993,6 @@ function updateToken(data) {
     if (!sheet) {
       return { status: 'error', message: 'Sheet Token tidak ditemukan' };
     }
-
     const allData = sheet.getDataRange().getValues();
     const tokenID = data.oldTokenID;
     
@@ -5747,8 +5992,7 @@ function setPengawasOffline(username) {
 }
 // ==================== HEARTBEAT & MONITORING REAL-TIME ====================
 
-// Fungsi update aktivitas siswa (heartbeat client berjalan setiap 60 detik).
-function updateStudentActivity(nis, token) {
+// Fungsi update aktivitas siswa (heartbeat client berjalan setiap 60 detik).function updateStudentActivity(nis, token) {
   try {
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     let sheet = ss.getSheetByName('Aktivitas_Siswa');
@@ -6747,8 +6991,7 @@ function getAnalisisButirSoal(usernameGuru, filter) {
         return true;
       });
       if (!punyaAksesKeSoal) continue;
-      if (filter.kelas && kelas !== filter.kelas && !_cbtClassMatches_(kelas, String(filter.kelas))) continue;
-      if (filter.jenis && _cbtNormalisasiJenisUjianArsip_(jenis) !== _cbtNormalisasiJenisUjianArsip_(filter.jenis)) continue;
+      if (filter.kelas && kelas !== filter.kelas && !_cbtClassMatches_(kelas, String(filter.kelas))) continue;      if (filter.jenis && _cbtNormalisasiJenisUjianArsip_(jenis) !== _cbtNormalisasiJenisUjianArsip_(filter.jenis)) continue;
       if (filter.tahunAjaran && ta !== filter.tahunAjaran) continue;
       if (filter.jurusan && filter.jurusan !== 'Semua') {
         const listJur = jur.split(',').map(s => s.trim());
@@ -7748,7 +7991,6 @@ function relinkJawabanYatim(dryRun) {
             tanya: String(dS[i][3] || '').trim()
         });
     }
-
     // ---- 2) Level & jurusan siswa ----
     const siswa = {};
     if (shSw) {
@@ -8490,7 +8732,7 @@ function _vercelRpcAllowlist_() {
       'authorizeExamRealtimeAdmin','aktifkanUlangArsip','arsipkanPeriode','auditPemisahanArsipJenisUjian','aturAksesSiswa','bersihkanUjianSalahKelas',
       'bukaKunciServer','bukaKunciSemuaSiswaAdmin','enableTokenUlang','getAkunData','getAkunSiswa','getArsipAdminPage',
       'getDaftarTahunAjaran','getArsipSoal','getArsipKoreksi','getRekapArsipNilai',
-      'getDaftarToken','getDataMonitoring','getIdentitasSekolah','getListAksesSementara',
+      'getDaftarToken','getKodeMasukBergilir','getDataMonitoring','getIdentitasSekolah','getListAksesSementara',
       'getMapelList','getMasterMapel','getOverviewRealtime','getRiwayatPenggunaanToken',
       'getRiwayatSiswa','getSiswaNonAktif','getStatusPengawasRealtime','getStatusUploadPerGuru',
       'hapusAkun','hapusToken','hapusTokenMaster','hapusTokenRiwayat','lockSiswa',
@@ -8510,10 +8752,10 @@ function _vercelRpcAllowlist_() {
     ],
     pengawas: [
       'authorizeExamRealtimeAdmin','getIdentitasSekolah','bukaKunciServer','getDataMonitoringPengawas','getJadwalPengawas','getRiwayatSiswa',
-      'getRuangPengawasHariIni','kickSesiUjian','lockSiswa','logPengawasActivity','setPengawasOffline','getNotifikasiSaya','tandaiNotifikasiDibaca'
+      'getRuangPengawasHariIni','getKodeMasukBergilir','kickSesiUjian','lockSiswa','logPengawasActivity','setPengawasOffline','getNotifikasiSaya','tandaiNotifikasiDibaca'
     ],
     siswa: [
-      'getIdentitasSekolah','cekToken','checkSiswaLocked','getAksesSiswa','getUjianSekaligus','getDraftJawabanUjian','saveDraftJawabanUjian','lockSiswa','getNotifikasiSaya','tandaiNotifikasiDibaca',
+      'getIdentitasSekolah','cekToken','cekKodeMasuk','getJadwalUjianSiswa','checkSiswaLocked','getAksesSiswa','getUjianSekaligus','getDraftJawabanUjian','saveDraftJawabanUjian','lockSiswa','getNotifikasiSaya','tandaiNotifikasiDibaca',
       'submitUjian','updateStudentActivity','uploadJawabanGambar'
     ]
   };
@@ -8673,11 +8915,12 @@ function doPost(e) {
       return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Akun tidak memiliki izin menjalankan fungsi ini.' });
     }
 
+    if (functionName === 'getKodeMasukBergilir') args.splice(0, args.length, role, username);
     if (functionName === 'getNotifikasiSaya') args.splice(0, args.length, role, username);
     if (functionName === 'tandaiNotifikasiDibaca') { args[1] = role; args[2] = username; }
 
     // Ikat semua permintaan yang mengandung identitas ke identitas dalam sesi server.
-    const studentFirstArg = ['cekToken','checkSiswaLocked','getAksesSiswa','submitUjian','updateStudentActivity','getDraftJawabanUjian','saveDraftJawabanUjian','lockSiswa'];
+    const studentFirstArg = ['cekToken','cekKodeMasuk','getJadwalUjianSiswa','checkSiswaLocked','getAksesSiswa','submitUjian','updateStudentActivity','getDraftJawabanUjian','saveDraftJawabanUjian','lockSiswa'];
     if (role === 'siswa' && studentFirstArg.indexOf(functionName) !== -1 && String(args[0] || '').trim() !== username) {
       return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Siswa hanya dapat mengakses datanya sendiri.' });
     }
@@ -8746,8 +8989,7 @@ function doPost(e) {
       return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Akun ini tidak terdaftar sebagai penguji PKL.' });
     }
     if (role === 'guru' && functionName === 'getSiswaKelas12') args[0] = String(args[0] || '');
-    if (role === 'guru' && functionName === 'submitNilaiPkl' && args[0] && typeof args[0] === 'object') {
-      const form = args[0];
+    if (role === 'guru' && functionName === 'submitNilaiPkl' && args[0] && typeof args[0] === 'object') {      const form = args[0];
       const nisPkl = String(form.nis || '').trim();
       const listSiswa = getSiswaKelas12(String(form.program || ''));
       const siswaValid = listSiswa.some(function (s) {
