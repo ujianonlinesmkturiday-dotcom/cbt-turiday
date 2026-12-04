@@ -1059,3 +1059,23 @@ body.student-dashboard a:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Student schedule cards: four across on wide screens, fluid below. */
+@media (min-width: 1200px) {
+  body.student-dashboard #stateBelumMulai .cbt-schedule-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+}
+@media (min-width: 761px) and (max-width: 1199px) {
+  body.student-dashboard #stateBelumMulai .cbt-schedule-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+}
+@media (max-width: 760px) {
+  body.student-dashboard #stateBelumMulai .cbt-schedule-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
