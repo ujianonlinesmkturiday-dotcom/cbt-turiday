@@ -2339,12 +2339,18 @@ function getListKoreksi(usernameGuru) {
         };
       });
     }
-    return Object.values(itemMap);
+    const regularItems = Object.values(itemMap);
+    const sessionItems = typeof _cbtSrGetEssayCorrectionItems_ === 'function'
+      ? _cbtSrGetEssayCorrectionItems_(ss, user) : [];
+    return regularItems.concat(sessionItems);
   } catch (e) { console.error('Error getListKoreksi:', e); return []; }
 }
 
 // 2. Update Nilai Esai
-function updateNilaiEsai(username, soalId, nilai, mapel, usernameGuru) {
+function updateNilaiEsai(username, soalId, nilai, mapel, usernameGuru, attemptId) {
+  if (String(attemptId || '').trim() && typeof _cbtSrUpdateEssayGrade_ === 'function') {
+    return _cbtSrUpdateEssayGrade_(username, soalId, nilai, mapel, usernameGuru, attemptId);
+  }
   const lock = LockService.getScriptLock();
   try {
     lock.waitLock(15000);
