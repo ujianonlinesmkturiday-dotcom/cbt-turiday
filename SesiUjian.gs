@@ -1163,10 +1163,14 @@ function _cbtSrUpdateEssayGrade_(nis, questionId, scoreValue, mapel, usernameGur
     attempt.sheet.getRange(attempt.row, 10, 1, 2).setValues([[Math.round(nilaiEsai * 100) / 100, nilaiAkhir]]);
 
     const participant = _cbtSrFindParticipant_(ss, session.values[0], cleanNis);
-    if (participant && nilaiAkhir > (Number(participant.values[9]) || 0)) {
-      participant.sheet.getRange(participant.row, 10).setValue(nilaiAkhir);
-    }
     const allAttempts = _cbtSrAttemptsForStudent_(ss, session.values[0], cleanNis);
+    let nilaiTerbaik = participant ? (Number(participant.values[8]) || 0) : 0;
+    allAttempts.forEach(function (r) {
+      if (String(r[5] || '').trim().toUpperCase() !== 'SELESAI') return;
+      const grade = Number(r[10]);
+      if (Number.isFinite(grade) && grade > nilaiTerbaik) nilaiTerbaik = grade;
+    });
+    if (participant) participant.sheet.getRange(participant.row, 10).setValue(nilaiTerbaik);
     const hasActive = allAttempts.some(function (r) { return String(r[5] || '').trim().toUpperCase() === 'PROSES'; });
     const hasPending = allAttempts.some(function (r) { return String(r[5] || '').trim().toUpperCase() === 'MENUNGGU_KOREKSI'; });
     const maxAttempts = Math.max(1, Number(session.values[8]) || 1);
@@ -1179,7 +1183,7 @@ function _cbtSrUpdateEssayGrade_(nis, questionId, scoreValue, mapel, usernameGur
     return {
       status: 'success', statusNilai: 'DINILAI', nilaiPG: nilaiPG,
       nilaiEsai: Math.round(nilaiEsai * 100) / 100, nilaiAkhir: nilaiAkhir,
-      nilaiTerbaik: participant ? Math.max(Number(participant.values[9]) || 0, nilaiAkhir) : nilaiAkhir
+      nilaiTerbaik: nilaiTerbaik
     };
   } catch (e) { return { status: 'error', message: e.message || 'Nilai esai gagal disimpan.' }; }
   finally { try { lock.releaseLock(); } catch (e) {} }
