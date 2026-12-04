@@ -649,7 +649,7 @@ function _cbtSrAttemptResult_(attempt, session, token) {
 function _cbtSrStartAttempt_(nis, tokenValue) {
   const cleanNis = String(nis || '').trim();
   const tokenSession = String(tokenValue || '').trim().toUpperCase();
-  if (!cleanNis || !tokenSession) return null;
+  if (!cleanNis || !/^SR-[A-Z0-9_-]{5,29}$/.test(tokenSession)) return null;
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   const session = _cbtSrFindSession_(ss, tokenSession, true);
   if (!session) return null;
