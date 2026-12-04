@@ -82,6 +82,10 @@ async function call(body, method = 'POST') {
     ok(res.statusCode === 200 && sent.body.functionName === 'getJadwalUjianSiswa', 'allow student schedule RPC');
 
     sent = null;
+    res = await call({ action: 'rpc', functionName: 'terbitkanSesiLanjutanAdmin', args: ['SES-1'], sessionToken: 'admin-session' });
+    ok(res.statusCode === 200 && sent.body.functionName === 'terbitkanSesiLanjutanAdmin', 'allow Admin to publish a session');
+
+    sent = null;
     res = await call({ action: 'logout', functionName: 'logoutCbtSession', args: [], sessionToken: 'existing-session' });
     ok(res.statusCode === 200 && sent.body.action === 'logout' && sent.body.sessionToken === 'existing-session', 'forward logout to Apps Script');
 
