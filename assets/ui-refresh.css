@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 :root{--ui-blue:#2563eb;--ui-indigo:#4f46e5;--ui-purple:#7048b8;--ui-ink:#101d55;--ui-muted:#64748b;--ui-bg:#f3f6ff;--ui-line:#e4eaf7;--ui-shadow:0 10px 28px rgba(35,65,130,.10);--ui-radius:18px}
 html{background:var(--ui-bg)}
 body{font-family:Inter,ui-sans-serif,system-ui,sans-serif!important;background:var(--ui-bg)!important;color:#172554}
@@ -776,4 +777,285 @@ body:has(#stateBelumMulai.active) #stateBelumMulai {
 }
 @media(prefers-reduced-motion:reduce){
  .cbt-preexam-layout *,.cbt-preexam-layout *:before,.cbt-preexam-layout *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+
+
+/* =========================================================
+   CBT TURIDAY — SKY BLUE / BENTO DESIGN SYSTEM
+   Shared presentation layer for Admin, Guru, Pengawas, Siswa.
+   Exam content, exam controls, APIs and Motion scripts stay intact.
+   ========================================================= */
+:root {
+  --ui-blue: #2A5CE6;
+  --ui-indigo: #5B83EB;
+  --ui-purple: #5B83EB;
+  --ui-ink: #17243D;
+  --ui-muted: #6B7890;
+  --ui-bg: #F4F7FC;
+  --ui-line: #E4EAF4;
+  --ui-shadow: 0 8px 24px rgba(35, 73, 150, .07);
+
+  --cbt-primary: #2A5CE6;
+  --cbt-primary-hover: #214FC8;
+  --cbt-indigo: #5B83EB;
+  --cbt-lavender: #EEF4FF;
+  --cbt-ink: #17243D;
+  --cbt-muted: #6B7890;
+  --cbt-line: #E4EAF4;
+  --cbt-canvas: #F4F7FC;
+  --cbt-surface: #FFFFFF;
+  --cbt-radius: 16px;
+  --cbt-shadow: 0 8px 24px rgba(35, 73, 150, .07);
+  --cbt-shadow-hover: 0 12px 28px rgba(35, 73, 150, .11);
+  --cbt-font-interface: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Shared canvas and interface typography. Exam question typography is preserved. */
+html { background: var(--cbt-canvas) !important; }
+body,
+body.admin-dashboard,
+body.teacher-dashboard,
+body.invigilator-dashboard,
+body.student-dashboard {
+  background-color: var(--cbt-canvas) !important;
+  color: var(--cbt-ink) !important;
+}
+html,
+body,
+body *:not(svg):not(svg *):not(.question-text):not(.question-text *):not(.option-text):not(.option-text *):not(#esaiInput):not(#previewSoalCard):not(#previewSoalCard *):not(#previewArsipBody):not(#previewArsipBody *) {
+  font-family: var(--cbt-font-interface) !important;
+}
+
+/* Consistent white navigation surfaces across all dashboard roles. */
+body.admin-dashboard > nav,
+body.teacher-dashboard > nav,
+body.invigilator-dashboard > nav,
+body.student-dashboard .cbt-preexam-topbar {
+  background: rgba(255,255,255,.98) !important;
+  color: var(--cbt-ink) !important;
+  border-color: var(--cbt-line) !important;
+  box-shadow: 0 3px 16px rgba(35, 73, 150, .055) !important;
+  backdrop-filter: blur(14px);
+}
+body.teacher-dashboard > nav {
+  background: #fff !important;
+  border-bottom: 1px solid var(--cbt-line) !important;
+}
+body.teacher-dashboard > nav > div:first-of-type h1,
+body.teacher-dashboard > nav > div:first-of-type #greetingName {
+  color: var(--cbt-ink) !important;
+  -webkit-text-fill-color: var(--cbt-ink) !important;
+}
+body.teacher-dashboard > nav > div:first-of-type p,
+body.teacher-dashboard > nav > div:first-of-type #greetingTime {
+  color: var(--cbt-muted) !important;
+}
+body.teacher-dashboard > nav > div:first-of-type [class*="bg-slate-50"] {
+  background: #F6F9FF !important;
+  border-color: var(--cbt-line) !important;
+}
+body.teacher-dashboard > nav > div:first-of-type button[onclick*="bukaEditProfilGuru"] {
+  color: var(--cbt-primary) !important;
+  background: #EEF4FF !important;
+}
+body.teacher-dashboard > nav > div:nth-of-type(2) {
+  background: #fff !important;
+  border-top: 1px solid var(--cbt-line) !important;
+}
+
+/* Shared Bento surfaces: fine 1px outlines, white surfaces, restrained depth. */
+body.admin-dashboard .glass-card,
+body.admin-dashboard .overview-chart-card,
+body.admin-dashboard .overview-detail-card,
+body.admin-dashboard .account-directory,
+body.admin-dashboard .account-loading-directory,
+body.teacher-dashboard .glass-card,
+body.teacher-dashboard .panel-view,
+body.invigilator-dashboard .monitor-card,
+body.invigilator-dashboard .glass-card,
+body.student-dashboard .card-token,
+body.student-dashboard .question-card,
+body.student-dashboard .cbt-summary-card {
+  border: 1px solid var(--cbt-line) !important;
+  border-radius: var(--cbt-radius) !important;
+  background: #fff;
+  box-shadow: var(--cbt-shadow) !important;
+}
+body.admin-dashboard .glass-card:hover,
+body.admin-dashboard .overview-chart-card:hover,
+body.teacher-dashboard .panel-view:hover,
+body.invigilator-dashboard .monitor-card:hover {
+  border-color: #CEDCF8 !important;
+  box-shadow: var(--cbt-shadow-hover) !important;
+}
+
+/* Sky-blue actions and selected navigation. */
+body.admin-dashboard button.bg-blue-600,
+body.teacher-dashboard button.bg-blue-600,
+body.invigilator-dashboard button.bg-blue-600,
+body.admin-dashboard .btn-primary,
+body.teacher-dashboard .btn-primary,
+body.invigilator-dashboard .btn-primary,
+body.login-page .btn-login,
+body.student-dashboard .btn-primary {
+  border-color: var(--cbt-primary) !important;
+  background: var(--cbt-primary) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 11px rgba(42, 92, 230, .16) !important;
+}
+body.admin-dashboard button.bg-blue-600:hover,
+body.teacher-dashboard button.bg-blue-600:hover,
+body.invigilator-dashboard button.bg-blue-600:hover,
+body.admin-dashboard .btn-primary:hover,
+body.teacher-dashboard .btn-primary:hover,
+body.invigilator-dashboard .btn-primary:hover,
+body.login-page .btn-login:hover,
+body.student-dashboard .btn-primary:hover {
+  border-color: var(--cbt-primary-hover) !important;
+  background: var(--cbt-primary-hover) !important;
+}
+body.admin-dashboard > nav .tab-btn.active,
+body.teacher-dashboard #teacherMainNav .tab-btn.active,
+body.teacher-dashboard nav .tab-btn.active,
+body.invigilator-dashboard .invigilator-top-link.active,
+body.invigilator-dashboard .invigilator-top-link[aria-selected="true"] {
+  border-color: #DCE7FF !important;
+  background: #EEF4FF !important;
+  color: var(--cbt-primary) !important;
+}
+body.admin-dashboard > nav .tab-btn:hover,
+body.teacher-dashboard #teacherMainNav .tab-btn:hover,
+body.teacher-dashboard nav .tab-btn:hover,
+body.invigilator-dashboard .invigilator-top-link:hover {
+  background: #F4F7FF !important;
+  color: var(--cbt-primary) !important;
+}
+
+/* Primary KPI treatment: vertical sky-blue gradient with readable white labels. */
+body.admin-dashboard #tab-overview > .grid > .glass-card:first-child,
+body.admin-dashboard #tab-monitoring > .grid > .stat-card:first-child,
+body.invigilator-dashboard #pengawasOverviewPanel > .grid.mb-6 > .monitor-card:first-child,
+body.student-dashboard .cbt-summary-card:first-child {
+  border: 1px solid rgba(255,255,255,.2) !important;
+  border-left: 1px solid rgba(255,255,255,.2) !important;
+  background: linear-gradient(180deg, #2A5CE6 0%, #5B83EB 100%) !important;
+  box-shadow: 0 10px 24px rgba(42, 92, 230, .2) !important;
+  color: #fff !important;
+}
+body.admin-dashboard #tab-overview > .grid > .glass-card:first-child p,
+body.admin-dashboard #tab-overview > .grid > .glass-card:first-child h3,
+body.admin-dashboard #tab-monitoring > .grid > .stat-card:first-child p,
+body.admin-dashboard #tab-monitoring > .grid > .stat-card:first-child h3,
+body.invigilator-dashboard #pengawasOverviewPanel > .grid.mb-6 > .monitor-card:first-child p,
+body.invigilator-dashboard #pengawasOverviewPanel > .grid.mb-6 > .monitor-card:first-child h3,
+body.student-dashboard .cbt-summary-card:first-child p,
+body.student-dashboard .cbt-summary-card:first-child strong,
+body.student-dashboard .cbt-summary-card:first-child small {
+  color: #fff !important;
+}
+body.student-dashboard .cbt-summary-card:first-child .cbt-summary-icon {
+  background: rgba(255,255,255,.18) !important;
+  color: #fff !important;
+}
+body.admin-dashboard #tab-overview > .grid > .glass-card:not(:first-child),
+body.admin-dashboard #tab-monitoring > .grid > .stat-card:not(:first-child),
+body.invigilator-dashboard #pengawasOverviewPanel > .grid.mb-6 > .monitor-card:not(:first-child),
+body.student-dashboard .cbt-summary-card:not(:first-child) {
+  border: 1px solid var(--cbt-line) !important;
+  border-left-color: #DCE7FF !important;
+  background: #fff !important;
+  color: var(--cbt-ink) !important;
+}
+
+/* Numbers use JetBrains Mono with tabular digits for stable alignment. */
+.stat-card h3,
+.overview-chart-summary strong,
+.overview-chart-foot strong,
+.pg-summary strong,
+.pg-current,
+.timer-badge,
+.cbt-summary-card strong,
+#stat-total,
+#stat-aktif,
+#stat-locked,
+#stat-selesai,
+#statTotal,
+#statProses,
+#statLocked,
+#statSelesai,
+#statBelum,
+#statProses,
+#stat-total-note {
+  font-family: 'JetBrains Mono', ui-monospace, monospace !important;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* Student's pre-exam sidebar follows the same sky-blue palette. */
+body.student-dashboard .cbt-preexam-layout {
+  background: var(--cbt-canvas) !important;
+}
+body.student-dashboard .cbt-preexam-sidebar {
+  background: #fff !important;
+  border-color: var(--cbt-line) !important;
+}
+body.student-dashboard .cbt-sidebar-brand-mark {
+  background: linear-gradient(180deg, #2A5CE6 0%, #5B83EB 100%) !important;
+}
+body.student-dashboard .cbt-sidebar-nav a.active {
+  background: #EEF4FF !important;
+  color: var(--cbt-primary) !important;
+  box-shadow: inset 3px 0 0 var(--cbt-primary) !important;
+}
+body.student-dashboard .cbt-sidebar-nav a:hover {
+  background: #F4F7FF !important;
+  color: var(--cbt-primary) !important;
+}
+body.student-dashboard .cbt-student-welcome .cbt-home-eyebrow,
+body.student-dashboard #stateBelumMulai .cbt-schedule-heading h2 {
+  color: var(--cbt-primary) !important;
+}
+body.student-dashboard .cbt-summary-card .cbt-summary-icon {
+  background: #EEF4FF !important;
+  color: var(--cbt-primary) !important;
+}
+body.student-dashboard .cbt-schedule-filter.active {
+  color: var(--cbt-primary) !important;
+}
+body.student-dashboard .cbt-schedule-filter.active span {
+  background: #EEF4FF !important;
+  color: var(--cbt-primary) !important;
+}
+body.student-dashboard .cbt-schedule-action {
+  background: #EEF4FF !important;
+  color: var(--cbt-primary) !important;
+}
+body.student-dashboard .cbt-schedule-action:hover:not(:disabled) {
+  background: #DFEAFF !important;
+}
+body.student-dashboard .cbt-schedule-card:hover {
+  border-color: #C9D9FA !important;
+}
+
+/* Status colors retain their operational meaning (success, warning, locked). */
+body.admin-dashboard button:focus-visible,
+body.teacher-dashboard button:focus-visible,
+body.invigilator-dashboard button:focus-visible,
+body.student-dashboard button:focus-visible,
+body.admin-dashboard a:focus-visible,
+body.teacher-dashboard a:focus-visible,
+body.invigilator-dashboard a:focus-visible,
+body.student-dashboard a:focus-visible {
+  outline: 2px solid #8FB0F7 !important;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.admin-dashboard *,
+  body.teacher-dashboard *,
+  body.invigilator-dashboard *,
+  body.student-dashboard * {
+    scroll-behavior: auto !important;
+  }
 }
