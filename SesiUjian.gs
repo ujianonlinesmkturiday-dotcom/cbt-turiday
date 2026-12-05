@@ -159,6 +159,29 @@ function _cbtSrUsageIndex_(ss, token) {
   return index;
 }
 
+function _cbtSrSubmittedAnswerIndex_(ss, token) {
+  const sheet = ss.getSheetByName('Jawaban');
+  const index = Object.create(null);
+  if (!sheet || sheet.getLastRow() < 2) return index;
+  const tokenColumn = _cbtCariKolomTokenJawaban_(sheet);
+  if (tokenColumn < 1) return index;
+
+  const count = sheet.getLastRow() - 1;
+  const nisRows = sheet.getRange(2, 2, count, 1).getDisplayValues();
+  const statusRows = sheet.getRange(2, 9, count, 1).getDisplayValues();
+  const tokenRows = sheet.getRange(2, tokenColumn, count, 1).getDisplayValues();
+  const tokenKey = String(token || '').trim().toUpperCase();
+  const submittedStatuses = ['TERKIRIM', 'AKTIF', 'ARSIP'];
+
+  for (let i = 0; i < count; i++) {
+    const nis = String(nisRows[i][0] || '').trim();
+    const rowToken = String(tokenRows[i][0] || '').trim().toUpperCase();
+    const status = String(statusRows[i][0] || '').trim().toUpperCase();
+    if (nis && rowToken === tokenKey && submittedStatuses.indexOf(status) !== -1) index[nis] = true;
+  }
+  return index;
+}
+
 function _cbtSrScore_(ss, nis, tokenInfo, token) {
   const answerSheet = ss.getSheetByName('Jawaban');
   const essaySheet = ss.getSheetByName('Nilai_Esai');
@@ -219,12 +242,14 @@ function _cbtSrScoreIndex_(ss, tokenInfo, token, nisList) {
 
   const answerLastRow = answerSheet.getLastRow();
   if (answerLastRow < 2) return scores;
-  const answerRows = answerSheet.getRange(2, 1, answerLastRow - 1, Math.max(9, answerTokenColumn)).getValues();
+  const answerCount = answerLastRow - 1;
+  const answerRows = answerSheet.getRange(2, 1, answerCount, Math.max(9, answerTokenColumn)).getValues();
+  const answerNisRows = answerSheet.getRange(2, 2, answerCount, 1).getDisplayValues();
   const answerByNis = Object.create(null);
   const tokenKey = String(token || '').trim().toUpperCase();
   for (let i = 0; i < answerRows.length; i++) {
     const row = answerRows[i];
-    const nis = String(row[1] || '').trim();
+    const nis = String(answerNisRows[i][0] || '').trim();
     if (!wanted[nis] || answerByNis[nis] ||
         String(row[answerTokenColumn - 1] || '').trim().toUpperCase() !== tokenKey ||
         !['TERKIRIM', 'AKTIF', 'ARSIP'].includes(String(row[8] || '').trim().toUpperCase())) continue;
@@ -242,12 +267,14 @@ function _cbtSrScoreIndex_(ss, tokenInfo, token, nisList) {
   const essaySheet = ss.getSheetByName('Nilai_Esai');
   const gradesByNis = Object.create(null);
   if (essaySheet && essaySheet.getLastRow() > 1) {
-    const essayRows = essaySheet.getRange(2, 1, essaySheet.getLastRow() - 1, 4).getValues();
+    const essayCount = essaySheet.getLastRow() - 1;
+    const essayRows = essaySheet.getRange(2, 1, essayCount, 4).getValues();
+    const essayNisRows = essaySheet.getRange(2, 1, essayCount, 1).getDisplayValues();
     const essayIdSet = Object.create(null);
     essayIds.forEach(function (id) { essayIdSet[id] = true; });
     for (let i = 0; i < essayRows.length; i++) {
       const row = essayRows[i];
-      const nis = String(row[0] || '').trim();
+      const nis = String(essayNisRows[i][0] || '').trim();
       if (!wanted[nis] || String(row[3] || '').trim() !== tokenInfo.mapel) continue;
       const id = String(row[1] || '').trim();
       const grade = Number(row[2]);
@@ -413,8 +440,9 @@ function getKandidatSusulanAdmin(username, tokenInduk) {
     const sh = ss.getSheetByName('Akun_Siswa');
     if (!sh || sh.getLastRow() < 2) return { status: 'success', items: [] };
 
-    const students = sh.getRange(2, 1, sh.getLastRow() - 1, 11).getValues();
+    const students = sh.getRange(2, 1, sh.getLastRow() - 1, 11).getDisplayValues();
     const usageByNis = _cbtSrUsageIndex_(ss, token.token);
+    const submittedByNis = _cbtSrSubmittedAnswerIndex_(ss, token.token);
     const assignedByNis = _cbtSrPriorSusulanIndex_(ss, token.token);
     const tokenFilter = ['', token.mapel, token.kelas, token.jurusan, 'AKTIF', '', '', '', '', token.mode, ''];
     const items = [];
@@ -422,7 +450,7 @@ function getKandidatSusulanAdmin(username, tokenInduk) {
       const nis = String(row[0] || '').trim();
       if (!nis || String(row[3] || '').trim().toUpperCase() !== 'AKTIF' ||
           !_cbtSiswaSesuaiToken_(row, tokenFilter)) return;
-      const status = usageByNis[nis] || 'BELUM_MENGIKUTI';
+      const status = submittedByNis[nis] ? 'SELESAI' : (usageByNis[nis] || 'BELUM_MENGIKUTI');
       const alreadyAssigned = !!assignedByNis[nis];
       items.push({
         nis: nis, nama: String(row[1] || '').trim(), kelas: String(row[4] || '').trim(),
@@ -446,7 +474,7 @@ function getKandidatRemedialAdmin(username, tokenInduk) {
     const studentSheet = store.ss.getSheetByName('Akun_Siswa');
     if (!studentSheet || studentSheet.getLastRow() < 2) return { status: 'success', items: [] };
 
-    const students = studentSheet.getRange(2, 1, studentSheet.getLastRow() - 1, 11).getValues();
+    const students = studentSheet.getRange(2, 1, studentSheet.getLastRow() - 1, 11).getDisplayValues();
     const usageByNis = _cbtSrUsageIndex_(store.ss, token.token);
     const tokenFilter = ['', token.mapel, token.kelas, token.jurusan, 'AKTIF', '', '', '', '', token.mode, ''];
     const completedStudents = students.filter(function (row) {
