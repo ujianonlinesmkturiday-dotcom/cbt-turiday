@@ -21,7 +21,9 @@ Vercel Production sudah dibangun dengan halaman login/dashboard dan endpoint API
 3. Buat Script Property `VERCEL_API_SECRET` khusus sandbox, lalu deploy sebagai Web App terpisah. Jangan mengubah deployment Web App produksi.
 4. Arahkan konfigurasi lokal (`.env.local`) atau Environment Vercel **Development/Preview** ke URL Web App dan secret sandbox. Jangan mengubah Environment **Production**.
 5. Buka dashboard Admin sandbox lalu tab **Susulan & Remedial**. Pemanggilan inisialisasi akan membuat tujuh sheet modul secara otomatis, termasuk `Nilai_Esai_Percobaan`. Jangan membuat atau mengubah header sheet ini secara manual.
-6. Jalankan uji dengan akun siswa dan guru tiruan. Cek susulan, beberapa percobaan remedial, nilai esai, koreksi ulang nilai, nilai terbaik, dan status peserta sebelum menilai hasil UI.
+6. Uji alur Admin dengan akun tiruan: pilih token ujian induk, simpan KKM/durasi, buat snapshot paket, pilih kandidat, buat draft, lalu terbitkan sesi.
+7. Uji alur Guru dengan akun tiruan yang memiliki baris sesuai di `Akses_Guru`. Pastikan Guru hanya melihat sesi `TERBIT` yang cocok dengan mapel/kelas/jurusannya, dapat melihat progres peserta, dan dapat mengoreksi esai.
+8. Periksa sinkronisasi setelah koreksi: nilai akhir, nilai terbaik, jumlah percobaan, dan status peserta harus berubah di data sesi yang sama. Jalankan juga `node test-api.cjs` untuk memeriksa allowlist RPC Admin, Siswa, dan Guru.
 
 Jika salinan spreadsheet atau folder gambar belum tersedia, hentikan pengujian backend. Jangan menekan inisialisasi modul saat konfigurasi masih menunjuk ke data produksi.
 
