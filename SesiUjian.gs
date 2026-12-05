@@ -1549,6 +1549,10 @@ function _cbtSrKickAttempt_(nis, attemptId, actor) {
 function _cbtSrTeacherSessionAccess_(ss, usernameGuru, idSesi) {
   const session = _cbtSrFindSession_(ss, idSesi, false);
   if (!session) throw new Error('Sesi lanjutan tidak ditemukan.');
+  const status = String(session.values[12] || '').trim().toUpperCase();
+  if (['DRAFT', 'DIBATALKAN', 'ARSIP'].includes(status)) {
+    throw new Error('Sesi ini belum tersedia untuk Guru.');
+  }
   const token = _cbtSrToken_(ss, session.values[1]);
   if (!_cbtSrTeacherCanGrade_(ss, usernameGuru, token)) {
     throw new Error('Sesi ini berada di luar akses mata pelajaran, kelas, atau jurusan Anda.');
