@@ -1550,8 +1550,8 @@ function _cbtSrTeacherSessionAccess_(ss, usernameGuru, idSesi) {
   const session = _cbtSrFindSession_(ss, idSesi, false);
   if (!session) throw new Error('Sesi lanjutan tidak ditemukan.');
   const status = String(session.values[12] || '').trim().toUpperCase();
-  if (['DRAFT', 'DIBATALKAN', 'ARSIP'].includes(status)) {
-    throw new Error('Sesi ini belum tersedia untuk Guru.');
+  if (status !== 'TERBIT') {
+    throw new Error('Sesi ini belum diterbitkan atau tidak tersedia untuk Guru.');
   }
   const token = _cbtSrToken_(ss, session.values[1]);
   if (!_cbtSrTeacherCanGrade_(ss, usernameGuru, token)) {
@@ -1576,7 +1576,7 @@ function getSesiLanjutanGuru(usernameGuru) {
     const items = [];
     sessions.forEach(function (row) {
       const status = String(row[12] || '').trim().toUpperCase();
-      if (!row[0] || ['DRAFT', 'DIBATALKAN', 'ARSIP'].includes(status)) return;
+      if (!row[0] || status !== 'TERBIT') return;
       let token;
       try { token = _cbtSrToken_(ss, row[1]); } catch (e) { return; }
       if (!_cbtSrTeacherCanGrade_(ss, username, token)) return;
