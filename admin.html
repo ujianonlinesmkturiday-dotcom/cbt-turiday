@@ -7136,6 +7136,7 @@ body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
 <script>
 (function(){
   let srParents=[], srQuestions=[], srCandidates=[], srPackages=[], srSessions=[], srType='SUSULAN';
+  let srSelectedNis=Object.create(null), srAbsenceReasons=Object.create(null);
   const srGet=id=>document.getElementById(id);
   const srEsc=value=>typeof escHtmlAdmin==='function'?escHtmlAdmin(value):String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const srToken=()=>String(srGet('srParentToken')?.value||'').trim();
@@ -7235,6 +7236,7 @@ body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
   window.srLoadCandidates=function(){
     if(!srToken())return srMessage('warning','Pilih ujian utama terlebih dahulu.');
     const fn=srType==='SUSULAN'?'getKandidatSusulanAdmin':'getKandidatRemedialAdmin';
+    srSelectedNis=Object.create(null);srAbsenceReasons=Object.create(null);
     srGet('srCandidates').innerHTML='<p class="text-sm text-slate-400 text-center py-6">Memuat peserta…</p>';
     srCall(fn,[srToken()],res=>{
       if(res?.status!=='success'){srGet('srCandidates').innerHTML='<p class="text-sm text-red-500 p-3">'+srEsc(res?.message||'Gagal memuat peserta')+'</p>';return;}
@@ -7253,13 +7255,14 @@ body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
       box.innerHTML='<p class="text-sm text-slate-400 text-center py-6">'+(srCandidates.length?'Tidak ada kandidat yang cocok dengan pencarian.':'Tidak ada peserta yang memenuhi syarat untuk '+srType.toLowerCase()+'.')+'</p>';
       return;
     }
-    box.innerHTML=visible.map(p=>'<div class="sr-candidate-row flex items-start gap-2 p-2.5 border-b border-slate-100" data-nis="'+srEsc(p.nis)+'"><input type="checkbox" class="sr-participant-check mt-1" value="'+srEsc(p.nis)+'"><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center justify-between gap-2"><b class="text-sm text-slate-700">'+srEsc(p.nama)+'</b><span class="text-xs font-mono text-slate-400">'+srEsc(p.nis)+'</span></div><p class="text-xs text-slate-500">'+srEsc(p.kelas)+' '+(srType==='REMEDIAL'?'· Nilai '+srEsc(p.nilai):'')+'</p>'+(srType==='SUSULAN'?'<input type="text" class="sr-absence-reason mt-2 w-full p-2 border border-slate-200 rounded-lg text-xs" maxlength="160" placeholder="Alasan ketidakhadiran">':'')+'</div></div>').join('');
+    box.innerHTML=visible.map(p=>{
+      const checked=srSelectedNis[p.nis]?' checked':'';
+      const reason=srEsc(srAbsenceReasons[p.nis]||'');
+      return '<div class="sr-candidate-row flex items-start gap-2 p-2.5 border-b border-slate-100" data-nis="'+srEsc(p.nis)+'"><input type="checkbox" class="sr-participant-check mt-1" value="'+srEsc(p.nis)+'"'+checked+'><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center justify-between gap-2"><b class="text-sm text-slate-700">'+srEsc(p.nama)+'</b><span class="text-xs font-mono text-slate-400">'+srEsc(p.nis)+'</span></div><p class="text-xs text-slate-500">'+srEsc(p.kelas)+' '+(srType==='REMEDIAL'?'· Nilai '+srEsc(p.nilai):'')+'</p>'+(srType==='SUSULAN'?'<input type="text" value="'+reason+'" class="sr-absence-reason mt-2 w-full p-2 border border-slate-200 rounded-lg text-xs" maxlength="160" placeholder="Alasan ketidakhadiran">':'')+'</div></div>';
+    }).join('');
   }
   window.srCreateDraft=function(){
-    const peserta=[...document.querySelectorAll('.sr-participant-check:checked')].map(box=>{
-      const row=box.closest('.sr-candidate-row');
-      return {nis:box.value,alasan:row?.querySelector('.sr-absence-reason')?.value||''};
-    });
+    const peserta=srCandidates.filter(p=>!!srSelectedNis[p.nis]).map(p=>({nis:p.nis,alasan:String(srAbsenceReasons[p.nis]||'')}));
     const payload={
       tokenInduk:srToken(),jenisSesi:srType,tanggal:srGet('srSessionDate').value,
       jamMulai:srGet('srSessionStart').value,jamSelesai:srGet('srSessionEnd').value,
@@ -7319,6 +7322,17 @@ body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
     if(srGet('srSessionDate')){const d=new Date();srGet('srSessionDate').value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
     if(srGet('srMaxAttemptsWrap'))srGet('srMaxAttemptsWrap').style.display='none';
     const source=srGet('srPackageSource');if(source)srRenderQuestionPicker();
+    srGet('srCandidates')?.addEventListener('change',event=>{
+      const input=event.target;
+      if(input?.classList?.contains('sr-participant-check'))srSelectedNis[input.value]=!!input.checked;
+    });
+    srGet('srCandidates')?.addEventListener('input',event=>{
+      const input=event.target;
+      if(input?.classList?.contains('sr-absence-reason')){
+        const row=input.closest('.sr-candidate-row');
+        if(row)srAbsenceReasons[row.dataset.nis]=input.value;
+      }
+    });
     srGet('srCandidateSearch')?.addEventListener('input',srRenderCandidates);
     srGet('srSessionSearch')?.addEventListener('input',srRenderSessions);
   });
