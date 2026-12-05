@@ -944,3 +944,12 @@ body.tb-nav-open{overflow:hidden!important}
     max-width:100%;
   }
 }
+
+
+/* Donut charts must stay inside the dashboard card width on wide screens too. */
+body.admin-dashboard .overview-donut-wrap canvas{
+  display:block;
+  max-width:100%;
+  height:auto!important;
+  margin-inline:auto;
+}
