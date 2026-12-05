@@ -1005,7 +1005,7 @@ window.MathJax = {
           <button type="button" onclick="switchTab('buatSoal', this)" data-tab-target="buatSoal" class="tab-btn active px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="inline">Bank Soal</span></button>
           <button type="button" onclick="switchTab('koreksi', this)" data-tab-target="koreksi" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="inline">Koreksi Esai</span></button>
           <button type="button" onclick="switchTab('nilai', this)" data-tab-target="nilai" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="inline">Nilai Akhir</span></button>
-<button type="button" onclick="switchTab('susulanRemedial', this)" data-tab-target="susulanRemedial" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="inline">Susulan &amp; Remedial</span></button>
+
           <button type="button" onclick="switchTab('analisis', this)" data-tab-target="analisis" id="tabBtnAnalisis" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="inline">Analisis Butir Soal</span></button>
           <button type="button" onclick="switchTab('pkl', this)" data-tab-target="pkl" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition hidden" id="tabPklDesktop"><span class="inline">Penilaian PKL</span></button>
           <button type="button" onclick="switchTab('arsip', this)" data-tab-target="arsip" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="inline">Arsip</span></button>
@@ -1019,15 +1019,7 @@ window.MathJax = {
   <!-- MAIN CONTENT -->
   <main class="max-w-7xl mx-auto p-4 sm:p-6">
 
-<div id="susulanRemedial" class="tab-content" style="display:none">
- <section class="sr-hero mb-5"><div class="sr-hero-copy"><span class="sr-eyebrow">RUANG GURU</span><h2>Susulan &amp; Remedial</h2><p>Pantau peserta pada mapel yang menjadi tanggung jawab Anda.</p></div><div class="sr-hero-mark"><span>SR</span><i></i></div></section>
- <div class="sr-stats mb-5"><article><span>Total peserta</span><strong id="srGuruTotal">0</strong><small>Dalam daftar Anda</small></article><article><span>Terjadwal</span><strong id="srGuruScheduled">0</strong><small>Menunggu pelaksanaan</small></article><article><span>Dalam proses</span><strong id="srGuruInProgress">0</strong><small>Sedang ditangani</small></article><article><span>Selesai</span><strong id="srGuruDone">0</strong><small>Sudah ditindaklanjuti</small></article></div>
- <section class="sr-panel"><div class="sr-panel-head"><div><span class="sr-eyebrow">PESERTA TUGAS ANDA</span><h3>Daftar Susulan &amp; Remedial</h3></div><button type="button" class="sr-refresh-btn" onclick="srGuruLoad()">↻ Perbarui</button></div>
-  <div class="sr-toolbar"><input id="srGuruSearch" type="search" placeholder="Cari nama, NIS, atau mapel"><select id="srGuruFilterKind"><option value="">Semua jenis</option><option value="SUSULAN">Susulan</option><option value="REMEDIAL">Remedial</option></select><select id="srGuruFilterStatus"><option value="">Semua status</option><option value="TERJADWAL">Terjadwal</option><option value="PROSES">Dalam proses</option><option value="SELESAI">Selesai</option></select></div>
-  <div id="srGuruList" class="sr-record-list" aria-live="polite"><div class="sr-loading"><span></span>Memuat peserta...</div></div>
- </section>
-</div>
-    <!-- TAB 1: BANK SOAL -->
+<!-- TAB 1: BANK SOAL -->
     <div id="buatSoal" class="tab-content active">
       
       <!-- SUB-TAB NAVIGATION -->
@@ -1430,6 +1422,12 @@ window.MathJax = {
 
         <!-- TAB 3: NILAI AKHIR -->
     <div id="nilai" class="tab-content">
+      <div class="mb-5 flex gap-2 border-b border-slate-200">
+        <button type="button" id="nilaiSubtabRekap" onclick="switchNilaiSubtab('rekap')" class="px-4 py-3 border-b-2 border-blue-600 text-blue-600 text-sm font-bold">Rekap Nilai</button>
+        <button type="button" id="nilaiSubtabSusulan" onclick="switchNilaiSubtab('susulan')" class="px-4 py-3 border-b-2 border-transparent text-slate-500 text-sm font-bold">Susulan &amp; Remedial</button>
+      </div>
+      <div id="nilaiPanelRekap">
+
       <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
         <div class="flex justify-between items-center mb-6">
           <h2 class="text-xl sm:text-2xl font-bold">📊 Rekap Nilai</h2>
@@ -1484,7 +1482,17 @@ window.MathJax = {
           </table>
         </div>
       </div>
-    </div>
+    
+      </div>
+<div id="susulanRemedial" class="hidden">
+ <section class="sr-hero mb-5"><div class="sr-hero-copy"><span class="sr-eyebrow">RUANG GURU</span><h2>Susulan &amp; Remedial</h2><p>Pantau peserta pada mapel yang menjadi tanggung jawab Anda.</p></div><div class="sr-hero-mark"><span>SR</span><i></i></div></section>
+ <div class="sr-stats mb-5"><article><span>Total peserta</span><strong id="srGuruTotal">0</strong><small>Dalam daftar Anda</small></article><article><span>Terjadwal</span><strong id="srGuruScheduled">0</strong><small>Menunggu pelaksanaan</small></article><article><span>Dalam proses</span><strong id="srGuruInProgress">0</strong><small>Sedang ditangani</small></article><article><span>Selesai</span><strong id="srGuruDone">0</strong><small>Sudah ditindaklanjuti</small></article></div>
+ <section class="sr-panel"><div class="sr-panel-head"><div><span class="sr-eyebrow">PESERTA TUGAS ANDA</span><h3>Daftar Susulan &amp; Remedial</h3></div><button type="button" class="sr-refresh-btn" onclick="srGuruLoad()">↻ Perbarui</button></div>
+  <div class="sr-toolbar"><input id="srGuruSearch" type="search" placeholder="Cari nama, NIS, atau mapel"><select id="srGuruFilterKind"><option value="">Semua jenis</option><option value="SUSULAN">Susulan</option><option value="REMEDIAL">Remedial</option></select><select id="srGuruFilterStatus"><option value="">Semua status</option><option value="TERJADWAL">Terjadwal</option><option value="PROSES">Dalam proses</option><option value="SELESAI">Selesai</option></select></div>
+  <div id="srGuruList" class="sr-table-wrap overflow-x-auto" aria-live="polite"><div class="sr-loading"><span></span>Memuat peserta...</div></div>
+ </section>
+</div>
+</div>
     </div>
 
    
@@ -2396,6 +2404,32 @@ window.MathJax = {
     let aksesGuruDataGlobal = []; // <--- TAMBAHKAN INI
     let pklDataCache = null;   // ✅ cache data rekap PKL
 
+function switchNilaiSubtab(name) {
+  const showSusulan = name === 'susulan';
+  const rekap = document.getElementById('nilaiPanelRekap');
+  const susulan = document.getElementById('susulanRemedial');
+  const rekapBtn = document.getElementById('nilaiSubtabRekap');
+  const susulanBtn = document.getElementById('nilaiSubtabSusulan');
+  if (rekap) rekap.hidden = showSusulan;
+  if (susulan) susulan.classList.toggle('hidden', !showSusulan);
+  if (rekapBtn) {
+    rekapBtn.classList.toggle('border-blue-600', !showSusulan);
+    rekapBtn.classList.toggle('text-blue-600', !showSusulan);
+    rekapBtn.classList.toggle('border-transparent', showSusulan);
+    rekapBtn.classList.toggle('text-slate-500', showSusulan);
+  }
+  if (susulanBtn) {
+    susulanBtn.classList.toggle('border-blue-600', showSusulan);
+    susulanBtn.classList.toggle('text-blue-600', showSusulan);
+    susulanBtn.classList.toggle('border-transparent', !showSusulan);
+    susulanBtn.classList.toggle('text-slate-500', !showSusulan);
+  }
+  if (showSusulan) {
+    if (window.srGuruLoad) window.srGuruLoad();
+  } else {
+    loadRekap();
+  }
+}
 function switchTab(tabId, btn) {
   const target = document.getElementById(tabId);
   if (!target) return;
@@ -2411,8 +2445,7 @@ function switchTab(tabId, btn) {
     el.setAttribute('aria-current', active ? 'page' : 'false');
   });
   if (tabId === 'koreksi') loadKoreksi();
-  if (tabId === 'nilai') loadRekap();
-  if (tabId === 'susulanRemedial') srGuruLoad();
+  if (tabId === 'nilai') switchNilaiSubtab('rekap');
   if (tabId === 'buatSoal') switchBankView('input');
   if (tabId === 'arsip') loadArsipGuru();
   if (tabId === 'analisis') initAnalisisTab();
@@ -6273,17 +6306,20 @@ body.teacher-dashboard .tab-btn.active{background:#2866c7!important;color:#fff!i
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const label=s=>({'TERJADWAL':'Terjadwal','PROSES':'Dalam proses','SELESAI':'Selesai'}[s]||s),cls=s=>s==='PROSES'?'status-proses':s==='SELESAI'?'status-selesai':'';
 function animate(){
- const root=$('srGuruList'),cards=root?root.querySelectorAll('.sr-record'):[];
+ const root=$('srGuruList'),cards=root?root.querySelectorAll('tbody tr'):[];
  if(window.gsap&&cards.length){if(window.ScrollTrigger)gsap.registerPlugin(ScrollTrigger);gsap.fromTo(cards,{y:12,opacity:0},{y:0,opacity:1,duration:.35,stagger:.04,ease:'power2.out',clearProps:'transform'});if(window.ScrollTrigger)ScrollTrigger.refresh();}
  if(window.Motion&&Motion.animate)document.querySelectorAll('#susulanRemedial .sr-stats article').forEach((el,i)=>{try{Motion.animate(el,{opacity:[0,1],y:[8,0]},{duration:.32,delay:i*.04,ease:'easeOut'});}catch(e){}});
 }
 function stats(){const count=s=>items.filter(x=>x.status===s).length;$('srGuruTotal').textContent=items.length;$('srGuruScheduled').textContent=count('TERJADWAL');$('srGuruInProgress').textContent=count('PROSES');$('srGuruDone').textContent=count('SELESAI');}
 function render(){
- const root=$('srGuruList');if(!root)return;const q=$('srGuruSearch').value.trim().toLocaleLowerCase('id-ID'),kind=$('srGuruFilterKind').value,status=$('srGuruFilterStatus').value;
+ const root=$('srGuruList');if(!root)return;
+ const q=$('srGuruSearch').value.trim().toLocaleLowerCase('id-ID'),kind=$('srGuruFilterKind').value,status=$('srGuruFilterStatus').value;
  const rows=items.filter(x=>(!q||[x.nis,x.nama,x.kelas,x.mapel].join(' ').toLocaleLowerCase('id-ID').includes(q))&&(!kind||x.jenis===kind)&&(!status||x.status===status));
  if(!rows.length){root.innerHTML='<div class="sr-empty">Belum ada peserta yang cocok dengan mapel dan kelas yang Anda ampu.</div>';return;}
- root.innerHTML=rows.map(x=>'<article class="sr-record"><div class="sr-record-top"><div class="sr-record-title"><strong>'+esc(x.nama)+'</strong><p>'+esc(x.nis)+' · '+esc(x.kelas)+'</p></div><div class="sr-record-tags"><span class="sr-pill">'+(x.jenis==='SUSULAN'?'Susulan':'Remedial')+'</span><span class="sr-pill '+cls(x.status)+'">'+label(x.status)+'</span></div></div><div class="sr-record-meta"><div><span>Mata pelajaran</span><strong>'+esc(x.mapel)+'</strong></div><div><span>Jadwal</span><strong>'+esc(x.tanggal)+' · '+esc(x.jamMulai)+'–'+esc(x.jamSelesai)+'</strong></div><div><span>Nilai awal / akhir</span><strong>'+esc(x.nilaiAwal===''?'–':x.nilaiAwal)+' / '+esc(x.nilaiAkhir===''?'–':x.nilaiAkhir)+'</strong></div></div><div class="sr-record-foot"><span class="sr-record-note">'+esc(x.catatan||x.jenisUjian+' · '+x.tahunAjaran)+'</span>'+(x.status==='SELESAI'?'':'<button type="button" class="sr-action-btn" data-update="'+esc(x.id)+'">Perbarui hasil</button>')+'</div></article>').join('');
- root.querySelectorAll('[data-update]').forEach(b=>b.addEventListener('click',()=>update(b.dataset.update)));animate();
+ const score=v=>v===''||v===null||v===undefined?'–':esc(v);
+ root.innerHTML='<table class="min-w-[1120px] w-full text-left text-xs"><thead class="bg-slate-50 text-slate-500 uppercase"><tr><th class="px-3 py-3">No</th><th class="px-3 py-3">Peserta</th><th class="px-3 py-3">Kelas</th><th class="px-3 py-3">Mata Pelajaran</th><th class="px-3 py-3">Jenis</th><th class="px-3 py-3">Jadwal</th><th class="px-3 py-3 text-center">Nilai Akhir PG</th><th class="px-3 py-3 text-center">Nilai Akhir Esai</th><th class="px-3 py-3 text-center">Nilai Awal</th><th class="px-3 py-3 text-center">Nilai Susulan/Remedial</th><th class="px-3 py-3">Status</th><th class="px-3 py-3 text-right">Aksi</th></tr></thead><tbody class="divide-y divide-slate-100 bg-white">'+rows.map((x,i)=>'<tr class="hover:bg-blue-50/50"><td class="px-3 py-3 text-slate-400">'+(i+1)+'</td><td class="px-3 py-3"><strong class="block text-slate-800">'+esc(x.nama)+'</strong><span class="text-slate-400">'+esc(x.nis)+'</span></td><td class="px-3 py-3">'+esc(x.kelas)+'</td><td class="px-3 py-3">'+esc(x.mapel)+'</td><td class="px-3 py-3"><span class="sr-pill">'+(x.jenis==='SUSULAN'?'Susulan':'Remedial')+'</span></td><td class="px-3 py-3 whitespace-nowrap">'+esc(x.tanggal)+'<span class="block text-slate-400">'+esc(x.jamMulai)+'–'+esc(x.jamSelesai)+'</span></td><td class="px-3 py-3 text-center font-bold text-blue-700">'+score(x.nilaiAkhirPG)+'</td><td class="px-3 py-3 text-center font-bold text-amber-700">'+score(x.nilaiAkhirEsai)+'</td><td class="px-3 py-3 text-center">'+score(x.nilaiAwal)+'</td><td class="px-3 py-3 text-center font-bold">'+score(x.nilaiAkhir)+'</td><td class="px-3 py-3"><span class="sr-pill '+cls(x.status)+'">'+label(x.status)+'</span></td><td class="px-3 py-3 text-right">'+(x.status==='SELESAI'?'–':'<button type="button" class="sr-action-btn" data-update="'+esc(x.id)+'">Perbarui hasil</button>')+'</td></tr>').join('')+'</tbody></table>';
+ root.querySelectorAll('[data-update]').forEach(b=>b.addEventListener('click',()=>update(b.dataset.update)));
+ animate();
 }
 window.srGuruRender=render;
 window.srGuruLoad=function(){
