@@ -217,10 +217,12 @@ function _cbtSrScoreIndex_(ss, tokenInfo, token, nisList) {
   const answerTokenColumn = _cbtCariKolomTokenJawaban_(answerSheet);
   if (!answerSheet || answerTokenColumn < 1 || answerSheet.getLastRow() < 2) return scores;
 
-  const answerRows = answerSheet.getDataRange().getValues();
+  const answerLastRow = answerSheet.getLastRow();
+  if (answerLastRow < 2) return scores;
+  const answerRows = answerSheet.getRange(2, 1, answerLastRow - 1, Math.max(9, answerTokenColumn)).getValues();
   const answerByNis = Object.create(null);
   const tokenKey = String(token || '').trim().toUpperCase();
-  for (let i = 1; i < answerRows.length; i++) {
+  for (let i = 0; i < answerRows.length; i++) {
     const row = answerRows[i];
     const nis = String(row[1] || '').trim();
     if (!wanted[nis] || answerByNis[nis] ||
