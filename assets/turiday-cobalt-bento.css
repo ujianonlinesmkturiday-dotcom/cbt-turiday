@@ -1,0 +1,503 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root{
+  --tb-primary:#0F172A;
+  --tb-secondary:#64748B;
+  --tb-blue:#0D3B9E;
+  --tb-blue-hover:#1D4ED8;
+  --tb-blue-soft:#E0ECFF;
+  --tb-bg:#F4F6FA;
+  --tb-surface:#FFFFFF;
+  --tb-border:#E5EAF2;
+  --tb-success:#15803D;
+  --tb-warning:#B45309;
+  --tb-danger:#DC2626;
+  --tb-radius-sm:8px;
+  --tb-radius-md:12px;
+  --tb-radius-lg:18px;
+  --tb-shadow:0 2px 10px rgba(15,23,42,.04);
+  --tb-shadow-hover:0 12px 28px rgba(15,23,42,.08);
+}
+
+/* Cobalt Bento — shared foundation */
+html{scroll-behavior:auto;scroll-padding-top:88px}
+body.admin-dashboard,
+body.teacher-dashboard,
+body.invigilator-dashboard,
+body.student-dashboard,
+body.portal-page{
+  background:var(--tb-bg)!important;
+  color:var(--tb-primary);
+  font-family:"Plus Jakarta Sans",Inter,ui-sans-serif,system-ui,sans-serif!important;
+  -webkit-font-smoothing:antialiased;
+}
+body.admin-dashboard *,
+body.teacher-dashboard *,
+body.invigilator-dashboard *{
+  font-family:"Plus Jakarta Sans",Inter,ui-sans-serif,system-ui,sans-serif!important;
+}
+body.admin-dashboard h1,body.admin-dashboard h2,body.admin-dashboard h3,
+body.teacher-dashboard h1,body.teacher-dashboard h2,body.teacher-dashboard h3,
+body.invigilator-dashboard h1,body.invigilator-dashboard h2,body.invigilator-dashboard h3{
+  color:var(--tb-primary);
+  letter-spacing:-.025em;
+}
+body.admin-dashboard p,body.teacher-dashboard p,body.invigilator-dashboard p{line-height:1.55}
+
+/* Shared white shell */
+body.admin-dashboard>nav,
+body.teacher-dashboard>nav,
+body.invigilator-dashboard>nav{
+  background:rgba(255,255,255,.97)!important;
+  border-color:var(--tb-border)!important;
+  box-shadow:0 3px 14px rgba(15,23,42,.035)!important;
+  backdrop-filter:blur(16px);
+}
+body.admin-dashboard>main,
+body.teacher-dashboard>main,
+body.invigilator-dashboard>main{
+  max-width:1560px!important;
+  padding:28px clamp(16px,2.5vw,36px) 54px!important;
+}
+body.admin-dashboard .glass-card,
+body.admin-dashboard .card-compact,
+body.admin-dashboard .form-section,
+body.admin-dashboard .monitor-card,
+body.admin-dashboard .stat-card,
+body.admin-dashboard .overview-chart-card,
+body.admin-dashboard .overview-live-panel,
+body.admin-dashboard .overview-detail-card,
+body.admin-dashboard .sr-panel,
+body.admin-dashboard .account-directory,
+body.teacher-dashboard .glass-card,
+body.teacher-dashboard .form-section,
+body.teacher-dashboard .monitor-card,
+body.teacher-dashboard .bg-white.rounded-xl,
+body.teacher-dashboard .bg-white.rounded-2xl,
+body.teacher-dashboard .sr-panel,
+body.invigilator-dashboard .monitor-card,
+body.invigilator-dashboard .glass-card,
+body.invigilator-dashboard .card-compact,
+body.invigilator-dashboard .form-section{
+  background:var(--tb-surface)!important;
+  border:1px solid var(--tb-border)!important;
+  border-radius:var(--tb-radius-lg)!important;
+  box-shadow:var(--tb-shadow)!important;
+}
+body.admin-dashboard .glass-card:hover,
+body.admin-dashboard .stat-card:hover,
+body.teacher-dashboard .glass-card:hover,
+body.teacher-dashboard .form-section:hover,
+body.invigilator-dashboard .monitor-card:hover{
+  box-shadow:var(--tb-shadow-hover)!important;
+}
+body.admin-dashboard .card-header-compact,
+body.teacher-dashboard .card-header-compact,
+body.invigilator-dashboard .card-header-compact{
+  background:#F8FAFD!important;
+  border-color:var(--tb-border)!important;
+  border-radius:var(--tb-radius-md) var(--tb-radius-md) 0 0!important;
+}
+body.admin-dashboard .text-slate-500,
+body.teacher-dashboard .text-slate-500,
+body.invigilator-dashboard .text-slate-500{color:var(--tb-secondary)!important}
+
+/* Desktop: persistent 240px navigation rail */
+@media(min-width:1025px){
+  body.admin-dashboard>nav,
+  body.teacher-dashboard>nav,
+  body.invigilator-dashboard>nav{
+    position:fixed!important;
+    inset:0 auto 0 0!important;
+    z-index:100!important;
+    display:flex!important;
+    width:240px!important;
+    height:100vh!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    padding:18px 14px!important;
+    border:0!important;
+    border-right:1px solid var(--tb-border)!important;
+    box-shadow:5px 0 24px rgba(15,23,42,.035)!important;
+  }
+  body.admin-dashboard>nav>div,
+  body.invigilator-dashboard>nav>div{
+    width:100%!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  body.admin-dashboard>nav>div>div:first-child,
+  body.invigilator-dashboard>nav>div>div:first-child{
+    display:flex!important;
+    height:auto!important;
+    min-height:0!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:18px!important;
+    padding:8px 5px 20px!important;
+    border-bottom:1px solid var(--tb-border)!important;
+  }
+  body.admin-dashboard>nav>div>div:first-child>button,
+  body.invigilator-dashboard>nav>div>div:first-child>div:last-child>button{
+    display:flex!important;
+    width:100%!important;
+    min-height:42px!important;
+    align-items:center!important;
+    justify-content:center!important;
+    border:1px solid #FECACA!important;
+    border-radius:var(--tb-radius-md)!important;
+    background:#FEF2F2!important;
+    color:var(--tb-danger)!important;
+  }
+  body.admin-dashboard>nav>div>div:nth-child(2),
+  body.invigilator-dashboard .invigilator-top-menu{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:6px!important;
+    padding:18px 0 0!important;
+    border:0!important;
+    overflow:visible!important;
+  }
+  body.admin-dashboard>nav .tab-btn,
+  body.invigilator-dashboard .invigilator-top-link{
+    display:flex!important;
+    width:100%!important;
+    min-height:44px!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    padding:11px 13px!important;
+    border:1px solid transparent!important;
+    border-radius:var(--tb-radius-md)!important;
+    background:transparent!important;
+    color:var(--tb-secondary)!important;
+    text-align:left!important;
+    font-size:13px!important;
+    font-weight:650!important;
+    box-shadow:none!important;
+  }
+  body.admin-dashboard>nav .tab-btn:hover,
+  body.invigilator-dashboard .invigilator-top-link:hover{
+    background:#F4F7FC!important;color:var(--tb-blue)!important;
+  }
+  body.admin-dashboard>nav .tab-btn.active,
+  body.invigilator-dashboard .invigilator-top-link.active{
+    border-color:#D6E5FF!important;
+    background:var(--tb-blue-soft)!important;
+    color:var(--tb-blue)!important;
+    box-shadow:inset 3px 0 0 var(--tb-blue)!important;
+  }
+  body.teacher-dashboard>nav{
+    gap:0!important;
+    padding:18px 14px!important;
+  }
+  body.teacher-dashboard>nav>div:first-child{
+    width:100%!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:0 0 20px!important;
+    border-bottom:1px solid var(--tb-border)!important;
+  }
+  body.teacher-dashboard>nav>div:first-child>div:first-child{
+    height:auto!important;
+    min-height:0!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:17px!important;
+  }
+  body.teacher-dashboard>nav>div:first-child>div:first-child>div:first-child{
+    align-items:center!important;
+  }
+  body.teacher-dashboard>nav>div:nth-child(2){
+    width:100%!important;
+    margin:0!important;
+    padding:0!important;
+    border:0!important;
+    background:transparent!important;
+  }
+  body.teacher-dashboard>nav>div:nth-child(2)>.max-w-7xl{
+    width:100%!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  body.teacher-dashboard #teacherMainNav{
+    display:flex!important;
+    width:100%!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:6px!important;
+    padding:18px 0 0!important;
+    overflow:visible!important;
+  }
+  body.teacher-dashboard #teacherMainNav .tab-btn{
+    display:flex!important;
+    width:100%!important;
+    min-height:44px!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    padding:11px 13px!important;
+    border:1px solid transparent!important;
+    border-radius:var(--tb-radius-md)!important;
+    background:transparent!important;
+    color:var(--tb-secondary)!important;
+    text-align:left!important;
+    font-size:13px!important;
+    font-weight:650!important;
+    box-shadow:none!important;
+  }
+  body.teacher-dashboard #teacherMainNav .tab-btn:hover{background:#F4F7FC!important;color:var(--tb-blue)!important}
+  body.teacher-dashboard #teacherMainNav .tab-btn.active{
+    border-color:#D6E5FF!important;background:var(--tb-blue-soft)!important;
+    color:var(--tb-blue)!important;box-shadow:inset 3px 0 0 var(--tb-blue)!important;
+  }
+  body.admin-dashboard>main,
+  body.teacher-dashboard>main,
+  body.invigilator-dashboard>main{
+    width:calc(100% - 240px)!important;
+    max-width:none!important;
+    margin-left:240px!important;
+    margin-right:0!important;
+    padding:30px clamp(22px,3vw,42px) 56px!important;
+  }
+}
+
+/* Tablet: compact top navigation + two-column bento */
+@media(min-width:640px) and (max-width:1024px){
+  body.admin-dashboard>nav,
+  body.teacher-dashboard>nav,
+  body.invigilator-dashboard>nav{position:sticky!important;top:0!important;width:100%!important;height:auto!important;padding:0!important}
+  body.admin-dashboard>main,
+  body.teacher-dashboard>main,
+  body.invigilator-dashboard>main{width:100%!important;margin:0 auto!important;padding:22px 20px 42px!important}
+  body.admin-dashboard>nav .tab-btn,
+  body.teacher-dashboard #teacherMainNav .tab-btn,
+  body.invigilator-dashboard .invigilator-top-link{
+    min-height:40px!important;padding:9px 12px!important;font-size:12px!important;
+  }
+  body.admin-dashboard .overview-insight-grid,
+  body.admin-dashboard .overview-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body.admin-dashboard .sr-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body.teacher-dashboard .sr-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+
+/* Cobalt navigation and active states */
+body.admin-dashboard>nav .tab-btn,
+body.teacher-dashboard #teacherMainNav .tab-btn,
+body.teacher-dashboard .tab-btn,
+body.invigilator-dashboard .invigilator-top-link{
+  border-radius:var(--tb-radius-md)!important;
+  transition:background .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease!important;
+}
+body.admin-dashboard>nav .tab-btn.active,
+body.teacher-dashboard #teacherMainNav .tab-btn.active,
+body.teacher-dashboard .tab-btn.active,
+body.invigilator-dashboard .invigilator-top-link.active{
+  background:var(--tb-blue)!important;
+  border-color:var(--tb-blue)!important;
+  color:#fff!important;
+  box-shadow:0 5px 13px rgba(13,59,158,.16)!important;
+}
+body.admin-dashboard .tab-btn.active::after,
+body.teacher-dashboard .tab-btn.active::after{display:none!important}
+
+/* Controls and data surfaces */
+body.admin-dashboard input:not([type=checkbox]):not([type=radio]),
+body.admin-dashboard select,body.admin-dashboard textarea,
+body.teacher-dashboard input:not([type=checkbox]):not([type=radio]),
+body.teacher-dashboard select,body.teacher-dashboard textarea,
+body.invigilator-dashboard input:not([type=checkbox]):not([type=radio]),
+body.invigilator-dashboard select,body.invigilator-dashboard textarea{
+  border-color:var(--tb-border)!important;
+  border-radius:var(--tb-radius-md)!important;
+  background:#fff;
+}
+body.admin-dashboard input:focus,body.admin-dashboard select:focus,body.admin-dashboard textarea:focus,
+body.teacher-dashboard input:focus,body.teacher-dashboard select:focus,body.teacher-dashboard textarea:focus,
+body.invigilator-dashboard input:focus,body.invigilator-dashboard select:focus,body.invigilator-dashboard textarea:focus{
+  border-color:#8BB8F8!important;
+  box-shadow:0 0 0 3px rgba(29,78,216,.10)!important;
+}
+body.admin-dashboard table,body.teacher-dashboard table,body.invigilator-dashboard table{
+  border-color:var(--tb-border)!important;
+}
+body.admin-dashboard thead th,body.teacher-dashboard thead th,body.invigilator-dashboard thead th{
+  background:#F4F7FC!important;color:#64748B!important;
+}
+body.admin-dashboard tbody tr:hover,body.teacher-dashboard tbody tr:hover,body.invigilator-dashboard tbody tr:hover{
+  background:#F7FAFF!important;
+}
+body.admin-dashboard button.bg-blue-600,
+body.admin-dashboard button.bg-blue-700,
+body.admin-dashboard button.bg-indigo-600,
+body.teacher-dashboard button.bg-blue-600,
+body.teacher-dashboard button.bg-blue-700,
+body.teacher-dashboard button.bg-indigo-600,
+body.invigilator-dashboard button.bg-blue-600,
+body.invigilator-dashboard button.bg-blue-700{
+  border-radius:9999px!important;
+  background:var(--tb-blue)!important;
+  color:#fff!important;
+}
+body.admin-dashboard button.bg-blue-600:hover,
+body.admin-dashboard button.bg-blue-700:hover,
+body.teacher-dashboard button.bg-blue-600:hover,
+body.teacher-dashboard button.bg-blue-700:hover,
+body.invigilator-dashboard button.bg-blue-600:hover,
+body.invigilator-dashboard button.bg-blue-700:hover{
+  background:var(--tb-blue-hover)!important;
+}
+body.admin-dashboard button:focus-visible,body.admin-dashboard a:focus-visible,
+body.teacher-dashboard button:focus-visible,body.teacher-dashboard a:focus-visible,
+body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:focus-visible{
+  outline:3px solid rgba(29,78,216,.22)!important;outline-offset:2px;
+}
+
+/* Admin and Guru bento summary cards */
+body.admin-dashboard .stat-card,
+body.invigilator-dashboard .monitor-card[id],
+body.teacher-dashboard .sr-stats article{
+  border-radius:var(--tb-radius-lg)!important;
+  box-shadow:var(--tb-shadow)!important;
+}
+body.admin-dashboard .stat-card h3,
+body.invigilator-dashboard .monitor-card h3,
+body.teacher-dashboard .sr-stats strong{
+  color:var(--tb-primary);
+  font-variant-numeric:tabular-nums;
+}
+body.admin-dashboard .sr-primary-btn,
+body.teacher-dashboard .sr-action-btn{
+  border-radius:9999px!important;
+  background:var(--tb-blue)!important;
+}
+
+/* Student home and completion surfaces; exam question typography is intentionally excluded */
+body.student-dashboard{background:var(--tb-bg)!important}
+body.student-dashboard>header.header-modern{
+  position:sticky!important;top:0!important;z-index:50!important;
+  background:rgba(255,255,255,.97)!important;
+  border-bottom:1px solid var(--tb-border)!important;
+  box-shadow:0 3px 14px rgba(15,23,42,.035)!important;
+  backdrop-filter:blur(16px);
+}
+body.student-dashboard header *,
+body.student-dashboard #stateBelumMulai *,
+body.student-dashboard #stateSelesai *{
+  font-family:"Plus Jakarta Sans",Inter,ui-sans-serif,system-ui,sans-serif!important;
+}
+body.student-dashboard #stateBelumMulai .token-entry-card,
+body.student-dashboard #stateSelesai .card-token,
+body.student-dashboard #stateSedangUjian .question-card,
+body.student-dashboard #stateSedangUjian .nav-panel{
+  border:1px solid var(--tb-border)!important;
+  border-radius:var(--tb-radius-lg)!important;
+  background:#fff!important;
+  box-shadow:var(--tb-shadow)!important;
+}
+body.student-dashboard #stateBelumMulai .token-card-heading{
+  border-radius:var(--tb-radius-lg) var(--tb-radius-lg) 0 0;
+}
+body.student-dashboard #stateBelumMulai .btn-primary,
+body.student-dashboard #stateSedangUjian .btn-primary{
+  border-radius:9999px!important;
+  background:var(--tb-blue)!important;
+  color:#fff!important;
+}
+body.student-dashboard #stateSedangUjian .nav-panel *{
+  font-family:"Plus Jakarta Sans",Inter,ui-sans-serif,system-ui,sans-serif!important;
+}
+body.student-dashboard #soalArea .question-text,
+body.student-dashboard #soalArea .option-text,
+body.student-dashboard #soalArea .question-number,
+body.student-dashboard #soalArea .option-letter{
+  font-family:"Lexend","Atkinson Hyperlegible",Inter,sans-serif!important;
+}
+
+/* Public portal */
+body.portal-page{background:var(--tb-bg)!important}
+body.portal-page .site-header{
+  background:rgba(255,255,255,.97)!important;
+  border-bottom:1px solid var(--tb-border);
+  box-shadow:0 3px 14px rgba(15,23,42,.035)!important;
+}
+body.portal-page .brand-copy strong{color:var(--tb-primary)}
+body.portal-page .brand-fallback{background:var(--tb-blue)!important;border-radius:var(--tb-radius-md)!important}
+body.portal-page .main-nav a[aria-current=page]{
+  background:var(--tb-blue-soft)!important;color:var(--tb-blue)!important;box-shadow:none!important;
+}
+body.portal-page .portal-card,
+body.portal-page .content-section{
+  border:1px solid var(--tb-border)!important;
+  border-radius:var(--tb-radius-lg)!important;
+  background:var(--tb-surface)!important;
+  box-shadow:var(--tb-shadow)!important;
+}
+body.portal-page .portal-intro{
+  background:linear-gradient(135deg,#0D3B9E 0%,#1D4ED8 100%)!important;
+  border-radius:var(--tb-radius-lg)!important;
+}
+body.portal-page .role-grid{gap:14px!important}
+body.portal-page .role-tile{
+  min-height:160px!important;
+  border:1px solid var(--tb-border)!important;
+  border-radius:var(--tb-radius-lg)!important;
+  background:#fff!important;color:var(--tb-primary)!important;
+  box-shadow:var(--tb-shadow)!important;
+}
+body.portal-page .role-tile::before{background:var(--tb-blue)!important}
+body.portal-page .role-tile .role-icon{
+  background:var(--tb-blue-soft)!important;color:var(--tb-blue)!important;
+  border-radius:var(--tb-radius-md)!important;
+}
+body.portal-page .role-tile:hover,
+body.portal-page .role-tile:focus-visible{
+  border-color:#9DBDF4!important;
+  box-shadow:var(--tb-shadow-hover)!important;
+}
+body.portal-page .role-tile:hover strong,
+body.portal-page .role-tile:focus-visible strong{color:#fff!important}
+body.portal-page .section-kicker{color:var(--tb-blue)!important}
+body.portal-page .guide-tabs{background:#F4F7FC!important;border-color:var(--tb-border)!important;border-radius:var(--tb-radius-md)!important}
+body.portal-page .guide-tab[aria-selected=true]{color:var(--tb-blue)!important;box-shadow:var(--tb-shadow)!important}
+body.portal-page .guide-panel,
+body.portal-page .guide-step,
+body.portal-page .contact-item{border-color:var(--tb-border)!important;border-radius:var(--tb-radius-md)!important}
+body.portal-page .guide-step b,
+body.portal-page .contact-icon{background:var(--tb-blue-soft)!important;color:var(--tb-blue)!important}
+body.portal-page footer{color:#64748B!important}
+
+/* Responsive bento rhythm */
+@media(max-width:639px){
+  body.admin-dashboard>main,body.teacher-dashboard>main,body.invigilator-dashboard>main{
+    padding:16px 12px 34px!important;
+  }
+  body.admin-dashboard .glass-card,body.admin-dashboard .monitor-card,
+  body.teacher-dashboard .glass-card,body.teacher-dashboard .form-section,
+  body.invigilator-dashboard .monitor-card{
+    border-radius:15px!important;
+  }
+  body.admin-dashboard .overview-insight-grid,
+  body.admin-dashboard .overview-detail-grid,
+  body.admin-dashboard .sr-admin-grid{grid-template-columns:minmax(0,1fr)!important}
+  body.admin-dashboard>nav .tab-btn,
+  body.teacher-dashboard #teacherMainNav .tab-btn,
+  body.invigilator-dashboard .invigilator-top-link{
+    min-height:39px!important;padding:8px 11px!important;font-size:11px!important;
+  }
+  body.portal-page main{padding:22px 12px 32px!important}
+  body.portal-page .portal-card{border-radius:20px!important;padding:8px!important}
+  body.portal-page .portal-intro{border-radius:15px!important;padding:24px 17px!important}
+  body.portal-page .role-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;padding:14px 8px 10px!important}
+  body.portal-page .role-tile{min-height:122px!important;padding:13px 8px!important}
+  body.student-dashboard>main{padding-inline:12px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body.admin-dashboard *,body.teacher-dashboard *,body.invigilator-dashboard *,body.portal-page *{
+    scroll-behavior:auto!important;animation-duration:.01ms!important;
+    animation-iteration-count:1!important;transition-duration:.01ms!important;
+  }
+}
