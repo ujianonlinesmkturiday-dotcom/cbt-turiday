@@ -2617,27 +2617,19 @@ function initMapel() {
   google.script.run
     .withSuccessHandler(akses => {
       aksesGuruDataGlobal = Array.isArray(akses) ? akses : [];
+      allowedMapelsForTeacher = Array.from(new Set(aksesGuruDataGlobal
+        .map(row => String(row[1] || '').trim())
+        .filter(Boolean)))
+        .sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' }));
 
       google.script.run
         .withSuccessHandler(data => {
           masterMapelData = Array.isArray(data) ? data : [];
-
-          google.script.run
-            .withSuccessHandler(mapels => {
-              allowedMapelsForTeacher = Array.isArray(mapels) ? mapels : [];
-              updateDropdownJurusan(document.getElementById('filterKelas')?.value || '');
-            })
-            .withFailureHandler(err => {
-              console.error('Gagal memuat mapel yang diizinkan:', err);
-              allowedMapelsForTeacher = [];
-              updateDropdownJurusan(document.getElementById('filterKelas')?.value || '');
-            })
-            .getMapelAksesGuru(username);
+          updateDropdownJurusan(document.getElementById('filterKelas')?.value || '');
         })
         .withFailureHandler(err => {
           console.error('Gagal memuat Master Mapel:', err);
           masterMapelData = [];
-          allowedMapelsForTeacher = [];
           updateDropdownJurusan(document.getElementById('filterKelas')?.value || '');
         })
         .getMasterMapel();
@@ -2645,8 +2637,8 @@ function initMapel() {
     .withFailureHandler(err => {
       console.error('Gagal memuat akses jurusan guru:', err);
       aksesGuruDataGlobal = [];
-      masterMapelData = [];
       allowedMapelsForTeacher = [];
+      masterMapelData = [];
       updateDropdownJurusan(document.getElementById('filterKelas')?.value || '');
     })
     .getDiaksesGuru(username);
@@ -3032,7 +3024,7 @@ function loadTeacherAccessData() {
   function handleSimpanSoal(e) {
   e.preventDefault();
   // ✅ AMBIL SEMUA JURUSAN DARI CHECKBOX (select #filterJurusan sudah tidak ada)
-  const selectedJurusan = Array.from(document.querySelectorAll('.jurusan-checkbox:checked'))
+  const selectedJurusan = Array.from(document.querySelectorAll('#jurusanCheckboxList .jurusan-checkbox:checked'))
   .map(cb => cb.value)
   .filter(value => value.trim() !== '');
   
