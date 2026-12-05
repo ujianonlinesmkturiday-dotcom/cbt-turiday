@@ -78,6 +78,8 @@
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     .timer-badge { font-family: 'Courier New', monospace; font-weight: 700; font-size: 0.75rem; padding: 0.125rem 0.5rem; border-radius: 0.25rem; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
@@ -2635,7 +2637,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
        <button type="button" onclick="loadSusulanRemedialAdmin()" class="px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm font-bold">Muat ulang</button>
      </div>
 
-     <section class="glass-card p-4 sm:p-5 mb-4">
+     <section data-sr-reveal class="glass-card p-4 sm:p-5 mb-4">
        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
          <div>
            <h3 class="font-bold text-slate-800">1. Pilih ujian utama</h3>
@@ -2664,7 +2666,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
      </section>
 
      <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-4">
-       <section class="glass-card p-4 sm:p-5">
+       <section data-sr-reveal class="glass-card p-4 sm:p-5">
          <div class="flex items-center justify-between gap-2 mb-3">
            <h3 class="font-bold text-slate-800">2. Paket soal</h3>
            <span id="srQuestionCount" class="text-xs text-slate-500">0 soal tersedia</span>
@@ -2688,7 +2690,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
          <p id="srPackageStatus" class="text-xs text-slate-500 mt-2" aria-live="polite">Paket menyimpan salinan soal saat dibuat.</p>
        </section>
 
-       <section class="glass-card p-4 sm:p-5">
+       <section data-sr-reveal class="glass-card p-4 sm:p-5">
          <div class="flex items-center justify-between gap-2 mb-3">
            <h3 class="font-bold text-slate-800">3. Peserta</h3>
            <span id="srCandidateCount" class="text-xs text-slate-500">Belum dimuat</span>
@@ -2704,7 +2706,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
        </section>
      </div>
 
-     <section class="glass-card p-4 sm:p-5 mb-4">
+     <section data-sr-reveal class="glass-card p-4 sm:p-5 mb-4">
        <h3 class="font-bold text-slate-800 mb-3">4. Jadwalkan sesi sebagai draft</h3>
        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
          <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">Tanggal</span><input id="srSessionDate" type="date" class="w-full p-3 border border-slate-300 rounded-lg text-sm"></label>
@@ -2720,7 +2722,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
        <p id="srSessionStatus" class="text-xs text-slate-500 mt-2" aria-live="polite"></p>
      </section>
 
-     <section class="glass-card overflow-hidden">
+     <section data-sr-reveal class="glass-card overflow-hidden">
        <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
          <div><h3 class="font-bold text-slate-800">Draft sesi tersimpan</h3><p class="text-xs text-slate-500 mt-1">Belum diterbitkan ke daftar jadwal Siswa.</p></div>
          <button type="button" onclick="srLoadSessions()" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700">Perbarui</button>
@@ -3495,6 +3497,14 @@ function switchTab(tabId, btn) {
   else if (tabId === 'akun') loadAkun('guru');
   else if (tabId === 'token') { loadDaftarToken(); loadRiwayatToken(); }
   else if (tabId === 'arsip') loadArsipAdmin();
+
+  if (tabId === 'susulan-remedial') {
+    requestAnimationFrame(function () {
+      window.SRUX?.mount(document.getElementById('tab-susulan-remedial'));
+    });
+  } else {
+    window.SRUX?.unmount(document.getElementById('tab-susulan-remedial'));
+  }
 }
 
     // --- LOGOUT ---
@@ -7284,5 +7294,6 @@ body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
 })();
 </script>
 
+<script type="module" src="/assets/susulan-remedial-motion.js"></script>
 </body>
 </html>
