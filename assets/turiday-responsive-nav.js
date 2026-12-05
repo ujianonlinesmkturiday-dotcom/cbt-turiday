@@ -80,6 +80,7 @@
       drawer.hidden = false;
       backdrop.hidden = false;
       drawer.setAttribute('aria-hidden', 'false');
+      drawer.inert = false;
       toggle.setAttribute('aria-expanded', 'true');
       toggle.setAttribute('aria-label', 'Tutup menu navigasi');
       requestAnimationFrame(function () {
@@ -96,21 +97,11 @@
       drawer.dataset.open = 'false';
       backdrop.dataset.open = 'false';
       drawer.setAttribute('aria-hidden', 'true');
+      drawer.inert = true;
       toggle.setAttribute('aria-expanded', 'false');
       toggle.setAttribute('aria-label', 'Buka menu navigasi');
       body.classList.remove('tb-nav-open');
 
-      function finishClose() {
-        drawer.hidden = true;
-        backdrop.hidden = true;
-      }
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        finishClose();
-      } else {
-        drawer.addEventListener('transitionend', function (event) {
-          if (event.target === drawer && event.propertyName === 'transform' && drawer.dataset.open !== 'true') finishClose();
-        }, { once: true });
-      }
       if (returnFocus !== false) toggle.focus();
     }
 
