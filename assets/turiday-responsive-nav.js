@@ -23,7 +23,10 @@
     toggle.setAttribute('aria-controls', 'tbResponsiveDrawer');
     toggle.setAttribute('aria-expanded', 'false');
     toggle.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="sr-only">Menu</span>';
-    header.insertBefore(toggle, header.firstElementChild);
+    var toggleWrap = document.createElement('div');
+    toggleWrap.className = 'tb-nav-toggle-wrap';
+    toggleWrap.appendChild(toggle);
+    header.insertBefore(toggleWrap, header.children[1] || null);
 
     var backdrop = document.createElement('button');
     backdrop.type = 'button';
