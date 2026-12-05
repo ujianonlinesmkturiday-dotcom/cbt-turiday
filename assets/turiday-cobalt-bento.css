@@ -895,3 +895,17 @@ body.tb-nav-open{overflow:hidden!important}
   body.admin-dashboard #adminSchoolName{max-width:40vw!important}
   body.invigilator-dashboard [data-school-name]{max-width:36vw!important}
 }
+
+
+/* Keep the responsive toggle separate from legacy header button selectors. */
+.tb-nav-toggle-wrap{display:none}
+@media(min-width:640px) and (max-width:1024px),(max-width:639px){
+  .tb-nav-toggle-wrap{
+    display:flex;
+    flex:0 0 42px;
+    width:42px;
+    height:42px;
+    align-items:center;
+    justify-content:center;
+  }
+}
