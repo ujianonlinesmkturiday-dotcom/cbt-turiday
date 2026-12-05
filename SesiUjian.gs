@@ -11,7 +11,8 @@ const CBT_SR_SHEETS = {
   Paket_Ujian: ['ID_Paket','Token_Induk','Nama_Paket','Sumber','Jumlah_Soal','Durasi_Menit','Status','Dibuat_Pada','Dibuat_Oleh'],
   Paket_Ujian_Detail: ['ID_Paket','Urutan','ID_Soal','Snapshot_JSON'],
   Percobaan_Ujian: ['ID_Percobaan','ID_Sesi','NIS','Nomor_Percobaan','Token_Sesi','Status','Mulai_Pada','Selesai_Pada','Nilai_PG','Nilai_Esai','Nilai_Akhir','Baris_Jawaban'],
-  Nilai_Esai_Percobaan: ['ID_Percobaan','NIS','ID_Soal','Nilai','Mapel','Waktu_Update','Dinilai_Oleh']
+  Nilai_Esai_Percobaan: ['ID_Percobaan','NIS','ID_Soal','Nilai','Mapel','Waktu_Update','Dinilai_Oleh'],
+  Pilihan_Remedial: ['Token_Induk','NIS','Nama','Kelas','Nilai_Awal','Status_Pilihan','Dipilih_Oleh','Waktu_Dipilih','ID_Sesi']
 };
 
 function _cbtSrAdmin_(username) {
@@ -25,6 +26,26 @@ function _cbtSrAdmin_(username) {
     throw new Error('Hanya Admin aktif yang dapat mengelola susulan dan remedial.');
   }
   return clean;
+}
+
+function _cbtSrGuru_(username) {
+  const clean = String(username || '').trim();
+  if (!clean) throw new Error('Sesi Guru tidak valid.');
+  const sh = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName('Akun_Guru');
+  if (!sh || sh.getLastRow() < 2) throw new Error('Data akun Guru tidak tersedia.');
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, Math.min(4, sh.getLastColumn())).getDisplayValues();
+  const account = rows.find(function (r) { return String(r[0] || '').trim() === clean; });
+  if (!account || String(account[3] || '').trim().toUpperCase() !== 'AKTIF') {
+    throw new Error('Hanya Guru aktif yang dapat memilih peserta remedial.');
+  }
+  return clean;
+}
+
+function _cbtSrGuruCanAccessToken_(username, tokenInfo) {
+  if (typeof _guruCanManageSoalScope_ !== 'function' ||
+      !_guruCanManageSoalScope_(username, tokenInfo.mapel, tokenInfo.kelas, tokenInfo.jurusan)) {
+    throw new Error('Ujian ini berada di luar akses mapel, kelas, atau jurusan Anda.');
+  }
 }
 
 function _cbtSrStore_() {
@@ -463,54 +484,148 @@ function getKandidatSusulanAdmin(username, tokenInduk) {
   } catch (e) { return { status: 'error', message: e.message, items: [] }; }
 }
 
+function _cbtSrBuildRemedialCandidates_(store, token, selectedUsername) {
+  const configRow = _cbtSrConfigRow_(store.sheets.Ujian_Induk, token.token);
+  const kkm = configRow ? Number(store.sheets.Ujian_Induk.getRange(configRow, 7).getValue()) || 0 : 0;
+  const studentSheet = store.ss.getSheetByName('Akun_Siswa');
+  if (!studentSheet || studentSheet.getLastRow() < 2) return { status: 'success', kkm: kkm, items: [] };
+  const students = studentSheet.getRange(2, 1, studentSheet.getLastRow() - 1, 11).getDisplayValues();
+  const usageByNis = _cbtSrUsageIndex_(store.ss, token.token);
+  const tokenFilter = ['', token.mapel, token.kelas, token.jurusan, 'AKTIF', '', '', '', '', token.mode, ''];
+  const completedStudents = students.filter(function (row) {
+    const nis = String(row[0] || '').trim();
+    return nis && String(row[3] || '').trim().toUpperCase() === 'AKTIF' &&
+      _cbtSiswaSesuaiToken_(row, tokenFilter) && usageByNis[nis] === 'SELESAI';
+  });
+  if (!completedStudents.length) return { status: 'success', kkm: kkm, items: [] };
+
+  const nisList = completedStudents.map(function (row) { return String(row[0] || '').trim(); });
+  const scoresByNis = _cbtSrScoreIndex_(store.ss, token, token.token, nisList);
+  const selectedByNis = Object.create(null);
+  const selectionSheet = store.sheets.Pilihan_Remedial;
+  if (selectionSheet.getLastRow() > 1) {
+    const selectionRows = selectionSheet.getRange(2, 1, selectionSheet.getLastRow() - 1, 9).getDisplayValues();
+    selectionRows.forEach(function (row) {
+      if (String(row[0] || '').trim().toUpperCase() !== token.token.toUpperCase() ||
+          String(row[5] || '').trim().toUpperCase() !== 'DIPILIH') return;
+      const nis = String(row[1] || '').trim(), by = String(row[6] || '').trim();
+      if (!nis || !by) return;
+      if (!selectedByNis[nis]) selectedByNis[nis] = [];
+      if (selectedByNis[nis].indexOf(by) === -1) selectedByNis[nis].push(by);
+    });
+  }
+  const items = [];
+  completedStudents.forEach(function (row) {
+    const nis = String(row[0] || '').trim(), score = scoresByNis[nis], selectedBy = selectedByNis[nis] || [];
+    if (!score || score.status !== 'DINILAI') {
+      items.push({
+        nis: nis, nama: String(row[1] || '').trim(), kelas: String(row[4] || '').trim(),
+        nilaiPG: score ? score.nilaiPG : null, nilaiEsai: score ? score.nilaiEsai : null,
+        nilai: null, kkm: kkm, status: 'MENUNGGU_KOREKSI', eligible: false,
+        dipilihGuru: selectedBy.length > 0, dipilihOleh: selectedBy,
+        dipilihSaya: !!selectedUsername && selectedBy.indexOf(selectedUsername) !== -1
+      });
+      return;
+    }
+    const statusNilai = kkm > 0 ? (score.nilaiAkhir < kkm ? 'BELUM_TUNTAS' : 'TUNTAS') : 'DINILAI';
+    items.push({
+      nis: nis, nama: String(row[1] || '').trim(), kelas: String(row[4] || '').trim(),
+      nilai: score.nilaiAkhir, nilaiPG: score.nilaiPG, nilaiEsai: score.nilaiEsai,
+      kkm: kkm, status: statusNilai, eligible: true,
+      dipilihGuru: selectedBy.length > 0, dipilihOleh: selectedBy,
+      dipilihSaya: !!selectedUsername && selectedBy.indexOf(selectedUsername) !== -1
+    });
+  });
+  items.sort(function (x, y) { return x.nama.localeCompare(y.nama, 'id'); });
+  return { status: 'success', kkm: kkm, items: items };
+}
+
 function getKandidatRemedialAdmin(username, tokenInduk) {
   try {
     _cbtSrAdmin_(username);
     const store = _cbtSrStore_();
     const token = _cbtSrToken_(store.ss, tokenInduk);
-    const configRow = _cbtSrConfigRow_(store.sheets.Ujian_Induk, token.token);
-    if (!configRow) return { status: 'error', message: 'Atur KKM ujian induk terlebih dahulu.', items: [] };
-    const kkm = Number(store.sheets.Ujian_Induk.getRange(configRow, 7).getValue());
-    const studentSheet = store.ss.getSheetByName('Akun_Siswa');
-    if (!studentSheet || studentSheet.getLastRow() < 2) return { status: 'success', items: [] };
-
-    const students = studentSheet.getRange(2, 1, studentSheet.getLastRow() - 1, 11).getDisplayValues();
-    const usageByNis = _cbtSrUsageIndex_(store.ss, token.token);
-    const tokenFilter = ['', token.mapel, token.kelas, token.jurusan, 'AKTIF', '', '', '', '', token.mode, ''];
-    const completedStudents = students.filter(function (row) {
-      const nis = String(row[0] || '').trim();
-      return nis && String(row[3] || '').trim().toUpperCase() === 'AKTIF' &&
-        _cbtSiswaSesuaiToken_(row, tokenFilter) && usageByNis[nis] === 'SELESAI';
-    });
-    if (!completedStudents.length) return { status: 'success', kkm: kkm, items: [] };
-
-    const nisList = completedStudents.map(function (row) { return String(row[0] || '').trim(); });
-    const scoresByNis = _cbtSrScoreIndex_(store.ss, token, token.token, nisList);
-    const items = [];
-    completedStudents.forEach(function (row) {
-      const nis = String(row[0] || '').trim();
-      const score = scoresByNis[nis];
-      if (!score) return;
-      if (score.status !== 'DINILAI') {
-        items.push({
-          nis: nis, nama: String(row[1] || '').trim(), kelas: String(row[4] || '').trim(),
-          status: 'MENUNGGU_KOREKSI', eligible: false
-        });
-        return;
-      }
-      items.push({
-        nis: nis, nama: String(row[1] || '').trim(), kelas: String(row[4] || '').trim(),
-        nilai: score.nilaiAkhir, nilaiPG: score.nilaiPG, nilaiEsai: score.nilaiEsai,
-        kkm: kkm, status: score.nilaiAkhir < kkm ? 'BELUM_TUNTAS' : 'TUNTAS',
-        eligible: score.nilaiAkhir < kkm
-      });
-    });
-    items.sort(function (a, b) {
-      return a.eligible === b.eligible ? a.nama.localeCompare(b.nama, 'id') : (a.eligible ? -1 : 1);
-    });
-    return { status: 'success', kkm: kkm, items: items };
+    return _cbtSrBuildRemedialCandidates_(store, token, '');
   } catch (e) { return { status: 'error', message: e.message, items: [] }; }
 }
+
+function getUjianIndukRemedialGuru(username) {
+  try {
+    const guru = _cbtSrGuru_(username), store = _cbtSrStore_();
+    const sh = store.ss.getSheetByName('Token');
+    if (!sh || sh.getLastRow() < 2) return { status: 'success', items: [] };
+    const rows = sh.getRange(2, 1, sh.getLastRow() - 1, Math.max(11, sh.getLastColumn())).getValues();
+    const items = [];
+    rows.forEach(function (row) {
+      const tokenValue = String(row[0] || '').trim();
+      if (!tokenValue) return;
+      const tokenInfo = _cbtSrToken_(store.ss, tokenValue);
+      if (typeof _guruCanManageSoalScope_ !== 'function' ||
+          !_guruCanManageSoalScope_(guru, tokenInfo.mapel, tokenInfo.kelas, tokenInfo.jurusan)) return;
+      items.push({
+        token: tokenInfo.token, mapel: tokenInfo.mapel, kelas: tokenInfo.kelas,
+        jurusan: tokenInfo.jurusan, jenisUjian: tokenInfo.jenis,
+        tanggal: tokenInfo.tanggal ? _tanggalJadwalString_(tokenInfo.tanggal) : '',
+        statusToken: tokenInfo.status
+      });
+    });
+    items.sort(function (x, y) {
+      return x.mapel.localeCompare(y.mapel, 'id') || x.kelas.localeCompare(y.kelas, 'id') || x.token.localeCompare(y.token);
+    });
+    return { status: 'success', items: items };
+  } catch (e) { return { status: 'error', message: e.message, items: [] }; }
+}
+
+function getKandidatRemedialGuru(username, tokenInduk) {
+  try {
+    const guru = _cbtSrGuru_(username), store = _cbtSrStore_();
+    const token = _cbtSrToken_(store.ss, tokenInduk);
+    _cbtSrGuruCanAccessToken_(guru, token);
+    return _cbtSrBuildRemedialCandidates_(store, token, guru);
+  } catch (e) { return { status: 'error', message: e.message, items: [] }; }
+}
+
+function simpanPilihanRemedialGuru(username, tokenInduk, selectedNis) {
+  let lock;
+  try {
+    const guru = _cbtSrGuru_(username), store = _cbtSrStore_();
+    const token = _cbtSrToken_(store.ss, tokenInduk);
+    _cbtSrGuruCanAccessToken_(guru, token);
+    if (!Array.isArray(selectedNis) || selectedNis.length > 500) throw new Error('Daftar pilihan tidak valid. Maksimal 500 siswa.');
+    const uniqueNis = Array.from(new Set(selectedNis.map(function (nis) { return String(nis || '').trim(); }).filter(Boolean)));
+    if (uniqueNis.length !== selectedNis.length) throw new Error('Daftar siswa kosong atau ganda.');
+    const candidates = _cbtSrBuildRemedialCandidates_(store, token, guru).items;
+    const byNis = Object.create(null);
+    candidates.forEach(function (item) { if (item.eligible) byNis[item.nis] = item; });
+    uniqueNis.forEach(function (nis) {
+      if (!byNis[nis]) throw new Error('Siswa ' + nis + ' belum memiliki nilai akhir lengkap atau bukan peserta ujian ini.');
+    });
+    lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    const sh = store.sheets.Pilihan_Remedial, last = sh.getLastRow();
+    const rows = last > 1 ? sh.getRange(2, 1, last - 1, 9).getDisplayValues() : [];
+    const selectedSet = Object.create(null), existing = Object.create(null);
+    uniqueNis.forEach(function (nis) { selectedSet[nis] = true; });
+    rows.forEach(function (row, index) {
+      if (String(row[0] || '').trim().toUpperCase() !== token.token.toUpperCase() ||
+          String(row[6] || '').trim() !== guru) return;
+      const nis = String(row[1] || '').trim(), status = String(row[5] || '').trim().toUpperCase();
+      if (status === 'DIPILIH') {
+        if (!selectedSet[nis]) sh.getRange(index + 2, 6).setValue('DIBATALKAN');
+        else if (!existing[nis]) existing[nis] = index + 2;
+      } else if (status === 'DIBATALKAN' && selectedSet[nis] && !existing[nis]) existing[nis] = index + 2;
+    });
+    uniqueNis.forEach(function (nis) {
+      const item = byNis[nis], values = [token.token, nis, item.nama, item.kelas, item.nilai, 'DIPILIH', guru, new Date(), ''];
+      if (existing[nis]) sh.getRange(existing[nis], 1, 1, 9).setValues([values]);
+      else sh.appendRow(values);
+    });
+    SpreadsheetApp.flush();
+    return { status: 'success', jumlahDipilih: uniqueNis.length, message: uniqueNis.length + ' siswa tersimpan sebagai pilihan remedial.' };
+  } catch (e) { return { status: 'error', message: e.message }; }
+  finally { if (lock) { try { lock.releaseLock(); } catch (e) {} } }
+}
+
 
 function getSoalUjianIndukAdmin(username, tokenInduk) {
   try {
@@ -661,7 +776,6 @@ function buatDraftSesiLanjutanAdmin(username, data) {
         if (_cbtSrUsageStatus_(store.ss, nis, token.token) !== 'SELESAI') throw new Error('Siswa ' + nis + ' belum menyelesaikan ujian utama.');
         const score = _cbtSrScore_(store.ss, nis, token, token.token);
         if (!score || score.status !== 'DINILAI') throw new Error('Nilai siswa ' + nis + ' belum lengkap; periksa koreksi esai.');
-        if (score.nilaiAkhir >= kkm) throw new Error('Nilai siswa ' + nis + ' sudah mencapai KKM.');
         initialScore = score.nilaiAkhir;
       }
       participantRows.push([sessionId, nis, String(student[1] || '').trim(), String(student[4] || '').trim(), 'DISETUJUI', reason, admin, new Date(), initialScore, initialScore, 0]);
@@ -846,7 +960,6 @@ function _cbtSrValidateSessionEligibility_(ss, sessionValues, nis) {
   const kkm = Number(config.getRange(configRow, 7).getValue());
   const original = _cbtSrScore_(ss, nis, token, token.token);
   if (!original || original.status !== 'DINILAI') throw new Error('Nilai ujian utama belum lengkap atau masih menunggu koreksi esai.');
-  if (original.nilaiAkhir >= kkm) throw new Error('Nilai ujian utama sudah mencapai KKM. Remedial tidak tersedia.');
   return token;
 }
 
