@@ -1005,6 +1005,7 @@ window.MathJax = {
           <button type="button" onclick="switchTab('buatSoal', this)" data-tab-target="buatSoal" class="tab-btn active px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="inline">Bank Soal</span></button>
           <button type="button" onclick="switchTab('koreksi', this)" data-tab-target="koreksi" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="inline">Koreksi Esai</span></button>
           <button type="button" onclick="switchTab('nilai', this)" data-tab-target="nilai" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="inline">Nilai Akhir</span></button>
+          <button type="button" onclick="switchTab('remedialGuru', this)" data-tab-target="remedialGuru" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="inline">Pilih Remedial</span></button>
           <button type="button" onclick="switchTab('analisis', this)" data-tab-target="analisis" id="tabBtnAnalisis" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="inline">Analisis Butir Soal</span></button>
           <button type="button" onclick="switchTab('pkl', this)" data-tab-target="pkl" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition hidden" id="tabPklDesktop"><span class="inline">Penilaian PKL</span></button>
           <button type="button" onclick="switchTab('arsip', this)" data-tab-target="arsip" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="inline">Arsip</span></button>
@@ -1478,6 +1479,32 @@ window.MathJax = {
     </div>
 
    
+
+   <!-- TAB PILIH REMEDIAL GURU -->
+<div id="remedialGuru" class="tab-content" style="display:none">
+  <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 mb-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div><h2 class="text-xl font-extrabold text-slate-800">Pilih Peserta Remedial</h2><p class="text-sm text-slate-500 mt-1">Pilih siswa dari ujian yang berada dalam akses mapel, kelas, dan jurusan Anda.</p></div>
+      <button type="button" onclick="loadRemedialGuru(true)" class="px-3 py-2 border border-slate-200 rounded-lg text-xs font-bold text-slate-700">Muat ulang ujian</button>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] gap-3 items-end">
+      <label class="block"><span class="block text-xs font-bold text-slate-500 mb-1">Ujian utama</span><select id="guruRemedialToken" class="w-full p-3 border border-slate-200 rounded-lg text-sm" onchange="loadKandidatRemedialGuru()"><option value="">Memuat daftar ujian…</option></select></label>
+      <button type="button" onclick="loadKandidatRemedialGuru()" class="px-4 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold">Tampilkan nilai</button>
+    </div>
+    <p id="guruRemedialMeta" class="text-xs text-slate-500 mt-3" aria-live="polite">Pilih ujian utama untuk melihat hasil dan menentukan peserta remedial.</p>
+  </section>
+  <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2"><div><h3 class="font-bold text-slate-800">Daftar nilai akhir</h3><p class="text-xs text-slate-500 mt-1">Nilai KKM hanya informasi. Guru menentukan peserta secara manual.</p></div><span id="guruRemedialCount" class="text-xs font-bold text-slate-500">Belum dimuat</span></div>
+    <div class="flex flex-wrap items-center justify-between gap-3 p-4">
+      <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600"><input type="checkbox" id="guruRemedialSelectAll" onchange="toggleAllRemedialGuru(this.checked)"> Pilih semua nilai yang sudah dinilai</label>
+      <button type="button" id="guruRemedialSaveBtn" onclick="simpanPilihanRemedialGuru()" class="px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Simpan pilihan remedial</button>
+    </div>
+    <div class="overflow-x-auto"><table class="w-full min-w-[760px] text-left">
+      <thead><tr><th class="p-3">Pilih</th><th class="p-3">NIS</th><th class="p-3">Nama</th><th class="p-3">Kelas</th><th class="p-3 text-center">Nilai PG</th><th class="p-3 text-center">Nilai Esai</th><th class="p-3 text-center">Nilai Akhir</th><th class="p-3 text-center">Status</th></tr></thead>
+      <tbody id="guruRemedialRows"><tr><td colspan="8" class="p-8 text-center text-slate-400">Pilih token ujian utama untuk memuat data.</td></tr></tbody>
+    </table></div>
+  </section>
+</div>
 
    <!-- TAB 5: ANALISIS BUTIR SOAL (v2 LENGKAP) -->
 <div id="analisis" class="tab-content">
@@ -2402,6 +2429,7 @@ function switchTab(tabId, btn) {
   });
   if (tabId === 'koreksi') loadKoreksi();
   if (tabId === 'nilai') loadRekap();
+  if (tabId === 'remedialGuru') loadRemedialGuru();
   if (tabId === 'buatSoal') switchBankView('input');
   if (tabId === 'arsip') loadArsipGuru();
   if (tabId === 'analisis') initAnalisisTab();
@@ -7456,5 +7484,74 @@ body.teacher-dashboard #teacherImportExcelDescription{
   body.teacher-dashboard>nav>div:nth-of-type(2)>.max-w-7xl{padding:0 16px!important}
 }
 </style>
+<script id="teacher-manual-remedial-selection">
+(function(){
+  let loaded=false,tokens=[];
+  const get=id=>document.getElementById(id);
+  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const call=(name,args,success)=>{
+    let runner=google.script.run.withFailureHandler(err=>{const meta=get('guruRemedialMeta');if(meta)meta.textContent=err?.message||'Gagal terhubung ke server.';});
+    runner=runner.withSuccessHandler(success);
+    runner[name].apply(runner,args||[]);
+  };
+  window.loadRemedialGuru=function(force){
+    if(loaded&&!force&&tokens.length)return;
+    const meta=get('guruRemedialMeta');if(meta)meta.textContent='Memuat daftar ujian sesuai akses Guru…';
+    call('getUjianIndukRemedialGuru',[],res=>{
+      if(res?.status!=='success'){if(meta)meta.textContent=res?.message||'Daftar ujian gagal dimuat.';return;}
+      tokens=res.items||[];
+      const select=get('guruRemedialToken'),previous=select.value;
+      select.innerHTML='<option value="">Pilih ujian utama</option>'+tokens.map(x=>'<option value="'+esc(x.token)+'">'+esc(x.mapel)+' · '+esc(x.kelas)+' '+esc(x.jurusan)+' · '+esc(x.token)+'</option>').join('');
+      select.value=tokens.some(x=>x.token===previous)?previous:(tokens[0]?.token||'');
+      loaded=true;
+      if(select.value)window.loadKandidatRemedialGuru();
+      else if(meta)meta.textContent='Tidak ada ujian yang sesuai dengan akses mapel, kelas, dan jurusan Anda.';
+    });
+  };
+  window.loadKandidatRemedialGuru=function(){
+    const token=get('guruRemedialToken')?.value,body=get('guruRemedialRows');
+    if(!token){body.innerHTML='<tr><td colspan="8" class="p-8 text-center text-slate-400">Pilih ujian utama.</td></tr>';return;}
+    body.innerHTML='<tr><td colspan="8" class="p-8 text-center text-slate-400">Memuat nilai akhir…</td></tr>';
+    call('getKandidatRemedialGuru',[token],res=>{
+      if(res?.status!=='success'){body.innerHTML='<tr><td colspan="8" class="p-8 text-center text-rose-600">'+esc(res?.message||'Nilai gagal dimuat.')+'</td></tr>';return;}
+      const items=res.items||[],pending=items.filter(x=>x.status==='MENUNGGU_KOREKSI').length;
+      get('guruRemedialCount').textContent=items.length+' siswa selesai · '+pending+' menunggu koreksi';
+      if(!items.length){body.innerHTML='<tr><td colspan="8" class="p-8 text-center text-slate-400">Belum ada hasil ujian yang dapat ditampilkan.</td></tr>';return;}
+      body.innerHTML=items.map(p=>{
+        const wait=p.status==='MENUNGGU_KOREKSI';
+        const status=wait?'Menunggu koreksi':p.status==='BELUM_TUNTAS'?'Belum tuntas':p.status==='TUNTAS'?'Tuntas':'Dinilai';
+        const tone=wait?'text-amber-700':p.status==='BELUM_TUNTAS'?'text-rose-600':'text-emerald-700';
+        return '<tr class="border-t border-slate-100 hover:bg-slate-50"><td class="p-3 text-center"><input type="checkbox" class="guru-remedial-check" value="'+esc(p.nis)+'" '+(wait?'disabled':'')+(p.dipilihSaya?' checked':'')+' aria-label="Pilih '+esc(p.nama)+'"></td><td class="p-3 font-mono text-xs">'+esc(p.nis)+'</td><td class="p-3 font-semibold">'+esc(p.nama)+'</td><td class="p-3 text-xs">'+esc(p.kelas)+'</td><td class="p-3 text-center">'+(p.nilaiPG==null?'—':esc(p.nilaiPG))+'</td><td class="p-3 text-center">'+(p.nilaiEsai==null?'—':esc(p.nilaiEsai))+'</td><td class="p-3 text-center font-extrabold text-indigo-700">'+(p.nilai==null?'—':esc(p.nilai))+'</td><td class="p-3 text-center text-xs font-semibold '+tone+'">'+status+'</td></tr>';
+      }).join('');
+      body.querySelectorAll('.guru-remedial-check').forEach(cb=>cb.addEventListener('change',updateSelectAll));
+      updateSelectAll();
+      get('guruRemedialMeta').textContent='Pilihan Guru akan ditandai di daftar Admin. Admin tetap dapat menambah atau mengubah peserta sebelum membuat sesi.';
+    });
+  };
+  function updateSelectAll(){
+    const selectAll=get('guruRemedialSelectAll'),boxes=[...document.querySelectorAll('#guruRemedialRows .guru-remedial-check:not(:disabled)')];
+    if(selectAll){selectAll.checked=boxes.length>0&&boxes.every(x=>x.checked);selectAll.indeterminate=boxes.some(x=>x.checked)&&!selectAll.checked;}
+  }
+  window.toggleAllRemedialGuru=function(checked){
+    document.querySelectorAll('#guruRemedialRows .guru-remedial-check:not(:disabled)').forEach(x=>x.checked=checked);
+    updateSelectAll();
+  };
+  window.simpanPilihanRemedialGuru=function(){
+    const token=get('guruRemedialToken')?.value,selected=[...document.querySelectorAll('#guruRemedialRows .guru-remedial-check:checked')].map(x=>x.value);
+    if(!token)return Swal.fire('Pilih ujian','Pilih ujian utama terlebih dahulu.','info');
+    Swal.fire({title:'Simpan pilihan remedial?',text:selected.length+' siswa akan disimpan sebagai pilihan Guru.',icon:'question',showCancelButton:true,confirmButtonText:'Simpan pilihan',cancelButtonText:'Batal'}).then(result=>{
+      if(!result.isConfirmed)return;
+      const btn=get('guruRemedialSaveBtn');btn.disabled=true;btn.textContent='Menyimpan…';
+      call('simpanPilihanRemedialGuru',[token,selected],res=>{
+        btn.disabled=false;btn.textContent='Simpan pilihan remedial';
+        if(res?.status!=='success')return Swal.fire('Gagal',res?.message||'Pilihan gagal disimpan.','error');
+        Swal.fire('Tersimpan',res.message||'Pilihan remedial tersimpan.','success');
+        window.loadKandidatRemedialGuru();
+      });
+    });
+  };
+})();
+</script>
+
 </body>
 </html>
