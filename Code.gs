@@ -5992,7 +5992,8 @@ function setPengawasOffline(username) {
 }
 // ==================== HEARTBEAT & MONITORING REAL-TIME ====================
 
-// Fungsi update aktivitas siswa (heartbeat client berjalan setiap 60 detik).function updateStudentActivity(nis, token) {
+// Fungsi update aktivitas siswa (heartbeat client berjalan setiap 60 detik).
+function updateStudentActivity(nis, token) {
   try {
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     let sheet = ss.getSheetByName('Aktivitas_Siswa');
