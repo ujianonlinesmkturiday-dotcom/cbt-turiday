@@ -2031,7 +2031,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
       <div class="flex gap-1 overflow-x-auto scrollbar-hide border-t border-slate-200 pt-3 pb-3">
         <button onclick="switchTab('overview', this)" class="tab-btn active px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Overview</button>
         <button onclick="switchTab('monitoring', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Monitoring</button>
-<button onclick="switchTab('susulan-remedial', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Susulan &amp; Remedial</button><button onclick="switchTab('notifikasi', this); loadPusatNotifikasiAdmin()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Notifikasi</button><button onclick="switchTab('health', this); loadHealthAdmin()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Kesehatan</button>
+<button onclick="switchTab('notifikasi', this); loadPusatNotifikasiAdmin()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Notifikasi</button><button onclick="switchTab('health', this); loadHealthAdmin()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Kesehatan</button>
         <button onclick="switchTab('akun', this); loadAkun('guru')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Akun</button>
         <button onclick="switchTab('token', this); loadRiwayatToken()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Token</button>
         <button onclick="switchTab('settings', this); loadBackupAdmin()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Sekolah</button>
@@ -2042,124 +2042,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
   
   <main class="max-w-7xl mx-auto p-4 sm:p-6">
 
-<div id="tab-susulan-remedial" class="tab-content" hidden>
- <section class="sr-hero mb-5"><div class="sr-hero-copy"><span class="sr-eyebrow">PENGELOLAAN AKADEMIK</span><h2>Susulan &amp; Remedial</h2><p>Atur jadwal peserta, pantau progres, dan lihat hasil tindak lanjut.</p></div><div class="sr-hero-mark"><span>SR</span><i></i></div></section>
- <div class="sr-stats mb-5"><article><span>Total peserta</span><strong id="srAdminTotal">0</strong><small>Terdaftar</small></article><article><span>Terjadwal</span><strong id="srAdminScheduled">0</strong><small>Menunggu pelaksanaan</small></article><article><span>Dalam proses</span><strong id="srAdminInProgress">0</strong><small>Sedang ditangani</small></article><article><span>Selesai</span><strong id="srAdminDone">0</strong><small>Sudah ditindaklanjuti</small></article></div>
- <div class="sr-admin-grid">
-  <section class="sr-panel"><div class="sr-panel-head"><div><span class="sr-eyebrow">JADWAL BARU</span><h3>Tambah peserta</h3></div><span class="sr-icon">＋</span></div>
-   <form id="srAdminForm" class="sr-form" onsubmit="srAdminSubmit(event)">
-    <div class="sr-field-pair"><label>Jenis kegiatan<select id="srAdminKind" required><option value="SUSULAN">Susulan</option><option value="REMEDIAL">Remedial</option></select></label><label>Jenis ujian<input id="srAdminExamType" maxlength="30" value="UMUM" required></label></div>
-    <label>Peserta<select id="srAdminStudent" required><option value="">Memuat data siswa...</option></select></label><div id="srAdminStudentMeta" class="sr-student-meta">Kelas diambil dari data akun siswa.</div>
-    <label>Mata pelajaran<select id="srAdminSubject" required><option value="">Memuat mapel...</option></select></label>
-    <label>Tahun ajaran<input id="srAdminYear" maxlength="20" required></label>
-    <div class="sr-field-pair"><label>Tanggal<input id="srAdminDate" type="date" required></label><label>Jam mulai<input id="srAdminStart" type="time" required></label></div>
-    <label>Jam selesai<input id="srAdminEnd" type="time" required></label>
-    <label>Catatan <span class="sr-optional">Opsional</span><textarea id="srAdminNote" rows="3" maxlength="500"></textarea></label>
-    <button id="srAdminSubmit" type="submit" class="sr-primary-btn">Tambah ke jadwal <span>＋</span></button>
-   </form>
-  </section>
-  <section class="sr-panel"><div class="sr-panel-head"><div><span class="sr-eyebrow">DAFTAR TINDAK LANJUT</span><h3>Jadwal peserta</h3></div><button type="button" class="sr-refresh-btn" onclick="srAdminLoad()">↻ Perbarui</button></div>
-   <div class="sr-toolbar"><input id="srAdminSearch" type="search" placeholder="Cari nama, NIS, atau mapel"><select id="srAdminFilterKind"><option value="">Semua jenis</option><option value="SUSULAN">Susulan</option><option value="REMEDIAL">Remedial</option></select><select id="srAdminFilterStatus"><option value="">Semua status</option><option value="TERJADWAL">Terjadwal</option><option value="PROSES">Dalam proses</option><option value="SELESAI">Selesai</option><option value="DIBATALKAN">Dibatalkan</option></select></div>
-   <div id="srAdminList" class="sr-record-list" aria-live="polite"><div class="sr-loading"><span></span>Memuat jadwal...</div></div>
-  </section>
- </div>
-</div>
-    <!-- TAB OVERVIEW -->
-  <div id="tab-overview" class="tab-content active">
-  <!-- ✅ TOOLBAR REFRESH MANUAL -->
-  <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
-    <h2 class="text-lg font-bold text-slate-800">Overview Sistem</h2>
-    <div class="flex items-center gap-2">
-      <span id="overviewLastUpdate" class="text-[11px] text-slate-400 font-medium">Belum dimuat</span>
-      <button onclick="loadOverviewData(true)" id="btnRefreshOverview" class="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-bold transition shadow-sm active:scale-95">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg><span>Perbarui data</span>
-      </button>
-    </div>
-  </div>
-  
-  <!-- 1. Statistik Utama -->
-  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-    <div class="glass-card p-4 border-l-4 border-blue-500">
-      <p class="text-xs text-slate-500 font-bold uppercase">Total Siswa</p>
-      <h3 class="text-2xl font-black text-slate-800" id="stat-total">0</h3>
-      <p class="text-[10px] text-slate-400 font-bold mt-0.5" id="stat-total-note"></p>
-    </div>
-    <div class="glass-card p-4 border-l-4 border-emerald-500">
-      <p class="text-xs text-slate-500 font-bold uppercase">Sedang Ujian</p>
-      <h3 class="text-2xl font-black text-emerald-600" id="stat-aktif">0</h3>
-    </div>
-    <div class="glass-card p-4 border-l-4 border-red-500">
-      <p class="text-xs text-slate-500 font-bold uppercase">Terkunci</p>
-      <h3 class="text-2xl font-black text-red-600" id="stat-locked">0</h3>
-    </div>
-    <div class="glass-card p-4 border-l-4 border-purple-500">
-      <p class="text-xs text-slate-500 font-bold uppercase">Selesai</p>
-      <h3 class="text-2xl font-black text-purple-600" id="stat-selesai">0</h3>
-    </div>
-  </div>
-
-  <section class="overview-insight-grid mb-6" aria-label="Analitik ujian">
-    <article class="glass-card overview-chart-card">
-      <div class="overview-card-heading">
-        <div><span class="overview-eyebrow">RINGKASAN PESERTA</span><h3>Status ujian saat ini</h3></div>
-        <span class="overview-live-dot">Live</span>
-      </div>
-      <div class="overview-donut-wrap"><canvas id="chartStatus" aria-label="Grafik distribusi status ujian"></canvas></div>
-      <div class="overview-chart-foot"><span>Data peserta aktif</span><strong id="overviewParticipation">0 peserta</strong></div>
-    </article>
-    <article class="glass-card overview-chart-card">
-      <div class="overview-card-heading">
-        <div><span class="overview-eyebrow">KESIAPAN GURU</span><h3>Upload soal</h3></div>
-        <span class="overview-mini-icon">▤</span>
-      </div>
-      <div class="overview-chart-summary"><strong id="overviewGuruUploaded">–</strong><span id="overviewGuruTotal">mapel terdata</span></div>
-      <div class="overview-chart-area"><canvas id="chartGuruUpload" aria-label="Grafik kelengkapan upload soal"></canvas></div>
-      <div class="overview-chart-foot"><span>Sudah tersedia</span><strong id="overviewGuruPercent">–</strong></div>
-    </article>
-    <article class="glass-card overview-chart-card">
-      <div class="overview-card-heading">
-        <div><span class="overview-eyebrow">PENGAWAS</span><h3>Status koneksi</h3></div>
-        <span class="overview-mini-icon">◉</span>
-      </div>
-      <div class="overview-donut-wrap overview-donut-small"><canvas id="chartPengawas" aria-label="Grafik status koneksi pengawas"></canvas></div>
-      <div class="overview-chart-foot"><span id="overviewPengawasOffline">0 offline</span><strong id="overviewPengawasOnline">0 online</strong></div>
-    </article>
-  </section>
-
-  <section class="glass-card overview-live-panel mb-6">
-    <div class="overview-section-heading">
-      <div><span class="overview-eyebrow">PEMANTAUAN LANGSUNG</span><h3>Aktivitas peserta ujian</h3><p>Perubahan status diperbarui otomatis setiap 5 detik.</p></div>
-      <span class="overview-live-pill"><i></i> LIVE ROOM</span>
-    </div>
-    <div id="liveRoomContainer" class="live-room-grid overview-live-grid">
-      <p class="text-center text-slate-400 col-span-full py-4">Memuat data peserta...</p>
-    </div>
-  </section>
-
-  <section class="overview-detail-grid">
-    <article class="glass-card overview-detail-card">
-      <div class="overview-section-heading">
-        <div><span class="overview-eyebrow">KONTROL MATERI</span><h3>Kesiapan soal per guru</h3><p>Periksa mapel yang sudah tersedia dan yang masih kosong.</p></div>
-        <button onclick="loadStatusUploadGuru(true)" id="btnRefreshGuru" class="overview-refresh-btn">↻ Refresh</button>
-      </div>
-      <div id="containerStatusGuru" class="space-y-3 pr-1">
-        <div class="text-center text-slate-400 text-sm py-8">Memuat data guru...</div>
-      </div>
-    </article>
-    <article class="glass-card overview-detail-card">
-      <div class="overview-section-heading">
-        <div><span class="overview-eyebrow">PENGAWASAN RUANG</span><h3>Daftar pengawas</h3><p>Aktivitas koneksi pengawas yang terpantau sistem.</p></div>
-      </div>
-      <div class="overview-table-wrap">
-        <table class="w-full text-sm text-left">
-          <thead><tr><th class="px-3 py-3">Nama pengawas</th><th class="px-3 py-3">Username</th><th class="px-3 py-3 text-center">Koneksi</th></tr></thead>
-          <tbody id="tablePengawas" class="divide-y"><tr><td colspan="3" class="px-3 py-5 text-center text-slate-400">Memuat data pengawas...</td></tr></tbody>
-        </table>
-      </div>
-    </article>
-  </section>
-</div>
-    <!-- TAB 2: MONITORING -->
+<!-- TAB 2: MONITORING -->
     <div id="tab-monitoring" class="tab-content">
       
       <!-- Stats Grid -->
@@ -2444,6 +2327,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
           </button>
           <button onclick="switchTokenTab('riwayat')" id="btn-tab-riwayat" class="tab-btn pb-3 px-2 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2">Riwayat Penggunaan
           </button>
+          <button onclick="switchTokenTab('susulan-remedial')" id="btn-tab-susulan" class="tab-btn pb-3 px-2 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2">Susulan &amp; Remedial</button>
         </div>
       </div>
 
@@ -2646,6 +2530,124 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
           </div>
         </div>
       </div>
+
+<div id="panel-token-susulan-remedial" class="hidden">
+ <section class="sr-hero mb-5"><div class="sr-hero-copy"><span class="sr-eyebrow">PENGELOLAAN AKADEMIK</span><h2>Susulan &amp; Remedial</h2><p>Atur jadwal peserta, pantau progres, dan lihat hasil tindak lanjut.</p></div><div class="sr-hero-mark"><span>SR</span><i></i></div></section>
+ <div class="sr-stats mb-5"><article><span>Total peserta</span><strong id="srAdminTotal">0</strong><small>Terdaftar</small></article><article><span>Terjadwal</span><strong id="srAdminScheduled">0</strong><small>Menunggu pelaksanaan</small></article><article><span>Dalam proses</span><strong id="srAdminInProgress">0</strong><small>Sedang ditangani</small></article><article><span>Selesai</span><strong id="srAdminDone">0</strong><small>Sudah ditindaklanjuti</small></article></div>
+ <div class="sr-admin-grid">
+  <section class="sr-panel"><div class="sr-panel-head"><div><span class="sr-eyebrow">JADWAL BARU</span><h3>Tambah peserta</h3></div><span class="sr-icon">＋</span></div>
+   <form id="srAdminForm" class="sr-form" onsubmit="srAdminSubmit(event)">
+    <div class="sr-field-pair"><label>Jenis kegiatan<select id="srAdminKind" required><option value="SUSULAN">Susulan</option><option value="REMEDIAL">Remedial</option></select></label><label>Jenis ujian<input id="srAdminExamType" maxlength="30" value="UMUM" required></label></div>
+    <label>Peserta<select id="srAdminStudent" required><option value="">Memuat data siswa...</option></select></label><div id="srAdminStudentMeta" class="sr-student-meta">Kelas diambil dari data akun siswa.</div>
+    <label>Mata pelajaran<select id="srAdminSubject" required><option value="">Memuat mapel...</option></select></label>
+    <label>Tahun ajaran<input id="srAdminYear" maxlength="20" required></label>
+    <div class="sr-field-pair"><label>Tanggal<input id="srAdminDate" type="date" required></label><label>Jam mulai<input id="srAdminStart" type="time" required></label></div>
+    <label>Jam selesai<input id="srAdminEnd" type="time" required></label>
+    <label>Catatan <span class="sr-optional">Opsional</span><textarea id="srAdminNote" rows="3" maxlength="500"></textarea></label>
+    <button id="srAdminSubmit" type="submit" class="sr-primary-btn">Tambah ke jadwal <span>＋</span></button>
+   </form>
+  </section>
+  <section class="sr-panel"><div class="sr-panel-head"><div><span class="sr-eyebrow">DAFTAR TINDAK LANJUT</span><h3>Jadwal peserta</h3></div><button type="button" class="sr-refresh-btn" onclick="srAdminLoad()">↻ Perbarui</button></div>
+   <div class="sr-toolbar"><input id="srAdminSearch" type="search" placeholder="Cari nama, NIS, atau mapel"><select id="srAdminFilterKind"><option value="">Semua jenis</option><option value="SUSULAN">Susulan</option><option value="REMEDIAL">Remedial</option></select><select id="srAdminFilterStatus"><option value="">Semua status</option><option value="TERJADWAL">Terjadwal</option><option value="PROSES">Dalam proses</option><option value="SELESAI">Selesai</option><option value="DIBATALKAN">Dibatalkan</option></select></div>
+   <div id="srAdminList" class="sr-table-wrap overflow-x-auto" aria-live="polite"><div class="sr-loading"><span></span>Memuat jadwal...</div></div>
+  </section>
+ </div>
+</div>
+    <!-- TAB OVERVIEW -->
+  <div id="tab-overview" class="tab-content active">
+  <!-- ✅ TOOLBAR REFRESH MANUAL -->
+  <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+    <h2 class="text-lg font-bold text-slate-800">Overview Sistem</h2>
+    <div class="flex items-center gap-2">
+      <span id="overviewLastUpdate" class="text-[11px] text-slate-400 font-medium">Belum dimuat</span>
+      <button onclick="loadOverviewData(true)" id="btnRefreshOverview" class="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-bold transition shadow-sm active:scale-95">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg><span>Perbarui data</span>
+      </button>
+    </div>
+  </div>
+  
+  <!-- 1. Statistik Utama -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+    <div class="glass-card p-4 border-l-4 border-blue-500">
+      <p class="text-xs text-slate-500 font-bold uppercase">Total Siswa</p>
+      <h3 class="text-2xl font-black text-slate-800" id="stat-total">0</h3>
+      <p class="text-[10px] text-slate-400 font-bold mt-0.5" id="stat-total-note"></p>
+    </div>
+    <div class="glass-card p-4 border-l-4 border-emerald-500">
+      <p class="text-xs text-slate-500 font-bold uppercase">Sedang Ujian</p>
+      <h3 class="text-2xl font-black text-emerald-600" id="stat-aktif">0</h3>
+    </div>
+    <div class="glass-card p-4 border-l-4 border-red-500">
+      <p class="text-xs text-slate-500 font-bold uppercase">Terkunci</p>
+      <h3 class="text-2xl font-black text-red-600" id="stat-locked">0</h3>
+    </div>
+    <div class="glass-card p-4 border-l-4 border-purple-500">
+      <p class="text-xs text-slate-500 font-bold uppercase">Selesai</p>
+      <h3 class="text-2xl font-black text-purple-600" id="stat-selesai">0</h3>
+    </div>
+  </div>
+
+  <section class="overview-insight-grid mb-6" aria-label="Analitik ujian">
+    <article class="glass-card overview-chart-card">
+      <div class="overview-card-heading">
+        <div><span class="overview-eyebrow">RINGKASAN PESERTA</span><h3>Status ujian saat ini</h3></div>
+        <span class="overview-live-dot">Live</span>
+      </div>
+      <div class="overview-donut-wrap"><canvas id="chartStatus" aria-label="Grafik distribusi status ujian"></canvas></div>
+      <div class="overview-chart-foot"><span>Data peserta aktif</span><strong id="overviewParticipation">0 peserta</strong></div>
+    </article>
+    <article class="glass-card overview-chart-card">
+      <div class="overview-card-heading">
+        <div><span class="overview-eyebrow">KESIAPAN GURU</span><h3>Upload soal</h3></div>
+        <span class="overview-mini-icon">▤</span>
+      </div>
+      <div class="overview-chart-summary"><strong id="overviewGuruUploaded">–</strong><span id="overviewGuruTotal">mapel terdata</span></div>
+      <div class="overview-chart-area"><canvas id="chartGuruUpload" aria-label="Grafik kelengkapan upload soal"></canvas></div>
+      <div class="overview-chart-foot"><span>Sudah tersedia</span><strong id="overviewGuruPercent">–</strong></div>
+    </article>
+    <article class="glass-card overview-chart-card">
+      <div class="overview-card-heading">
+        <div><span class="overview-eyebrow">PENGAWAS</span><h3>Status koneksi</h3></div>
+        <span class="overview-mini-icon">◉</span>
+      </div>
+      <div class="overview-donut-wrap overview-donut-small"><canvas id="chartPengawas" aria-label="Grafik status koneksi pengawas"></canvas></div>
+      <div class="overview-chart-foot"><span id="overviewPengawasOffline">0 offline</span><strong id="overviewPengawasOnline">0 online</strong></div>
+    </article>
+  </section>
+
+  <section class="glass-card overview-live-panel mb-6">
+    <div class="overview-section-heading">
+      <div><span class="overview-eyebrow">PEMANTAUAN LANGSUNG</span><h3>Aktivitas peserta ujian</h3><p>Perubahan status diperbarui otomatis setiap 5 detik.</p></div>
+      <span class="overview-live-pill"><i></i> LIVE ROOM</span>
+    </div>
+    <div id="liveRoomContainer" class="live-room-grid overview-live-grid">
+      <p class="text-center text-slate-400 col-span-full py-4">Memuat data peserta...</p>
+    </div>
+  </section>
+
+  <section class="overview-detail-grid">
+    <article class="glass-card overview-detail-card">
+      <div class="overview-section-heading">
+        <div><span class="overview-eyebrow">KONTROL MATERI</span><h3>Kesiapan soal per guru</h3><p>Periksa mapel yang sudah tersedia dan yang masih kosong.</p></div>
+        <button onclick="loadStatusUploadGuru(true)" id="btnRefreshGuru" class="overview-refresh-btn">↻ Refresh</button>
+      </div>
+      <div id="containerStatusGuru" class="space-y-3 pr-1">
+        <div class="text-center text-slate-400 text-sm py-8">Memuat data guru...</div>
+      </div>
+    </article>
+    <article class="glass-card overview-detail-card">
+      <div class="overview-section-heading">
+        <div><span class="overview-eyebrow">PENGAWASAN RUANG</span><h3>Daftar pengawas</h3><p>Aktivitas koneksi pengawas yang terpantau sistem.</p></div>
+      </div>
+      <div class="overview-table-wrap">
+        <table class="w-full text-sm text-left">
+          <thead><tr><th class="px-3 py-3">Nama pengawas</th><th class="px-3 py-3">Username</th><th class="px-3 py-3 text-center">Koneksi</th></tr></thead>
+          <tbody id="tablePengawas" class="divide-y"><tr><td colspan="3" class="px-3 py-5 text-center text-slate-400">Memuat data pengawas...</td></tr></tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+</div>
 
     </div>   
    <!-- TAB 4: PENGATURAN SEKOLAH -->
@@ -3406,7 +3408,6 @@ function switchTab(tabId, btn) {
 
   if (tabId === 'overview') loadOverviewData();
   else if (tabId === 'monitoring') startMonitoringAutoRefresh();
-  else if (tabId === 'susulan-remedial') srAdminLoad();
   else if (tabId === 'akun') loadAkun('guru');
   else if (tabId === 'token') { loadDaftarToken(); loadRiwayatToken(); }
   else if (tabId === 'arsip') loadArsipAdmin();
@@ -4832,40 +4833,29 @@ function hapusTokenMaster(tokenId) {
 
 // Switch sub-tab token
 function switchTokenTab(tabName) {
-  // Hide all panels
-  document.getElementById('panel-token-aktif')?.classList.add('hidden');
-  document.getElementById('panel-token-riwayat')?.classList.add('hidden');
-  
-  // Reset button styles
-  const btnAktif = document.getElementById('btn-tab-aktif');
-  const btnRiwayat = document.getElementById('btn-tab-riwayat');
-  
-  if (btnAktif) {
-    btnAktif.classList.remove('border-blue-600', 'text-blue-600');
-    btnAktif.classList.add('border-transparent', 'text-slate-500');
-  }
-  
-  if (btnRiwayat) {
-    btnRiwayat.classList.remove('border-blue-600', 'text-blue-600');
-    btnRiwayat.classList.add('border-transparent', 'text-slate-500');
-  }
-  
-  // Show selected panel
+  const tabs = {
+    aktif: ['panel-token-aktif', 'btn-tab-aktif'],
+    riwayat: ['panel-token-riwayat', 'btn-tab-riwayat'],
+    'susulan-remedial': ['panel-token-susulan-remedial', 'btn-tab-susulan']
+  };
+  Object.keys(tabs).forEach(function (key) {
+    const panel = document.getElementById(tabs[key][0]);
+    const button = document.getElementById(tabs[key][1]);
+    if (panel) panel.classList.toggle('hidden', key !== tabName);
+    if (button) {
+      button.classList.toggle('border-blue-600', key === tabName);
+      button.classList.toggle('text-blue-600', key === tabName);
+      button.classList.toggle('border-transparent', key !== tabName);
+      button.classList.toggle('text-slate-500', key !== tabName);
+    }
+  });
   if (tabName === 'aktif') {
-    document.getElementById('panel-token-aktif')?.classList.remove('hidden');
-    if (btnAktif) {
-      btnAktif.classList.add('border-blue-600', 'text-blue-600');
-      btnAktif.classList.remove('border-transparent', 'text-slate-500');
-    }
     loadDaftarToken();
-    initMapelAdmin(); // Load mapel saat tab dibuka
-  } else {
-    document.getElementById('panel-token-riwayat')?.classList.remove('hidden');
-    if (btnRiwayat) {
-      btnRiwayat.classList.add('border-blue-600', 'text-blue-600');
-      btnRiwayat.classList.remove('border-transparent', 'text-slate-500');
-    }
+    initMapelAdmin();
+  } else if (tabName === 'riwayat') {
     loadRiwayatToken();
+  } else if (tabName === 'susulan-remedial') {
+    if (window.srAdminLoad) window.srAdminLoad();
   }
 }
 
@@ -7042,17 +7032,20 @@ const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const label=s=>({'TERJADWAL':'Terjadwal','PROSES':'Dalam proses','SELESAI':'Selesai','DIBATALKAN':'Dibatalkan'}[s]||s);
 const cls=s=>s==='PROSES'?'status-proses':s==='SELESAI'?'status-selesai':s==='DIBATALKAN'?'status-dibatalkan':'';
 function animate(){
- const root=$('srAdminList'),cards=root?root.querySelectorAll('.sr-record'):[];
+ const root=$('srAdminList'),cards=root?root.querySelectorAll('tbody tr'):[];
  if(window.gsap&&cards.length){if(window.ScrollTrigger)gsap.registerPlugin(ScrollTrigger);gsap.fromTo(cards,{y:12,opacity:0},{y:0,opacity:1,duration:.35,stagger:.04,ease:'power2.out',clearProps:'transform'});if(window.ScrollTrigger)ScrollTrigger.refresh();}
  if(window.Motion&&Motion.animate)document.querySelectorAll('#tab-susulan-remedial .sr-stats article').forEach((el,i)=>{try{Motion.animate(el,{opacity:[0,1],y:[8,0]},{duration:.32,delay:i*.04,ease:'easeOut'});}catch(e){}});
 }
 function stats(){const count=s=>items.filter(x=>x.status===s).length;$('srAdminTotal').textContent=items.length;$('srAdminScheduled').textContent=count('TERJADWAL');$('srAdminInProgress').textContent=count('PROSES');$('srAdminDone').textContent=count('SELESAI');}
 function render(){
- const root=$('srAdminList');if(!root)return;const q=$('srAdminSearch').value.trim().toLocaleLowerCase('id-ID'),kind=$('srAdminFilterKind').value,status=$('srAdminFilterStatus').value;
+ const root=$('srAdminList');if(!root)return;
+ const q=$('srAdminSearch').value.trim().toLocaleLowerCase('id-ID'),kind=$('srAdminFilterKind').value,status=$('srAdminFilterStatus').value;
  const rows=items.filter(x=>(!q||[x.nis,x.nama,x.kelas,x.mapel].join(' ').toLocaleLowerCase('id-ID').includes(q))&&(!kind||x.jenis===kind)&&(!status||x.status===status));
  if(!rows.length){root.innerHTML='<div class="sr-empty">Belum ada jadwal yang cocok dengan filter.</div>';return;}
- root.innerHTML=rows.map(x=>'<article class="sr-record"><div class="sr-record-top"><div class="sr-record-title"><strong>'+esc(x.nama)+'</strong><p>'+esc(x.nis)+' · '+esc(x.kelas)+'</p></div><div class="sr-record-tags"><span class="sr-pill">'+(x.jenis==='SUSULAN'?'Susulan':'Remedial')+'</span><span class="sr-pill '+cls(x.status)+'">'+label(x.status)+'</span></div></div><div class="sr-record-meta"><div><span>Mata pelajaran</span><strong>'+esc(x.mapel)+'</strong></div><div><span>Jadwal</span><strong>'+esc(x.tanggal)+' · '+esc(x.jamMulai)+'–'+esc(x.jamSelesai)+'</strong></div><div><span>Nilai awal / akhir</span><strong>'+esc(x.nilaiAwal===''?'–':x.nilaiAwal)+' / '+esc(x.nilaiAkhir===''?'–':x.nilaiAkhir)+'</strong></div></div><div class="sr-record-foot"><span class="sr-record-note">'+esc(x.catatan||x.jenisUjian+' · '+x.tahunAjaran)+'</span>'+(x.status==='DIBATALKAN'?'':'<button class="sr-cancel-btn" data-cancel="'+esc(x.id)+'" type="button">Batalkan jadwal</button>')+'</div></article>').join('');
- root.querySelectorAll('[data-cancel]').forEach(b=>b.addEventListener('click',()=>cancel(b.dataset.cancel)));animate();
+ const score=v=>v===''||v===null||v===undefined?'–':esc(v);
+ root.innerHTML='<table class="min-w-[1180px] w-full text-left text-xs"><thead class="bg-slate-50 text-slate-500 uppercase"><tr><th class="px-3 py-3">No</th><th class="px-3 py-3">Peserta</th><th class="px-3 py-3">Kelas</th><th class="px-3 py-3">Mata Pelajaran</th><th class="px-3 py-3">Jenis</th><th class="px-3 py-3">Jadwal</th><th class="px-3 py-3 text-center">Nilai Akhir PG</th><th class="px-3 py-3 text-center">Nilai Akhir Esai</th><th class="px-3 py-3 text-center">Nilai Awal</th><th class="px-3 py-3 text-center">Nilai Susulan/Remedial</th><th class="px-3 py-3">Status</th><th class="px-3 py-3 text-right">Aksi</th></tr></thead><tbody class="divide-y divide-slate-100 bg-white">'+rows.map((x,i)=>'<tr class="hover:bg-blue-50/50"><td class="px-3 py-3 text-slate-400">'+(i+1)+'</td><td class="px-3 py-3"><strong class="block text-slate-800">'+esc(x.nama)+'</strong><span class="text-slate-400">'+esc(x.nis)+'</span></td><td class="px-3 py-3">'+esc(x.kelas)+'</td><td class="px-3 py-3">'+esc(x.mapel)+'</td><td class="px-3 py-3"><span class="sr-pill">'+(x.jenis==='SUSULAN'?'Susulan':'Remedial')+'</span></td><td class="px-3 py-3 whitespace-nowrap">'+esc(x.tanggal)+'<span class="block text-slate-400">'+esc(x.jamMulai)+'–'+esc(x.jamSelesai)+'</span></td><td class="px-3 py-3 text-center font-bold text-blue-700">'+score(x.nilaiAkhirPG)+'</td><td class="px-3 py-3 text-center font-bold text-amber-700">'+score(x.nilaiAkhirEsai)+'</td><td class="px-3 py-3 text-center">'+score(x.nilaiAwal)+'</td><td class="px-3 py-3 text-center font-bold">'+score(x.nilaiAkhir)+'</td><td class="px-3 py-3"><span class="sr-pill '+cls(x.status)+'">'+label(x.status)+'</span></td><td class="px-3 py-3 text-right">'+(x.status==='DIBATALKAN'?'–':'<button class="sr-cancel-btn" data-cancel="'+esc(x.id)+'" type="button">Batalkan</button>')+'</td></tr>').join('')+'</tbody></table>';
+ root.querySelectorAll('[data-cancel]').forEach(b=>b.addEventListener('click',()=>cancel(b.dataset.cancel)));
+ animate();
 }
 window.srAdminRender=render;
 window.srAdminLoad=function(){
