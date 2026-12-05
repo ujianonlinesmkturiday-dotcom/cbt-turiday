@@ -2404,32 +2404,6 @@ window.MathJax = {
     let aksesGuruDataGlobal = []; // <--- TAMBAHKAN INI
     let pklDataCache = null;   // ✅ cache data rekap PKL
 
-function switchNilaiSubtab(name) {
-  const showSusulan = name === 'susulan';
-  const rekap = document.getElementById('nilaiPanelRekap');
-  const susulan = document.getElementById('susulanRemedial');
-  const rekapBtn = document.getElementById('nilaiSubtabRekap');
-  const susulanBtn = document.getElementById('nilaiSubtabSusulan');
-  if (rekap) rekap.hidden = showSusulan;
-  if (susulan) susulan.classList.toggle('hidden', !showSusulan);
-  if (rekapBtn) {
-    rekapBtn.classList.toggle('border-blue-600', !showSusulan);
-    rekapBtn.classList.toggle('text-blue-600', !showSusulan);
-    rekapBtn.classList.toggle('border-transparent', showSusulan);
-    rekapBtn.classList.toggle('text-slate-500', showSusulan);
-  }
-  if (susulanBtn) {
-    susulanBtn.classList.toggle('border-blue-600', showSusulan);
-    susulanBtn.classList.toggle('text-blue-600', showSusulan);
-    susulanBtn.classList.toggle('border-transparent', !showSusulan);
-    susulanBtn.classList.toggle('text-slate-500', !showSusulan);
-  }
-  if (showSusulan) {
-    if (window.srGuruLoad) window.srGuruLoad();
-  } else {
-    loadRekap();
-  }
-}
 function switchTab(tabId, btn) {
   const target = document.getElementById(tabId);
   if (!target) return;
@@ -2445,7 +2419,7 @@ function switchTab(tabId, btn) {
     el.setAttribute('aria-current', active ? 'page' : 'false');
   });
   if (tabId === 'koreksi') loadKoreksi();
-  if (tabId === 'nilai') switchNilaiSubtab('rekap');
+  if (tabId === 'nilai') window.switchNilaiSubtab('rekap');
   if (tabId === 'buatSoal') switchBankView('input');
   if (tabId === 'arsip') loadArsipGuru();
   if (tabId === 'analisis') initAnalisisTab();
@@ -6327,6 +6301,33 @@ window.srGuruLoad=function(){
  google.script.run.withSuccessHandler(r=>{if(!r||r.status!=='success'){root.innerHTML='<div class="sr-empty">'+esc(r&&r.message||'Data gagal dimuat.')+'</div>';return;}items=Array.isArray(r.items)?r.items:[];stats();render();})
  .withFailureHandler(e=>root.innerHTML='<div class="sr-empty">'+esc(e&&e.message||'Koneksi gagal.')+'</div>').getDataSusulanRemedial();
 };
+window.switchNilaiSubtab = function(name) {
+  const showSusulan = name === 'susulan';
+  const rekap = document.getElementById('nilaiPanelRekap');
+  const susulan = document.getElementById('susulanRemedial');
+  const rekapBtn = document.getElementById('nilaiSubtabRekap');
+  const susulanBtn = document.getElementById('nilaiSubtabSusulan');
+  if (rekap) rekap.hidden = showSusulan;
+  if (susulan) susulan.classList.toggle('hidden', !showSusulan);
+  if (rekapBtn) {
+    rekapBtn.classList.toggle('border-blue-600', !showSusulan);
+    rekapBtn.classList.toggle('text-blue-600', !showSusulan);
+    rekapBtn.classList.toggle('border-transparent', showSusulan);
+    rekapBtn.classList.toggle('text-slate-500', showSusulan);
+  }
+  if (susulanBtn) {
+    susulanBtn.classList.toggle('border-blue-600', showSusulan);
+    susulanBtn.classList.toggle('text-blue-600', showSusulan);
+    susulanBtn.classList.toggle('border-transparent', !showSusulan);
+    susulanBtn.classList.toggle('text-slate-500', !showSusulan);
+  }
+  if (showSusulan) {
+    if (window.srGuruLoad) window.srGuruLoad();
+  } else if (typeof loadRekap === 'function') {
+    loadRekap();
+  }
+};
+
 function update(id){
  const x=items.find(a=>a.id===id);if(!x)return;
  const options=['TERJADWAL','PROSES','SELESAI'].map(s=>'<option value="'+s+'" '+(x.status===s?'selected':'')+'>'+label(s)+'</option>').join('');
