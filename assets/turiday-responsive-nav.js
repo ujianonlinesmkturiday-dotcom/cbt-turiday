@@ -23,7 +23,10 @@
     toggle.setAttribute('aria-controls', 'tbResponsiveDrawer');
     toggle.setAttribute('aria-expanded', 'false');
     toggle.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="sr-only">Menu</span>';
-    header.insertBefore(toggle, header.firstElementChild);
+    var toggleWrap = document.createElement('div');
+    toggleWrap.className = 'tb-nav-toggle-wrap';
+    toggleWrap.appendChild(toggle);
+    header.insertBefore(toggleWrap, header.children[1] || null);
 
     var backdrop = document.createElement('button');
     backdrop.type = 'button';
@@ -77,6 +80,7 @@
       drawer.hidden = false;
       backdrop.hidden = false;
       drawer.setAttribute('aria-hidden', 'false');
+      drawer.inert = false;
       toggle.setAttribute('aria-expanded', 'true');
       toggle.setAttribute('aria-label', 'Tutup menu navigasi');
       requestAnimationFrame(function () {
@@ -93,21 +97,11 @@
       drawer.dataset.open = 'false';
       backdrop.dataset.open = 'false';
       drawer.setAttribute('aria-hidden', 'true');
+      drawer.inert = true;
       toggle.setAttribute('aria-expanded', 'false');
       toggle.setAttribute('aria-label', 'Buka menu navigasi');
       body.classList.remove('tb-nav-open');
 
-      function finishClose() {
-        drawer.hidden = true;
-        backdrop.hidden = true;
-      }
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        finishClose();
-      } else {
-        drawer.addEventListener('transitionend', function (event) {
-          if (event.target === drawer && event.propertyName === 'transform' && drawer.dataset.open !== 'true') finishClose();
-        }, { once: true });
-      }
       if (returnFocus !== false) toggle.focus();
     }
 
