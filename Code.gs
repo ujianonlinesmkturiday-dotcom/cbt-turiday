@@ -8777,6 +8777,7 @@ function _vercelRpcAllowlist_() {
       'getDataMonitoringPengawas','getJadwalPengawas','getRuangPengawasHariIni','kickSesiUjian','buatBackupDataManual','aktifkanBackupOtomatis','getDaftarBackupData','pulihkanBackupData','buatNotifikasiAdmin','getNotifikasiAdmin','getInsidenAdmin','tandaiInsidenDitangani','getNotifikasiSaya','tandaiNotifikasiDibaca','getStatusKesehatanServer','aktifkanNotifikasiJadwal','getStatusNotifikasiJadwal'
     ],
     guru: [
+      'getSesiLanjutanGuru','getPesertaSesiLanjutanGuru','getKoreksiEsaiSesiLanjutanGuru','simpanNilaiEsaiSesiLanjutanGuru',
       'checkIsPengujiPkl','getAnalisisButirSoal','getArsipKoreksi','getArsipSoal',
       'getDaftarTahunAjaran','getDiaksesGuru','getIdentitasSekolah','getListKoreksi',
       'getMapelAksesGuru','getMasterMapel','getRekapArsipNilai','getRekapNilai',
@@ -8951,6 +8952,10 @@ function doPost(e) {
       'buatPaketUjianAdmin','getSesiUjianAdmin','buatDraftSesiLanjutanAdmin','batalkanDraftSesiLanjutanAdmin','terbitkanSesiLanjutanAdmin'
     ];
     if (role === 'admin' && adminSessionFunctions.indexOf(functionName) !== -1) args.unshift(username);
+    const guruSessionFunctions = [
+      'getSesiLanjutanGuru','getPesertaSesiLanjutanGuru','getKoreksiEsaiSesiLanjutanGuru','simpanNilaiEsaiSesiLanjutanGuru'
+    ];
+    if (role === 'guru' && guruSessionFunctions.indexOf(functionName) !== -1) args.unshift(username);
     const allowed = allowlist[role] || [];
     if (allowed.indexOf(functionName) === -1) {
       return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Akun tidak memiliki izin menjalankan fungsi ini.' });
