@@ -2030,7 +2030,8 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
       <!-- Tab Navigation -->
       <div class="flex gap-1 overflow-x-auto scrollbar-hide border-t border-slate-200 pt-3 pb-3">
         <button onclick="switchTab('overview', this)" class="tab-btn active px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Overview</button>
-        <button onclick="switchTab('monitoring', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Monitoring</button><button onclick="switchTab('notifikasi', this); loadPusatNotifikasiAdmin()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Notifikasi</button><button onclick="switchTab('health', this); loadHealthAdmin()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Kesehatan</button>
+        <button onclick="switchTab('monitoring', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Monitoring</button>
+<button onclick="switchTab('susulan-remedial', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Susulan &amp; Remedial</button><button onclick="switchTab('notifikasi', this); loadPusatNotifikasiAdmin()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Notifikasi</button><button onclick="switchTab('health', this); loadHealthAdmin()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Kesehatan</button>
         <button onclick="switchTab('akun', this); loadAkun('guru')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Akun</button>
         <button onclick="switchTab('token', this); loadRiwayatToken()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Token</button>
         <button onclick="switchTab('settings', this); loadBackupAdmin()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Sekolah</button>
@@ -2040,6 +2041,29 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
   </nav>
   
   <main class="max-w-7xl mx-auto p-4 sm:p-6">
+
+<div id="tab-susulan-remedial" class="tab-content" hidden>
+ <section class="sr-hero mb-5"><div class="sr-hero-copy"><span class="sr-eyebrow">PENGELOLAAN AKADEMIK</span><h2>Susulan &amp; Remedial</h2><p>Atur jadwal peserta, pantau progres, dan lihat hasil tindak lanjut.</p></div><div class="sr-hero-mark"><span>SR</span><i></i></div></section>
+ <div class="sr-stats mb-5"><article><span>Total peserta</span><strong id="srAdminTotal">0</strong><small>Terdaftar</small></article><article><span>Terjadwal</span><strong id="srAdminScheduled">0</strong><small>Menunggu pelaksanaan</small></article><article><span>Dalam proses</span><strong id="srAdminInProgress">0</strong><small>Sedang ditangani</small></article><article><span>Selesai</span><strong id="srAdminDone">0</strong><small>Sudah ditindaklanjuti</small></article></div>
+ <div class="sr-admin-grid">
+  <section class="sr-panel"><div class="sr-panel-head"><div><span class="sr-eyebrow">JADWAL BARU</span><h3>Tambah peserta</h3></div><span class="sr-icon">＋</span></div>
+   <form id="srAdminForm" class="sr-form" onsubmit="srAdminSubmit(event)">
+    <div class="sr-field-pair"><label>Jenis kegiatan<select id="srAdminKind" required><option value="SUSULAN">Susulan</option><option value="REMEDIAL">Remedial</option></select></label><label>Jenis ujian<input id="srAdminExamType" maxlength="30" value="UMUM" required></label></div>
+    <label>Peserta<select id="srAdminStudent" required><option value="">Memuat data siswa...</option></select></label><div id="srAdminStudentMeta" class="sr-student-meta">Kelas diambil dari data akun siswa.</div>
+    <label>Mata pelajaran<select id="srAdminSubject" required><option value="">Memuat mapel...</option></select></label>
+    <label>Tahun ajaran<input id="srAdminYear" maxlength="20" required></label>
+    <div class="sr-field-pair"><label>Tanggal<input id="srAdminDate" type="date" required></label><label>Jam mulai<input id="srAdminStart" type="time" required></label></div>
+    <label>Jam selesai<input id="srAdminEnd" type="time" required></label>
+    <label>Catatan <span class="sr-optional">Opsional</span><textarea id="srAdminNote" rows="3" maxlength="500"></textarea></label>
+    <button id="srAdminSubmit" type="submit" class="sr-primary-btn">Tambah ke jadwal <span>＋</span></button>
+   </form>
+  </section>
+  <section class="sr-panel"><div class="sr-panel-head"><div><span class="sr-eyebrow">DAFTAR TINDAK LANJUT</span><h3>Jadwal peserta</h3></div><button type="button" class="sr-refresh-btn" onclick="srAdminLoad()">↻ Perbarui</button></div>
+   <div class="sr-toolbar"><input id="srAdminSearch" type="search" placeholder="Cari nama, NIS, atau mapel"><select id="srAdminFilterKind"><option value="">Semua jenis</option><option value="SUSULAN">Susulan</option><option value="REMEDIAL">Remedial</option></select><select id="srAdminFilterStatus"><option value="">Semua status</option><option value="TERJADWAL">Terjadwal</option><option value="PROSES">Dalam proses</option><option value="SELESAI">Selesai</option><option value="DIBATALKAN">Dibatalkan</option></select></div>
+   <div id="srAdminList" class="sr-record-list" aria-live="polite"><div class="sr-loading"><span></span>Memuat jadwal...</div></div>
+  </section>
+ </div>
+</div>
     <!-- TAB OVERVIEW -->
   <div id="tab-overview" class="tab-content active">
   <!-- ✅ TOOLBAR REFRESH MANUAL -->
@@ -3382,6 +3406,7 @@ function switchTab(tabId, btn) {
 
   if (tabId === 'overview') loadOverviewData();
   else if (tabId === 'monitoring') startMonitoringAutoRefresh();
+  else if (tabId === 'susulan-remedial') srAdminLoad();
   else if (tabId === 'akun') loadAkun('guru');
   else if (tabId === 'token') { loadDaftarToken(); loadRiwayatToken(); }
   else if (tabId === 'arsip') loadArsipAdmin();
@@ -7002,5 +7027,56 @@ body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
 </style>
 
 <style id="cbt-final-ui-import">@import url("/assets/ui-refresh-legacy.css?v=1");</style>
+
+<style id="susulan-remedial-admin-styles">
+.sr-hero{position:relative;display:flex;align-items:center;justify-content:space-between;overflow:hidden;min-height:154px;padding:27px 30px;border-radius:20px;background:linear-gradient(116deg,#172f59,#2857a8 62%,#6752ad);color:#fff;box-shadow:0 14px 35px #22458529}.sr-hero:after{content:"";position:absolute;width:280px;height:280px;right:8%;top:-170px;border:1px solid #ffffff29;border-radius:50%;box-shadow:0 0 0 24px #ffffff0a,0 0 0 52px #ffffff08}.sr-hero-copy{position:relative;z-index:1}.sr-eyebrow{display:block;margin-bottom:7px;color:#7894c6;font-size:9px;font-weight:850;letter-spacing:.15em}.sr-hero .sr-eyebrow{color:#bfd0f3}.sr-hero h2{margin:0;color:#fff;font-size:25px;font-weight:850;letter-spacing:-.04em}.sr-hero p{margin:7px 0 0;color:#d6e2f8;font-size:12px}.sr-hero-mark{position:relative;z-index:1;display:grid;place-items:center;width:78px;height:78px;border:1px solid #ffffff59;border-radius:23px;background:#ffffff1f;transform:rotate(-7deg)}.sr-hero-mark span{font-size:25px;font-weight:900}.sr-hero-mark i{position:absolute;right:-7px;bottom:-6px;width:18px;height:18px;border:4px solid #fff;border-radius:50%;background:#56d3b0}
+.sr-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.sr-stats article{display:flex;flex-direction:column;gap:4px;min-width:0;padding:16px 18px;border:1px solid #e5ebf5;border-radius:15px;background:#fff;box-shadow:0 5px 18px #1d365b0a}.sr-stats span{color:#71809a;font-size:11px;font-weight:700}.sr-stats strong{color:#1b3156;font-size:28px;line-height:1.15}.sr-stats small{color:#9aa6b8;font-size:10px}
+.sr-admin-grid{display:grid;grid-template-columns:minmax(275px,.78fr) minmax(0,1.55fr);align-items:start;gap:16px}.sr-panel{min-width:0;padding:20px;border:1px solid #e3eaf4;border-radius:17px;background:#fff;box-shadow:0 6px 22px #1b33580b}.sr-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.sr-panel-head h3{margin:0;color:#1a3157;font-size:16px;font-weight:850}.sr-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#edf3ff;color:#3167c8;font-size:22px}.sr-form{display:grid;gap:12px}.sr-form label{display:grid;gap:6px;color:#50617e;font-size:11px;font-weight:750}.sr-form input,.sr-form select,.sr-form textarea,.sr-toolbar input,.sr-toolbar select{width:100%;min-width:0;min-height:41px;padding:9px 11px;border:1px solid #dce5f1;border-radius:10px;outline:none;background:#fbfcff;color:#263a5c;font:500 12px Inter,system-ui,sans-serif}.sr-form textarea{resize:vertical}.sr-form input:focus,.sr-form select:focus,.sr-form textarea:focus,.sr-toolbar input:focus,.sr-toolbar select:focus{border-color:#6390e2;background:#fff;box-shadow:0 0 0 3px #4177d51c}.sr-field-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sr-student-meta,.sr-optional{color:#8997ab;font-size:10px;font-weight:500}.sr-primary-btn{display:flex;align-items:center;justify-content:center;gap:9px;min-height:45px;margin-top:4px;border:0;border-radius:11px;background:linear-gradient(100deg,#2865c8,#6755bd);color:#fff;font-size:12px;font-weight:800;box-shadow:0 7px 17px #395eb630;transition:transform .18s,box-shadow .18s}.sr-primary-btn:hover{transform:translateY(-1px);box-shadow:0 10px 21px #395eb63b}.sr-primary-btn:disabled{opacity:.6;cursor:wait;transform:none}.sr-refresh-btn{padding:8px 11px;border:1px solid #dfe7f3;border-radius:9px;background:#f7f9fd;color:#49648e;font-size:10px;font-weight:800}.sr-toolbar{display:grid;grid-template-columns:minmax(160px,1fr) 130px 140px;gap:8px;margin-bottom:14px}.sr-toolbar input,.sr-toolbar select{min-height:38px;font-size:11px}.sr-record-list{display:grid;gap:10px}.sr-record{padding:14px;border:1px solid #e7edf6;border-radius:13px;background:linear-gradient(135deg,#fff,#fbfcff);transition:border-color .18s,transform .18s,box-shadow .18s}.sr-record:hover{border-color:#cedcf3;transform:translateY(-1px);box-shadow:0 8px 20px #223c6510}.sr-record-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.sr-record-title{min-width:0}.sr-record-title strong{display:block;color:#1d3459;font-size:13px;font-weight:850}.sr-record-title p{margin:3px 0 0;color:#71809a;font-size:10px}.sr-record-tags{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}.sr-pill{display:inline-flex;align-items:center;min-height:22px;padding:3px 8px;border-radius:99px;background:#edf3ff;color:#3765aa;font-size:9px;font-weight:850;white-space:nowrap}.sr-pill.status-proses{background:#fff4df;color:#99641a}.sr-pill.status-selesai{background:#e7f8f0;color:#19815b}.sr-pill.status-dibatalkan{background:#f1f3f6;color:#788397}.sr-record-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:13px;padding-top:11px;border-top:1px solid #edf1f7}.sr-record-meta span{display:block;color:#9aa6b8;font-size:9px}.sr-record-meta strong{display:block;margin-top:3px;color:#465977;font-size:10px;font-weight:750;overflow-wrap:anywhere}.sr-record-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px}.sr-record-note{min-width:0;color:#7a879a;font-size:10px;overflow-wrap:anywhere}.sr-cancel-btn{padding:6px 9px;border:1px solid #f1d8d8;border-radius:8px;background:#fff8f8;color:#bc4f56;font-size:9px;font-weight:800}.sr-empty,.sr-loading{display:grid;place-items:center;gap:8px;min-height:150px;color:#8a98ad;font-size:11px;text-align:center}.sr-loading span{width:22px;height:22px;border:2px solid #dce6f5;border-top-color:#3474d5;border-radius:50%;animation:sr-spin .75s linear infinite}@keyframes sr-spin{to{transform:rotate(360deg)}}@media(max-width:900px){.sr-admin-grid{grid-template-columns:1fr}}@media(max-width:640px){.sr-hero{min-height:130px;padding:21px 19px;border-radius:16px}.sr-hero h2{font-size:21px}.sr-hero-mark{width:61px;height:61px;border-radius:18px}.sr-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.sr-stats article{padding:13px}.sr-stats strong{font-size:24px}.sr-panel{padding:15px;border-radius:14px}.sr-toolbar{grid-template-columns:1fr 1fr}.sr-toolbar input{grid-column:1/-1}.sr-record-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.sr-record-top{flex-direction:column}.sr-record-tags{justify-content:flex-start}}@media(prefers-reduced-motion:reduce){.sr-record,.sr-primary-btn{transition:none!important}.sr-loading span{animation:none!important}}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/motion@15.0.1/dist/motion.js"></script>
+<script id="susulan-remedial-admin-script">
+(function(){
+'use strict';let items=[],students=[];const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const label=s=>({'TERJADWAL':'Terjadwal','PROSES':'Dalam proses','SELESAI':'Selesai','DIBATALKAN':'Dibatalkan'}[s]||s);
+const cls=s=>s==='PROSES'?'status-proses':s==='SELESAI'?'status-selesai':s==='DIBATALKAN'?'status-dibatalkan':'';
+function animate(){
+ const root=$('srAdminList'),cards=root?root.querySelectorAll('.sr-record'):[];
+ if(window.gsap&&cards.length){if(window.ScrollTrigger)gsap.registerPlugin(ScrollTrigger);gsap.fromTo(cards,{y:12,opacity:0},{y:0,opacity:1,duration:.35,stagger:.04,ease:'power2.out',clearProps:'transform'});if(window.ScrollTrigger)ScrollTrigger.refresh();}
+ if(window.Motion&&Motion.animate)document.querySelectorAll('#tab-susulan-remedial .sr-stats article').forEach((el,i)=>{try{Motion.animate(el,{opacity:[0,1],y:[8,0]},{duration:.32,delay:i*.04,ease:'easeOut'});}catch(e){}});
+}
+function stats(){const count=s=>items.filter(x=>x.status===s).length;$('srAdminTotal').textContent=items.length;$('srAdminScheduled').textContent=count('TERJADWAL');$('srAdminInProgress').textContent=count('PROSES');$('srAdminDone').textContent=count('SELESAI');}
+function render(){
+ const root=$('srAdminList');if(!root)return;const q=$('srAdminSearch').value.trim().toLocaleLowerCase('id-ID'),kind=$('srAdminFilterKind').value,status=$('srAdminFilterStatus').value;
+ const rows=items.filter(x=>(!q||[x.nis,x.nama,x.kelas,x.mapel].join(' ').toLocaleLowerCase('id-ID').includes(q))&&(!kind||x.jenis===kind)&&(!status||x.status===status));
+ if(!rows.length){root.innerHTML='<div class="sr-empty">Belum ada jadwal yang cocok dengan filter.</div>';return;}
+ root.innerHTML=rows.map(x=>'<article class="sr-record"><div class="sr-record-top"><div class="sr-record-title"><strong>'+esc(x.nama)+'</strong><p>'+esc(x.nis)+' · '+esc(x.kelas)+'</p></div><div class="sr-record-tags"><span class="sr-pill">'+(x.jenis==='SUSULAN'?'Susulan':'Remedial')+'</span><span class="sr-pill '+cls(x.status)+'">'+label(x.status)+'</span></div></div><div class="sr-record-meta"><div><span>Mata pelajaran</span><strong>'+esc(x.mapel)+'</strong></div><div><span>Jadwal</span><strong>'+esc(x.tanggal)+' · '+esc(x.jamMulai)+'–'+esc(x.jamSelesai)+'</strong></div><div><span>Nilai awal / akhir</span><strong>'+esc(x.nilaiAwal===''?'–':x.nilaiAwal)+' / '+esc(x.nilaiAkhir===''?'–':x.nilaiAkhir)+'</strong></div></div><div class="sr-record-foot"><span class="sr-record-note">'+esc(x.catatan||x.jenisUjian+' · '+x.tahunAjaran)+'</span>'+(x.status==='DIBATALKAN'?'':'<button class="sr-cancel-btn" data-cancel="'+esc(x.id)+'" type="button">Batalkan jadwal</button>')+'</div></article>').join('');
+ root.querySelectorAll('[data-cancel]').forEach(b=>b.addEventListener('click',()=>cancel(b.dataset.cancel)));animate();
+}
+window.srAdminRender=render;
+window.srAdminLoad=function(){
+ const root=$('srAdminList');root.innerHTML='<div class="sr-loading"><span></span>Memuat jadwal...</div>';
+ google.script.run.withSuccessHandler(r=>{if(!r||r.status!=='success'){root.innerHTML='<div class="sr-empty">'+esc(r&&r.message||'Data gagal dimuat.')+'</div>';return;}items=Array.isArray(r.items)?r.items:[];if(r.tahunAjaranAktif&&!$('srAdminYear').value)$('srAdminYear').value=r.tahunAjaranAktif;stats();render();})
+ .withFailureHandler(e=>root.innerHTML='<div class="sr-empty">'+esc(e&&e.message||'Koneksi gagal.')+'</div>').getDataSusulanRemedial();
+};
+function loadSelectors(){
+ google.script.run.withSuccessHandler(r=>{students=(Array.isArray(r)?r:[]).filter(x=>String(x.status||'AKTIF').toUpperCase()==='AKTIF');$('srAdminStudent').innerHTML='<option value="">Pilih siswa</option>'+students.map(x=>'<option value="'+esc(x.nis)+'">'+esc(x.nama)+' · '+esc(x.nis)+' · '+esc(x.kelas)+'</option>').join('');})
+ .withFailureHandler(()=>$('srAdminStudent').innerHTML='<option value="">Gagal memuat siswa</option>').getAkunSiswa();
+ google.script.run.withSuccessHandler(r=>{const a=Array.isArray(r)?r:[];$('srAdminSubject').innerHTML='<option value="">Pilih mata pelajaran</option>'+a.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');})
+ .withFailureHandler(()=>$('srAdminSubject').innerHTML='<option value="">Gagal memuat mapel</option>').getMapelList();
+}
+window.srAdminSubmit=function(ev){
+ ev.preventDefault();const b=$('srAdminSubmit'),p={jenis:$('srAdminKind').value,nis:$('srAdminStudent').value,mapel:$('srAdminSubject').value,jenisUjian:$('srAdminExamType').value.trim(),tahunAjaran:$('srAdminYear').value.trim(),tanggal:$('srAdminDate').value,jamMulai:$('srAdminStart').value,jamSelesai:$('srAdminEnd').value,catatan:$('srAdminNote').value.trim()};
+ if(!p.nis||!p.mapel)return Swal.fire('Data belum lengkap','Pilih peserta dan mapel.','warning');b.disabled=true;b.textContent='Menyimpan...';
+ google.script.run.withSuccessHandler(r=>{b.disabled=false;b.innerHTML='Tambah ke jadwal <span>＋</span>';if(!r||r.status!=='success')return Swal.fire('Gagal',r&&r.message||'Jadwal gagal disimpan.','error');Swal.fire({icon:'success',title:'Jadwal tersimpan',timer:1400,showConfirmButton:false});$('srAdminForm').reset();$('srAdminExamType').value='UMUM';$('srAdminYear').value=p.tahunAjaran;srAdminLoad();})
+ .withFailureHandler(e=>{b.disabled=false;b.innerHTML='Tambah ke jadwal <span>＋</span>';Swal.fire('Gagal',e&&e.message||'Koneksi bermasalah.','error');}).simpanSusulanRemedial(p);
+};
+function cancel(id){const x=items.find(i=>i.id===id);if(!x)return;Swal.fire({title:'Batalkan jadwal?',text:'Jadwal '+x.nama+' akan ditandai dibatalkan.',icon:'warning',showCancelButton:true,confirmButtonText:'Ya, batalkan',cancelButtonText:'Kembali',confirmButtonColor:'#c34e58'}).then(r=>{if(!r.isConfirmed)return;google.script.run.withSuccessHandler(v=>{if(!v||v.status!=='success')return Swal.fire('Gagal',v&&v.message||'Perubahan gagal.','error');srAdminLoad();}).withFailureHandler(e=>Swal.fire('Gagal',e&&e.message||'Koneksi bermasalah.','error')).updateSusulanRemedial(id,{status:'DIBATALKAN'});});}
+$('srAdminStudent').addEventListener('change',()=>{const x=students.find(s=>String(s.nis)===$('srAdminStudent').value);$('srAdminStudentMeta').textContent=x?'Kelas: '+(x.kelas||'–'):'Kelas diambil dari data akun siswa.';});
+['srAdminSearch','srAdminFilterKind','srAdminFilterStatus'].forEach(id=>$(id).addEventListener(id==='srAdminSearch'?'input':'change',render));
+window.addEventListener('DOMContentLoaded',loadSelectors);
+})();
+</script>
 </body>
 </html>

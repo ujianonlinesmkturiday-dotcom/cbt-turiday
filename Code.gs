@@ -8739,7 +8739,10 @@ function _vercelRpcAllowlist_() {
       'resetTokenSiswa','setStatusSiswa','setTahunAjaranAktif','simpanAkunBaru',
       'simpanAkunBaruSiswa','simpanIdentitasSekolah','simpanPengaturan','simpanToken',
       'toggleStatusToken','updateAkun','updateAkunSiswa','updateToken',
-      'getDataMonitoringPengawas','getJadwalPengawas','getRuangPengawasHariIni','kickSesiUjian','buatBackupDataManual','aktifkanBackupOtomatis','getDaftarBackupData','pulihkanBackupData','buatNotifikasiAdmin','getNotifikasiAdmin','getInsidenAdmin','tandaiInsidenDitangani','getNotifikasiSaya','tandaiNotifikasiDibaca','getStatusKesehatanServer','aktifkanNotifikasiJadwal','getStatusNotifikasiJadwal'
+      'getDataMonitoringPengawas','getJadwalPengawas','getRuangPengawasHariIni','kickSesiUjian','buatBackupDataManual','aktifkanBackupOtomatis','getDaftarBackupData','pulihkanBackupData','buatNotifikasiAdmin','getNotifikasiAdmin','getInsidenAdmin','tandaiInsidenDitangani','getNotifikasiSaya','tandaiNotifikasiDibaca','getStatusKesehatanServer','aktifkanNotifikasiJadwal','getStatusNotifikasiJadwal',
+      'getDataSusulanRemedial',
+      'simpanSusulanRemedial',
+      'updateSusulanRemedial'
     ],
     guru: [
       'checkIsPengujiPkl','getAnalisisButirSoal','getArsipKoreksi','getArsipSoal',
@@ -8748,7 +8751,9 @@ function _vercelRpcAllowlist_() {
       'getRekapNilaiPkl','getRiwayatAnalisis','getSiswaKelas12','getSoalById',
       'getBankSoal','hapusRiwayatAnalisis','hapusSoalBulk','hapusSoalById',
       'simpanRiwayatAnalisis','simpanSoalDariExcel','simpanSoalDenganGambarBase64',
-      'submitNilaiPkl','updateAkun','updateNilaiEsai','updateSoalDenganGambar','getNotifikasiSaya','tandaiNotifikasiDibaca'
+      'submitNilaiPkl','updateAkun','updateNilaiEsai','updateSoalDenganGambar','getNotifikasiSaya','tandaiNotifikasiDibaca',
+      'getDataSusulanRemedial',
+      'updateSusulanRemedial'
     ],
     pengawas: [
       'authorizeExamRealtimeAdmin','getIdentitasSekolah','bukaKunciServer','getDataMonitoringPengawas','getJadwalPengawas','getRiwayatSiswa',
@@ -9008,6 +9013,9 @@ function doPost(e) {
       form.nama_penguji = _getCbtDisplayName_(username, 'Akun_Guru');
     }
 
+    if(functionName==='getDataSusulanRemedial')args.splice(0,args.length,role,username);
+    if(functionName==='simpanSusulanRemedial')args.splice(1,args.length,role,username);
+    if(functionName==='updateSusulanRemedial')args.splice(2,args.length,role,username);
     // Sliding expiration: sesi aktif diperpanjang, maksimum 6 jam dari aktivitas terakhir.
     cache.put(_vercelSessionKey_(sessionToken), JSON.stringify(session), 21600);
     const fn = globalThis[functionName];
@@ -9096,4 +9104,179 @@ function getRingkasanPelanggaranPengawas(username) {
     console.error('getRingkasanPelanggaranPengawas:', err);
     return { total: 0, items: [], error: err.message };
   }
+}
+
+// =========================================================
+// SUSULAN & REMEDIAL — data dan otorisasi berbasis sesi
+// =========================================================
+const SR_SHEET_NAME_ = 'Susulan_Remedial';
+const SR_HEADERS_ = ['ID','Jenis','NIS','Nama','Kelas','Mata Pelajaran','Jenis Ujian','Tahun Ajaran','Tanggal','Jam Mulai','Jam Selesai','Status','Nilai Awal','Nilai Akhir','Catatan','Dibuat Pada','Dibuat Oleh','Diperbarui Pada','Diperbarui Oleh'];
+
+function _srGetSheet_(createIfMissing) {
+  const ss=SpreadsheetApp.openById(SPREADSHEET_ID);
+  let sh=ss.getSheetByName(SR_SHEET_NAME_);
+  if(!sh&&createIfMissing){
+    sh=ss.insertSheet(SR_SHEET_NAME_);
+    sh.getRange(1,1,1,SR_HEADERS_.length).setValues([SR_HEADERS_]);
+    sh.setFrozenRows(1);
+    sh.getRange(1,1,1,SR_HEADERS_.length).setFontWeight('bold').setBackground('#eaf1ff').setFontColor('#20365b');
+  }
+  if(!sh)return null;
+  if(sh.getMaxColumns()<SR_HEADERS_.length)throw new Error('Struktur sheet Susulan_Remedial tidak sesuai. Tidak ada data yang diubah.');
+  if(sh.getLastRow()===0){
+    if(!createIfMissing)return sh;
+    sh.getRange(1,1,1,SR_HEADERS_.length).setValues([SR_HEADERS_]);
+    sh.setFrozenRows(1);
+  }else{
+    const h=sh.getRange(1,1,1,SR_HEADERS_.length).getDisplayValues()[0];
+    if(h[0]!=='ID'||h[1]!=='Jenis'||h[2]!=='NIS'||h[5]!=='Mata Pelajaran'||h[11]!=='Status'||h[18]!=='Diperbarui Oleh')
+      throw new Error('Header sheet Susulan_Remedial tidak sesuai. Data tidak diubah.');
+  }
+  return sh;
+}
+
+function _srStudent_(nis) {
+  const sh=SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName('Akun_Siswa');
+  if(!sh||sh.getLastRow()<2)return null;
+  const rows=sh.getRange(2,1,sh.getLastRow()-1,5).getDisplayValues();
+  const key=String(nis||'').trim();
+  for(let i=0;i<rows.length;i++){
+    if(String(rows[i][0]||'').trim()!==key)continue;
+    const status=String(rows[i][3]||'').trim().toUpperCase();
+    if(status&&status!=='AKTIF')return null;
+    return {nis:key,nama:String(rows[i][1]||'').trim(),kelas:String(rows[i][4]||'').trim()};
+  }
+  return null;
+}
+
+function _srAllTeacherRules_() {
+  const sh=SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName('Akses_Guru');
+  if(!sh||sh.getLastRow()<2)return [];
+  return sh.getRange(2,1,sh.getLastRow()-1,4).getDisplayValues().map(function(r){
+    return {username:String(r[0]||'').trim(),mapel:String(r[1]||'').trim(),kelas:String(r[2]||'').trim(),jurusan:String(r[3]||'').trim()};
+  }).filter(function(r){return r.username&&r.mapel;});
+}
+
+function _srTeacherRules_(username) {
+  return _srAllTeacherRules_().filter(function(r){return r.username===String(username||'').trim();});
+}
+
+function _srRulesAllow_(rules,mapel,kelas) {
+  return (rules||[]).some(function(r){
+    if(r.mapel!==String(mapel||'').trim())return false;
+    if(r.kelas&&!_cbtClassMatches_(kelas,r.kelas))return false;
+    if(r.jurusan&&r.jurusan.toLowerCase()!=='semua'&&!String(kelas||'').toUpperCase().includes(r.jurusan.toUpperCase()))return false;
+    return true;
+  });
+}
+
+function _srInitialScore_(student,mapel,jenisUjian,tahunAjaran) {
+  try{
+    const owners=[];
+    _srAllTeacherRules_().forEach(function(r){
+      if(r.mapel!==mapel||(r.kelas&&!_cbtClassMatches_(student.kelas,r.kelas)))return;
+      if(r.jurusan&&r.jurusan.toLowerCase()!=='semua'&&!student.kelas.toUpperCase().includes(r.jurusan.toUpperCase()))return;
+      if(owners.indexOf(r.username)<0)owners.push(r.username);
+    });
+    for(let i=0;i<owners.length;i++){
+      const data=_cbtBangunRekapNilaiGuru_(owners[i],false,tahunAjaran||'SEMUA',jenisUjian||'SEMUA');
+      const found=(data||[]).find(function(x){
+        return String(x.nis||'').trim()===student.nis&&String(x.mapel||'').trim()===mapel&&String(x.tahunAjaran||'').trim()===tahunAjaran;
+      });
+      if(found&&found.nilaiAkhir!==''&&Number.isFinite(Number(found.nilaiAkhir)))return Number(found.nilaiAkhir);
+    }
+  }catch(e){console.error('Nilai awal Susulan/Remedial:',e);}
+  return '';
+}
+
+function getDataSusulanRemedial(role,username) {
+  try{
+    const r=String(role||'').toLowerCase();
+    if(r!=='admin'&&r!=='guru')return {status:'error',message:'Akses tidak diizinkan.'};
+    const sh=_srGetSheet_(false),rules=r==='guru'?_srTeacherRules_(username):[],items=[];
+    if(sh&&sh.getLastRow()>1){
+      sh.getRange(2,1,sh.getLastRow()-1,SR_HEADERS_.length).getValues().forEach(function(row){
+        const item={
+          id:String(row[0]||''),jenis:String(row[1]||''),nis:String(row[2]||''),nama:String(row[3]||''),kelas:String(row[4]||''),
+          mapel:String(row[5]||''),jenisUjian:String(row[6]||''),tahunAjaran:String(row[7]||''),
+          tanggal:row[8] instanceof Date?Utilities.formatDate(row[8],Session.getScriptTimeZone(),'yyyy-MM-dd'):String(row[8]||''),
+          jamMulai:String(row[9]||''),jamSelesai:String(row[10]||''),status:String(row[11]||'TERJADWAL').toUpperCase(),
+          nilaiAwal:row[12]===''?'':Number(row[12]),nilaiAkhir:row[13]===''?'':Number(row[13]),catatan:String(row[14]||'')
+        };
+        if(!item.id)return;
+        if(r==='guru'&&!_srRulesAllow_(rules,item.mapel,item.kelas))return;
+        items.push(item);
+      });
+    }
+    items.sort(function(a,b){return (String(b.tanggal)+String(b.jamMulai)).localeCompare(String(a.tanggal)+String(a.jamMulai));});
+    return {status:'success',items:items,tahunAjaranAktif:getTahunAjaranAktif()};
+  }catch(e){console.error('getDataSusulanRemedial:',e);return {status:'error',message:'Gagal memuat data Susulan & Remedial.'};}
+}
+
+function simpanSusulanRemedial(data,role,username) {
+  if(String(role||'').toLowerCase()!=='admin')return {status:'error',message:'Hanya Admin yang dapat membuat jadwal.'};
+  if(!data||typeof data!=='object'||Array.isArray(data))return {status:'error',message:'Data jadwal tidak valid.'};
+  const jenis=String(data.jenis||'').trim().toUpperCase(),nis=String(data.nis||'').trim(),mapel=String(data.mapel||'').trim();
+  const jenisUjian=String(data.jenisUjian||'UMUM').trim().toUpperCase(),ta=String(data.tahunAjaran||getTahunAjaranAktif()).trim();
+  const tanggal=String(data.tanggal||'').trim(),start=String(data.jamMulai||'').trim(),end=String(data.jamSelesai||'').trim();
+  const note=String(data.catatan||'').trim().slice(0,500);
+  if(jenis!=='SUSULAN'&&jenis!=='REMEDIAL')return {status:'error',message:'Jenis kegiatan tidak valid.'};
+  if(!nis||!mapel||!ta||!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(start)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(end)||end<=start)
+    return {status:'error',message:'Lengkapi data peserta, mapel, tahun ajaran, tanggal, dan rentang jam yang valid.'};
+  const parts=tanggal.split('-').map(Number),date=new Date(parts[0],parts[1]-1,parts[2]);
+  if(date.getFullYear()!==parts[0]||date.getMonth()!==parts[1]-1||date.getDate()!==parts[2])return {status:'error',message:'Tanggal jadwal tidak valid.'};
+  const student=_srStudent_(nis);
+  if(!student)return {status:'error',message:'Siswa tidak ditemukan atau berstatus nonaktif.'};
+  if(getMapelList().map(function(x){return String(x||'').trim();}).indexOf(mapel)<0)return {status:'error',message:'Mapel tidak ditemukan pada Master_Mapel.'};
+  const lock=LockService.getScriptLock();
+  try{
+    lock.waitLock(10000);
+    const sh=_srGetSheet_(true);
+    if(sh.getLastRow()>1){
+      const prior=sh.getRange(2,1,sh.getLastRow()-1,12).getValues();
+      const duplicate=prior.some(function(r){
+        const storedDate=r[8] instanceof Date?Utilities.formatDate(r[8],Session.getScriptTimeZone(),'yyyy-MM-dd'):String(r[8]||'').trim();
+        return String(r[1]).toUpperCase()===jenis&&String(r[2]).trim()===nis&&String(r[5]).trim()===mapel&&storedDate===tanggal&&String(r[9]).trim()===start&&String(r[10]).trim()===end&&String(r[11]).toUpperCase()!=='DIBATALKAN';
+      });
+      if(duplicate)return {status:'error',message:'Jadwal yang sama sudah tercatat.'};
+    }
+    const score=_srInitialScore_(student,mapel,jenisUjian,ta),id='SR-'+Utilities.getUuid().replace(/-/g,'').slice(0,16).toUpperCase(),now=new Date();
+    sh.appendRow([id,jenis,student.nis,student.nama,student.kelas,mapel,jenisUjian,ta,date,start,end,'TERJADWAL',score,'',note,now,String(username||''),now,String(username||'')]);
+    return {status:'success',id:id,nilaiAwal:score,message:'Jadwal berhasil disimpan.'};
+  }catch(e){console.error('simpanSusulanRemedial:',e);return {status:'error',message:e.message||'Gagal menyimpan jadwal.'};}
+  finally{try{lock.releaseLock();}catch(e){}}
+}
+
+function updateSusulanRemedial(id,changes,role,username) {
+  const roleName=String(role||'').toLowerCase();
+  if(roleName!=='admin'&&roleName!=='guru')return {status:'error',message:'Akses tidak diizinkan.'};
+  if(!id||!changes||typeof changes!=='object'||Array.isArray(changes))return {status:'error',message:'Perubahan data tidak valid.'};
+  const nextStatus=String(changes.status||'').trim().toUpperCase(),teacherStatus=['TERJADWAL','PROSES','SELESAI'];
+  const allowed=roleName==='admin'?teacherStatus.concat(['DIBATALKAN']):teacherStatus;
+  if(nextStatus&&allowed.indexOf(nextStatus)<0)return {status:'error',message:'Status tidak diizinkan.'};
+  let score=null;
+  if(Object.prototype.hasOwnProperty.call(changes,'nilaiAkhir')){
+    if(changes.nilaiAkhir===''||changes.nilaiAkhir===null)score='';
+    else{score=Number(changes.nilaiAkhir);if(!Number.isFinite(score)||score<0||score>100)return {status:'error',message:'Nilai harus 0 sampai 100.'};}
+  }
+  const note=Object.prototype.hasOwnProperty.call(changes,'catatan')?String(changes.catatan||'').trim().slice(0,500):null;
+  const lock=LockService.getScriptLock();
+  try{
+    lock.waitLock(10000);
+    const sh=_srGetSheet_(false);
+    if(!sh||sh.getLastRow()<2)return {status:'error',message:'Jadwal tidak ditemukan.'};
+    const ids=sh.getRange(2,1,sh.getLastRow()-1,1).getDisplayValues();let rowNo=0;
+    for(let i=0;i<ids.length;i++)if(String(ids[i][0]||'').trim()===String(id).trim()){rowNo=i+2;break;}
+    if(!rowNo)return {status:'error',message:'Jadwal tidak ditemukan.'};
+    const row=sh.getRange(rowNo,1,1,SR_HEADERS_.length).getValues()[0];
+    if(roleName==='guru'&&!_srRulesAllow_(_srTeacherRules_(username),String(row[5]||''),String(row[4]||'')))return {status:'error',message:'Anda tidak memiliki akses ke peserta atau mapel ini.'};
+    const finalStatus=nextStatus||String(row[11]||'TERJADWAL'),finalScore=score===null?row[13]:score;
+    if(finalStatus==='SELESAI'&&(finalScore===''||finalScore===null||!Number.isFinite(Number(finalScore))))return {status:'error',message:'Isi nilai akhir sebelum menandai kegiatan selesai.'};
+    if(nextStatus)sh.getRange(rowNo,12).setValue(nextStatus);
+    if(score!==null)sh.getRange(rowNo,14).setValue(score);
+    if(note!==null)sh.getRange(rowNo,15).setValue(note);
+    sh.getRange(rowNo,18).setValue(new Date());sh.getRange(rowNo,19).setValue(String(username||''));
+    return {status:'success',message:'Data Susulan & Remedial berhasil diperbarui.'};
+  }catch(e){console.error('updateSusulanRemedial:',e);return {status:'error',message:'Gagal memperbarui jadwal.'};}
+  finally{try{lock.releaseLock();}catch(e){}}
 }
