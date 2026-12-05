@@ -34,10 +34,12 @@
     var drawer = document.createElement('aside');
     drawer.id = 'tbResponsiveDrawer';
     drawer.className = 'tb-nav-drawer';
+    drawer.setAttribute('role', 'dialog');
     drawer.setAttribute('aria-label', 'Menu utama');
+    drawer.setAttribute('aria-labelledby', 'tbNavDrawerTitle');
     drawer.setAttribute('aria-modal', 'true');
     drawer.hidden = true;
-    drawer.innerHTML = '<div class="tb-nav-drawer-head"><span class="tb-nav-drawer-title">Menu utama</span><button type="button" class="tb-nav-drawer-close" aria-label="Tutup menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><nav class="tb-nav-drawer-list" aria-label="Navigasi halaman"></nav>';
+    drawer.innerHTML = '<div class="tb-nav-drawer-head"><span class="tb-nav-drawer-title" id="tbNavDrawerTitle">Menu utama</span><button type="button" class="tb-nav-drawer-close" aria-label="Tutup menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><nav class="tb-nav-drawer-list" aria-label="Navigasi halaman"></nav>';
     var list = drawer.querySelector('.tb-nav-drawer-list');
     var closeButton = drawer.querySelector('.tb-nav-drawer-close');
     var isOpen = false;
@@ -103,7 +105,7 @@
         finishClose();
       } else {
         drawer.addEventListener('transitionend', function (event) {
-          if (event.target === drawer && event.propertyName === 'transform') finishClose();
+          if (event.target === drawer && event.propertyName === 'transform' && drawer.dataset.open !== 'true') finishClose();
         }, { once: true });
       }
       if (returnFocus !== false) toggle.focus();
