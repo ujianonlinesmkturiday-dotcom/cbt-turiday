@@ -143,6 +143,22 @@ function _cbtSrUsageStatus_(ss, nis, token) {
   return status;
 }
 
+function _cbtSrUsageIndex_(ss, token) {
+  const sh = ss.getSheetByName('Penggunaan_Token');
+  const index = Object.create(null);
+  if (!sh || sh.getLastRow() < 2) return index;
+  const tokenKey = String(token || '').trim().toUpperCase();
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 4).getDisplayValues();
+  for (let i = 0; i < rows.length; i++) {
+    const nis = String(rows[i][0] || '').trim();
+    if (!nis || String(rows[i][1] || '').trim().toUpperCase() !== tokenKey) continue;
+    const current = String(rows[i][3] || '').trim().toUpperCase();
+    if (current === 'SELESAI') index[nis] = 'SELESAI';
+    else if (current === 'PROSES' && index[nis] !== 'SELESAI') index[nis] = 'SEDANG_MENGERJAKAN';
+  }
+  return index;
+}
+
 function _cbtSrScore_(ss, nis, tokenInfo, token) {
   const answerSheet = ss.getSheetByName('Jawaban');
   const essaySheet = ss.getSheetByName('Nilai_Esai');
@@ -185,6 +201,81 @@ function _cbtSrScore_(ss, nis, tokenInfo, token) {
   const pgScore = Number(answerRow[3]) || 0;
   const finalScore = essayIds.length ? Math.round((pgScore * 0.5 + essayScore * 0.5) * 100) / 100 : pgScore;
   return { status: 'DINILAI', nilaiPG: pgScore, nilaiEsai: essayIds.length ? Math.round(essayScore * 100) / 100 : null, nilaiAkhir: finalScore };
+}
+
+function _cbtSrScoreIndex_(ss, tokenInfo, token, nisList) {
+  const scores = Object.create(null);
+  if (!Array.isArray(nisList) || !nisList.length) return scores;
+
+  const wanted = Object.create(null);
+  nisList.forEach(function (nis) { wanted[String(nis || '').trim()] = true; });
+  const essayIds = _cbtSrQuestions_(ss, tokenInfo)
+    .filter(function (r) { return String(r[2] || '').trim().toLowerCase() === 'esai'; })
+    .map(function (r) { return String(r[0] || '').trim(); });
+
+  const answerSheet = ss.getSheetByName('Jawaban');
+  const answerTokenColumn = _cbtCariKolomTokenJawaban_(answerSheet);
+  if (!answerSheet || answerTokenColumn < 1 || answerSheet.getLastRow() < 2) return scores;
+
+  const answerRows = answerSheet.getDataRange().getValues();
+  const answerByNis = Object.create(null);
+  const tokenKey = String(token || '').trim().toUpperCase();
+  for (let i = 1; i < answerRows.length; i++) {
+    const row = answerRows[i];
+    const nis = String(row[1] || '').trim();
+    if (!wanted[nis] || answerByNis[nis] ||
+        String(row[answerTokenColumn - 1] || '').trim().toUpperCase() !== tokenKey ||
+        !['TERKIRIM', 'AKTIF', 'ARSIP'].includes(String(row[8] || '').trim().toUpperCase())) continue;
+    answerByNis[nis] = row;
+  }
+
+  if (!essayIds.length) {
+    Object.keys(answerByNis).forEach(function (nis) {
+      const nilaiPG = Number(answerByNis[nis][3]) || 0;
+      scores[nis] = { status: 'DINILAI', nilaiPG: nilaiPG, nilaiEsai: null, nilaiAkhir: nilaiPG };
+    });
+    return scores;
+  }
+
+  const essaySheet = ss.getSheetByName('Nilai_Esai');
+  const gradesByNis = Object.create(null);
+  if (essaySheet && essaySheet.getLastRow() > 1) {
+    const essayRows = essaySheet.getRange(2, 1, essaySheet.getLastRow() - 1, 4).getValues();
+    const essayIdSet = Object.create(null);
+    essayIds.forEach(function (id) { essayIdSet[id] = true; });
+    for (let i = 0; i < essayRows.length; i++) {
+      const row = essayRows[i];
+      const nis = String(row[0] || '').trim();
+      if (!wanted[nis] || String(row[3] || '').trim() !== tokenInfo.mapel) continue;
+      const id = String(row[1] || '').trim();
+      const grade = Number(row[2]);
+      if (!essayIdSet[id] || !Number.isFinite(grade)) continue;
+      if (!gradesByNis[nis]) gradesByNis[nis] = Object.create(null);
+      gradesByNis[nis][id] = grade;
+    }
+  }
+
+  Object.keys(answerByNis).forEach(function (nis) {
+    const answerRow = answerByNis[nis];
+    const grades = gradesByNis[nis] || Object.create(null);
+    const complete = essayIds.every(function (id) {
+      return Object.prototype.hasOwnProperty.call(grades, id);
+    });
+    const nilaiPG = Number(answerRow[3]) || 0;
+    if (!complete) {
+      scores[nis] = { status: 'MENUNGGU_KOREKSI', nilaiPG: nilaiPG, nilaiEsai: null, nilaiAkhir: null };
+      return;
+    }
+    const nilaiEsai = essayIds.reduce(function (sum, id) { return sum + grades[id]; }, 0) / essayIds.length;
+    const roundedEssay = Math.round(nilaiEsai * 100) / 100;
+    scores[nis] = {
+      status: 'DINILAI',
+      nilaiPG: nilaiPG,
+      nilaiEsai: roundedEssay,
+      nilaiAkhir: Math.round((nilaiPG * 0.5 + nilaiEsai * 0.5) * 100) / 100
+    };
+  });
+  return scores;
 }
 
 function _cbtSrDateTime_(dateValue, startValue, endValue) {
@@ -280,6 +371,38 @@ function _cbtSrHasPriorSusulan_(ss, tokenInduk, nis) {
   });
 }
 
+function _cbtSrPriorSusulanIndex_(ss, tokenInduk) {
+  const sessions = ss.getSheetByName('Sesi_Ujian');
+  const participants = ss.getSheetByName('Peserta_Sesi_Ujian');
+  const assigned = Object.create(null);
+  if (!sessions || !participants || sessions.getLastRow() < 2 || participants.getLastRow() < 2) return assigned;
+
+  const sessionRows = sessions.getRange(2, 1, sessions.getLastRow() - 1, 13).getValues();
+  const priorIds = Object.create(null);
+  const tokenKey = String(tokenInduk || '').trim().toUpperCase();
+  for (let i = 0; i < sessionRows.length; i++) {
+    const row = sessionRows[i];
+    const id = String(row[0] || '').trim();
+    if (id && String(row[1] || '').trim().toUpperCase() === tokenKey &&
+        String(row[3] || '').trim().toUpperCase() === 'SUSULAN' &&
+        !['DIBATALKAN', 'ARSIP'].includes(String(row[12] || '').trim().toUpperCase())) {
+      priorIds[id] = true;
+    }
+  }
+  if (!Object.keys(priorIds).length) return assigned;
+
+  const participantRows = participants.getRange(2, 1, participants.getLastRow() - 1, 5).getValues();
+  for (let i = 0; i < participantRows.length; i++) {
+    const row = participantRows[i];
+    const nis = String(row[1] || '').trim();
+    if (priorIds[String(row[0] || '').trim()] && nis &&
+        !['DIBATALKAN', 'DITOLAK'].includes(String(row[4] || '').trim().toUpperCase())) {
+      assigned[nis] = true;
+    }
+  }
+  return assigned;
+}
+
 function getKandidatSusulanAdmin(username, tokenInduk) {
   try {
     _cbtSrAdmin_(username);
@@ -287,22 +410,25 @@ function getKandidatSusulanAdmin(username, tokenInduk) {
     const token = _cbtSrToken_(ss, tokenInduk);
     const sh = ss.getSheetByName('Akun_Siswa');
     if (!sh || sh.getLastRow() < 2) return { status: 'success', items: [] };
+
     const students = sh.getRange(2, 1, sh.getLastRow() - 1, 11).getValues();
+    const usageByNis = _cbtSrUsageIndex_(ss, token.token);
+    const assignedByNis = _cbtSrPriorSusulanIndex_(ss, token.token);
+    const tokenFilter = ['', token.mapel, token.kelas, token.jurusan, 'AKTIF', '', '', '', '', token.mode, ''];
     const items = [];
-    students.forEach(function (r) {
-      const nis = String(r[0] || '').trim();
-      if (!nis || String(r[3] || '').trim().toUpperCase() !== 'AKTIF' || !_cbtSiswaSesuaiToken_(r, [
-        '',token.mapel,token.kelas,token.jurusan,'AKTIF','','','','',token.mode,''
-      ])) return;
-      const status = _cbtSrUsageStatus_(ss, nis, token.token);
-      const alreadyAssigned = _cbtSrHasPriorSusulan_(ss, token.token, nis);
+    students.forEach(function (row) {
+      const nis = String(row[0] || '').trim();
+      if (!nis || String(row[3] || '').trim().toUpperCase() !== 'AKTIF' ||
+          !_cbtSiswaSesuaiToken_(row, tokenFilter)) return;
+      const status = usageByNis[nis] || 'BELUM_MENGIKUTI';
+      const alreadyAssigned = !!assignedByNis[nis];
       items.push({
-        nis: nis, nama: String(r[1] || '').trim(), kelas: String(r[4] || '').trim(),
+        nis: nis, nama: String(row[1] || '').trim(), kelas: String(row[4] || '').trim(),
         status: alreadyAssigned ? 'SUDAH_DITUGASKAN' : status,
         eligible: status === 'BELUM_MENGIKUTI' && !alreadyAssigned
       });
     });
-    items.sort(function (a,b) { return a.nama.localeCompare(b.nama, 'id'); });
+    items.sort(function (a, b) { return a.nama.localeCompare(b.nama, 'id'); });
     return { status: 'success', items: items };
   } catch (e) { return { status: 'error', message: e.message, items: [] }; }
 }
@@ -317,26 +443,41 @@ function getKandidatRemedialAdmin(username, tokenInduk) {
     const kkm = Number(store.sheets.Ujian_Induk.getRange(configRow, 7).getValue());
     const studentSheet = store.ss.getSheetByName('Akun_Siswa');
     if (!studentSheet || studentSheet.getLastRow() < 2) return { status: 'success', items: [] };
+
     const students = studentSheet.getRange(2, 1, studentSheet.getLastRow() - 1, 11).getValues();
+    const usageByNis = _cbtSrUsageIndex_(store.ss, token.token);
+    const tokenFilter = ['', token.mapel, token.kelas, token.jurusan, 'AKTIF', '', '', '', '', token.mode, ''];
+    const completedStudents = students.filter(function (row) {
+      const nis = String(row[0] || '').trim();
+      return nis && String(row[3] || '').trim().toUpperCase() === 'AKTIF' &&
+        _cbtSiswaSesuaiToken_(row, tokenFilter) && usageByNis[nis] === 'SELESAI';
+    });
+    if (!completedStudents.length) return { status: 'success', kkm: kkm, items: [] };
+
+    const nisList = completedStudents.map(function (row) { return String(row[0] || '').trim(); });
+    const scoresByNis = _cbtSrScoreIndex_(store.ss, token, token.token, nisList);
     const items = [];
-    students.forEach(function (r) {
-      const nis = String(r[0] || '').trim();
-      if (!nis || String(r[3] || '').trim().toUpperCase() !== 'AKTIF') return;
-      if (!_cbtSiswaSesuaiToken_(r, ['',token.mapel,token.kelas,token.jurusan,'AKTIF','','','','',token.mode,''])) return;
-      if (_cbtSrUsageStatus_(store.ss, nis, token.token) !== 'SELESAI') return;
-      const score = _cbtSrScore_(store.ss, nis, token, token.token);
-      if (!score || score.status !== 'DINILAI') {
-        items.push({ nis: nis, nama: String(r[1] || '').trim(), kelas: String(r[4] || '').trim(), status: 'MENUNGGU_KOREKSI', eligible: false });
+    completedStudents.forEach(function (row) {
+      const nis = String(row[0] || '').trim();
+      const score = scoresByNis[nis];
+      if (!score) return;
+      if (score.status !== 'DINILAI') {
+        items.push({
+          nis: nis, nama: String(row[1] || '').trim(), kelas: String(row[4] || '').trim(),
+          status: 'MENUNGGU_KOREKSI', eligible: false
+        });
         return;
       }
       items.push({
-        nis: nis, nama: String(r[1] || '').trim(), kelas: String(r[4] || '').trim(),
+        nis: nis, nama: String(row[1] || '').trim(), kelas: String(row[4] || '').trim(),
         nilai: score.nilaiAkhir, nilaiPG: score.nilaiPG, nilaiEsai: score.nilaiEsai,
         kkm: kkm, status: score.nilaiAkhir < kkm ? 'BELUM_TUNTAS' : 'TUNTAS',
         eligible: score.nilaiAkhir < kkm
       });
     });
-    items.sort(function (a,b) { return (a.eligible === b.eligible ? a.nama.localeCompare(b.nama, 'id') : (a.eligible ? -1 : 1)); });
+    items.sort(function (a, b) {
+      return a.eligible === b.eligible ? a.nama.localeCompare(b.nama, 'id') : (a.eligible ? -1 : 1);
+    });
     return { status: 'success', kkm: kkm, items: items };
   } catch (e) { return { status: 'error', message: e.message, items: [] }; }
 }
