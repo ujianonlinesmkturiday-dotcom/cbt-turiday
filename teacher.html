@@ -1007,6 +1007,7 @@ window.MathJax = {
           <button type="button" onclick="switchTab('nilai', this)" data-tab-target="nilai" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="inline">Nilai Akhir</span></button>
           <button type="button" onclick="switchTab('analisis', this)" data-tab-target="analisis" id="tabBtnAnalisis" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="inline">Analisis Butir Soal</span></button>
           <button type="button" onclick="switchTab('pkl', this)" data-tab-target="pkl" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition hidden" id="tabPklDesktop"><span class="inline">Penilaian PKL</span></button>
+          <button type="button" onclick="switchTab('susulanRemedial', this)" data-tab-target="susulanRemedial" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="inline">Susulan &amp; Remedial</span></button>
           <button type="button" onclick="switchTab('arsip', this)" data-tab-target="arsip" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition"><span class="inline">Arsip</span></button>
         </div>
       </div>
@@ -1972,6 +1973,90 @@ window.MathJax = {
         </div>
       </div>
     </div>
+  
+    <!-- TAB: SUSULAN & REMEDIAL GURU -->
+    <div id="susulanRemedial" class="tab-content" style="display:none" aria-hidden="true">
+      <style>
+        #susulanRemedial .srg-hero{background:linear-gradient(118deg,#233f91 0%,#4265c9 52%,#7865d6 100%);box-shadow:0 18px 40px rgba(49,76,160,.16)}
+        #susulanRemedial .srg-stat{border:1px solid #e7ebf5;background:#fff;border-radius:16px;box-shadow:0 6px 18px rgba(31,48,94,.04)}
+        #susulanRemedial .srg-session{border:1px solid #e5eaf4;background:#fff;border-radius:14px;transition:border-color .18s,box-shadow .18s,transform .18s}
+        #susulanRemedial .srg-session[aria-pressed="true"]{border-color:#8aa6f4;box-shadow:0 0 0 3px rgba(91,117,218,.12),0 8px 22px rgba(44,67,138,.08)}
+        #susulanRemedial .srg-status{display:inline-flex;align-items:center;border-radius:999px;padding:4px 9px;font-size:10px;font-weight:800;letter-spacing:.02em}
+        #susulanRemedial .srg-status--done{background:#e8f8ef;color:#167447}
+        #susulanRemedial .srg-status--pending{background:#fff4df;color:#9a5a08}
+        #susulanRemedial .srg-status--active{background:#eaf1ff;color:#3158ad}
+        #susulanRemedial .srg-status--muted{background:#eef1f6;color:#5b6678}
+        #susulanRemedial .srg-answer{white-space:pre-wrap;overflow-wrap:anywhere}
+        #susulanRemedial .srg-input{width:100%;min-height:42px;border:1px solid #d9e1ef;border-radius:10px;padding:9px 11px;color:#233451;background:#fff}
+        #susulanRemedial .srg-input:focus{outline:3px solid rgba(81,112,216,.18);border-color:#7894e3}
+        @media(max-width:640px){#susulanRemedial .srg-hero{border-radius:18px}#susulanRemedial .srg-session{padding:13px}}
+      </style>
+
+      <section class="srg-hero rounded-3xl p-5 sm:p-7 text-white mb-5" data-sr-reveal>
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="max-w-2xl">
+            <span class="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[10px] font-extrabold tracking-[.16em] uppercase">Ruang tindak lanjut ujian</span>
+            <h2 class="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight">Susulan &amp; Remedial</h2>
+            <p class="mt-2 text-sm leading-relaxed text-blue-100">Pantau peserta dari mata pelajaran dan kelas yang menjadi akses Anda, lihat progres pengerjaan, lalu koreksi jawaban esai sesi lanjutan.</p>
+          </div>
+          <button type="button" id="srgRefresh" data-sr-interactive class="rounded-xl border border-white/25 bg-white/15 px-4 py-2.5 text-sm font-bold text-white hover:bg-white/25">↻ Perbarui data</button>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-2 xl:grid-cols-4 gap-3 mb-5" aria-label="Ringkasan sesi lanjutan">
+        <article class="srg-stat p-4" data-sr-reveal><p class="text-[11px] font-bold text-slate-500">Sesi tersedia</p><p id="srgStatSessions" class="mt-2 text-2xl font-extrabold text-slate-800 tabular-nums">—</p></article>
+        <article class="srg-stat p-4" data-sr-reveal><p class="text-[11px] font-bold text-slate-500">Peserta ditugaskan</p><p id="srgStatParticipants" class="mt-2 text-2xl font-extrabold text-slate-800 tabular-nums">—</p></article>
+        <article class="srg-stat p-4" data-sr-reveal><p class="text-[11px] font-bold text-slate-500">Menunggu koreksi</p><p id="srgStatPending" class="mt-2 text-2xl font-extrabold text-amber-600 tabular-nums">—</p></article>
+        <article class="srg-stat p-4" data-sr-reveal><p class="text-[11px] font-bold text-slate-500">Selesai dinilai</p><p id="srgStatCompleted" class="mt-2 text-2xl font-extrabold text-emerald-600 tabular-nums">—</p></article>
+      </section>
+
+      <div class="grid grid-cols-1 xl:grid-cols-[minmax(280px,360px)_minmax(0,1fr)] gap-4 items-start">
+        <section class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden" data-sr-reveal>
+          <div class="p-4 border-b border-slate-100">
+            <div class="flex items-center justify-between gap-2">
+              <div><h3 class="font-extrabold text-slate-800">Daftar sesi</h3><p class="text-xs text-slate-500 mt-1">Sesi yang sesuai akses mengajar Anda</p></div>
+              <span id="srgSessionCount" class="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700">0</span>
+            </div>
+            <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-2">
+              <input id="srgSearch" class="srg-input text-sm" type="search" placeholder="Cari mapel, kelas, atau jenis sesi..." aria-label="Cari sesi susulan atau remedial">
+              <select id="srgStatusFilter" class="srg-input text-sm" aria-label="Filter status sesi">
+                <option value="SEMUA">Semua status peserta</option>
+                <option value="MENUNGGU">Ada yang menunggu koreksi</option>
+                <option value="BERJALAN">Ada yang sedang ujian</option>
+                <option value="SELESAI">Sudah ada yang selesai</option>
+              </select>
+            </div>
+          </div>
+          <div id="srgSessions" class="p-3 space-y-2" aria-live="polite">
+            <div class="py-8 text-center text-sm text-slate-400">Pilih menu ini untuk memuat sesi.</div>
+          </div>
+        </section>
+
+        <div class="min-w-0 space-y-4">
+          <section class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden" data-sr-reveal>
+            <div id="srgSessionHeader" class="p-4 sm:p-5 border-b border-slate-100">
+              <div class="flex items-center gap-3"><span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 text-xl">📚</span><div><h3 class="font-extrabold text-slate-800">Pilih sesi lanjutan</h3><p class="text-xs text-slate-500 mt-1">Peserta dan progres akan tampil di bagian ini.</p></div></div>
+            </div>
+            <div id="srgParticipants" class="p-4 sm:p-5">
+              <div class="py-9 text-center text-sm text-slate-400">Belum ada sesi yang dipilih.</div>
+            </div>
+          </section>
+
+          <section class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden" data-sr-reveal>
+            <div class="p-4 sm:p-5 border-b border-slate-100">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div><h3 class="font-extrabold text-slate-800">Koreksi jawaban esai</h3><p class="text-xs text-slate-500 mt-1">Nilai esai akan memperbarui nilai akhir dan status peserta pada sesi yang sama.</p></div>
+                <span id="srgCorrectionCount" class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700">0 jawaban</span>
+              </div>
+            </div>
+            <div id="srgCorrections" class="p-4 sm:p-5 space-y-3" aria-live="polite">
+              <div class="py-7 text-center text-sm text-slate-400">Pilih sesi untuk melihat jawaban esai yang perlu atau dapat dikoreksi.</div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
   </main>
   
   <!-- MODAL EDIT PROFIL -->
@@ -2405,6 +2490,12 @@ function switchTab(tabId, btn) {
   if (tabId === 'buatSoal') switchBankView('input');
   if (tabId === 'arsip') loadArsipGuru();
   if (tabId === 'analisis') initAnalisisTab();
+  if (tabId === 'susulanRemedial') {
+    if (typeof window.loadSusulanRemedialGuru === 'function') window.loadSusulanRemedialGuru();
+    requestAnimationFrame(() => window.SRUX?.mount(document.getElementById('susulanRemedial')));
+  } else {
+    window.SRUX?.unmount(document.getElementById('susulanRemedial'));
+  }
 }
 // Export rekap nilai guru ke Excel (mengikuti filter yang sedang dipilih).
 function exportToExcel() {
@@ -6259,6 +6350,196 @@ body.teacher-dashboard .tab-btn.active{background:#2866c7!important;color:#fff!i
   }
 }
 </style>
+
+<script>
+(function(){
+  'use strict';
+  const state={sessions:[],activeId:'',participants:[],corrections:[],loading:false};
+  const $=id=>document.getElementById(id);
+  const esc=value=>String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const call=(name,args)=>new Promise((resolve,reject)=>{
+    try{
+      let runner=google.script.run.withSuccessHandler(resolve).withFailureHandler(err=>reject(new Error(err?.message||'Permintaan gagal.')));
+      runner[name].apply(runner,args||[]);
+    }catch(err){reject(err);}
+  });
+  const notify=(icon,title)=>{if(window.Swal)Swal.fire({icon,title,timer:icon==='success'?1700:undefined,showConfirmButton:icon!=='success'});else alert(title);};
+  const labelStatus=status=>{
+    const s=String(status||'').toUpperCase();
+    const map={SELESAI:['Selesai','done'],MENUNGGU_KOREKSI:['Menunggu koreksi','pending'],BERJALAN:['Sedang ujian','active'],DISETUJUI:['Menunggu mulai','muted'],KEDALUWARSA:['Waktu habis','muted'],KICKED:['Diakhiri','muted'],TERBIT:['Terbit','active']};
+    return map[s]||[s.replace(/_/g,' ')||'—','muted'];
+  };
+  const statusPill=status=>{const v=labelStatus(status);return '<span class="srg-status srg-status--'+v[1]+'">'+esc(v[0])+'</span>';};
+  const safeLink=value=>{try{const u=new URL(String(value||''),location.origin);return ['https:','http:'].includes(u.protocol)?u.href:'';}catch(e){return '';}};
+  async function load(){
+    if(state.loading)return;
+    state.loading=true;
+    $('srgSessions').innerHTML='<div class="py-8 text-center text-sm text-slate-400">Memuat sesi dari data sekolah…</div>';
+    try{
+      const res=await call('getSesiLanjutanGuru',[]);
+      if(!res||res.status!=='success')throw new Error(res?.message||'Data sesi tidak dapat dimuat.');
+      state.sessions=Array.isArray(res.items)?res.items:[];
+      $('srgStatSessions').textContent=state.sessions.length;
+      $('srgStatParticipants').textContent=state.sessions.reduce((n,x)=>n+(Number(x.jumlahPeserta)||0),0);
+      $('srgStatPending').textContent=state.sessions.reduce((n,x)=>n+(Number(x.menungguKoreksi)||0),0);
+      $('srgStatCompleted').textContent=state.sessions.reduce((n,x)=>n+(Number(x.selesai)||0),0);
+      $('srgSessionCount').textContent=state.sessions.length;
+      const previous=state.activeId;
+      const selected=state.sessions.find(x=>x.idSesi===previous)||state.sessions[0];
+      renderSessions();
+      if(selected)await selectSession(selected.idSesi);
+      else{
+        state.activeId='';state.participants=[];state.corrections=[];
+        $('srgSessionHeader').innerHTML='<div class="flex items-center gap-3"><span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 text-xl">📚</span><div><h3 class="font-extrabold text-slate-800">Belum ada sesi lanjutan</h3><p class="text-xs text-slate-500 mt-1">Sesi akan muncul setelah Admin menerbitkan sesi yang sesuai akses mapel dan kelas Anda.</p></div></div>';
+        $('srgParticipants').innerHTML='<div class="py-9 text-center text-sm text-slate-400">Belum ada peserta untuk ditampilkan.</div>';
+        $('srgCorrections').innerHTML='<div class="py-7 text-center text-sm text-slate-400">Belum ada jawaban esai dari sesi lanjutan.</div>';
+        $('srgCorrectionCount').textContent='0 jawaban';
+      }
+      window.SRUX?.refresh($('susulanRemedial'));
+    }catch(err){
+      $('srgSessions').innerHTML='<div class="rounded-xl border border-rose-100 bg-rose-50 p-4 text-sm text-rose-700">'+esc(err.message||'Terjadi kesalahan saat memuat data.')+'</div>';
+      notify('error',err.message||'Gagal memuat sesi lanjutan.');
+    }finally{state.loading=false;}
+  }
+  function filteredSessions(){
+    const q=String($('srgSearch')?.value||'').trim().toLocaleLowerCase('id-ID');
+    const filter=String($('srgStatusFilter')?.value||'SEMUA');
+    return state.sessions.filter(s=>{
+      const text=[s.mapel,s.kelas,s.jurusan,s.jenisSesi,s.tanggal].join(' ').toLocaleLowerCase('id-ID');
+      if(q&&!text.includes(q))return false;
+      if(filter==='MENUNGGU'&&!(Number(s.menungguKoreksi)>0))return false;
+      if(filter==='BERJALAN'&&!(Number(s.berjalan)>0))return false;
+      if(filter==='SELESAI'&&!(Number(s.selesai)>0))return false;
+      return true;
+    });
+  }
+  function renderSessions(){
+    const items=filteredSessions();
+    $('srgSessionCount').textContent=items.length+' / '+state.sessions.length;
+    if(!items.length){
+      $('srgSessions').innerHTML='<div class="py-8 text-center"><div class="text-2xl">🔎</div><p class="mt-2 text-sm font-semibold text-slate-600">Tidak ada sesi yang sesuai filter.</p><p class="mt-1 text-xs text-slate-400">Ubah kata pencarian atau filter status.</p></div>';
+      return;
+    }
+    $('srgSessions').innerHTML=items.map(s=>{
+      const active=s.idSesi===state.activeId;
+      const kind=String(s.jenisSesi||'').toUpperCase()==='REMEDIAL'?'Remedial':'Susulan';
+      return '<button type="button" class="srg-session w-full p-3 text-left" data-sr-reveal data-srg-action="select-session" data-id="'+esc(s.idSesi)+'" aria-pressed="'+(active?'true':'false')+'">'+
+        '<div class="flex items-start justify-between gap-2"><span class="text-[10px] font-extrabold uppercase tracking-wide '+(kind==='Remedial'?'text-violet-700':'text-blue-700')+'">'+kind+'</span>'+statusPill(s.status)+'</div>'+
+        '<h4 class="mt-2 text-sm font-extrabold text-slate-800">'+esc(s.mapel)+'</h4>'+
+        '<p class="mt-1 text-xs text-slate-500">Kelas '+esc(s.kelas)+' · '+esc(s.jurusan||'Semua jurusan')+'</p>'+
+        '<p class="mt-2 text-xs font-semibold text-slate-600">'+esc(s.tanggal||'Tanggal belum dicatat')+' · '+esc(s.jamMulai||'')+'–'+esc(s.jamSelesai||'')+'</p>'+
+        '<div class="mt-3 flex flex-wrap gap-2 text-[10px] font-bold"><span class="rounded-lg bg-slate-100 px-2 py-1 text-slate-600">'+Number(s.jumlahPeserta||0)+' peserta</span><span class="rounded-lg bg-amber-50 px-2 py-1 text-amber-700">'+Number(s.menungguKoreksi||0)+' menunggu koreksi</span><span class="rounded-lg bg-emerald-50 px-2 py-1 text-emerald-700">'+Number(s.selesai||0)+' selesai</span></div>'+
+        '</button>';
+    }).join('');
+    window.SRUX?.refresh($('srgSessions'));
+  }
+  async function selectSession(id){
+    const session=state.sessions.find(x=>x.idSesi===id);
+    if(!session)return;
+    state.activeId=id;
+    renderSessions();
+    $('srgSessionHeader').innerHTML='<div class="flex items-center justify-between gap-3"><div><span class="text-[10px] font-extrabold tracking-wider uppercase text-indigo-600">'+esc(session.jenisSesi)+'</span><h3 class="mt-1 text-lg font-extrabold text-slate-800">'+esc(session.mapel)+'</h3><p class="mt-1 text-xs text-slate-500">Kelas '+esc(session.kelas)+' · '+esc(session.jurusan||'Semua jurusan')+' · '+esc(session.tanggal)+' · '+esc(session.jamMulai)+'–'+esc(session.jamSelesai)+'</p></div>'+statusPill(session.status)+'</div>';
+    $('srgParticipants').innerHTML='<div class="py-8 text-center text-sm text-slate-400">Memuat status peserta…</div>';
+    $('srgCorrections').innerHTML='<div class="py-7 text-center text-sm text-slate-400">Memuat jawaban esai…</div>';
+    try{
+      const [participantRes, correctionRes]=await Promise.all([
+        call('getPesertaSesiLanjutanGuru',[id]),
+        call('getKoreksiEsaiSesiLanjutanGuru',[id])
+      ]);
+      if(participantRes?.status!=='success')throw new Error(participantRes?.message||'Status peserta gagal dimuat.');
+      if(correctionRes?.status!=='success')throw new Error(correctionRes?.message||'Koreksi esai gagal dimuat.');
+      if(state.activeId!==id)return;
+      state.participants=Array.isArray(participantRes.items)?participantRes.items:[];
+      state.corrections=Array.isArray(correctionRes.items)?correctionRes.items:[];
+      renderParticipants();
+      renderCorrections();
+      window.SRUX?.refresh($('susulanRemedial'));
+    }catch(err){
+      $('srgParticipants').innerHTML='<p class="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">'+esc(err.message||'Gagal memuat peserta.')+'</p>';
+      $('srgCorrections').innerHTML='<p class="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">'+esc(err.message||'Gagal memuat koreksi.')+'</p>';
+    }
+  }
+  function renderParticipants(){
+    if(!state.participants.length){
+      $('srgParticipants').innerHTML='<div class="py-8 text-center"><div class="text-2xl">👥</div><p class="mt-2 text-sm font-semibold text-slate-600">Belum ada peserta pada sesi ini.</p></div>';return;
+    }
+    $('srgParticipants').innerHTML='<div class="space-y-2">'+state.participants.map(p=>{
+      const hasScore=p.nilaiAkhir!==null&&p.nilaiAkhir!==undefined&&p.nilaiAkhir!=='';
+      return '<article class="rounded-xl border border-slate-100 bg-slate-50/70 p-3" data-sr-reveal>'+
+        '<div class="flex flex-wrap items-start justify-between gap-2"><div class="min-w-0"><h4 class="text-sm font-extrabold text-slate-800">'+esc(p.nama)+'</h4><p class="mt-1 text-[11px] text-slate-500">'+esc(p.nis)+' · '+esc(p.kelas)+'</p></div>'+statusPill(p.status)+'</div>'+
+        '<div class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">'+
+        '<div class="rounded-lg bg-white p-2"><span class="block text-[10px] text-slate-400">Nilai induk</span><b class="mt-1 block text-slate-700">'+(p.nilaiInduk==null?'—':esc(p.nilaiInduk))+'</b></div>'+
+        '<div class="rounded-lg bg-white p-2"><span class="block text-[10px] text-slate-400">Nilai terbaik</span><b class="mt-1 block text-slate-700">'+(p.nilaiTerbaik==null?'—':esc(p.nilaiTerbaik))+'</b></div>'+
+        '<div class="rounded-lg bg-white p-2"><span class="block text-[10px] text-slate-400">Percobaan</span><b class="mt-1 block text-slate-700">'+Number(p.jumlahPercobaan||0)+'</b></div>'+
+        '<div class="rounded-lg bg-white p-2"><span class="block text-[10px] text-slate-400">Nilai terbaru</span><b class="mt-1 block '+(hasScore?'text-emerald-700':'text-slate-400')+'">'+(hasScore?esc(p.nilaiAkhir):'—')+'</b></div></div>'+
+        '</article>';
+    }).join('')+'</div>';
+  }
+  function renderCorrections(){
+    $('srgCorrectionCount').textContent=state.corrections.length+' jawaban';
+    if(!state.corrections.length){
+      $('srgCorrections').innerHTML='<div class="py-7 text-center"><div class="text-2xl">✍️</div><p class="mt-2 text-sm font-semibold text-slate-600">Tidak ada jawaban esai yang menunggu atau dapat diperbarui.</p><p class="mt-1 text-xs text-slate-400">Nilai akhir akan tersinkron otomatis setelah seluruh esai pada percobaan dinilai.</p></div>';return;
+    }
+    $('srgCorrections').innerHTML=state.corrections.map((item,index)=>{
+      const file=safeLink(item.jawabanFile);
+      return '<article class="rounded-xl border border-slate-200 p-3 sm:p-4" data-sr-reveal data-srg-grade-row>'+
+        '<div class="flex flex-wrap items-start justify-between gap-2"><div><p class="text-[10px] font-extrabold uppercase tracking-wide text-indigo-600">'+esc(item.sessionLabel||'Sesi lanjutan')+'</p><h4 class="mt-1 text-sm font-extrabold text-slate-800">'+esc(item.nama)+' <span class="font-medium text-slate-400">· '+esc(item.kelas)+'</span></h4><p class="mt-1 text-[11px] text-slate-500">'+esc(item.username)+' · Soal '+esc(item.id)+'</p></div><span class="srg-status srg-status--pending">'+(item.nilai===''?'Belum dinilai':'Nilai '+esc(item.nilai))+'</span></div>'+
+        '<div class="mt-3 rounded-xl bg-slate-50 p-3"><p class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Pertanyaan</p><p class="mt-1 text-sm text-slate-700">'+esc(item.pertanyaan)+'</p>'+
+        '<p class="mt-3 text-[10px] font-bold uppercase tracking-wide text-slate-400">Jawaban siswa</p><p class="srg-answer mt-1 text-sm text-slate-700">'+(item.jawabanTeks?esc(item.jawabanTeks):'<span class="italic text-slate-400">Jawaban berupa berkas atau lampiran</span>')+'</p>'+
+        (file?'<a class="mt-2 inline-flex text-xs font-bold text-blue-700 underline" href="'+esc(file)+'" target="_blank" rel="noopener noreferrer">Buka lampiran jawaban ↗</a>':'')+'</div>'+
+        '<div class="mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2 items-end"><label class="block"><span class="mb-1 block text-xs font-bold text-slate-600">Nilai esai (0–100)</span><input class="srg-input text-sm" type="number" min="0" max="100" step="1" value="'+(item.nilai===''?'':esc(item.nilai))+'" data-grade-input></label><button type="button" data-srg-action="save-grade" data-attempt="'+esc(item.attemptId)+'" data-nis="'+esc(item.username)+'" data-question="'+esc(item.id)+'" class="rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-blue-700">Simpan nilai</button></div>'+
+        '</article>';
+    }).join('');
+    window.SRUX?.refresh($('srgCorrections'));
+  }
+  async function saveGrade(button){
+    const row=button.closest('[data-srg-grade-row]');
+    const input=row?.querySelector('[data-grade-input]');
+    const score=Number(input?.value);
+    if(!input||!Number.isFinite(score)||score<0||score>100){notify('warning','Masukkan nilai esai dari 0 sampai 100.');return;}
+    button.disabled=true;button.textContent='Menyimpan…';
+    try{
+      const res=await call('simpanNilaiEsaiSesiLanjutanGuru',[{
+        idSesi:state.activeId,attemptId:button.dataset.attempt,nis:button.dataset.nis,
+        idSoal:button.dataset.question,nilai:score
+      }]);
+      if(res?.status!=='success')throw new Error(res?.message||'Nilai gagal disimpan.');
+      notify('success',res.statusNilai==='MENUNGGU_KOREKSI'?'Nilai tersimpan. Menunggu esai lainnya.':'Nilai esai berhasil disimpan.');
+      await selectSession(state.activeId);
+      await loadStatsOnly();
+    }catch(err){notify('error',err.message||'Nilai gagal disimpan.');}
+    finally{button.disabled=false;button.textContent='Simpan nilai';}
+  }
+  async function loadStatsOnly(){
+    try{
+      const res=await call('getSesiLanjutanGuru',[]);
+      if(res?.status!=='success')return;
+      state.sessions=Array.isArray(res.items)?res.items:[];
+      $('srgStatSessions').textContent=state.sessions.length;
+      $('srgStatParticipants').textContent=state.sessions.reduce((n,x)=>n+(Number(x.jumlahPeserta)||0),0);
+      $('srgStatPending').textContent=state.sessions.reduce((n,x)=>n+(Number(x.menungguKoreksi)||0),0);
+      $('srgStatCompleted').textContent=state.sessions.reduce((n,x)=>n+(Number(x.selesai)||0),0);
+      renderSessions();
+    }catch(e){}
+  }
+  document.addEventListener('DOMContentLoaded',()=>{
+    $('srgRefresh')?.addEventListener('click',load);
+    $('srgSearch')?.addEventListener('input',renderSessions);
+    $('srgStatusFilter')?.addEventListener('change',renderSessions);
+    $('susulanRemedial')?.addEventListener('click',event=>{
+      const target=event.target.closest('[data-srg-action]');
+      if(!target)return;
+      if(target.dataset.srgAction==='select-session')selectSession(target.dataset.id);
+      if(target.dataset.srgAction==='save-grade')saveGrade(target);
+    });
+  });
+  window.loadSusulanRemedialGuru=load;
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<script type="module" src="/assets/susulan-remedial-motion.js"></script>
 </body></html>`;
 
   const w = window.open('', '_blank');
