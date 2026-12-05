@@ -73,14 +73,18 @@ import { animate } from 'https://cdn.jsdelivr.net/npm/motion@15.0.0/+esm';
       state.onOver = function (event) {
         const target = event.target && event.target.closest
           ? event.target.closest('button, a, [data-sr-interactive]') : null;
-        if (target && root.contains(target)) {
+        const related = event.relatedTarget && event.relatedTarget.closest
+          ? event.relatedTarget.closest('button, a, [data-sr-interactive]') : null;
+        if (target && root.contains(target) && related !== target) {
           animate(target, { scale: 1.02 }, { duration: 0.16, ease: 'easeOut' });
         }
       };
       state.onOut = function (event) {
         const target = event.target && event.target.closest
           ? event.target.closest('button, a, [data-sr-interactive]') : null;
-        if (target && root.contains(target)) {
+        const related = event.relatedTarget && event.relatedTarget.closest
+          ? event.relatedTarget.closest('button, a, [data-sr-interactive]') : null;
+        if (target && root.contains(target) && related !== target) {
           animate(target, { scale: 1 }, { duration: 0.18, ease: 'easeOut' });
         }
       };
