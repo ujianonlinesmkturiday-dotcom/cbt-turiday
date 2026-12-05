@@ -2716,7 +2716,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
          <label id="srMaxAttemptsWrap" class="block"><span class="block text-xs font-bold text-slate-500 mb-1">Maks. kesempatan remedial</span><input id="srMaxAttempts" type="number" min="1" max="10" value="2" class="w-full p-3 border border-slate-300 rounded-lg text-sm"></label>
          <div class="flex items-end"><button type="button" onclick="srCreateDraft()" class="w-full px-4 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold">Simpan draft sesi</button></div>
        </div>
-       <p class="text-xs text-slate-500 mt-3">Susulan hanya untuk siswa yang belum memulai ujian utama dan wajib disertai alasan. Remedial hanya untuk siswa yang sudah selesai tetapi nilainya di bawah KKM.</p>
+       <p class="text-xs text-slate-500 mt-3">Susulan hanya untuk siswa yang belum memulai ujian utama dan wajib disertai alasan. Peserta remedial dipilih manual oleh Admin; nilai akhir dan status KKM hanya menjadi informasi.</p>
        <p id="srSessionStatus" class="text-xs text-slate-500 mt-2" aria-live="polite"></p>
      </section>
 
@@ -7217,15 +7217,57 @@ body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
     srGet('srCandidates').innerHTML='<p class="text-sm text-slate-400 text-center py-6">Memuat peserta…</p>';
     srCall(fn,[srToken()],res=>{
       if(res?.status!=='success'){srGet('srCandidates').innerHTML='<p class="text-sm text-red-500 p-3">'+srEsc(res?.message||'Gagal memuat peserta')+'</p>';return;}
-      srCandidates=(res.items||[]).filter(x=>x.eligible);
-      srGet('srCandidateCount').textContent=srCandidates.length+' peserta memenuhi syarat';
+      const items=res.items||[];
+      srCandidates=srType==='REMEDIAL'?items:items.filter(x=>x.eligible);
+      const pending=srCandidates.filter(x=>x.status==='MENUNGGU_KOREKSI').length;
+      srGet('srCandidateCount').textContent=srType==='REMEDIAL'
+        ?(srCandidates.length+' siswa selesai · '+pending+' menunggu koreksi')
+        :(srCandidates.length+' peserta memenuhi syarat');
       srRenderCandidates();
     });
   };
   function srRenderCandidates(){
     const box=srGet('srCandidates');if(!box)return;
-    if(!srCandidates.length){box.innerHTML='<p class="text-sm text-slate-400 text-center py-6">Tidak ada peserta yang memenuhi syarat untuk '+srType.toLowerCase()+'.</p>';return;}
-    box.innerHTML=srCandidates.map(p=>'<div class="sr-candidate-row flex items-start gap-2 p-2.5 border-b border-slate-100" data-nis="'+srEsc(p.nis)+'"><input type="checkbox" class="sr-participant-check mt-1" value="'+srEsc(p.nis)+'"><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center justify-between gap-2"><b class="text-sm text-slate-700">'+srEsc(p.nama)+'</b><span class="text-xs font-mono text-slate-400">'+srEsc(p.nis)+'</span></div><p class="text-xs text-slate-500">'+srEsc(p.kelas)+' '+(srType==='REMEDIAL'?'· Nilai '+srEsc(p.nilai):'')+'</p>'+(srType==='SUSULAN'?'<input type="text" class="sr-absence-reason mt-2 w-full p-2 border border-slate-200 rounded-lg text-xs" maxlength="160" placeholder="Alasan ketidakhadiran">':'')+'</div></div>').join('');
+    if(!srCandidates.length){box.innerHTML='<p class="text-sm text-slate-400 text-center py-6">Tidak ada peserta yang dapat ditampilkan.</p>';return;}
+    if(srType==='REMEDIAL'){
+      const rows=srCandidates.map(p=>{
+        const pending=p.status==='MENUNGGU_KOREKSI';
+        const status=pending?'Menunggu koreksi':p.status==='BELUM_TUNTAS'?'Belum tuntas':p.status==='TUNTAS'?'Tuntas':'Dinilai';
+        const picked=p.dipilihGuru?'<span class="inline-flex px-2 py-1 rounded-full bg-violet-50 text-violet-700 text-[10px] font-bold">Dipilih Guru</span>':'';
+        return '<tr class="border-t border-slate-100 hover:bg-slate-50">'+
+          '<td class="p-2 text-center"><input type="checkbox" class="sr-participant-check" value="'+srEsc(p.nis)+'" '+(pending?'disabled':'')+(p.dipilihGuru?' checked':'')+' aria-label="Pilih '+srEsc(p.nama)+'"></td>'+
+          '<td class="p-2 font-mono text-xs text-slate-500">'+srEsc(p.nis)+'</td>'+
+          '<td class="p-2"><b class="text-sm text-slate-700">'+srEsc(p.nama)+'</b><div class="mt-1">'+picked+'</div></td>'+
+          '<td class="p-2 text-xs text-slate-500">'+srEsc(p.kelas)+'</td>'+
+          '<td class="p-2 text-center text-xs">'+(p.nilaiPG==null?'—':srEsc(p.nilaiPG))+'</td>'+
+          '<td class="p-2 text-center text-xs">'+(p.nilaiEsai==null?'—':srEsc(p.nilaiEsai))+'</td>'+
+          '<td class="p-2 text-center"><b class="text-sm '+(pending?'text-slate-400':'text-indigo-700')+'">'+(p.nilai==null?'—':srEsc(p.nilai))+'</b></td>'+
+          '<td class="p-2 text-center text-[11px] '+(pending?'text-amber-700':p.status==='BELUM_TUNTAS'?'text-rose-600':'text-emerald-700')+'">'+status+'</td></tr>';
+      }).join('');
+      box.innerHTML='<div class="flex flex-wrap items-center justify-between gap-2 mb-2 px-1">'+
+        '<label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600"><input id="srSelectAllCandidates" type="checkbox" onchange="srToggleAllCandidates(this.checked)"> Pilih semua nilai yang sudah dinilai</label>'+
+        '<span id="srSelectedCount" class="text-xs font-bold text-blue-700">0 dipilih</span></div>'+
+        '<div class="overflow-x-auto"><table class="w-full min-w-[760px] text-left"><thead class="bg-slate-50 text-[10px] uppercase text-slate-500"><tr>'+
+        '<th class="p-2 text-center">Pilih</th><th class="p-2">NIS</th><th class="p-2">Nama</th><th class="p-2">Kelas</th><th class="p-2 text-center">PG</th><th class="p-2 text-center">Esai</th><th class="p-2 text-center">Nilai akhir</th><th class="p-2 text-center">Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+      box.querySelectorAll('.sr-participant-check').forEach(cb=>cb.addEventListener('change',srUpdateSelectedCount));
+      srUpdateSelectedCount();
+      return;
+    }
+    box.innerHTML=srCandidates.map(p=>'<div class="sr-candidate-row flex items-start gap-2 p-2.5 border-b border-slate-100" data-nis="'+srEsc(p.nis)+'"><input type="checkbox" class="sr-participant-check mt-1" value="'+srEsc(p.nis)+'"><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center justify-between gap-2"><b class="text-sm text-slate-700">'+srEsc(p.nama)+'</b><span class="text-xs font-mono text-slate-400">'+srEsc(p.nis)+'</span></div><p class="text-xs text-slate-500">'+srEsc(p.kelas)+'</p><input type="text" class="sr-absence-reason mt-2 w-full p-2 border border-slate-200 rounded-lg text-xs" maxlength="160" placeholder="Alasan ketidakhadiran"></div></div>').join('');
+  }
+  window.srToggleAllCandidates=function(checked){
+    document.querySelectorAll('#srCandidates .sr-participant-check:not(:disabled)').forEach(cb=>{cb.checked=checked;});
+    srUpdateSelectedCount();
+  };
+  function srUpdateSelectedCount(){
+    const count=document.querySelectorAll('#srCandidates .sr-participant-check:checked').length;
+    const label=srGet('srSelectedCount');if(label)label.textContent=count+' dipilih';
+    const selectAll=srGet('srSelectAllCandidates');
+    if(selectAll){
+      const boxes=[...document.querySelectorAll('#srCandidates .sr-participant-check:not(:disabled)')];
+      selectAll.checked=boxes.length>0&&boxes.every(cb=>cb.checked);
+      selectAll.indeterminate=boxes.some(cb=>cb.checked)&&!selectAll.checked;
+    }
   }
   window.srCreateDraft=function(){
     const peserta=[...document.querySelectorAll('.sr-participant-check:checked')].map(box=>{
