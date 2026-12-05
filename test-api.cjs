@@ -78,6 +78,18 @@ async function call(body, method = 'POST') {
     ok(res.statusCode === 200 && sent.body.functionName === 'getKandidatSusulanAdmin', 'allow susulan candidate RPC');
 
     sent = null;
+    res = await call({ action: 'rpc', functionName: 'getUjianIndukRemedialGuru', args: [], sessionToken: 'guru-session' });
+    ok(res.statusCode === 200 && sent.body.functionName === 'getUjianIndukRemedialGuru', 'allow Guru to load remedial exams');
+
+    sent = null;
+    res = await call({ action: 'rpc', functionName: 'getKandidatRemedialGuru', args: ['TOKEN-UTAMA'], sessionToken: 'guru-session' });
+    ok(res.statusCode === 200 && sent.body.args[0] === 'TOKEN-UTAMA', 'allow Guru to load remedial candidates');
+
+    sent = null;
+    res = await call({ action: 'rpc', functionName: 'simpanPilihanRemedialGuru', args: ['TOKEN-UTAMA', ['1001']], sessionToken: 'guru-session' });
+    ok(res.statusCode === 200 && sent.body.args[0] === 'TOKEN-UTAMA', 'allow Guru to save remedial selections');
+
+    sent = null;
     res = await call({ action: 'rpc', functionName: 'getJadwalUjianSiswa', args: ['1001'], sessionToken: 'student-session' });
     ok(res.statusCode === 200 && sent.body.functionName === 'getJadwalUjianSiswa', 'allow student schedule RPC');
 
