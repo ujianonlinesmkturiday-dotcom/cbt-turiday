@@ -1063,19 +1063,8 @@ window.MathJax = {
                       <input type="checkbox" id="chkSemua" onchange="toggleAllJurusan()" class="w-3.5 h-3.5 text-blue-600 rounded">
                       <span class="text-xs font-bold text-slate-700">Pilih Semua</span>
                     </label>
-                    <div class="space-y-1">
-                      <label class="flex items-center gap-2 cursor-pointer hover:bg-slate-100 rounded px-1 py-1">
-                        <input type="checkbox" id="chkRPL" value="RPL" onchange="updateDropdownMapel()" class="w-3.5 h-3.5 text-blue-600 rounded jurusan-checkbox">
-                        <span class="text-xs text-slate-700">RPL</span>
-                      </label>
-                      <label class="flex items-center gap-2 cursor-pointer hover:bg-slate-100 rounded px-1 py-1">
-                        <input type="checkbox" id="chkTKR" value="TKR" onchange="updateDropdownMapel()" class="w-3.5 h-3.5 text-blue-600 rounded jurusan-checkbox">
-                        <span class="text-xs text-slate-700">TKR</span>
-                      </label>
-                      <label class="flex items-center gap-2 cursor-pointer hover:bg-slate-100 rounded px-1 py-1">
-                        <input type="checkbox" id="chkTPM" value="TPM" onchange="updateDropdownMapel()" class="w-3.5 h-3.5 text-blue-600 rounded jurusan-checkbox">
-                        <span class="text-xs text-slate-700">TPM</span>
-                      </label>
+                    <div id="jurusanCheckboxList" class="space-y-1">
+                      <p class="px-1 py-1 text-xs text-slate-500">Pilih kelas untuk melihat jurusan yang tersedia.</p>
                     </div>
                   </div>
                 </div>
@@ -2562,90 +2551,252 @@ function loadJurusanGuru() {
 }
     
     // 1. Init awal: Load Master Mapel DAN Data Akses Guru
-       function initMapel() {
-      const username = getCurrentUser();
-      console.log('🔍 Memuat data untuk guru:', username);
-      
-      // 1. Load Master Mapel dulu
-      google.script.run.withSuccessHandler(data => { 
-          masterMapelData = data || []; 
-          console.log('✅ Master Mapel loaded:', masterMapelData.length, 'baris');
-          
-          // 2. Load Mapel yang diajarkan guru ini (menggunakan fungsi yang sudah ada)
-          google.script.run.withSuccessHandler(mapels => {
-              allowedMapelsForTeacher = mapels || [];
-              console.log('✅ Mapel yang diajarkan guru ini:', allowedMapelsForTeacher);
-              
-              // Update dropdown jurusan jika kelas sudah dipilih
-              updateDropdownJurusan(document.getElementById('filterKelas').value);
-          }).getMapelAksesGuru(username);
-          
-      }).getMasterMapel();
-    }
-  function updateDropdownJurusan(kls) {
-      const select = document.getElementById('filterJurusan'); // bisa null (pakai checkbox)
-      if (select) select.innerHTML = '<option value="">-- Pilih Jurusan --</option>';
-      document.getElementById('mapelSelect').innerHTML = '<option value="">Pilih Kelas & Jurusan...</option>';
-      updateJenisUjian();
-      if (!kls || !select) return;
-      const jurusanSet = new Set();
-      masterMapelData.forEach((item) => {
-      const kelas = String(item[1] || '').trim();
-      const jurusan = String(item[2] || '').trim();
-      if (kelas === kls && jurusan) jurusanSet.add(jurusan);
-      });
-      const jurusanList = Array.from(jurusanSet).sort();
-      if (jurusanList.length === 0) {
-      select.innerHTML += '<option value="" disabled>Tidak ada jurusan</option>';
-      } else {
-      const semuaJurusanList = jurusanList.filter(j => j && j !== 'Semua').join(',');
-      select.innerHTML += `<option value="Semua">Semua Jurusan (${semuaJurusanList})</option>`;
-      jurusanList.forEach(j => {
-      if (j && j !== 'Semua') select.innerHTML += `<option value="${j}">${j}</option>`;
-      });
-    }
-  }
-// ✅ FUNGSI TOGGLE SEMUA JURUSAN
-function toggleAllJurusan() {
-  const chkSemua = document.getElementById('chkSemua');
-  const checkboxes = document.querySelectorAll('.jurusan-checkbox');
-  checkboxes.forEach(cb => {
-    cb.checked = chkSemua.checked;
+function _normAksesGuruNilai_(value) {
+  return String(value == null ? '' : value).trim().toUpperCase();
+}
+
+function _guruHasAccessJurusan_(mapel, kelas, jurusan) {
+  const username = String(getCurrentUser() || '').trim();
+  const mapelKey = _normAksesGuruNilai_(mapel);
+  const kelasKey = _normAksesGuruNilai_(kelas);
+  const jurusanKey = _normAksesGuruNilai_(jurusan);
+
+  return (aksesGuruDataGlobal || []).some(row => {
+    if (String(row[0] || '').trim() !== username) return false;
+    if (_normAksesGuruNilai_(row[1]) !== mapelKey) return false;
+
+    const kelasAturan = _normAksesGuruNilai_(row[2]);
+    if (kelasAturan && kelasAturan !== 'SEMUA' && kelasAturan !== kelasKey) return false;
+
+    const jurusanAturan = _normAksesGuruNilai_(row[3])
+      .split(',').map(value => value.trim()).filter(Boolean);
+    return !jurusanAturan.length ||
+      jurusanAturan.includes('SEMUA') ||
+      jurusanAturan.includes(jurusanKey);
   });
+}
+
+function _guruMasterMapelMendukungJurusan_(mapel, kelas, jurusan) {
+  const mapelKey = _normAksesGuruNilai_(mapel);
+  const kelasKey = _normAksesGuruNilai_(kelas);
+  const jurusanKey = _normAksesGuruNilai_(jurusan);
+
+  return (masterMapelData || []).some(row =>
+    _normAksesGuruNilai_(row[0]) === mapelKey &&
+    _normAksesGuruNilai_(row[1]) === kelasKey &&
+    ['SEMUA', jurusanKey].includes(_normAksesGuruNilai_(row[2]))
+  );
+}
+
+function _guruDaftarJurusanUntukKelas_(kelas) {
+  const kelasKey = _normAksesGuruNilai_(kelas);
+  const allowedMapels = new Set((allowedMapelsForTeacher || []).map(_normAksesGuruNilai_));
+  const jurusanMap = new Map();
+
+  (masterMapelData || []).forEach(row => {
+    const mapel = String(row[0] || '').trim();
+    const kelasMapel = String(row[1] || '').trim();
+    const jurusan = String(row[2] || '').trim();
+
+    if (!mapel || !jurusan || _normAksesGuruNilai_(kelasMapel) !== kelasKey) return;
+    if (_normAksesGuruNilai_(jurusan) === 'SEMUA') return;
+    if (!allowedMapels.has(_normAksesGuruNilai_(mapel))) return;
+    if (!_guruHasAccessJurusan_(mapel, kelas, jurusan)) return;
+
+    const key = _normAksesGuruNilai_(jurusan);
+    if (!jurusanMap.has(key)) jurusanMap.set(key, jurusan);
+  });
+
+  return Array.from(jurusanMap.values()).sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' }));
+}
+
+function initMapel() {
+  const username = String(getCurrentUser() || '').trim();
+  if (!username) return;
+
+  google.script.run
+    .withSuccessHandler(akses => {
+      aksesGuruDataGlobal = Array.isArray(akses) ? akses : [];
+
+      google.script.run
+        .withSuccessHandler(data => {
+          masterMapelData = Array.isArray(data) ? data : [];
+
+          google.script.run
+            .withSuccessHandler(mapels => {
+              allowedMapelsForTeacher = Array.isArray(mapels) ? mapels : [];
+              updateDropdownJurusan(document.getElementById('filterKelas')?.value || '');
+            })
+            .withFailureHandler(err => {
+              console.error('Gagal memuat mapel yang diizinkan:', err);
+              allowedMapelsForTeacher = [];
+              updateDropdownJurusan(document.getElementById('filterKelas')?.value || '');
+            })
+            .getMapelAksesGuru(username);
+        })
+        .withFailureHandler(err => {
+          console.error('Gagal memuat Master Mapel:', err);
+          masterMapelData = [];
+          allowedMapelsForTeacher = [];
+          updateDropdownJurusan(document.getElementById('filterKelas')?.value || '');
+        })
+        .getMasterMapel();
+    })
+    .withFailureHandler(err => {
+      console.error('Gagal memuat akses jurusan guru:', err);
+      aksesGuruDataGlobal = [];
+      masterMapelData = [];
+      allowedMapelsForTeacher = [];
+      updateDropdownJurusan(document.getElementById('filterKelas')?.value || '');
+    })
+    .getDiaksesGuru(username);
+}
+
+function _syncPilihSemuaJurusan_() {
+  const pilihSemua = document.getElementById('chkSemua');
+  if (!pilihSemua) return;
+
+  const checkboxes = Array.from(document.querySelectorAll('#jurusanCheckboxList .jurusan-checkbox'));
+  const checkedCount = checkboxes.filter(checkbox => checkbox.checked).length;
+  pilihSemua.disabled = checkboxes.length === 0;
+  pilihSemua.checked = checkboxes.length > 0 && checkedCount === checkboxes.length;
+  pilihSemua.indeterminate = checkedCount > 0 && checkedCount < checkboxes.length;
+}
+
+function updateDropdownJurusan(kls) {
+  const select = document.getElementById('filterJurusan');
+  const list = document.getElementById('jurusanCheckboxList');
+  const mapelSelect = document.getElementById('mapelSelect');
+  const pilihSemua = document.getElementById('chkSemua');
+
+  if (select) select.innerHTML = '<option value="">-- Pilih Jurusan --</option>';
+  if (mapelSelect) mapelSelect.innerHTML = '<option value="">Pilih Kelas & Jurusan...</option>';
+  if (pilihSemua) {
+    pilihSemua.checked = false;
+    pilihSemua.indeterminate = false;
+    pilihSemua.disabled = true;
+  }
+  if (!list) return;
+
+  list.replaceChildren();
+  if (!kls) {
+    const hint = document.createElement('p');
+    hint.className = 'px-1 py-1 text-xs text-slate-500';
+    hint.textContent = 'Pilih kelas untuk melihat jurusan yang tersedia.';
+    list.appendChild(hint);
+    updateJenisUjian();
+    return;
+  }
+
+  const jurusanList = _guruDaftarJurusanUntukKelas_(kls);
+  if (!jurusanList.length) {
+    const empty = document.createElement('p');
+    empty.className = 'px-1 py-1 text-xs text-amber-700';
+    empty.textContent = 'Tidak ada jurusan pada akses mengajar untuk kelas ini.';
+    list.appendChild(empty);
+    updateJenisUjian();
+    return;
+  }
+
+  jurusanList.forEach((jurusan, index) => {
+    const label = document.createElement('label');
+    label.className = 'flex items-center gap-2 cursor-pointer hover:bg-slate-100 rounded px-1 py-1';
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.id = 'jurusanAccess' + index;
+    checkbox.value = jurusan;
+    checkbox.className = 'w-3.5 h-3.5 text-blue-600 rounded jurusan-checkbox';
+    checkbox.addEventListener('change', () => {
+      _syncPilihSemuaJurusan_();
+      updateDropdownMapel();
+    });
+
+    const caption = document.createElement('span');
+    caption.className = 'text-xs text-slate-700';
+    caption.textContent = jurusan;
+
+    label.append(checkbox, caption);
+    list.appendChild(label);
+
+    if (select) {
+      const option = document.createElement('option');
+      option.value = jurusan;
+      option.textContent = jurusan;
+      select.appendChild(option);
+    }
+  });
+
+  if (select) {
+    const optionSemua = document.createElement('option');
+    optionSemua.value = 'Semua';
+    optionSemua.textContent = 'Semua Jurusan';
+    select.insertBefore(optionSemua, select.children[1] || null);
+  }
+
+  _syncPilihSemuaJurusan_();
+  updateJenisUjian();
+}
+
+function toggleAllJurusan() {
+  const pilihSemua = document.getElementById('chkSemua');
+  const checkboxes = Array.from(document.querySelectorAll('#jurusanCheckboxList .jurusan-checkbox'));
+  if (!pilihSemua) return;
+
+  checkboxes.forEach(checkbox => {
+    checkbox.checked = pilihSemua.checked;
+  });
+  pilihSemua.indeterminate = false;
   updateDropdownMapel();
 }
-// ✅ FUNGSI UPDATE DROPDOWN MAPEL (DENGAN CHECKBOX)
+
 function updateDropdownMapel() {
-  const kls = document.getElementById('filterKelas')?.value;
+  const kls = document.getElementById('filterKelas')?.value || '';
   const select = document.getElementById('mapelSelect');
   if (!select) return;
-  
-  // Ambil semua jurusan yang dicentang
-  const selectedJurusan = Array.from(document.querySelectorAll('.jurusan-checkbox:checked'))
-    .map(cb => cb.value);
-  
-  if (!kls || selectedJurusan.length === 0) {
+
+  const selectedJurusan = Array.from(document.querySelectorAll('#jurusanCheckboxList .jurusan-checkbox:checked'))
+    .map(checkbox => checkbox.value);
+  if (!kls || !selectedJurusan.length) {
     select.innerHTML = '<option value="">Pilih Kelas & Jurusan...</option>';
     return;
   }
-  
-  // Filter Master Mapel
-  const filtered = masterMapelData.filter(item => {
-    const mapel = String(item[0] || '').trim();
-    const kelas = String(item[1] || '').trim();
-    const jurusan = String(item[2] || '').trim();
-    return kelas === kls && selectedJurusan.includes(jurusan) && allowedMapelsForTeacher.includes(mapel);
+
+  const allowedMapels = new Set((allowedMapelsForTeacher || []).map(_normAksesGuruNilai_));
+  const candidateMapels = Array.from(new Set((masterMapelData || [])
+    .filter(row =>
+      _normAksesGuruNilai_(row[1]) === _normAksesGuruNilai_(kls) &&
+      allowedMapels.has(_normAksesGuruNilai_(row[0]))
+    )
+    .map(row => String(row[0] || '').trim())
+    .filter(Boolean)));
+
+  const filteredMapels = candidateMapels.filter(mapel =>
+    selectedJurusan.every(jurusan =>
+      _guruMasterMapelMendukungJurusan_(mapel, kls, jurusan) &&
+      _guruHasAccessJurusan_(mapel, kls, jurusan)
+    )
+  );
+
+  select.replaceChildren();
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = '-- Pilih Mapel --';
+  select.appendChild(placeholder);
+
+  filteredMapels.sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' })).forEach(mapel => {
+    const option = document.createElement('option');
+    option.value = mapel;
+    option.textContent = mapel;
+    select.appendChild(option);
   });
-  
-  select.innerHTML = '<option value="">-- Pilih Mapel --</option>';
-  
-  if (filtered.length === 0) {
-    select.innerHTML += '<option value="" disabled>Tidak ada mapel untuk jurusan ini</option>';
-  } else {
-    const uniqueMapels = [...new Set(filtered.map(item => item[0]))].sort();
-    uniqueMapels.forEach(m => {
-      select.innerHTML += `<option value="${m}">${m}</option>`;
-    });
+
+  if (!filteredMapels.length) {
+    const empty = document.createElement('option');
+    empty.value = '';
+    empty.disabled = true;
+    empty.textContent = 'Tidak ada mapel untuk kombinasi jurusan terpilih';
+    select.appendChild(empty);
   }
 }
 
@@ -2896,16 +3047,7 @@ function loadTeacherAccessData() {
     pertanyaan: document.getElementById('pertanyaan')?.value,
     mapel: document.getElementById('mapelSelect')?.value,
     kelas: document.getElementById('filterKelas')?.value,
-    jurusan: (function() {
-      const checked = Array.from(document.querySelectorAll('.jurusan-checkbox:checked'));
-      const allCheckboxes = document.querySelectorAll('.jurusan-checkbox');
-      // Jika semua checkbox tercentang → anggap "Semua"
-      if (checked.length === allCheckboxes.length && checked.length > 0) {
-        return 'Semua';
-      }
-      // Jika tidak semua → gabungkan dengan koma
-      return checked.map(cb => cb.value).join(',');
-    })(),
+    jurusan: selectedJurusan.join(','),
     jenisUjian: document.getElementById('jenisUjian')?.value || 'UH',
     opsiA: document.getElementById('opsiA')?.value || '',
     opsiB: document.getElementById('opsiB')?.value || '',
