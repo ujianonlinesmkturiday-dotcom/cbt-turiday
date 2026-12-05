@@ -2636,6 +2636,12 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
        </div>
        <button type="button" onclick="loadSusulanRemedialAdmin()" class="px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm font-bold">Muat ulang</button>
      </div>
+     <section class="grid grid-cols-2 xl:grid-cols-4 gap-3 mb-4" aria-label="Ringkasan fitur susulan remedial">
+       <article class="glass-card p-4" data-sr-reveal><p class="text-[11px] font-bold text-slate-500">Ujian induk tersedia</p><p id="srStatParents" class="mt-2 text-2xl font-extrabold text-slate-800 tabular-nums">—</p></article>
+       <article class="glass-card p-4" data-sr-reveal><p class="text-[11px] font-bold text-slate-500">Kandidat memenuhi syarat</p><p id="srStatCandidates" class="mt-2 text-2xl font-extrabold text-blue-700 tabular-nums">—</p></article>
+       <article class="glass-card p-4" data-sr-reveal><p class="text-[11px] font-bold text-slate-500">Draft sesi</p><p id="srStatDrafts" class="mt-2 text-2xl font-extrabold text-amber-600 tabular-nums">—</p></article>
+       <article class="glass-card p-4" data-sr-reveal><p class="text-[11px] font-bold text-slate-500">Sesi diterbitkan</p><p id="srStatPublished" class="mt-2 text-2xl font-extrabold text-emerald-600 tabular-nums">—</p></article>
+     </section>
 
      <section data-sr-reveal class="glass-card p-4 sm:p-5 mb-4">
        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -2695,6 +2701,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
            <h3 class="font-bold text-slate-800">3. Peserta</h3>
            <span id="srCandidateCount" class="text-xs text-slate-500">Belum dimuat</span>
          </div>
+         <input id="srCandidateSearch" type="search" placeholder="Cari nama atau NIS siswa..." aria-label="Cari kandidat" class="w-full mb-3 p-2.5 border border-slate-200 rounded-lg text-sm">
          <div class="flex flex-wrap gap-2 mb-3" role="group" aria-label="Jenis sesi">
            <button type="button" id="srTypeSusulan" onclick="srSetSessionType('SUSULAN')" class="px-3 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold">Susulan</button>
            <button type="button" id="srTypeRemedial" onclick="srSetSessionType('REMEDIAL')" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-bold">Remedial</button>
@@ -2726,6 +2733,9 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
        <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
          <div><h3 class="font-bold text-slate-800">Draft sesi tersimpan</h3><p class="text-xs text-slate-500 mt-1">Belum diterbitkan ke daftar jadwal Siswa.</p></div>
          <button type="button" onclick="srLoadSessions()" class="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700">Perbarui</button>
+       </div>
+       <div class="px-4 pt-3">
+         <input id="srSessionSearch" type="search" placeholder="Cari token, jenis sesi, atau status..." aria-label="Cari sesi tersimpan" class="w-full sm:max-w-sm p-2.5 border border-slate-200 rounded-lg text-sm">
        </div>
        <div class="overflow-x-auto">
          <table class="w-full text-sm text-left">
@@ -7125,7 +7135,7 @@ body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
 
 <script>
 (function(){
-  let srParents=[], srQuestions=[], srCandidates=[], srPackages=[], srType='SUSULAN';
+  let srParents=[], srQuestions=[], srCandidates=[], srPackages=[], srSessions=[], srType='SUSULAN';
   const srGet=id=>document.getElementById(id);
   const srEsc=value=>typeof escHtmlAdmin==='function'?escHtmlAdmin(value):String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const srToken=()=>String(srGet('srParentToken')?.value||'').trim();
@@ -7149,6 +7159,7 @@ body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
       if(res?.status!=='success'){srMessage('error',res?.message||'Gagal memuat ujian utama');return;}
       const previousToken=srToken();
       srParents=res.items||[];
+      srGet('srStatParents').textContent=srParents.length;
       srGet('srParentToken').innerHTML='<option value="">Pilih token ujian utama</option>'+srParents.map(p=>'<option value="'+srEsc(p.token)+'">'+srEsc(p.mapel)+' · '+srEsc(p.kelas)+' '+srEsc(p.jurusan)+' · '+srEsc(p.token)+' · '+(p.statusToken==='AKTIF'?'Aktif':'Nonaktif')+'</option>').join('');
       const selectedToken=srParents.some(p=>p.token===previousToken)?previousToken:(srParents[0]?.token||'');
       if(selectedToken){srGet('srParentToken').value=selectedToken;srParentChanged();}
@@ -7228,14 +7239,21 @@ body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
     srCall(fn,[srToken()],res=>{
       if(res?.status!=='success'){srGet('srCandidates').innerHTML='<p class="text-sm text-red-500 p-3">'+srEsc(res?.message||'Gagal memuat peserta')+'</p>';return;}
       srCandidates=(res.items||[]).filter(x=>x.eligible);
+      srGet('srStatCandidates').textContent=srCandidates.length;
       srGet('srCandidateCount').textContent=srCandidates.length+' peserta memenuhi syarat';
       srRenderCandidates();
     });
   };
   function srRenderCandidates(){
     const box=srGet('srCandidates');if(!box)return;
-    if(!srCandidates.length){box.innerHTML='<p class="text-sm text-slate-400 text-center py-6">Tidak ada peserta yang memenuhi syarat untuk '+srType.toLowerCase()+'.</p>';return;}
-    box.innerHTML=srCandidates.map(p=>'<div class="sr-candidate-row flex items-start gap-2 p-2.5 border-b border-slate-100" data-nis="'+srEsc(p.nis)+'"><input type="checkbox" class="sr-participant-check mt-1" value="'+srEsc(p.nis)+'"><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center justify-between gap-2"><b class="text-sm text-slate-700">'+srEsc(p.nama)+'</b><span class="text-xs font-mono text-slate-400">'+srEsc(p.nis)+'</span></div><p class="text-xs text-slate-500">'+srEsc(p.kelas)+' '+(srType==='REMEDIAL'?'· Nilai '+srEsc(p.nilai):'')+'</p>'+(srType==='SUSULAN'?'<input type="text" class="sr-absence-reason mt-2 w-full p-2 border border-slate-200 rounded-lg text-xs" maxlength="160" placeholder="Alasan ketidakhadiran">':'')+'</div></div>').join('');
+    const query=String(srGet('srCandidateSearch')?.value||'').trim().toLocaleLowerCase('id-ID');
+    const visible=srCandidates.filter(p=>!query||[p.nama,p.nis,p.kelas].join(' ').toLocaleLowerCase('id-ID').includes(query));
+    srGet('srCandidateCount').textContent=visible.length+' dari '+srCandidates.length+' kandidat';
+    if(!visible.length){
+      box.innerHTML='<p class="text-sm text-slate-400 text-center py-6">'+(srCandidates.length?'Tidak ada kandidat yang cocok dengan pencarian.':'Tidak ada peserta yang memenuhi syarat untuk '+srType.toLowerCase()+'.')+'</p>';
+      return;
+    }
+    box.innerHTML=visible.map(p=>'<div class="sr-candidate-row flex items-start gap-2 p-2.5 border-b border-slate-100" data-nis="'+srEsc(p.nis)+'"><input type="checkbox" class="sr-participant-check mt-1" value="'+srEsc(p.nis)+'"><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center justify-between gap-2"><b class="text-sm text-slate-700">'+srEsc(p.nama)+'</b><span class="text-xs font-mono text-slate-400">'+srEsc(p.nis)+'</span></div><p class="text-xs text-slate-500">'+srEsc(p.kelas)+' '+(srType==='REMEDIAL'?'· Nilai '+srEsc(p.nilai):'')+'</p>'+(srType==='SUSULAN'?'<input type="text" class="sr-absence-reason mt-2 w-full p-2 border border-slate-200 rounded-lg text-xs" maxlength="160" placeholder="Alasan ketidakhadiran">':'')+'</div></div>').join('');
   }
   window.srCreateDraft=function(){
     const peserta=[...document.querySelectorAll('.sr-participant-check:checked')].map(box=>{
@@ -7262,11 +7280,22 @@ body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
   window.srLoadSessions=function(){
     if(!srToken())return;
     srCall('getSesiUjianAdmin',[srToken()],res=>{
-      const items=res?.items||[],tbody=srGet('srSessionRows');
-      if(!items.length){tbody.innerHTML='<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada sesi lanjutan.</td></tr>';return;}
-      tbody.innerHTML=items.map(x=>'<tr class="border-t border-slate-100"><td class="p-3"><b>'+srEsc(x.jenisSesi)+'</b></td><td class="p-3 whitespace-nowrap">'+srEsc(x.tanggal)+'<span class="block text-xs text-slate-500">'+srEsc(x.jamMulai)+'–'+srEsc(x.jamSelesai)+'</span></td><td class="p-3 font-mono">'+srEsc(x.tokenSesi)+'</td><td class="p-3">'+x.jumlahPeserta+'</td><td class="p-3"><span class="px-2 py-1 rounded-md bg-slate-100 text-slate-600 text-xs font-bold">'+srEsc(x.status)+'</span></td><td class="p-3 text-right">'+(x.status==='DRAFT'?'<div class="flex justify-end gap-3"><button type="button" onclick="srPublishSession(\''+srEsc(x.idSesi)+'\')" class="text-xs font-bold text-blue-600">Terbitkan</button><button type="button" onclick="srCancelDraft(\''+srEsc(x.idSesi)+'\')" class="text-xs font-bold text-red-600">Batalkan</button></div>':(x.status==='TERBIT'?'<span class="text-xs font-semibold text-emerald-700">Tersedia</span>':'—'))+'</td></tr>').join('');
+      srSessions=res?.items||[];
+      srGet('srStatDrafts').textContent=srSessions.filter(x=>String(x.status).toUpperCase()==='DRAFT').length;
+      srGet('srStatPublished').textContent=srSessions.filter(x=>String(x.status).toUpperCase()==='TERBIT').length;
+      srRenderSessions();
     });
   };
+  function srRenderSessions(){
+    const query=String(srGet('srSessionSearch')?.value||'').trim().toLocaleLowerCase('id-ID');
+    const items=srSessions.filter(x=>!query||[x.jenisSesi,x.tokenSesi,x.status,x.tanggal].join(' ').toLocaleLowerCase('id-ID').includes(query));
+    const tbody=srGet('srSessionRows');
+    if(!items.length){
+      tbody.innerHTML='<tr><td colspan="6" class="p-6 text-center text-slate-400">'+(srSessions.length?'Tidak ada sesi yang cocok dengan pencarian.':'Belum ada sesi lanjutan.')+'</td></tr>';
+      return;
+    }
+    tbody.innerHTML=items.map(x=>'<tr class="border-t border-slate-100"><td class="p-3"><b>'+srEsc(x.jenisSesi)+'</b></td><td class="p-3 whitespace-nowrap">'+srEsc(x.tanggal)+'<span class="block text-xs text-slate-500">'+srEsc(x.jamMulai)+'–'+srEsc(x.jamSelesai)+'</span></td><td class="p-3 font-mono">'+srEsc(x.tokenSesi)+'</td><td class="p-3">'+x.jumlahPeserta+'</td><td class="p-3"><span class="px-2 py-1 rounded-md bg-slate-100 text-slate-600 text-xs font-bold">'+srEsc(x.status)+'</span></td><td class="p-3 text-right">'+(x.status==='DRAFT'?'<div class="flex justify-end gap-3"><button type="button" onclick="srPublishSession(\''+srEsc(x.idSesi)+'\')" class="text-xs font-bold text-blue-600">Terbitkan</button><button type="button" onclick="srCancelDraft(\''+srEsc(x.idSesi)+'\')" class="text-xs font-bold text-red-600">Batalkan</button></div>':(x.status==='TERBIT'?'<span class="text-xs font-semibold text-emerald-700">Tersedia</span>':'—'))+'</td></tr>').join('');
+  }
   window.srPublishSession=function(id){
     Swal.fire({title:'Terbitkan sesi?',text:'Token sesi akan dapat digunakan siswa yang sudah disetujui pada jadwal ini.',icon:'question',showCancelButton:true,confirmButtonText:'Terbitkan sesi',cancelButtonText:'Kembali'}).then(result=>{
       if(!result.isConfirmed)return;
@@ -7290,6 +7319,8 @@ body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
     if(srGet('srSessionDate')){const d=new Date();srGet('srSessionDate').value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
     if(srGet('srMaxAttemptsWrap'))srGet('srMaxAttemptsWrap').style.display='none';
     const source=srGet('srPackageSource');if(source)srRenderQuestionPicker();
+    srGet('srCandidateSearch')?.addEventListener('input',srRenderCandidates);
+    srGet('srSessionSearch')?.addEventListener('input',srRenderSessions);
   });
 })();
 </script>
