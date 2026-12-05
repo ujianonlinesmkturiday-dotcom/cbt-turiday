@@ -882,3 +882,16 @@ body.tb-nav-open{overflow:hidden!important}
 @media(prefers-reduced-motion:reduce){
   .tb-nav-drawer,.tb-nav-backdrop{transition:none!important}
 }
+
+@media(max-width:639px){
+  body.admin-dashboard>nav button[onclick="logoutAdmin()"] span,
+  body.invigilator-dashboard>nav button[onclick="logout()"] span{display:none!important}
+  body.admin-dashboard>nav button[onclick="logoutAdmin()"],
+  body.invigilator-dashboard>nav button[onclick="logout()"]{width:40px!important;min-width:40px!important;justify-content:center!important;padding:8px!important}
+  body.teacher-dashboard>nav>div:first-child>div:first-child>div:last-child{gap:6px!important}
+  body.teacher-dashboard .cbt-icon-button,
+  body.teacher-dashboard .cbt-logout-button{width:36px!important;min-width:36px!important;height:36px!important;padding:7px!important}
+  body.teacher-dashboard [data-school-name]{max-width:32vw!important}
+  body.admin-dashboard #adminSchoolName{max-width:40vw!important}
+  body.invigilator-dashboard [data-school-name]{max-width:36vw!important}
+}
