@@ -1542,3 +1542,151 @@ function _cbtSrKickAttempt_(nis, attemptId, actor) {
   } catch (e) { return { status: 'error', message: e.message || 'Gagal mengakhiri sesi.' }; }
   finally { try { lock.releaseLock(); } catch (e) {} }
 }
+
+// =========================================================
+// AKSES GURU: MONITORING & KOREKSI SESI SUSULAN / REMEDIAL
+// =========================================================
+function _cbtSrTeacherSessionAccess_(ss, usernameGuru, idSesi) {
+  const session = _cbtSrFindSession_(ss, idSesi, false);
+  if (!session) throw new Error('Sesi lanjutan tidak ditemukan.');
+  const token = _cbtSrToken_(ss, session.values[1]);
+  if (!_cbtSrTeacherCanGrade_(ss, usernameGuru, token)) {
+    throw new Error('Sesi ini berada di luar akses mata pelajaran, kelas, atau jurusan Anda.');
+  }
+  return { session: session, token: token };
+}
+
+function getSesiLanjutanGuru(usernameGuru) {
+  try {
+    const username = String(usernameGuru || '').trim();
+    if (!username) return { status: 'error', message: 'Sesi Guru tidak valid.', items: [] };
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sessionsSheet = ss.getSheetByName('Sesi_Ujian');
+    const participantsSheet = ss.getSheetByName('Peserta_Sesi_Ujian');
+    if (!sessionsSheet || !participantsSheet || sessionsSheet.getLastRow() < 2) {
+      return { status: 'success', items: [] };
+    }
+    const sessions = sessionsSheet.getRange(2, 1, sessionsSheet.getLastRow() - 1, 16).getValues();
+    const participants = participantsSheet.getLastRow() > 1
+      ? participantsSheet.getRange(2, 1, participantsSheet.getLastRow() - 1, 11).getValues() : [];
+    const items = [];
+    sessions.forEach(function (row) {
+      const status = String(row[12] || '').trim().toUpperCase();
+      if (!row[0] || ['DRAFT', 'DIBATALKAN', 'ARSIP'].includes(status)) return;
+      let token;
+      try { token = _cbtSrToken_(ss, row[1]); } catch (e) { return; }
+      if (!_cbtSrTeacherCanGrade_(ss, username, token)) return;
+      const sessionId = String(row[0] || '').trim();
+      const assigned = participants.filter(function (p) {
+        return String(p[0] || '').trim() === sessionId &&
+          !['DIBATALKAN', 'DITOLAK'].includes(String(p[4] || '').trim().toUpperCase());
+      });
+      const counts = { peserta: assigned.length, berjalan: 0, menungguKoreksi: 0, selesai: 0 };
+      assigned.forEach(function (p) {
+        const participantStatus = String(p[4] || '').trim().toUpperCase();
+        if (participantStatus === 'BERJALAN') counts.berjalan++;
+        else if (participantStatus === 'MENUNGGU_KOREKSI') counts.menungguKoreksi++;
+        else if (participantStatus === 'SELESAI') counts.selesai++;
+      });
+      items.push({
+        idSesi: sessionId, tokenInduk: String(row[1] || '').trim(),
+        mapel: token.mapel, kelas: token.kelas, jurusan: token.jurusan,
+        jenisSesi: String(row[3] || '').trim().toUpperCase(),
+        tanggal: row[4] ? _tanggalJadwalString_(row[4]) : '',
+        jamMulai: _cbtSrClock_(row[5]), jamSelesai: _cbtSrClock_(row[6]),
+        durasiMenit: Number(row[7]) || 0, kkm: Number(row[11]) || 0,
+        status: status, jumlahPeserta: counts.peserta,
+        berjalan: counts.berjalan, menungguKoreksi: counts.menungguKoreksi,
+        selesai: counts.selesai
+      });
+    });
+    items.sort(function (a, b) {
+      return String(b.tanggal).localeCompare(String(a.tanggal)) ||
+        String(a.jamMulai).localeCompare(String(b.jamMulai));
+    });
+    return { status: 'success', items: items };
+  } catch (e) {
+    console.error('getSesiLanjutanGuru:', e);
+    return { status: 'error', message: e.message || 'Gagal memuat sesi lanjutan.', items: [] };
+  }
+}
+
+function getPesertaSesiLanjutanGuru(usernameGuru, idSesi) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const access = _cbtSrTeacherSessionAccess_(ss, usernameGuru, idSesi);
+    const sessionId = String(access.session.values[0] || '').trim();
+    const participantSheet = ss.getSheetByName('Peserta_Sesi_Ujian');
+    const attemptSheet = ss.getSheetByName('Percobaan_Ujian');
+    if (!participantSheet || participantSheet.getLastRow() < 2) return { status: 'success', items: [] };
+    const participantRows = participantSheet.getRange(2, 1, participantSheet.getLastRow() - 1, 11).getValues();
+    const attemptRows = attemptSheet && attemptSheet.getLastRow() > 1
+      ? attemptSheet.getRange(2, 1, attemptSheet.getLastRow() - 1, 12).getValues() : [];
+    const items = [];
+    participantRows.forEach(function (p) {
+      if (String(p[0] || '').trim() !== sessionId ||
+          ['DIBATALKAN', 'DITOLAK'].includes(String(p[4] || '').trim().toUpperCase())) return;
+      const nis = String(p[1] || '').trim();
+      const attempts = attemptRows.filter(function (a) {
+        return String(a[1] || '').trim() === sessionId && String(a[2] || '').trim() === nis;
+      }).sort(function (a, b) { return (Number(a[3]) || 0) - (Number(b[3]) || 0); });
+      const latest = attempts.length ? attempts[attempts.length - 1] : null;
+      const attemptStatus = latest ? String(latest[5] || '').trim().toUpperCase() : '';
+      const participantStatus = String(p[4] || '').trim().toUpperCase();
+      let status = participantStatus || 'DISETUJUI';
+      if (attemptStatus === 'MENUNGGU_KOREKSI') status = 'MENUNGGU_KOREKSI';
+      else if (attemptStatus === 'PROSES') status = 'BERJALAN';
+      else if (attemptStatus === 'SELESAI') status = 'SELESAI';
+      else if (attemptStatus === 'KEDALUWARSA' || attemptStatus === 'KICKED') status = attemptStatus;
+      items.push({
+        nis: nis, nama: String(p[2] || nis), kelas: String(p[3] || '-'),
+        status: status, alasanKetidakhadiran: String(p[5] || ''),
+        jumlahPercobaan: attempts.length,
+        nilaiInduk: p[8] === '' ? null : Number(p[8]),
+        nilaiTerbaik: p[9] === '' ? null : Number(p[9]),
+        attemptId: latest ? String(latest[0] || '') : '',
+        statusPercobaan: attemptStatus,
+        nilaiPG: latest && latest[8] !== '' ? Number(latest[8]) : null,
+        nilaiEsai: latest && latest[9] !== '' ? Number(latest[9]) : null,
+        nilaiAkhir: latest && latest[10] !== '' ? Number(latest[10]) : null
+      });
+    });
+    items.sort(function (a, b) { return String(a.nama).localeCompare(String(b.nama), 'id'); });
+    return { status: 'success', items: items };
+  } catch (e) {
+    console.error('getPesertaSesiLanjutanGuru:', e);
+    return { status: 'error', message: e.message || 'Gagal memuat peserta sesi.', items: [] };
+  }
+}
+
+function getKoreksiEsaiSesiLanjutanGuru(usernameGuru, idSesi) {
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    _cbtSrTeacherSessionAccess_(ss, usernameGuru, idSesi);
+    const items = _cbtSrGetEssayCorrectionItems_(ss, usernameGuru).filter(function (item) {
+      return String(item.idSesi || '').trim() === String(idSesi || '').trim();
+    });
+    return { status: 'success', items: items };
+  } catch (e) {
+    console.error('getKoreksiEsaiSesiLanjutanGuru:', e);
+    return { status: 'error', message: e.message || 'Gagal memuat koreksi esai.', items: [] };
+  }
+}
+
+function simpanNilaiEsaiSesiLanjutanGuru(usernameGuru, data) {
+  try {
+    data = data || {};
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const access = _cbtSrTeacherSessionAccess_(ss, usernameGuru, data.idSesi);
+    const attempt = _cbtSrFindAttempt_(ss, data.attemptId);
+    if (!attempt || String(attempt.values[1] || '').trim() !== String(access.session.values[0] || '').trim()) {
+      return { status: 'error', message: 'Percobaan tidak termasuk dalam sesi yang dipilih.' };
+    }
+    return _cbtSrUpdateEssayGrade_(
+      data.nis, data.idSoal, data.nilai, access.token.mapel, usernameGuru, data.attemptId
+    );
+  } catch (e) {
+    console.error('simpanNilaiEsaiSesiLanjutanGuru:', e);
+    return { status: 'error', message: e.message || 'Nilai esai gagal disimpan.' };
+  }
+}
