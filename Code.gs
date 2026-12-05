@@ -9189,11 +9189,40 @@ function _srInitialScore_(student,mapel,jenisUjian,tahunAjaran) {
   return '';
 }
 
+
+function _srScoreKey_(nis,mapel,jenisUjian,tahunAjaran) {
+  return [String(nis||'').trim(),String(mapel||'').trim(),String(jenisUjian||'').trim().toUpperCase(),String(tahunAjaran||'').trim()].join('|');
+}
+
+function _srBuildScoreIndex_(role,username) {
+  const owners=[];
+  if(String(role||'').toLowerCase()==='guru') {
+    if(String(username||'').trim())owners.push(String(username).trim());
+  } else {
+    _srAllTeacherRules_().forEach(function(rule) {
+      if(owners.indexOf(rule.username)<0)owners.push(rule.username);
+    });
+  }
+  const index=Object.create(null);
+  owners.forEach(function(owner) {
+    const records=_cbtBangunRekapNilaiGuru_(owner,false,'SEMUA','SEMUA');
+    (records||[]).forEach(function(record) {
+      const key=_srScoreKey_(record.nis,record.mapel,record.jenisUjian,record.tahunAjaran);
+      if(!index[key])index[key]={
+        nilaiAkhirPG:record.nilaiPG===''?'':Number(record.nilaiPG),
+        nilaiAkhirEsai:record.nilaiEsai===''?'':Number(record.nilaiEsai),
+        nilaiAkhirUjian:record.nilaiAkhir===''?'':Number(record.nilaiAkhir)
+      };
+    });
+  });
+  return index;
+}
+
 function getDataSusulanRemedial(role,username) {
   try{
     const r=String(role||'').toLowerCase();
     if(r!=='admin'&&r!=='guru')return {status:'error',message:'Akses tidak diizinkan.'};
-    const sh=_srGetSheet_(false),rules=r==='guru'?_srTeacherRules_(username):[],items=[];
+    const sh=_srGetSheet_(false),rules=r==='guru'?_srTeacherRules_(username):[],items=[],scoreIndex=_srBuildScoreIndex_(r,username);
     if(sh&&sh.getLastRow()>1){
       sh.getRange(2,1,sh.getLastRow()-1,SR_HEADERS_.length).getValues().forEach(function(row){
         const item={
@@ -9205,6 +9234,10 @@ function getDataSusulanRemedial(role,username) {
         };
         if(!item.id)return;
         if(r==='guru'&&!_srRulesAllow_(rules,item.mapel,item.kelas))return;
+        const score=scoreIndex[_srScoreKey_(item.nis,item.mapel,item.jenisUjian,item.tahunAjaran)];
+        item.nilaiAkhirPG=score?score.nilaiAkhirPG:'';
+        item.nilaiAkhirEsai=score?score.nilaiAkhirEsai:'';
+        item.nilaiAkhirUjian=score?score.nilaiAkhirUjian:'';
         items.push(item);
       });
     }
