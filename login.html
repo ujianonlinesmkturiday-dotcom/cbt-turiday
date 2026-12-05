@@ -966,8 +966,88 @@
   .visual-timer{top:31px;left:0}.visual-dot{width:8px;height:8px;border-radius:50%;background:#4256db;box-shadow:0 0 0 4px #e8ebff}.visual-score{right:-2px;bottom:31px}.score-icon{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:#eeeaff;color:#6746d7;font-weight:800}.visual-spark{position:absolute;color:#7b61e8;font-size:22px}.spark-one{top:28px;right:22px}.spark-two{bottom:31px;left:28px;font-size:17px}
   .showcase-copy{position:relative;z-index:1;max-width:350px;margin:0 auto 20px;text-align:center}.showcase-eyebrow{color:#5967c9;font-size:9px;font-weight:800;letter-spacing:.16em}.showcase-copy h2{margin:10px 0 9px;color:#1c1e26;font-size:clamp(22px,2.5vw,29px);font-weight:750;line-height:1.18;letter-spacing:-.8px}.showcase-copy h2 span{color:#4256db}.showcase-copy p{max-width:310px;margin:0 auto;color:#737b8e;font-size:11px;line-height:1.7}
   .showcase-footer{justify-content:space-between;border-top:1px solid #e4e7ef;padding-top:13px;font-size:8px;letter-spacing:.04em}.showcase-footer i{display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#16a36a}
-  @media(max-width:700px){body.login-page{min-height:100svh;padding:max(14px,env(safe-area-inset-top)) 13px max(14px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#5d00db 0%,#5d00db 34%,#cbd3f7 34%,#cbd3f7 100%)}.login-shell{width:min(100%,480px);grid-template-columns:minmax(0,1fr);min-height:0;border-radius:19px}.login-shell .login-card{padding:clamp(23px,7vw,34px) clamp(20px,6vw,30px) 22px}.login-card>.text-center:first-child{margin-bottom:21px}.login-showcase{order:2;padding:19px 20px 16px;border-left:0;border-top:1px solid #ebedf3}.showcase-topline{font-size:9px}.showcase-visual{min-height:220px;margin:2px 0 0}.monitor{width:min(75%,290px)}.monitor-screen{min-height:145px;padding:13px 12px 11px}.visual-timer{top:23px;left:1%}.visual-score{right:1%;bottom:21px}.showcase-copy{margin-bottom:16px}.showcase-copy h2{font-size:23px}.showcase-copy p{font-size:10px}.showcase-footer{padding-top:10px}}
-  @media(max-width:360px){.login-shell .login-card{padding:21px 17px 18px}.showcase-visual{min-height:195px}.visual-float{padding:8px 9px}.visual-float b{font-size:8px}.visual-float small{font-size:7px}.showcase-copy h2{font-size:21px}}
+  /* Mobile keeps both panels visible in one compact split card. */
+  @media(max-width:700px){
+    body.login-page{
+      min-height:100svh;
+      padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));
+      background:linear-gradient(180deg,#5d00db 0%,#5d00db 34%,#cbd3f7 34%,#cbd3f7 100%);
+    }
+    .login-shell{
+      width:100%;
+      max-width:560px;
+      height:min(720px,calc(100svh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+      min-height:560px;
+      grid-template-columns:minmax(0,1.12fr) minmax(108px,.88fr);
+      border-radius:17px;
+    }
+    .login-shell .login-card{
+      padding:18px 12px 15px;
+      justify-content:center;
+    }
+    .login-card>.text-center:first-child{margin-bottom:15px}
+    .login-card>.text-center:first-child>div:first-child{width:38px!important;height:38px!important;margin-bottom:9px!important}
+    .login-card [data-school-logo],.login-card #loginLogoFallback{width:38px!important;height:38px!important}
+    .login-card #pageTitle{font-size:clamp(19px,5vw,23px);letter-spacing:-.5px}
+    .login-card .text-subtitle{font-size:10px}
+    .login-card form{gap:12px}
+    .login-card form>div label{font-size:10px}
+    .login-card .input-field{min-height:42px;padding:9px 10px;font-size:13px!important}
+    .login-card .btn-login{min-height:44px;padding:10px 8px;font-size:12px}
+    .login-card .btn-back-portal{min-height:38px;padding:7px 8px;font-size:10px}
+    .login-card .mt-6{margin-top:12px}
+    .login-showcase{
+      order:initial;
+      min-height:0;
+      padding:13px 8px 11px;
+      border-left:1px solid #ebedf3;
+      border-top:0;
+      justify-content:center;
+      gap:8px;
+    }
+    .showcase-topline{gap:5px;font-size:7px;letter-spacing:.06em;flex-wrap:wrap}
+    .showcase-mark{width:23px;height:23px;font-size:11px}
+    .showcase-tag{padding:4px 5px;font-size:6px}
+    .showcase-visual{min-height:150px;margin:0;overflow:visible}
+    .monitor{width:100%;padding:5px 5px 0;border-radius:9px;transform:none}
+    .monitor-bar{height:16px;padding:0 5px;font-size:6px}
+    .monitor-bar i{width:4px;height:4px}
+    .monitor-screen{min-height:105px;padding:9px 7px 8px}
+    .screen-heading{gap:3px;font-size:6px}
+    .screen-question{margin-top:8px}
+    .screen-option{height:17px;margin-top:5px}
+    .screen-progress{margin-top:8px}
+    .monitor-stand{height:17px;width:34px}
+    .monitor-base{width:75px;height:5px}
+    .visual-float{gap:4px;padding:5px 6px;border-radius:7px}
+    .visual-float b{font-size:6px}
+    .visual-float small{font-size:5px}
+    .visual-dot{width:6px;height:6px}
+    .visual-score{right:-5px;bottom:12px}
+    .score-icon{width:17px;height:17px;font-size:10px}
+    .visual-timer{top:10px;left:-5px}
+    .visual-spark{font-size:14px}
+    .showcase-copy{margin:0 auto;text-align:center}
+    .showcase-eyebrow{font-size:7px;letter-spacing:.08em}
+    .showcase-copy h2{margin:5px 0;font-size:clamp(13px,3.6vw,18px);line-height:1.2;letter-spacing:-.3px}
+    .showcase-copy p{font-size:8px;line-height:1.45}
+    .showcase-footer{display:none}
+  }
+  @media(max-width:380px){
+    body.login-page{padding-left:7px;padding-right:7px}
+    .login-shell{grid-template-columns:minmax(0,1.1fr) minmax(102px,.9fr);min-height:540px}
+    .login-shell .login-card{padding:14px 9px 12px}
+    .login-card form{gap:10px}
+    .login-card .input-field{min-height:40px;padding:8px}
+    .showcase-visual{min-height:132px}
+    .monitor-screen{min-height:94px}
+    .visual-float{display:none}
+    .showcase-copy p{font-size:7px}
+  }
+  @media(max-height:620px) and (max-width:700px){
+    .login-shell{height:auto;min-height:560px}
+    body.login-page{align-items:flex-start}
+  }
   @media(prefers-reduced-motion:reduce){.login-shell *,.login-shell *:before,.login-shell *:after{animation:none!important;transition:none!important}}
 </style>
 </body>
