@@ -61,7 +61,7 @@
         item.setAttribute('aria-current', original.classList.contains('active') ? 'page' : 'false');
         item.addEventListener('click', function () {
           original.click();
-          closeMenu(false);
+          closeMenu();
         });
         list.appendChild(item);
       });
