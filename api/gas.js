@@ -7,6 +7,7 @@ const ALLOWED_FUNCTIONS = new Set([
   'getSoalById', 'getBankSoal', 'hapusRiwayatAnalisis', 'hapusSoalBulk', 'hapusSoalById',
   'simpanRiwayatAnalisis', 'simpanSoalDariExcel', 'simpanSoalDenganGambarBase64', 'submitNilaiPkl',
   'updateAkun', 'updateNilaiEsai', 'updateSoalDenganGambar',
+  'getSesiLanjutanGuru', 'getPesertaSesiLanjutanGuru', 'getKoreksiEsaiSesiLanjutanGuru', 'simpanNilaiEsaiSesiLanjutanGuru',
   'aktifkanUlangArsip', 'arsipkanPeriode', 'aturAksesSiswa', 'bersihkanUjianSalahKelas', 'bukaKunciSemuaSiswaAdmin', 'bukaKunciServer',
   'enableTokenUlang', 'getAkunData', 'getAkunSiswa', 'getArsipAdminPage', 'getDaftarToken', 'initModulSusulanRemedialAdmin', 'getUjianIndukSusulanRemedialAdmin', 'simpanKonfigurasiUjianIndukAdmin', 'getKandidatSusulanAdmin', 'getKandidatRemedialAdmin', 'getSoalUjianIndukAdmin', 'getPaketUjianAdmin', 'buatPaketUjianAdmin', 'getSesiUjianAdmin', 'buatDraftSesiLanjutanAdmin', 'batalkanDraftSesiLanjutanAdmin', 'terbitkanSesiLanjutanAdmin', 'getJadwalUjianSiswa', 'getDataMonitoring',
   'getListAksesSementara', 'getMapelList', 'getOverviewRealtime', 'getRiwayatPenggunaanToken',
