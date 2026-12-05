@@ -1148,15 +1148,18 @@ body.admin-dashboard #panelAksesSementara>div>div:nth-child(2){background:#f8faf
 body.admin-dashboard #tab-token>.mb-6{border:0;margin-bottom:20px;padding:0}
 body.admin-dashboard #tab-token>.mb-6>div{display:flex;gap:8px;border-bottom:1px solid var(--adm-line)}
 body.admin-dashboard #tab-token #btn-tab-aktif,
-body.admin-dashboard #tab-token #btn-tab-riwayat{
+body.admin-dashboard #tab-token #btn-tab-riwayat,
+body.admin-dashboard #tab-token #btn-tab-susulan{
   padding:13px 18px!important;border:1px solid var(--adm-line)!important;border-bottom:0!important;
   border-radius:9px 9px 0 0!important;background:#e9eef4!important;color:#627188!important;
   font-size:12px;font-weight:800
 }
 body.admin-dashboard #tab-token #btn-tab-aktif.active,
 body.admin-dashboard #tab-token #btn-tab-riwayat.active,
+body.admin-dashboard #tab-token #btn-tab-susulan.active,
 body.admin-dashboard #tab-token #btn-tab-aktif.border-blue-600,
-body.admin-dashboard #tab-token #btn-tab-riwayat.border-blue-600{
+body.admin-dashboard #tab-token #btn-tab-riwayat.border-blue-600,
+body.admin-dashboard #tab-token #btn-tab-susulan.border-blue-600{
   background:var(--adm-navy)!important;color:#fff!important;border-color:var(--adm-navy)!important
 }
 body.admin-dashboard #tab-token .form-section{
@@ -2326,7 +2329,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
           </button>
           <button onclick="switchTokenTab('riwayat')" id="btn-tab-riwayat" class="tab-btn px-4 py-3 border-b-2 border-transparent text-slate-500 text-sm font-bold transition-colors">Riwayat Penggunaan
           </button>
-          <button onclick="switchTokenTab('susulan-remedial')" id="btn-tab-susulan" class="tab-btn pb-3 px-2 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2">Susulan &amp; Remedial</button>
+          <button onclick="switchTokenTab('susulan-remedial')" id="btn-tab-susulan" class="tab-btn px-4 py-3 border-b-2 border-transparent text-slate-500 text-sm font-bold transition-colors">Susulan &amp; Remedial</button>
       </div>
 
       <!-- PANEL 1: INPUT TOKEN (COMPACT LAYOUT) -->
