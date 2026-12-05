@@ -6022,7 +6022,8 @@ function setPengawasOffline(username) {
 }
 // ==================== HEARTBEAT & MONITORING REAL-TIME ====================
 
-// Fungsi update aktivitas siswa (heartbeat client berjalan setiap 60 detik).function updateStudentActivity(nis, token) {
+// Fungsi update aktivitas siswa (heartbeat client berjalan setiap 60 detik).
+function updateStudentActivity(nis, token) {
   try {
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     let sheet = ss.getSheetByName('Aktivitas_Siswa');
@@ -8780,7 +8781,7 @@ function _vercelRpcAllowlist_() {
       'checkIsPengujiPkl','getAnalisisButirSoal','getArsipKoreksi','getArsipSoal',
       'getDaftarTahunAjaran','getDiaksesGuru','getIdentitasSekolah','getListKoreksi',
       'getMapelAksesGuru','getMasterMapel','getRekapArsipNilai','getRekapNilai',
-      'getRekapNilaiPkl','getRiwayatAnalisis','getSiswaKelas12','getSoalById',
+      'getRekapNilaiPkl','getRiwayatAnalisis','getSiswaKelas12','getUjianIndukRemedialGuru','getKandidatRemedialGuru','simpanPilihanRemedialGuru','getSoalById',
       'getBankSoal','hapusRiwayatAnalisis','hapusSoalBulk','hapusSoalById',
       'simpanRiwayatAnalisis','simpanSoalDariExcel','simpanSoalDenganGambarBase64',
       'submitNilaiPkl','updateAkun','updateNilaiEsai','updateSoalDenganGambar','getNotifikasiSaya','tandaiNotifikasiDibaca'
@@ -8951,6 +8952,10 @@ function doPost(e) {
       'buatPaketUjianAdmin','getSesiUjianAdmin','buatDraftSesiLanjutanAdmin','batalkanDraftSesiLanjutanAdmin','terbitkanSesiLanjutanAdmin'
     ];
     if (role === 'admin' && adminSessionFunctions.indexOf(functionName) !== -1) args.unshift(username);
+    const guruRemedialFunctions = [
+      'getUjianIndukRemedialGuru','getKandidatRemedialGuru','simpanPilihanRemedialGuru'
+    ];
+    if (role === 'guru' && guruRemedialFunctions.indexOf(functionName) !== -1) args.unshift(username);
     const allowed = allowlist[role] || [];
     if (allowed.indexOf(functionName) === -1) {
       return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Akun tidak memiliki izin menjalankan fungsi ini.' });
