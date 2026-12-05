@@ -6165,190 +6165,7 @@ function cetakLaporanAnalisis() {
 
 
 
-<style id="teacher-modern-education-refresh">
-/* Modern Education Dashboard — Guru; visual-only layer */
-body.teacher-dashboard{
-  --guru-ink:#172b4d;--guru-muted:#52627a;--guru-line:#e3eaf5;
-  --guru-blue:#2866c7;--guru-blue-soft:#edf4ff;--guru-bg:#f4f7fc;
-  background:var(--guru-bg)!important;color:var(--guru-ink)!important;
-}
-body.teacher-dashboard main,
-body.teacher-dashboard .max-w-7xl{min-width:0}
-body.teacher-dashboard nav{background:rgba(255,255,255,.97)!important;border-color:var(--guru-line)!important;box-shadow:0 3px 14px rgba(28,55,99,.05)!important}
-body.teacher-dashboard nav h1{color:var(--guru-ink)!important}
-body.teacher-dashboard nav .tab-btn{white-space:nowrap}
-body.teacher-dashboard .teacher-intro-copy h2{letter-spacing:-.035em}
-body.teacher-dashboard .teacher-intro-side{border-radius:15px}
-body.teacher-dashboard .tab-content.active{animation:teacherContentIn .22s ease both}
-@keyframes teacherContentIn{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
-body.teacher-dashboard .glass-card,
-body.teacher-dashboard .form-section,
-body.teacher-dashboard .monitor-card,
-body.teacher-dashboard .bg-white.rounded-xl,
-body.teacher-dashboard .bg-white.rounded-2xl{
-  border:1px solid var(--guru-line)!important;
-  box-shadow:0 3px 12px rgba(31,57,96,.045)!important;
-}
-body.teacher-dashboard h1:not([class*="text-"]),
-body.teacher-dashboard h2:not([class*="text-"]),
-body.teacher-dashboard h3:not([class*="text-"]),
-body.teacher-dashboard h4:not([class*="text-"]){color:var(--guru-ink)}
-body.teacher-dashboard p.text-slate-400,body.teacher-dashboard span.text-slate-400,
-body.teacher-dashboard label.text-slate-400{color:#64748b!important}
-body.teacher-dashboard .text-slate-500{color:#52627a!important}
-body.teacher-dashboard .text-slate-600{color:#40516a!important}
-body.teacher-dashboard .form-section{border-radius:16px!important;background:#fff!important}
-body.teacher-dashboard .form-section-title{color:#245db6!important}
-body.teacher-dashboard input,body.teacher-dashboard select,body.teacher-dashboard textarea{
-  color:#172b4d!important;background-color:#fff!important;border-color:#d8e1ee!important;
-}
-body.teacher-dashboard input::placeholder,body.teacher-dashboard textarea::placeholder{color:#7b899e!important;opacity:1}
-body.teacher-dashboard button,body.teacher-dashboard a{touch-action:manipulation}
-body.teacher-dashboard button:focus-visible,body.teacher-dashboard a:focus-visible,
-body.teacher-dashboard input:focus-visible,body.teacher-dashboard select:focus-visible,
-body.teacher-dashboard textarea:focus-visible{outline:3px solid rgba(40,102,199,.28)!important;outline-offset:2px}
-body.teacher-dashboard .table-scroll{max-width:100%;border-radius:12px}
-body.teacher-dashboard table{border-color:var(--guru-line)!important}
-body.teacher-dashboard thead th{color:#465873!important;background:#f3f7fd!important}
-body.teacher-dashboard tbody td{color:#34445c}
-body.teacher-dashboard .tab-btn.active{background:#2866c7!important;color:#fff!important}
-@media(max-width:760px){
- body.teacher-dashboard{font-size:14px}
- body.teacher-dashboard nav>div:first-child .max-w-7xl{padding-left:14px!important;padding-right:14px!important}
- body.teacher-dashboard nav h1{font-size:14px!important;line-height:1.25}
- body.teacher-dashboard nav img{width:36px!important;height:36px!important}
- body.teacher-dashboard main,
- body.teacher-dashboard main>div,
- body.teacher-dashboard .max-w-7xl{max-width:100%!important}
- body.teacher-dashboard main{padding-left:12px!important;padding-right:12px!important}
- body.teacher-dashboard .teacher-intro-copy h2{font-size:23px!important;line-height:1.2}
- body.teacher-dashboard .teacher-intro-copy p{font-size:12px!important}
- body.teacher-dashboard .teacher-intro-side{padding:9px 11px!important}
- body.teacher-dashboard .glass-card,
- body.teacher-dashboard .form-section,
- body.teacher-dashboard .bg-white.rounded-xl,
- body.teacher-dashboard .bg-white.rounded-2xl{border-radius:14px!important}
- body.teacher-dashboard .form-section{padding:14px!important;margin-bottom:12px!important}
- body.teacher-dashboard .form-grid,
- body.teacher-dashboard .form-grid-3{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
- body.teacher-dashboard .form-section-title{font-size:13px!important;margin-bottom:12px!important;padding-bottom:9px!important}
- body.teacher-dashboard .table-scroll{overscroll-behavior-x:contain}
- body.teacher-dashboard table{min-width:640px}
- body.teacher-dashboard .mobile-full{width:100%!important}
- body.teacher-dashboard .mobile-stack{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important}
- body.teacher-dashboard button{min-height:40px}
- body.teacher-dashboard input,body.teacher-dashboard select,body.teacher-dashboard textarea{max-width:100%}
- body.teacher-dashboard .teacher-intro-side{max-width:100%;min-width:0}
- body.teacher-dashboard .tab-content{min-width:0}
- body.teacher-dashboard .tab-content>div{min-width:0}
- body.teacher-dashboard .t-modal-overlay .t-modal-panel{max-width:calc(100vw - 20px)!important}
-}
-@media(min-width:761px){
- body.teacher-dashboard .mobile-main-sidebar,body.teacher-dashboard .mobile-sidebar-backdrop{display:none!important}
-}
-@media(prefers-reduced-motion:reduce){
- body.teacher-dashboard .tab-content.active{animation:none!important}
-}
-</style>
 
-
-
-<style id="teacher-preview-nav-spacing">
-/* Beri jarak jelas di bawah kartu preview dan di antara kedua tombol. */
-#previewContainer #previewSoalCard + .flex{
-  display:flex!important;
-  gap:16px!important;
-  margin-top:32px!important;
-}
-@media(max-width:1023px){
-  #previewContainer #previewSoalCard + .flex{
-    gap:12px!important;
-    margin-top:28px!important;
-  }
-}
-</style>
-
-<style id="susulan-remedial-teacher-styles">
-.sr-hero{position:relative;display:flex;align-items:center;justify-content:space-between;overflow:hidden;min-height:154px;padding:27px 30px;border-radius:20px;background:linear-gradient(116deg,#172f59,#2857a8 62%,#6752ad);color:#fff;box-shadow:0 14px 35px #22458529}.sr-hero:after{content:"";position:absolute;width:280px;height:280px;right:8%;top:-170px;border:1px solid #ffffff29;border-radius:50%;box-shadow:0 0 0 24px #ffffff0a,0 0 0 52px #ffffff08}.sr-hero-copy{position:relative;z-index:1}.sr-eyebrow{display:block;margin-bottom:7px;color:#7894c6;font-size:9px;font-weight:850;letter-spacing:.15em}.sr-hero .sr-eyebrow{color:#bfd0f3}.sr-hero h2{margin:0;color:#fff;font-size:25px;font-weight:850;letter-spacing:-.04em}.sr-hero p{margin:7px 0 0;color:#d6e2f8;font-size:12px}.sr-hero-mark{position:relative;z-index:1;display:grid;place-items:center;width:78px;height:78px;border:1px solid #ffffff59;border-radius:23px;background:#ffffff1f;transform:rotate(-7deg)}.sr-hero-mark span{font-size:25px;font-weight:900}.sr-hero-mark i{position:absolute;right:-7px;bottom:-6px;width:18px;height:18px;border:4px solid #fff;border-radius:50%;background:#56d3b0}
-.sr-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.sr-stats article{display:flex;flex-direction:column;gap:4px;min-width:0;padding:16px 18px;border:1px solid #e5ebf5;border-radius:15px;background:#fff;box-shadow:0 5px 18px #1d365b0a}.sr-stats span{color:#71809a;font-size:11px;font-weight:700}.sr-stats strong{color:#1b3156;font-size:28px;line-height:1.15}.sr-stats small{color:#9aa6b8;font-size:10px}.sr-panel{min-width:0;padding:20px;border:1px solid #e3eaf4;border-radius:17px;background:#fff;box-shadow:0 6px 22px #1b33580b}.sr-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.sr-panel-head h3{margin:0;color:#1a3157;font-size:16px;font-weight:850}.sr-refresh-btn{padding:8px 11px;border:1px solid #dfe7f3;border-radius:9px;background:#f7f9fd;color:#49648e;font-size:10px;font-weight:800}.sr-toolbar{display:grid;grid-template-columns:minmax(160px,1fr) 130px 140px;gap:8px;margin-bottom:14px}.sr-toolbar input,.sr-toolbar select{width:100%;min-width:0;min-height:38px;padding:9px 11px;border:1px solid #dce5f1;border-radius:10px;outline:none;background:#fbfcff;color:#263a5c;font:500 11px Inter,system-ui,sans-serif}.sr-record-list{display:grid;gap:10px}.sr-record{padding:14px;border:1px solid #e7edf6;border-radius:13px;background:linear-gradient(135deg,#fff,#fbfcff);transition:border-color .18s,transform .18s,box-shadow .18s}.sr-record:hover{border-color:#cedcf3;transform:translateY(-1px);box-shadow:0 8px 20px #223c6510}.sr-record-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.sr-record-title{min-width:0}.sr-record-title strong{display:block;color:#1d3459;font-size:13px;font-weight:850}.sr-record-title p{margin:3px 0 0;color:#71809a;font-size:10px}.sr-record-tags{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}.sr-pill{display:inline-flex;align-items:center;min-height:22px;padding:3px 8px;border-radius:99px;background:#edf3ff;color:#3765aa;font-size:9px;font-weight:850;white-space:nowrap}.sr-pill.status-proses{background:#fff4df;color:#99641a}.sr-pill.status-selesai{background:#e7f8f0;color:#19815b}.sr-record-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:13px;padding-top:11px;border-top:1px solid #edf1f7}.sr-record-meta span{display:block;color:#9aa6b8;font-size:9px}.sr-record-meta strong{display:block;margin-top:3px;color:#465977;font-size:10px;font-weight:750;overflow-wrap:anywhere}.sr-record-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px}.sr-record-note{min-width:0;color:#7a879a;font-size:10px;overflow-wrap:anywhere}.sr-action-btn{padding:7px 11px;border:0;border-radius:9px;background:#2865c8;color:#fff;font-size:10px;font-weight:800;white-space:nowrap}.sr-empty,.sr-loading{display:grid;place-items:center;gap:8px;min-height:150px;color:#8a98ad;font-size:11px;text-align:center}.sr-loading span{width:22px;height:22px;border:2px solid #dce6f5;border-top-color:#3474d5;border-radius:50%;animation:sr-spin .75s linear infinite}@keyframes sr-spin{to{transform:rotate(360deg)}}@media(max-width:760px){.sr-hero{min-height:130px;padding:21px 19px;border-radius:16px}.sr-hero h2{font-size:21px}.sr-hero-mark{width:61px;height:61px;border-radius:18px}.sr-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.sr-stats article{padding:13px}.sr-stats strong{font-size:24px}.sr-panel{padding:15px;border-radius:14px}.sr-toolbar{grid-template-columns:1fr 1fr}.sr-toolbar input{grid-column:1/-1}.sr-record-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.sr-record-top{flex-direction:column}.sr-record-tags{justify-content:flex-start}}@media(prefers-reduced-motion:reduce){.sr-record{transition:none!important}.sr-loading span{animation:none!important}}
-
-/* Shared dashboard treatment: neutral section heading, standard white panels. */
-.sr-hero{display:block;min-height:0;margin-bottom:20px;padding:0;border:0;border-radius:0;background:transparent;color:inherit;box-shadow:none;overflow:visible}
-.sr-hero:after,.sr-hero-mark{display:none}
-.sr-hero-copy{position:static}
-.sr-hero .sr-eyebrow{color:#3977df}
-.sr-hero h2{color:#1e293b;font-size:22px;letter-spacing:-.03em}
-.sr-hero p{color:#64748b;font-size:12px}
-.sr-panel{border-radius:16px;box-shadow:0 5px 18px rgba(35,45,90,.045)}
-
-</style>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script><script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script><script src="https://cdn.jsdelivr.net/npm/motion@15.0.1/dist/motion.js"></script>
-<script id="susulan-remedial-teacher-script">
-(function(){
-'use strict';let items=[];const $=id=>document.getElementById(id);
-const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const label=s=>({'TERJADWAL':'Terjadwal','PROSES':'Dalam proses','SELESAI':'Selesai'}[s]||s),cls=s=>s==='PROSES'?'status-proses':s==='SELESAI'?'status-selesai':'';
-function animate(){
- const root=$('srGuruList'),cards=root?root.querySelectorAll('tbody tr'):[];
- if(window.gsap&&cards.length){if(window.ScrollTrigger)gsap.registerPlugin(ScrollTrigger);gsap.fromTo(cards,{y:12,opacity:0},{y:0,opacity:1,duration:.35,stagger:.04,ease:'power2.out',clearProps:'transform'});if(window.ScrollTrigger)ScrollTrigger.refresh();}
- if(window.Motion&&Motion.animate)document.querySelectorAll('#susulanRemedial .sr-stats article').forEach((el,i)=>{try{Motion.animate(el,{opacity:[0,1],y:[8,0]},{duration:.32,delay:i*.04,ease:'easeOut'});}catch(e){}});
-}
-function stats(){const count=s=>items.filter(x=>x.status===s).length;$('srGuruTotal').textContent=items.length;$('srGuruScheduled').textContent=count('TERJADWAL');$('srGuruInProgress').textContent=count('PROSES');$('srGuruDone').textContent=count('SELESAI');}
-function render(){
- const root=$('srGuruList');if(!root)return;
- const q=$('srGuruSearch').value.trim().toLocaleLowerCase('id-ID'),kind=$('srGuruFilterKind').value,status=$('srGuruFilterStatus').value;
- const rows=items.filter(x=>(!q||[x.nis,x.nama,x.kelas,x.mapel].join(' ').toLocaleLowerCase('id-ID').includes(q))&&(!kind||x.jenis===kind)&&(!status||x.status===status));
- if(!rows.length){root.innerHTML='<div class="sr-empty">Belum ada peserta yang cocok dengan mapel dan kelas yang Anda ampu.</div>';return;}
- const score=v=>v===''||v===null||v===undefined?'–':esc(v);
- root.innerHTML='<table class="min-w-[1120px] w-full text-left text-xs"><thead class="bg-slate-50 text-slate-500 uppercase"><tr><th class="px-3 py-3">No</th><th class="px-3 py-3">Peserta</th><th class="px-3 py-3">Kelas</th><th class="px-3 py-3">Mata Pelajaran</th><th class="px-3 py-3">Jenis</th><th class="px-3 py-3">Jadwal</th><th class="px-3 py-3 text-center">Nilai Akhir PG</th><th class="px-3 py-3 text-center">Nilai Akhir Esai</th><th class="px-3 py-3 text-center">Nilai Awal</th><th class="px-3 py-3 text-center">Nilai Susulan/Remedial</th><th class="px-3 py-3">Status</th><th class="px-3 py-3 text-right">Aksi</th></tr></thead><tbody class="divide-y divide-slate-100 bg-white">'+rows.map((x,i)=>'<tr class="hover:bg-blue-50/50"><td class="px-3 py-3 text-slate-400">'+(i+1)+'</td><td class="px-3 py-3"><strong class="block text-slate-800">'+esc(x.nama)+'</strong><span class="text-slate-400">'+esc(x.nis)+'</span></td><td class="px-3 py-3">'+esc(x.kelas)+'</td><td class="px-3 py-3">'+esc(x.mapel)+'</td><td class="px-3 py-3"><span class="sr-pill">'+(x.jenis==='SUSULAN'?'Susulan':'Remedial')+'</span></td><td class="px-3 py-3 whitespace-nowrap">'+esc(x.tanggal)+'<span class="block text-slate-400">'+esc(x.jamMulai)+'–'+esc(x.jamSelesai)+'</span></td><td class="px-3 py-3 text-center font-bold text-blue-700">'+score(x.nilaiAkhirPG)+'</td><td class="px-3 py-3 text-center font-bold text-amber-700">'+score(x.nilaiAkhirEsai)+'</td><td class="px-3 py-3 text-center">'+score(x.nilaiAwal)+'</td><td class="px-3 py-3 text-center font-bold">'+score(x.nilaiAkhir)+'</td><td class="px-3 py-3"><span class="sr-pill '+cls(x.status)+'">'+label(x.status)+'</span></td><td class="px-3 py-3 text-right">'+(x.status==='SELESAI'?'–':'<button type="button" class="sr-action-btn" data-update="'+esc(x.id)+'">Perbarui hasil</button>')+'</td></tr>').join('')+'</tbody></table>';
- root.querySelectorAll('[data-update]').forEach(b=>b.addEventListener('click',()=>update(b.dataset.update)));
- animate();
-}
-window.srGuruRender=render;
-window.srGuruLoad=function(){
- const root=$('srGuruList');root.innerHTML='<div class="sr-loading"><span></span>Memuat peserta...</div>';
- google.script.run.withSuccessHandler(r=>{if(!r||r.status!=='success'){root.innerHTML='<div class="sr-empty">'+esc(r&&r.message||'Data gagal dimuat.')+'</div>';return;}items=Array.isArray(r.items)?r.items:[];stats();render();})
- .withFailureHandler(e=>root.innerHTML='<div class="sr-empty">'+esc(e&&e.message||'Koneksi gagal.')+'</div>').getDataSusulanRemedial();
-};
-window.switchNilaiSubtab = function(name) {
-  const showSusulan = name === 'susulan';
-  const rekap = document.getElementById('nilaiPanelRekap');
-  const susulan = document.getElementById('susulanRemedial');
-  const rekapBtn = document.getElementById('nilaiSubtabRekap');
-  const susulanBtn = document.getElementById('nilaiSubtabSusulan');
-  if (rekap) rekap.hidden = showSusulan;
-  if (susulan) susulan.classList.toggle('hidden', !showSusulan);
-  if (rekapBtn) {
-    rekapBtn.classList.toggle('border-blue-600', !showSusulan);
-    rekapBtn.classList.toggle('text-blue-600', !showSusulan);
-    rekapBtn.classList.toggle('border-transparent', showSusulan);
-    rekapBtn.classList.toggle('text-slate-500', showSusulan);
-  }
-  if (susulanBtn) {
-    susulanBtn.classList.toggle('border-blue-600', showSusulan);
-    susulanBtn.classList.toggle('text-blue-600', showSusulan);
-    susulanBtn.classList.toggle('border-transparent', !showSusulan);
-    susulanBtn.classList.toggle('text-slate-500', !showSusulan);
-  }
-  if (showSusulan) {
-    if (window.srGuruLoad) window.srGuruLoad();
-  } else if (typeof loadRekap === 'function') {
-    loadRekap();
-  }
-};
-
-function update(id){
- const x=items.find(a=>a.id===id);if(!x)return;
- const options=['TERJADWAL','PROSES','SELESAI'].map(s=>'<option value="'+s+'" '+(x.status===s?'selected':'')+'>'+label(s)+'</option>').join('');
- Swal.fire({title:'Perbarui hasil kegiatan',html:'<div class="text-left"><label class="block text-xs font-bold text-slate-600">Status<select id="srModalStatus" class="swal2-input" style="width:100%;margin:6px 0 12px">'+options+'</select></label><label class="block text-xs font-bold text-slate-600">Nilai akhir (0–100)<input id="srModalScore" class="swal2-input" type="number" min="0" max="100" step="0.01" value="'+esc(x.nilaiAkhir)+'" style="width:100%;margin:6px 0 12px"></label><label class="block text-xs font-bold text-slate-600">Catatan<input id="srModalNote" class="swal2-input" maxlength="500" value="'+esc(x.catatan)+'" style="width:100%;margin:6px 0 0"></label></div>',showCancelButton:true,confirmButtonText:'Simpan perubahan',cancelButtonText:'Batal',confirmButtonColor:'#2865c8',
- preConfirm:()=>{const s=$('srModalStatus').value,v=$('srModalScore').value;if(s==='SELESAI'&&(v===''||!Number.isFinite(Number(v))||Number(v)<0||Number(v)>100)){Swal.showValidationMessage('Isi nilai 0 sampai 100 untuk menyelesaikan kegiatan.');return false;}if(v!==''&&(!Number.isFinite(Number(v))||Number(v)<0||Number(v)>100)){Swal.showValidationMessage('Nilai harus 0 sampai 100.');return false;}return {status:s,nilaiAkhir:v,catatan:$('srModalNote').value};}
- }).then(r=>{if(!r.isConfirmed)return;google.script.run.withSuccessHandler(v=>{if(!v||v.status!=='success')return Swal.fire('Belum tersimpan',v&&v.message||'Perubahan gagal disimpan.','error');Swal.fire({icon:'success',title:'Perubahan tersimpan',timer:1200,showConfirmButton:false});srGuruLoad();}).withFailureHandler(e=>Swal.fire('Gagal',e&&e.message||'Koneksi bermasalah.','error')).updateSusulanRemedial(id,r.value);});
-}
-window.addEventListener('DOMContentLoaded',()=>{if(window.Lenis&&!window.__turidayTeacherLenis)window.__turidayTeacherLenis=new Lenis({autoRaf:true,smoothWheel:true,duration:1.05});});
-['srGuruSearch','srGuruFilterKind','srGuruFilterStatus'].forEach(id=>$(id).addEventListener(id==='srGuruSearch'?'input':'change',render));
-})();
-</script>
 </body></html>`;
 
   const w = window.open('', '_blank');
@@ -7350,6 +7167,192 @@ function resetFormPkl() {
     setTimeout(init, 900);
 })();
   </script>
+
+<style id="teacher-modern-education-refresh">
+/* Modern Education Dashboard — Guru; visual-only layer */
+body.teacher-dashboard{
+  --guru-ink:#172b4d;--guru-muted:#52627a;--guru-line:#e3eaf5;
+  --guru-blue:#2866c7;--guru-blue-soft:#edf4ff;--guru-bg:#f4f7fc;
+  background:var(--guru-bg)!important;color:var(--guru-ink)!important;
+}
+body.teacher-dashboard main,
+body.teacher-dashboard .max-w-7xl{min-width:0}
+body.teacher-dashboard nav{background:rgba(255,255,255,.97)!important;border-color:var(--guru-line)!important;box-shadow:0 3px 14px rgba(28,55,99,.05)!important}
+body.teacher-dashboard nav h1{color:var(--guru-ink)!important}
+body.teacher-dashboard nav .tab-btn{white-space:nowrap}
+body.teacher-dashboard .teacher-intro-copy h2{letter-spacing:-.035em}
+body.teacher-dashboard .teacher-intro-side{border-radius:15px}
+body.teacher-dashboard .tab-content.active{animation:teacherContentIn .22s ease both}
+@keyframes teacherContentIn{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+body.teacher-dashboard .glass-card,
+body.teacher-dashboard .form-section,
+body.teacher-dashboard .monitor-card,
+body.teacher-dashboard .bg-white.rounded-xl,
+body.teacher-dashboard .bg-white.rounded-2xl{
+  border:1px solid var(--guru-line)!important;
+  box-shadow:0 3px 12px rgba(31,57,96,.045)!important;
+}
+body.teacher-dashboard h1:not([class*="text-"]),
+body.teacher-dashboard h2:not([class*="text-"]),
+body.teacher-dashboard h3:not([class*="text-"]),
+body.teacher-dashboard h4:not([class*="text-"]){color:var(--guru-ink)}
+body.teacher-dashboard p.text-slate-400,body.teacher-dashboard span.text-slate-400,
+body.teacher-dashboard label.text-slate-400{color:#64748b!important}
+body.teacher-dashboard .text-slate-500{color:#52627a!important}
+body.teacher-dashboard .text-slate-600{color:#40516a!important}
+body.teacher-dashboard .form-section{border-radius:16px!important;background:#fff!important}
+body.teacher-dashboard .form-section-title{color:#245db6!important}
+body.teacher-dashboard input,body.teacher-dashboard select,body.teacher-dashboard textarea{
+  color:#172b4d!important;background-color:#fff!important;border-color:#d8e1ee!important;
+}
+body.teacher-dashboard input::placeholder,body.teacher-dashboard textarea::placeholder{color:#7b899e!important;opacity:1}
+body.teacher-dashboard button,body.teacher-dashboard a{touch-action:manipulation}
+body.teacher-dashboard button:focus-visible,body.teacher-dashboard a:focus-visible,
+body.teacher-dashboard input:focus-visible,body.teacher-dashboard select:focus-visible,
+body.teacher-dashboard textarea:focus-visible{outline:3px solid rgba(40,102,199,.28)!important;outline-offset:2px}
+body.teacher-dashboard .table-scroll{max-width:100%;border-radius:12px}
+body.teacher-dashboard table{border-color:var(--guru-line)!important}
+body.teacher-dashboard thead th{color:#465873!important;background:#f3f7fd!important}
+body.teacher-dashboard tbody td{color:#34445c}
+body.teacher-dashboard .tab-btn.active{background:#2866c7!important;color:#fff!important}
+@media(max-width:760px){
+ body.teacher-dashboard{font-size:14px}
+ body.teacher-dashboard nav>div:first-child .max-w-7xl{padding-left:14px!important;padding-right:14px!important}
+ body.teacher-dashboard nav h1{font-size:14px!important;line-height:1.25}
+ body.teacher-dashboard nav img{width:36px!important;height:36px!important}
+ body.teacher-dashboard main,
+ body.teacher-dashboard main>div,
+ body.teacher-dashboard .max-w-7xl{max-width:100%!important}
+ body.teacher-dashboard main{padding-left:12px!important;padding-right:12px!important}
+ body.teacher-dashboard .teacher-intro-copy h2{font-size:23px!important;line-height:1.2}
+ body.teacher-dashboard .teacher-intro-copy p{font-size:12px!important}
+ body.teacher-dashboard .teacher-intro-side{padding:9px 11px!important}
+ body.teacher-dashboard .glass-card,
+ body.teacher-dashboard .form-section,
+ body.teacher-dashboard .bg-white.rounded-xl,
+ body.teacher-dashboard .bg-white.rounded-2xl{border-radius:14px!important}
+ body.teacher-dashboard .form-section{padding:14px!important;margin-bottom:12px!important}
+ body.teacher-dashboard .form-grid,
+ body.teacher-dashboard .form-grid-3{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ body.teacher-dashboard .form-section-title{font-size:13px!important;margin-bottom:12px!important;padding-bottom:9px!important}
+ body.teacher-dashboard .table-scroll{overscroll-behavior-x:contain}
+ body.teacher-dashboard table{min-width:640px}
+ body.teacher-dashboard .mobile-full{width:100%!important}
+ body.teacher-dashboard .mobile-stack{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important}
+ body.teacher-dashboard button{min-height:40px}
+ body.teacher-dashboard input,body.teacher-dashboard select,body.teacher-dashboard textarea{max-width:100%}
+ body.teacher-dashboard .teacher-intro-side{max-width:100%;min-width:0}
+ body.teacher-dashboard .tab-content{min-width:0}
+ body.teacher-dashboard .tab-content>div{min-width:0}
+ body.teacher-dashboard .t-modal-overlay .t-modal-panel{max-width:calc(100vw - 20px)!important}
+}
+@media(min-width:761px){
+ body.teacher-dashboard .mobile-main-sidebar,body.teacher-dashboard .mobile-sidebar-backdrop{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body.teacher-dashboard .tab-content.active{animation:none!important}
+}
+</style>
+
+
+
+<style id="teacher-preview-nav-spacing">
+/* Beri jarak jelas di bawah kartu preview dan di antara kedua tombol. */
+#previewContainer #previewSoalCard + .flex{
+  display:flex!important;
+  gap:16px!important;
+  margin-top:32px!important;
+}
+@media(max-width:1023px){
+  #previewContainer #previewSoalCard + .flex{
+    gap:12px!important;
+    margin-top:28px!important;
+  }
+}
+</style>
+
+<style id="susulan-remedial-teacher-styles">
+.sr-hero{position:relative;display:flex;align-items:center;justify-content:space-between;overflow:hidden;min-height:154px;padding:27px 30px;border-radius:20px;background:linear-gradient(116deg,#172f59,#2857a8 62%,#6752ad);color:#fff;box-shadow:0 14px 35px #22458529}.sr-hero:after{content:"";position:absolute;width:280px;height:280px;right:8%;top:-170px;border:1px solid #ffffff29;border-radius:50%;box-shadow:0 0 0 24px #ffffff0a,0 0 0 52px #ffffff08}.sr-hero-copy{position:relative;z-index:1}.sr-eyebrow{display:block;margin-bottom:7px;color:#7894c6;font-size:9px;font-weight:850;letter-spacing:.15em}.sr-hero .sr-eyebrow{color:#bfd0f3}.sr-hero h2{margin:0;color:#fff;font-size:25px;font-weight:850;letter-spacing:-.04em}.sr-hero p{margin:7px 0 0;color:#d6e2f8;font-size:12px}.sr-hero-mark{position:relative;z-index:1;display:grid;place-items:center;width:78px;height:78px;border:1px solid #ffffff59;border-radius:23px;background:#ffffff1f;transform:rotate(-7deg)}.sr-hero-mark span{font-size:25px;font-weight:900}.sr-hero-mark i{position:absolute;right:-7px;bottom:-6px;width:18px;height:18px;border:4px solid #fff;border-radius:50%;background:#56d3b0}
+.sr-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.sr-stats article{display:flex;flex-direction:column;gap:4px;min-width:0;padding:16px 18px;border:1px solid #e5ebf5;border-radius:15px;background:#fff;box-shadow:0 5px 18px #1d365b0a}.sr-stats span{color:#71809a;font-size:11px;font-weight:700}.sr-stats strong{color:#1b3156;font-size:28px;line-height:1.15}.sr-stats small{color:#9aa6b8;font-size:10px}.sr-panel{min-width:0;padding:20px;border:1px solid #e3eaf4;border-radius:17px;background:#fff;box-shadow:0 6px 22px #1b33580b}.sr-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.sr-panel-head h3{margin:0;color:#1a3157;font-size:16px;font-weight:850}.sr-refresh-btn{padding:8px 11px;border:1px solid #dfe7f3;border-radius:9px;background:#f7f9fd;color:#49648e;font-size:10px;font-weight:800}.sr-toolbar{display:grid;grid-template-columns:minmax(160px,1fr) 130px 140px;gap:8px;margin-bottom:14px}.sr-toolbar input,.sr-toolbar select{width:100%;min-width:0;min-height:38px;padding:9px 11px;border:1px solid #dce5f1;border-radius:10px;outline:none;background:#fbfcff;color:#263a5c;font:500 11px Inter,system-ui,sans-serif}.sr-record-list{display:grid;gap:10px}.sr-record{padding:14px;border:1px solid #e7edf6;border-radius:13px;background:linear-gradient(135deg,#fff,#fbfcff);transition:border-color .18s,transform .18s,box-shadow .18s}.sr-record:hover{border-color:#cedcf3;transform:translateY(-1px);box-shadow:0 8px 20px #223c6510}.sr-record-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.sr-record-title{min-width:0}.sr-record-title strong{display:block;color:#1d3459;font-size:13px;font-weight:850}.sr-record-title p{margin:3px 0 0;color:#71809a;font-size:10px}.sr-record-tags{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}.sr-pill{display:inline-flex;align-items:center;min-height:22px;padding:3px 8px;border-radius:99px;background:#edf3ff;color:#3765aa;font-size:9px;font-weight:850;white-space:nowrap}.sr-pill.status-proses{background:#fff4df;color:#99641a}.sr-pill.status-selesai{background:#e7f8f0;color:#19815b}.sr-record-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:13px;padding-top:11px;border-top:1px solid #edf1f7}.sr-record-meta span{display:block;color:#9aa6b8;font-size:9px}.sr-record-meta strong{display:block;margin-top:3px;color:#465977;font-size:10px;font-weight:750;overflow-wrap:anywhere}.sr-record-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px}.sr-record-note{min-width:0;color:#7a879a;font-size:10px;overflow-wrap:anywhere}.sr-action-btn{padding:7px 11px;border:0;border-radius:9px;background:#2865c8;color:#fff;font-size:10px;font-weight:800;white-space:nowrap}.sr-empty,.sr-loading{display:grid;place-items:center;gap:8px;min-height:150px;color:#8a98ad;font-size:11px;text-align:center}.sr-loading span{width:22px;height:22px;border:2px solid #dce6f5;border-top-color:#3474d5;border-radius:50%;animation:sr-spin .75s linear infinite}@keyframes sr-spin{to{transform:rotate(360deg)}}@media(max-width:760px){.sr-hero{min-height:130px;padding:21px 19px;border-radius:16px}.sr-hero h2{font-size:21px}.sr-hero-mark{width:61px;height:61px;border-radius:18px}.sr-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.sr-stats article{padding:13px}.sr-stats strong{font-size:24px}.sr-panel{padding:15px;border-radius:14px}.sr-toolbar{grid-template-columns:1fr 1fr}.sr-toolbar input{grid-column:1/-1}.sr-record-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.sr-record-top{flex-direction:column}.sr-record-tags{justify-content:flex-start}}@media(prefers-reduced-motion:reduce){.sr-record{transition:none!important}.sr-loading span{animation:none!important}}
+
+/* Shared dashboard treatment: neutral section heading, standard white panels. */
+.sr-hero{display:block;min-height:0;margin-bottom:20px;padding:0;border:0;border-radius:0;background:transparent;color:inherit;box-shadow:none;overflow:visible}
+.sr-hero:after,.sr-hero-mark{display:none}
+.sr-hero-copy{position:static}
+.sr-hero .sr-eyebrow{color:#3977df}
+.sr-hero h2{color:#1e293b;font-size:22px;letter-spacing:-.03em}
+.sr-hero p{color:#64748b;font-size:12px}
+.sr-panel{border-radius:16px;box-shadow:0 5px 18px rgba(35,45,90,.045)}
+
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script><script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script><script src="https://cdn.jsdelivr.net/npm/motion@15.0.1/dist/motion.js"></script>
+<script id="susulan-remedial-teacher-script">
+(function(){
+'use strict';let items=[];const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const label=s=>({'TERJADWAL':'Terjadwal','PROSES':'Dalam proses','SELESAI':'Selesai'}[s]||s),cls=s=>s==='PROSES'?'status-proses':s==='SELESAI'?'status-selesai':'';
+function animate(){
+ const root=$('srGuruList'),cards=root?root.querySelectorAll('tbody tr'):[];
+ if(window.gsap&&cards.length){if(window.ScrollTrigger)gsap.registerPlugin(ScrollTrigger);gsap.fromTo(cards,{y:12,opacity:0},{y:0,opacity:1,duration:.35,stagger:.04,ease:'power2.out',clearProps:'transform'});if(window.ScrollTrigger)ScrollTrigger.refresh();}
+ if(window.Motion&&Motion.animate)document.querySelectorAll('#susulanRemedial .sr-stats article').forEach((el,i)=>{try{Motion.animate(el,{opacity:[0,1],y:[8,0]},{duration:.32,delay:i*.04,ease:'easeOut'});}catch(e){}});
+}
+function stats(){const count=s=>items.filter(x=>x.status===s).length;$('srGuruTotal').textContent=items.length;$('srGuruScheduled').textContent=count('TERJADWAL');$('srGuruInProgress').textContent=count('PROSES');$('srGuruDone').textContent=count('SELESAI');}
+function render(){
+ const root=$('srGuruList');if(!root)return;
+ const q=$('srGuruSearch').value.trim().toLocaleLowerCase('id-ID'),kind=$('srGuruFilterKind').value,status=$('srGuruFilterStatus').value;
+ const rows=items.filter(x=>(!q||[x.nis,x.nama,x.kelas,x.mapel].join(' ').toLocaleLowerCase('id-ID').includes(q))&&(!kind||x.jenis===kind)&&(!status||x.status===status));
+ if(!rows.length){root.innerHTML='<div class="sr-empty">Belum ada peserta yang cocok dengan mapel dan kelas yang Anda ampu.</div>';return;}
+ const score=v=>v===''||v===null||v===undefined?'–':esc(v);
+ root.innerHTML='<table class="min-w-[1120px] w-full text-left text-xs"><thead class="bg-slate-50 text-slate-500 uppercase"><tr><th class="px-3 py-3">No</th><th class="px-3 py-3">Peserta</th><th class="px-3 py-3">Kelas</th><th class="px-3 py-3">Mata Pelajaran</th><th class="px-3 py-3">Jenis</th><th class="px-3 py-3">Jadwal</th><th class="px-3 py-3 text-center">Nilai Akhir PG</th><th class="px-3 py-3 text-center">Nilai Akhir Esai</th><th class="px-3 py-3 text-center">Nilai Awal</th><th class="px-3 py-3 text-center">Nilai Susulan/Remedial</th><th class="px-3 py-3">Status</th><th class="px-3 py-3 text-right">Aksi</th></tr></thead><tbody class="divide-y divide-slate-100 bg-white">'+rows.map((x,i)=>'<tr class="hover:bg-blue-50/50"><td class="px-3 py-3 text-slate-400">'+(i+1)+'</td><td class="px-3 py-3"><strong class="block text-slate-800">'+esc(x.nama)+'</strong><span class="text-slate-400">'+esc(x.nis)+'</span></td><td class="px-3 py-3">'+esc(x.kelas)+'</td><td class="px-3 py-3">'+esc(x.mapel)+'</td><td class="px-3 py-3"><span class="sr-pill">'+(x.jenis==='SUSULAN'?'Susulan':'Remedial')+'</span></td><td class="px-3 py-3 whitespace-nowrap">'+esc(x.tanggal)+'<span class="block text-slate-400">'+esc(x.jamMulai)+'–'+esc(x.jamSelesai)+'</span></td><td class="px-3 py-3 text-center font-bold text-blue-700">'+score(x.nilaiAkhirPG)+'</td><td class="px-3 py-3 text-center font-bold text-amber-700">'+score(x.nilaiAkhirEsai)+'</td><td class="px-3 py-3 text-center">'+score(x.nilaiAwal)+'</td><td class="px-3 py-3 text-center font-bold">'+score(x.nilaiAkhir)+'</td><td class="px-3 py-3"><span class="sr-pill '+cls(x.status)+'">'+label(x.status)+'</span></td><td class="px-3 py-3 text-right">'+(x.status==='SELESAI'?'–':'<button type="button" class="sr-action-btn" data-update="'+esc(x.id)+'">Perbarui hasil</button>')+'</td></tr>').join('')+'</tbody></table>';
+ root.querySelectorAll('[data-update]').forEach(b=>b.addEventListener('click',()=>update(b.dataset.update)));
+ animate();
+}
+window.srGuruRender=render;
+window.srGuruLoad=function(){
+ const root=$('srGuruList');root.innerHTML='<div class="sr-loading"><span></span>Memuat peserta...</div>';
+ google.script.run.withSuccessHandler(r=>{if(!r||r.status!=='success'){root.innerHTML='<div class="sr-empty">'+esc(r&&r.message||'Data gagal dimuat.')+'</div>';return;}items=Array.isArray(r.items)?r.items:[];stats();render();})
+ .withFailureHandler(e=>root.innerHTML='<div class="sr-empty">'+esc(e&&e.message||'Koneksi gagal.')+'</div>').getDataSusulanRemedial();
+};
+window.switchNilaiSubtab = function(name) {
+  const showSusulan = name === 'susulan';
+  const rekap = document.getElementById('nilaiPanelRekap');
+  const susulan = document.getElementById('susulanRemedial');
+  const rekapBtn = document.getElementById('nilaiSubtabRekap');
+  const susulanBtn = document.getElementById('nilaiSubtabSusulan');
+  if (rekap) rekap.hidden = showSusulan;
+  if (susulan) susulan.classList.toggle('hidden', !showSusulan);
+  if (rekapBtn) {
+    rekapBtn.classList.toggle('border-blue-600', !showSusulan);
+    rekapBtn.classList.toggle('text-blue-600', !showSusulan);
+    rekapBtn.classList.toggle('border-transparent', showSusulan);
+    rekapBtn.classList.toggle('text-slate-500', showSusulan);
+  }
+  if (susulanBtn) {
+    susulanBtn.classList.toggle('border-blue-600', showSusulan);
+    susulanBtn.classList.toggle('text-blue-600', showSusulan);
+    susulanBtn.classList.toggle('border-transparent', !showSusulan);
+    susulanBtn.classList.toggle('text-slate-500', !showSusulan);
+  }
+  if (showSusulan) {
+    if (window.srGuruLoad) window.srGuruLoad();
+  } else if (typeof loadRekap === 'function') {
+    loadRekap();
+  }
+};
+
+function update(id){
+ const x=items.find(a=>a.id===id);if(!x)return;
+ const options=['TERJADWAL','PROSES','SELESAI'].map(s=>'<option value="'+s+'" '+(x.status===s?'selected':'')+'>'+label(s)+'</option>').join('');
+ Swal.fire({title:'Perbarui hasil kegiatan',html:'<div class="text-left"><label class="block text-xs font-bold text-slate-600">Status<select id="srModalStatus" class="swal2-input" style="width:100%;margin:6px 0 12px">'+options+'</select></label><label class="block text-xs font-bold text-slate-600">Nilai akhir (0–100)<input id="srModalScore" class="swal2-input" type="number" min="0" max="100" step="0.01" value="'+esc(x.nilaiAkhir)+'" style="width:100%;margin:6px 0 12px"></label><label class="block text-xs font-bold text-slate-600">Catatan<input id="srModalNote" class="swal2-input" maxlength="500" value="'+esc(x.catatan)+'" style="width:100%;margin:6px 0 0"></label></div>',showCancelButton:true,confirmButtonText:'Simpan perubahan',cancelButtonText:'Batal',confirmButtonColor:'#2865c8',
+ preConfirm:()=>{const s=$('srModalStatus').value,v=$('srModalScore').value;if(s==='SELESAI'&&(v===''||!Number.isFinite(Number(v))||Number(v)<0||Number(v)>100)){Swal.showValidationMessage('Isi nilai 0 sampai 100 untuk menyelesaikan kegiatan.');return false;}if(v!==''&&(!Number.isFinite(Number(v))||Number(v)<0||Number(v)>100)){Swal.showValidationMessage('Nilai harus 0 sampai 100.');return false;}return {status:s,nilaiAkhir:v,catatan:$('srModalNote').value};}
+ }).then(r=>{if(!r.isConfirmed)return;google.script.run.withSuccessHandler(v=>{if(!v||v.status!=='success')return Swal.fire('Belum tersimpan',v&&v.message||'Perubahan gagal disimpan.','error');Swal.fire({icon:'success',title:'Perubahan tersimpan',timer:1200,showConfirmButton:false});srGuruLoad();}).withFailureHandler(e=>Swal.fire('Gagal',e&&e.message||'Koneksi bermasalah.','error')).updateSusulanRemedial(id,r.value);});
+}
+window.addEventListener('DOMContentLoaded',()=>{if(window.Lenis&&!window.__turidayTeacherLenis)window.__turidayTeacherLenis=new Lenis({autoRaf:true,smoothWheel:true,duration:1.05});});
+['srGuruSearch','srGuruFilterKind','srGuruFilterStatus'].forEach(id=>$(id).addEventListener(id==='srGuruSearch'?'input':'change',render));
+})();
+</script>
+
   <!-- MODAL DETAIL KELAS -->
 <div id="modalDetailKelas" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-[100] backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col modal-enter">
