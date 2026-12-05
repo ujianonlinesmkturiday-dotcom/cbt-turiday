@@ -909,3 +909,38 @@ body.tb-nav-open{overflow:hidden!important}
     justify-content:center;
   }
 }
+
+
+/* Close the slide-over through CSS visibility; do not rely on transitionend. */
+.tb-nav-drawer{
+  visibility:hidden;
+  transition:transform .24s cubic-bezier(.22,.8,.24,1),visibility 0s linear .24s;
+  pointer-events:none;
+}
+.tb-nav-drawer[data-open="true"]{
+  visibility:visible;
+  transition-delay:0s;
+  pointer-events:auto;
+}
+.tb-nav-backdrop{
+  visibility:hidden;
+  transition:opacity .22s ease,visibility 0s linear .22s;
+  pointer-events:none;
+}
+.tb-nav-backdrop[data-open="true"]{
+  visibility:visible;
+  transition-delay:0s;
+  pointer-events:auto;
+}
+
+/* The native select's intrinsic option width must not expand the Bank Soal grid. */
+@media(max-width:639px){
+  body.teacher-dashboard #soalForm .grid>div{min-width:0}
+  body.teacher-dashboard #soalForm select,
+  body.teacher-dashboard #soalForm input,
+  body.teacher-dashboard #soalForm textarea{
+    width:100%;
+    min-width:0;
+    max-width:100%;
+  }
+}
