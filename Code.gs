@@ -8739,7 +8739,7 @@ function _vercelRpcAllowlist_() {
       'resetTokenSiswa','setStatusSiswa','setTahunAjaranAktif','simpanAkunBaru',
       'simpanAkunBaruSiswa','simpanIdentitasSekolah','simpanPengaturan','simpanToken',
       'toggleStatusToken','updateAkun','updateAkunSiswa','updateToken',
-      'getDataMonitoringPengawas','getJadwalPengawas','getRuangPengawasHariIni','kickSesiUjian','buatBackupDataManual','aktifkanBackupOtomatis','getDaftarBackupData','pulihkanBackupData','buatNotifikasiAdmin','getNotifikasiAdmin','getInsidenAdmin','tandaiInsidenDitangani','getNotifikasiSaya','tandaiNotifikasiDibaca','getStatusKesehatanServer','aktifkanNotifikasiJadwal','getStatusNotifikasiJadwal'
+      'getDataMonitoringPengawas','getJadwalPengawas','getRuangPengawasHariIni','kickSesiUjian','buatBackupDataManual','aktifkanBackupOtomatis','getDaftarBackupData','pulihkanBackupData','buatNotifikasiAdmin','getNotifikasiAdmin','getInsidenAdmin','tandaiInsidenDitangani','getNotifikasiSaya','tandaiNotifikasiDibaca','getStatusKesehatanServer','aktifkanNotifikasiJadwal','getStatusNotifikasiJadwal',
       'getDataSusulanRemedial',
       'simpanSusulanRemedial',
       'updateSusulanRemedial'
@@ -8751,7 +8751,7 @@ function _vercelRpcAllowlist_() {
       'getRekapNilaiPkl','getRiwayatAnalisis','getSiswaKelas12','getSoalById',
       'getBankSoal','hapusRiwayatAnalisis','hapusSoalBulk','hapusSoalById',
       'simpanRiwayatAnalisis','simpanSoalDariExcel','simpanSoalDenganGambarBase64',
-      'submitNilaiPkl','updateAkun','updateNilaiEsai','updateSoalDenganGambar','getNotifikasiSaya','tandaiNotifikasiDibaca'
+      'submitNilaiPkl','updateAkun','updateNilaiEsai','updateSoalDenganGambar','getNotifikasiSaya','tandaiNotifikasiDibaca',
       'getDataSusulanRemedial',
       'updateSusulanRemedial'
     ],
@@ -9233,12 +9233,15 @@ function simpanSusulanRemedial(data,role,username) {
     lock.waitLock(10000);
     const sh=_srGetSheet_(true);
     if(sh.getLastRow()>1){
-      const prior=sh.getRange(2,1,sh.getLastRow()-1,12).getDisplayValues();
-      const duplicate=prior.some(function(r){return String(r[1]).toUpperCase()===jenis&&String(r[2]).trim()===nis&&String(r[5]).trim()===mapel&&String(r[8]).trim()===tanggal&&String(r[9]).trim()===start&&String(r[10]).trim()===end&&String(r[11]).toUpperCase()!=='DIBATALKAN';});
+      const prior=sh.getRange(2,1,sh.getLastRow()-1,12).getValues();
+      const duplicate=prior.some(function(r){
+        const storedDate=r[8] instanceof Date?Utilities.formatDate(r[8],Session.getScriptTimeZone(),'yyyy-MM-dd'):String(r[8]||'').trim();
+        return String(r[1]).toUpperCase()===jenis&&String(r[2]).trim()===nis&&String(r[5]).trim()===mapel&&storedDate===tanggal&&String(r[9]).trim()===start&&String(r[10]).trim()===end&&String(r[11]).toUpperCase()!=='DIBATALKAN';
+      });
       if(duplicate)return {status:'error',message:'Jadwal yang sama sudah tercatat.'};
     }
     const score=_srInitialScore_(student,mapel,jenisUjian,ta),id='SR-'+Utilities.getUuid().replace(/-/g,'').slice(0,16).toUpperCase(),now=new Date();
-    sh.appendRow([id,jenis,student.nis,student.nama,student.kelas,mapel,jenisUjian,ta,tanggal,start,end,'TERJADWAL',score,'',note,now,String(username||''),now,String(username||'')]);
+    sh.appendRow([id,jenis,student.nis,student.nama,student.kelas,mapel,jenisUjian,ta,date,start,end,'TERJADWAL',score,'',note,now,String(username||''),now,String(username||'')]);
     return {status:'success',id:id,nilaiAwal:score,message:'Jadwal berhasil disimpan.'};
   }catch(e){console.error('simpanSusulanRemedial:',e);return {status:'error',message:e.message||'Gagal menyimpan jadwal.'};}
   finally{try{lock.releaseLock();}catch(e){}}
