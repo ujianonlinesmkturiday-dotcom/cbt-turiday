@@ -532,7 +532,8 @@
 </head>
 <body class="login-page">
 
-  <div class="login-card" id="loginCard">
+  <main class="login-shell" aria-label="Login Ujian Online SMK Turiday">
+  <section class="login-card" id="loginCard" aria-labelledby="pageTitle">
     <!-- Logo & Header -->
     <div class="text-center mb-5">
       
@@ -615,7 +616,23 @@
         <span>Kembali ke Portal</span>
       </button>
     </div>
-  </div>
+  </section>
+  <aside class="login-showcase" aria-label="Informasi platform ujian">
+    <div class="showcase-topline"><span class="showcase-mark">T</span><span>SMK TURIDAY</span><span class="showcase-tag">UJIAN DIGITAL</span></div>
+    <div class="showcase-visual" aria-hidden="true">
+      <div class="visual-float visual-timer"><span class="visual-dot"></span><span><b>Waktu ujian</b><small>Terpantau otomatis</small></span></div>
+      <div class="visual-float visual-score"><span class="score-icon">✓</span><span><b>Hasil evaluasi</b><small>Rekap lebih cepat</small></span></div>
+      <div class="monitor"><div class="monitor-bar"><i></i><i></i><i></i><span>cbt-turiday</span></div><div class="monitor-screen">
+        <div class="screen-heading"><span></span><b>Ujian berlangsung</b><em>AKTIF</em></div>
+        <div class="screen-question"><b>01.</b><span></span><span></span></div>
+        <div class="screen-option selected"><i></i><span></span><strong>✓</strong></div><div class="screen-option"><i></i><span></span></div><div class="screen-option"><i></i><span></span></div><div class="screen-progress"><span></span></div>
+      </div><div class="monitor-stand"></div><div class="monitor-base"></div></div>
+      <div class="visual-spark spark-one">✦</div><div class="visual-spark spark-two">✧</div>
+    </div>
+    <div class="showcase-copy"><span class="showcase-eyebrow">BELAJAR • UJIAN • EVALUASI</span><h2>Ujian lebih terarah,<br><span>hasil lebih terukur.</span></h2><p>Platform ujian digital SMK Turiday untuk pengalaman ujian yang tertib, praktis, dan terpantau.</p></div>
+    <div class="showcase-footer"><span><i></i> Sistem ujian online sekolah</span><span>SMK Turiday</span></div>
+  </aside>
+</main>
 
   <script>
     const APP_CONFIG = {
@@ -921,5 +938,37 @@
   </script>
 <script src="/assets/branding.js"></script>
 <style id="cbt-final-ui-import">@import url("/assets/ui-refresh.css?v=5");</style>
+
+<style id="login-split-layout">
+  body.login-page{min-height:100svh;margin:0;padding:clamp(14px,3vw,40px);display:grid;place-items:center;overflow-x:hidden;background:linear-gradient(180deg,#5d00db 0%,#5d00db 50%,#cbd3f7 50%,#cbd3f7 100%);color:#1c1e26}
+  .login-shell{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:min(100%,960px);min-height:590px;overflow:hidden;background:#fff;border:1px solid rgba(255,255,255,.72);border-radius:22px;box-shadow:0 24px 60px rgba(34,24,92,.16),0 8px 24px rgba(34,24,92,.08)}
+  .login-shell .login-card{width:100%;max-width:none;min-width:0;margin:0;padding:clamp(28px,5vw,58px);display:flex;flex-direction:column;justify-content:center;border:0;border-radius:0;box-shadow:none;animation:none}
+  .login-card>.text-center:first-child{margin-bottom:26px}.login-card #pageTitle{color:#1c1e26;font-size:clamp(25px,3vw,29px);font-weight:750;letter-spacing:-.8px}.login-card .text-subtitle{color:#788092;font-size:13px}
+  .login-card form{display:flex;flex-direction:column;gap:17px}.login-card form>div label{color:#687083;font-size:12px;font-weight:600}
+  .login-card .input-field{min-height:48px;padding:12px 14px;background:#f4f6fa;border:1px solid #e5eaf2;border-radius:9px;color:#1c1e26;font-size:15px!important;box-shadow:none}
+  .login-card .input-field:focus{background:#fff;border-color:#4256db;box-shadow:0 0 0 3px rgba(66,86,219,.12)}.login-card #rememberMe{accent-color:#4256db}
+  .login-card .btn-login{min-height:48px;padding:12px 20px;border:0;border-radius:999px;background:#4256db;color:#fff;font-size:14px;font-weight:650;box-shadow:0 8px 20px rgba(66,86,219,.28);transition:background .2s,box-shadow .2s,transform .2s}
+  .login-card .btn-login:hover:not(:disabled){background:#3649c7;box-shadow:0 10px 24px rgba(66,86,219,.32)}.login-card .btn-login:active:not(:disabled){transform:scale(.99)}
+  .login-card .btn-back-portal{min-height:42px;padding:8px 13px;border:1px solid #e5eaf2;border-radius:999px;background:#f8fafc;font-size:12px}.login-card .btn-back-portal:hover{transform:none}
+  .login-showcase{position:relative;min-width:0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(25px,4vw,42px);background:#f4f5f9;border-left:1px solid #ebedf3}
+  .showcase-topline,.showcase-footer{position:relative;z-index:1;display:flex;align-items:center;gap:10px;color:#6d7486;font-size:10px;font-weight:700;letter-spacing:.12em}
+  .showcase-mark{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#4256db;color:white;font-size:14px;letter-spacing:0}.showcase-tag{margin-left:auto;padding:6px 9px;border-radius:999px;background:#e6eaff;color:#4256db;font-size:9px;letter-spacing:.08em}
+  .showcase-visual{position:relative;z-index:1;display:grid;place-items:center;min-height:275px;margin:8px 0 2px}
+  .monitor{position:relative;width:min(82%,330px);padding:8px 8px 0;border-radius:13px;background:#25294a;box-shadow:0 24px 40px rgba(38,43,99,.2);transform:perspective(900px) rotateY(-7deg) rotateX(2deg)}
+  .monitor-bar{height:22px;display:flex;align-items:center;gap:4px;padding:0 8px;color:#aeb5df;font-size:8px}.monitor-bar i{width:5px;height:5px;border-radius:50%;background:#9aa4e8}.monitor-bar span{margin-left:auto}
+  .monitor-screen{min-height:172px;padding:17px 15px 14px;border-radius:7px 7px 0 0;background:#fff}
+  .screen-heading{display:flex;align-items:center;gap:7px;color:#202644;font-size:10px}.screen-heading>span{width:8px;height:8px;border-radius:3px;background:#4256db}.screen-heading em{margin-left:auto;padding:3px 6px;border-radius:99px;background:#e9f8ef;color:#16834a;font-size:7px;font-style:normal;font-weight:800}
+  .screen-question{display:flex;flex-direction:column;gap:6px;margin:18px 0 12px;color:#4256db;font-size:9px}.screen-question span{height:5px;width:82%;border-radius:9px;background:#e5e9f2}.screen-question span:last-child{width:57%}
+  .screen-option{display:flex;align-items:center;gap:8px;height:25px;margin-top:7px;padding:0 8px;border:1px solid #e7eaf2;border-radius:6px}.screen-option i{width:9px;height:9px;border:1px solid #b8c0d4;border-radius:50%}.screen-option span{width:48%;height:4px;border-radius:8px;background:#e2e6f0}.screen-option.selected{border-color:#aab7fa;background:#f1f3ff}.screen-option.selected i{border:3px solid #4256db}.screen-option strong{margin-left:auto;color:#4256db;font-size:10px}
+  .screen-progress{height:5px;margin-top:13px;border-radius:8px;background:#edf0f7;overflow:hidden}.screen-progress span{display:block;width:68%;height:100%;border-radius:8px;background:linear-gradient(90deg,#4256db,#8b5cf6)}
+  .monitor-stand{width:48px;height:27px;margin:auto;background:#cbd3f7;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}.monitor-base{width:104px;height:7px;margin:auto;border-radius:9px;background:#38369a}
+  .visual-float{position:absolute;z-index:2;display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid #edf0f7;border-radius:10px;background:#fff;box-shadow:0 12px 25px rgba(36,43,94,.1)}.visual-float b,.visual-float small{display:block;white-space:nowrap}.visual-float b{color:#242943;font-size:9px}.visual-float small{margin-top:3px;color:#8a91a3;font-size:8px}
+  .visual-timer{top:31px;left:0}.visual-dot{width:8px;height:8px;border-radius:50%;background:#4256db;box-shadow:0 0 0 4px #e8ebff}.visual-score{right:-2px;bottom:31px}.score-icon{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:#eeeaff;color:#6746d7;font-weight:800}.visual-spark{position:absolute;color:#7b61e8;font-size:22px}.spark-one{top:28px;right:22px}.spark-two{bottom:31px;left:28px;font-size:17px}
+  .showcase-copy{position:relative;z-index:1;max-width:350px;margin:0 auto 20px;text-align:center}.showcase-eyebrow{color:#5967c9;font-size:9px;font-weight:800;letter-spacing:.16em}.showcase-copy h2{margin:10px 0 9px;color:#1c1e26;font-size:clamp(22px,2.5vw,29px);font-weight:750;line-height:1.18;letter-spacing:-.8px}.showcase-copy h2 span{color:#4256db}.showcase-copy p{max-width:310px;margin:0 auto;color:#737b8e;font-size:11px;line-height:1.7}
+  .showcase-footer{justify-content:space-between;border-top:1px solid #e4e7ef;padding-top:13px;font-size:8px;letter-spacing:.04em}.showcase-footer i{display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#16a36a}
+  @media(max-width:700px){body.login-page{min-height:100svh;padding:max(14px,env(safe-area-inset-top)) 13px max(14px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#5d00db 0%,#5d00db 34%,#cbd3f7 34%,#cbd3f7 100%)}.login-shell{width:min(100%,480px);grid-template-columns:minmax(0,1fr);min-height:0;border-radius:19px}.login-shell .login-card{padding:clamp(23px,7vw,34px) clamp(20px,6vw,30px) 22px}.login-card>.text-center:first-child{margin-bottom:21px}.login-showcase{order:2;padding:19px 20px 16px;border-left:0;border-top:1px solid #ebedf3}.showcase-topline{font-size:9px}.showcase-visual{min-height:220px;margin:2px 0 0}.monitor{width:min(75%,290px)}.monitor-screen{min-height:145px;padding:13px 12px 11px}.visual-timer{top:23px;left:1%}.visual-score{right:1%;bottom:21px}.showcase-copy{margin-bottom:16px}.showcase-copy h2{font-size:23px}.showcase-copy p{font-size:10px}.showcase-footer{padding-top:10px}}
+  @media(max-width:360px){.login-shell .login-card{padding:21px 17px 18px}.showcase-visual{min-height:195px}.visual-float{padding:8px 9px}.visual-float b{font-size:8px}.visual-float small{font-size:7px}.showcase-copy h2{font-size:21px}}
+  @media(prefers-reduced-motion:reduce){.login-shell *,.login-shell *:before,.login-shell *:after{animation:none!important;transition:none!important}}
+</style>
 </body>
 </html>
