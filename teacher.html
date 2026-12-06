@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
 <base href="/">
@@ -964,6 +964,7 @@ window.MathJax = {
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
   
+  <link rel="stylesheet" href="/assets/minimalist-navy-theme.css">
 </head>
 <body class="teacher-dashboard text-slate-800 font-sans">
 
@@ -6273,7 +6274,8 @@ function cetakLaporanAnalisis() {
       .ttd { margin-top: 40px; display: flex; justify-content: space-between; font-size: 12px; text-align: center; }
       .ttd div { width: 45%; }
       .space { height: 70px; }
-    </style></head><body>
+    </style>  <link rel="stylesheet" href="/assets/minimalist-navy-theme.css">
+</head><body>
     <h1>LAPORAN ANALISIS BUTIR SOAL</h1>
     <h2>${escPrint(namaSekolah)}</h2>
     <div class="info">
@@ -6300,6 +6302,7 @@ function cetakLaporanAnalisis() {
 
 
 
+  <script src="/assets/minimalist-motion.js"></script>
 </body></html>`;
 
   const w = window.open('', '_blank');
@@ -7099,10 +7102,12 @@ function resetFormPkl() {
     function doc(judul, sub, isi, land, uid) {
         return '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>' + esc(judul) + '</title><style>' + css(land) + '</style>' +
             '' +
-            '</head><body>' +
+            '  <link rel="stylesheet" href="/assets/minimalist-navy-theme.css">
+</head><body>' +
             '<div class="np" style="margin:8px 0"><button onclick="window.print()" style="padding:6px 14px;font:bold 12px Arial;cursor:pointer">Cetak / Simpan PDF</button></div>' +
             kop(uid) + '<div class="judul">' + esc(judul) + '</div><div class="sub">' + esc(sub) + '</div>' + isi +
-            '<div class="footer"><span>Dicetak dari Portal Guru: ' + esc(new Date().toLocaleString('id-ID')) + '</span><span>' + esc((IDENT && IDENT.sekolah) || '') + ' · ' + ta() + '</span></div></body></html>';
+            '<div class="footer"><span>Dicetak dari Portal Guru: ' + esc(new Date().toLocaleString('id-ID')) + '</span><span>' + esc((IDENT && IDENT.sekolah) || '') + ' · ' + ta() + '</span></div>  <script src="/assets/minimalist-motion.js"></script>
+</body></html>';
     }
     function kirim(html) {
         var f = document.getElementById('pklPrintFrame');
@@ -7683,5 +7688,6 @@ body.teacher-dashboard #teacherImportExcelDescription{
   body.teacher-dashboard>nav>div:nth-of-type(2)>.max-w-7xl{padding:0 16px!important}
 }
 </style>
+  <script src="/assets/minimalist-motion.js"></script>
 </body>
 </html>
