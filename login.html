@@ -531,8 +531,92 @@
       .role-tab { font-size: 0.74rem; padding: 9px 4px; }
     }
 
+    /* Cobalt Bento interaction layer */
+    .login-page::before,
+    .login-page::after {
+      content: "";
+      position: fixed;
+      z-index: 0;
+      width: min(42vw, 520px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(2px);
+      opacity: .7;
+      animation: login-orbit 18s ease-in-out infinite alternate;
+    }
+    .login-page::before {
+      top: -24%;
+      left: -12%;
+      background: radial-gradient(circle, rgba(37,99,235,.13), transparent 68%);
+    }
+    .login-page::after {
+      right: -14%;
+      bottom: -28%;
+      background: radial-gradient(circle, rgba(13,59,158,.12), transparent 68%);
+      animation-delay: -8s;
+    }
+    .login-shell { position: relative; z-index: 1; }
+    .login-card { position: relative; }
+    .role-tab:focus-visible,
+    .btn-login:focus-visible,
+    .btn-back-portal:focus-visible,
+    .toggle-password:focus-visible {
+      outline: 3px solid rgba(37,99,235,.35);
+      outline-offset: 3px;
+    }
+    .role-tab { min-height: 42px; }
+    .field-group { transition: transform .22s ease; }
+    .field-group:focus-within { transform: translateY(-2px); }
+    .showcase-glow { animation: glow-drift 11s ease-in-out infinite alternate; }
+    .pulse-dot { animation: dot-pulse 2.2s ease-in-out infinite; }
+    .btn-login { border-radius: 999px; }
+    .input-field { border-radius: 14px; }
+    .login-showcase { isolation: isolate; }
+    .showcase-grid-bg { mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.35) 100%); }
+
+    @keyframes login-orbit {
+      from { transform: translate3d(-12px, 8px, 0) scale(.94); }
+      to { transform: translate3d(32px, -18px, 0) scale(1.08); }
+    }
+    @keyframes glow-drift {
+      from { transform: translate3d(0,0,0) scale(.92); opacity: .7; }
+      to { transform: translate3d(-24px,18px,0) scale(1.12); opacity: 1; }
+    }
+    @keyframes dot-pulse {
+      0%,100% { box-shadow: 0 0 0 4px rgba(52,211,153,.16); }
+      50% { box-shadow: 0 0 0 7px rgba(52,211,153,.04); }
+    }
+
+    @media (max-width: 820px) {
+      body.login-page { min-height: 100svh; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); }
+      .login-shell { width: min(100%, 560px); gap: 0; }
+      .login-showcase { order: 2; padding: 20px; min-height: 0; }
+      .login-card { order: 1; padding: clamp(22px, 6vw, 30px) clamp(18px, 5vw, 26px); }
+      .showcase-copy { margin-top: 0; }
+      .showcase-copy h2 { font-size: clamp(1.15rem, 4vw, 1.35rem); }
+      .showcase-copy p { font-size: .78rem; }
+      .showcase-top { align-items: flex-start; }
+      .role-tabs { grid-template-columns: repeat(4, minmax(0,1fr)); }
+      .role-tab { min-height: 44px; }
+      .login-footer-actions { align-items: stretch; }
+      .btn-back-portal { min-height: 42px; }
+    }
+    @media (max-width: 420px) {
+      body.login-page { padding-left: 8px; padding-right: 8px; }
+      .login-shell { border-radius: 18px; }
+      .brand-header { gap: 11px; margin-bottom: 20px; }
+      .brand-logo-wrap { width: 42px; height: 42px; border-radius: 12px; }
+      .brand-logo-wrap img { width: 34px; height: 34px; }
+      .brand-title { font-size: 1.25rem; }
+      .brand-subtitle { font-size: .76rem; }
+      .role-tabs { gap: 3px; padding: 4px; }
+      .role-tab { padding: 8px 2px; font-size: .69rem; border-radius: 9px; }
+      .login-footer-actions { flex-direction: column; align-items: flex-start; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; }
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
     }
   </style>
 </head>
@@ -965,6 +1049,19 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+      // Keyboard navigation for the four role tabs.
+      const roleTabs = Array.from(document.querySelectorAll('[data-role-tab]'));
+      roleTabs.forEach(function (tab, index) {
+        tab.addEventListener('keydown', function (event) {
+          const directions = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+          if (!Object.prototype.hasOwnProperty.call(directions, event.key)) return;
+          event.preventDefault();
+          const next = (index + directions[event.key] + roleTabs.length) % roleTabs.length;
+          roleTabs[next].focus();
+          selectLoginRole(roleTabs[next].dataset.roleTab);
+        });
+      });
+
       // CapsLock live indicator
       const pwd = document.getElementById('password');
       const caps = document.getElementById('capsWarning');
@@ -984,6 +1081,7 @@
         gsap.from('.login-shell', { y: 18, opacity: 0, duration: 0.55, ease: 'power3.out', clearProps: 'transform,opacity' });
         gsap.from('.gsap-login-item', { y: 12, opacity: 0, duration: 0.45, stagger: 0.06, delay: 0.1, ease: 'power2.out', clearProps: 'transform,opacity' });
         gsap.from('#showcaseTiltCard', { y: 16, opacity: 0, duration: 0.55, delay: 0.18, ease: 'power2.out', clearProps: 'transform,opacity' });
+        gsap.from('.role-tab', { y: 7, opacity: 0, duration: 0.3, stagger: 0.045, delay: 0.22, ease: 'power2.out', clearProps: 'transform,opacity' });
 
         const showcase = document.getElementById('loginShowcase');
         const tiltCard = document.getElementById('showcaseTiltCard');
