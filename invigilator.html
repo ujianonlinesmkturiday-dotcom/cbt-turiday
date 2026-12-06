@@ -661,7 +661,6 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
 @media(max-width:639px){#adminGreeting{font-size:9px!important;max-width:48vw}}
 
 </style>
-  <link rel="stylesheet" href="/assets/minimalist-navy-theme.css">
 </head>
 <body class="bg-slate-50 invigilator-dashboard">
 
@@ -720,7 +719,7 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
         </div>
         <span class="inline-flex items-center self-start rounded-full bg-blue-50 px-3 py-1.5 text-[11px] font-bold text-blue-700">Jadwal Anda</span>
       </div>
-      <div id="jadwalListContainer" class="mt-5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+      <div id="jadwalListContainer" class="mt-4 cbt-table-wrap"></div>
     </section>
 
     <!-- STATISTIK CARD (NEW!) -->
@@ -1144,21 +1143,22 @@ function applyFilters() {
         host.innerHTML = '<p class="text-sm text-slate-400 py-3">Belum ada peserta pada ruang tugas Anda.</p>';
         return;
       }
-      host.innerHTML = Array.from(rooms.entries()).sort(function(a,b) {
+      var rows = Array.from(rooms.entries()).sort(function(a,b) {
         return a[0].localeCompare(b[0],'id');
       }).map(function(entry) {
         const name = entry[0], v = entry[1];
         const pct = v.total ? Math.round((v.online / v.total) * 100) : 0;
-        return '<div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3">' +
-          '<div class="flex items-center justify-between gap-3 mb-2"><strong class="text-sm text-slate-800">' + escapeOverviewText(name) + '</strong><span class="text-xs font-bold text-slate-500">' + v.total + ' peserta</span></div>' +
-          '<div class="h-2 rounded-full bg-slate-200 overflow-hidden mb-3"><div class="h-full rounded-full bg-gradient-to-r from-blue-500 to-indigo-500" style="width:' + pct + '%"></div></div>' +
-          '<div class="grid grid-cols-4 gap-2 text-center">' +
-          '<div><b class="block text-sm text-emerald-600">' + v.online + '</b><small class="text-[10px] text-slate-500">Online</small></div>' +
-          '<div><b class="block text-sm text-amber-600">' + v.locked + '</b><small class="text-[10px] text-slate-500">Terkunci</small></div>' +
-          '<div><b class="block text-sm text-blue-600">' + v.finished + '</b><small class="text-[10px] text-slate-500">Selesai</small></div>' +
-          '<div><b class="block text-sm text-slate-600">' + (v.offline + v.notStarted) + '</b><small class="text-[10px] text-slate-500">Lainnya</small></div>' +
-          '</div></div>';
+        return '<tr>' +
+          '<td><strong class="text-slate-900">' + escapeOverviewText(name) + '</strong></td>' +
+          '<td class="cbt-mono font-semibold">' + v.total + '</td>' +
+          '<td class="cbt-mono font-bold text-emerald-600">' + v.online + '</td>' +
+          '<td class="cbt-mono font-bold text-amber-600">' + v.locked + '</td>' +
+          '<td class="cbt-mono font-bold text-blue-700">' + v.finished + '</td>' +
+          '<td class="cbt-mono text-slate-500">' + (v.offline + v.notStarted) + '</td>' +
+          '<td><div class="flex items-center gap-2"><div class="w-16 h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full bg-blue-700" style="width:' + pct + '%"></div></div><span class="text-xs cbt-mono font-semibold text-slate-600">' + pct + '%</span></div></td>' +
+          '</tr>';
       }).join('');
+      host.innerHTML = '<div class="cbt-table-wrap"><table class="cbt-table"><thead><tr><th>Ruang</th><th>Total</th><th>Online</th><th>Terkunci</th><th>Selesai</th><th>Lainnya</th><th>Aktif</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
     }
 
     function loadViolationOverview(force) {
@@ -1176,13 +1176,15 @@ function applyFilters() {
             host.innerHTML = '<p class="rounded-xl bg-emerald-50 px-3 py-4 text-sm font-medium text-emerald-700">Tidak ada catatan pelanggaran hari ini.</p>';
             return;
           }
-          host.innerHTML = items.slice(0,6).map(function(item) {
-            return '<div class="flex gap-3 rounded-xl border border-amber-100 bg-amber-50/60 p-3">' +
-              '<span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">!</span>' +
-              '<div class="min-w-0 flex-1"><div class="flex flex-wrap justify-between gap-2"><strong class="text-xs text-slate-800">' + escapeOverviewText(item.nama || item.nis || 'Siswa') + '</strong><small class="text-[10px] text-slate-500">' + escapeOverviewText(item.waktu || '') + '</small></div>' +
-              '<p class="mt-1 text-xs font-semibold text-amber-800">' + escapeOverviewText(item.alasan || 'Pelanggaran tercatat') + '</p>' +
-              '<p class="mt-1 text-[11px] text-slate-500">' + escapeOverviewText(item.ruang || '-') + ' · ' + escapeOverviewText(item.mapel || '-') + '</p></div></div>';
-          }).join('') + (items.length > 6 ? '<p class="text-xs text-slate-400 text-center">+' + (items.length - 6) + ' catatan lainnya hari ini</p>' : '');
+          var vRows = items.slice(0, 8).map(function(item) {
+            return '<tr>' +
+              '<td><strong class="text-slate-900 text-xs">' + escapeOverviewText(item.nama || item.nis || 'Siswa') + '</strong></td>' +
+              '<td><span class="text-xs text-slate-600">' + escapeOverviewText(item.ruang || '-') + ' · ' + escapeOverviewText(item.mapel || '-') + '</span></td>' +
+              '<td><span class="cbt-badge cbt-badge-warning">' + escapeOverviewText(item.alasan || 'Pelanggaran tercatat') + '</span></td>' +
+              '<td class="cbt-mono text-xs text-slate-500">' + escapeOverviewText(item.waktu || '-') + '</td>' +
+              '</tr>';
+          }).join('');
+          host.innerHTML = '<div class="cbt-table-wrap"><table class="cbt-table"><thead><tr><th>Peserta</th><th>Ruang &amp; Mapel</th><th>Pelanggaran</th><th>Waktu</th></tr></thead><tbody>' + vRows + '</tbody></table></div>' + (items.length > 8 ? '<p class="text-xs text-slate-400 text-center mt-2">+' + (items.length - 8) + ' catatan lainnya hari ini</p>' : '');
         })
         .withFailureHandler(function(err) {
           if (count) count.textContent = 'Tidak tersedia';
@@ -2081,15 +2083,16 @@ function kunciSiswaPgw(nis) {
             } else {
               banner.classList.remove('hidden');
               if (tglEl) tglEl.innerText = 'Hari ini: ' + hariIniStr;
-              listEl.innerHTML = jadwal.map(j => {
-                const chip = j.isHariIni
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
-                  : 'bg-slate-50 text-slate-600 border-slate-200';
-                const badge = j.isHariIni
-                  ? ' <span class="ml-1 text-[9px] font-black bg-emerald-600 text-white px-1.5 py-0.5 rounded-full">HARI INI</span>'
-                  : '';
-                return '<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold ' + chip + '">🗓️ ' + j.hari + ', ' + j.tanggal + ' • 🏫 ' + j.ruang + badge + '</span>';
-              }).join('');
+              listEl.innerHTML = '<table class="cbt-table"><thead><tr><th>Hari &amp; Tanggal</th><th>Ruang Tugas</th><th>Status</th></tr></thead><tbody>' + jadwal.map(j => {
+                const statusBadge = j.isHariIni
+                  ? '<span class="cbt-badge cbt-badge-success">Bertugas Hari Ini</span>'
+                  : '<span class="cbt-badge cbt-badge-navy">Terjadwal</span>';
+                return '<tr>' +
+                  '<td class="font-semibold text-slate-800">' + j.hari + ', ' + j.tanggal + '</td>' +
+                  '<td class="font-semibold text-blue-700">' + j.ruang + '</td>' +
+                  '<td>' + statusBadge + '</td>' +
+                  '</tr>';
+              }).join('') + '</tbody></table>';
             }
           }
 
@@ -2386,6 +2389,7 @@ if(!reduceMotion){
 
 
 <style id="cbt-final-ui-import">@import url("/assets/ui-refresh-legacy.css?v=1");</style>
+  <link rel="stylesheet" href="/assets/minimalist-navy-theme.css?v=2">
   <script src="/assets/minimalist-motion.js"></script>
 </body>
 </html>

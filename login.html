@@ -2,7 +2,6 @@
 <html lang="id">
 <head>
 <base href="/">
-<base href="/">
 <script>
 /* Compatibility bridge for legacy Google Apps Script UI calls. */
 (function () {
@@ -61,579 +60,630 @@
     callback({ parameter, hash: location.hash, queryString: location.search.replace(/^\?/, '') });
   };
 })();
-
 </script>
-
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Ujian Online SMK Turiday</title>
+  <title>Masuk — Ujian Online SMK Turiday</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <script>
-  // ✅ Kompensasi zoom: layar sentuh kecil tapi layout dilaporkan lebar (iframe GAS / mode desktop)
-  (function(){try{
-    var c = matchMedia('(pointer: coarse)').matches;
-    var sw = screen.width || window.innerWidth;
-    if (c && sw < 700 && window.innerWidth > sw * 1.4) {
-      document.documentElement.style.setProperty('--z', (window.innerWidth / sw).toFixed(3));
-    }
-  }catch(e){}})();
-  </script>
   <style>
-    /* ============================================ */
-    /* TOMBOL KEMBALI KE PORTAL - SMOOTH VERSION    */
-    /* ============================================ */
-    .btn-back-portal {
-      display: inline-flex;
+    :root {
+      --navy-950: #061021;
+      --navy-900: #0a192f;
+      --navy-800: #112240;
+      --navy-700: #1b3158;
+      --royal-600: #1d4ed8;
+      --royal-500: #2563eb;
+      --royal-400: #60a5fa;
+      --royal-50: #eff6ff;
+      --surface: #ffffff;
+      --canvas: #f8fafc;
+      --border: #e2e8f0;
+      --text-primary: #0a192f;
+      --text-muted: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100svh;
+      background: var(--canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.login-page {
+      display: grid;
+      place-items: center;
+      padding: clamp(16px, 3vw, 40px);
+      background:
+        radial-gradient(circle at 12% 14%, rgba(29, 78, 216, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 85%, rgba(10, 25, 47, 0.07), transparent 38%),
+        var(--canvas);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    body.fade-out { opacity: 0; transform: scale(0.99); }
+
+    /* Main Split Shell */
+    .login-shell {
+      width: min(100%, 1040px);
+      min-height: 620px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px -18px rgba(10, 25, 47, 0.14), 0 4px 16px -4px rgba(10, 25, 47, 0.06);
+    }
+
+    /* Left Panel: Interactive Form */
+    .login-card {
+      padding: clamp(28px, 4.5vw, 52px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: var(--surface);
+    }
+
+    .brand-header {
+      display: flex;
       align-items: center;
-      gap: 0.5rem;
-      padding: 0.625rem 1.25rem;
-      background: #f8fafc;
-      border: 2px solid #e2e8f0;
-      border-radius: 12px;
-      color: #64748b;
-      font-size: 0.875rem;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      position: relative;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .brand-logo-wrap {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--royal-50);
+      border: 1px solid #dbeafe;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
       overflow: hidden;
     }
-    .btn-back-portal .arrow-icon { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-    .btn-back-portal:hover {
-      background: #eff6ff;
-      border-color: #667eea;
-      color: #667eea;
-      transform: translateX(-4px);
-      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+    .brand-logo-wrap img { width: 38px; height: 38px; object-fit: contain; }
+    .brand-fallback-badge {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--navy-900), var(--royal-600));
+      color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
     }
-    .btn-back-portal:hover .arrow-icon { transform: translateX(-4px); }
-    .btn-back-portal:active {
-      transform: translateX(-2px) scale(0.98);
-      background: #dbeafe;
-      border-color: #4f6ef7;
-      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+    .brand-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--navy-900);
+      line-height: 1.15;
+      margin: 0;
     }
-    .btn-back-portal::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(102, 126, 234, 0.15) 0%, transparent 60%);
-      opacity: 0;
-      transition: opacity 0.3s ease;
-    }
-    .btn-back-portal:hover::after { opacity: 1; }
-
-    /* ============================================ */
-    /* ANIMASI HALAMAN                              */
-    /* ============================================ */
-    body.fade-out { animation: smoothFadeOut 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-    @keyframes smoothFadeOut {
-      0%   { opacity: 1; transform: scale(1);    filter: blur(0px); }
-      50%  { opacity: 0.5; transform: scale(1.02); filter: blur(2px); }
-      100% { opacity: 0; transform: scale(1.05); filter: blur(8px); }
-    }
-    body.fade-in { animation: smoothFadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-    @keyframes smoothFadeIn {
-      0%   { opacity: 0; transform: scale(0.98); filter: blur(4px); }
-      100% { opacity: 1; transform: scale(1);    filter: blur(0px); }
-    }
-    .login-card { animation: cardSlideUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-    @keyframes cardSlideUp {
-      0%   { opacity: 0; transform: translateY(30px) scale(0.95); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+    .brand-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin: 4px 0 0;
     }
 
+    /* Interactive Role Switcher */
+    .role-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      padding: 5px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 22px;
+    }
+    .role-tab {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 9px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .role-tab:hover { color: var(--navy-900); background: rgba(255, 255, 255, 0.55); }
+    .role-tab.is-active {
+      background: var(--surface);
+      color: var(--royal-600);
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(10, 25, 47, 0.08);
+    }
 
-    /* ============================================ */
-    /* ALERT INLINE DI CARD (PENGGANTI POPUP)       */
-    /* ============================================ */
+    /* Alert Boxes */
     .alert-box {
       display: flex;
       align-items: flex-start;
-      gap: 0.625rem;
-      padding: 0.75rem 1rem;
-      border-radius: 14px;
-      font-size: 0.875rem;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.84rem;
       line-height: 1.45;
-      margin-bottom: 1rem;
-      animation: alertIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      margin-bottom: 16px;
     }
     .alert-box.hidden { display: none; }
-    @keyframes alertIn {
-      from { opacity: 0; transform: translateY(-8px) scale(0.98); }
-      to   { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .alert-error {
-      background: #fef2f2;
-      border: 1.5px solid #fecaca;
-      border-left: 5px solid #ef4444;
-      color: #b91c1c;
-    }
-    .alert-success {
-      background: #f0fdf4;
-      border: 1.5px solid #bbf7d0;
-      border-left: 5px solid #10b981;
-      color: #15803d;
-    }
-    .alert-box .alert-icon { flex-shrink: 0; width: 20px; height: 20px; margin-top: 1px; }
-    .alert-box .alert-close {
-      margin-left: auto;
+    .alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+    .alert-success { background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; }
+    .alert-icon { width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; }
+    .alert-close {
       background: transparent;
-      border: none;
-      cursor: pointer;
+      border: 0;
       color: inherit;
-      opacity: 0.6;
-      font-size: 1.15rem;
+      font-size: 18px;
       line-height: 1;
-      padding: 2px 6px;
-      border-radius: 6px;
-      flex-shrink: 0;
+      cursor: pointer;
+      opacity: 0.7;
     }
-    .alert-box .alert-close:hover { opacity: 1; background: rgba(0,0,0,0.06); }
 
-    /* ============================================ */
-    /* BASE STYLE                                   */
-    /* ============================================ */
-    * { font-family: 'Inter', sans-serif; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html { zoom: var(--z, 1); height: 100%; }
-    body {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      min-height: 100%;               /* ✅ ikut tinggi wadah sebenarnya, bukan 100vh yang bisa raksasa */
+    /* Form Controls */
+    .field-group { margin-bottom: 16px; }
+    .field-label-row {
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      padding-top: calc(1rem + env(safe-area-inset-top));
-      padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+      justify-content: space-between;
+      margin-bottom: 7px;
     }
-    input, select, textarea { font-size: 16px !important; }
-    .login-card {
-      background: white;
-      border-radius: 24px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
-      width: 100%;
-      max-width: 440px;
-      padding: 1.5rem;
-      margin: 0 auto;
-      transition: box-shadow 0.4s ease;
+    .field-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--navy-900);
+    }
+    .capslock-pill {
+      display: none;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #b45309;
+      background: #fef3c7;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .capslock-pill.is-visible { display: inline-flex; align-items: center; gap: 4px; }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      width: 18px;
+      height: 18px;
+      color: #94a3b8;
+      pointer-events: none;
+      transition: color 0.2s ease;
     }
     .input-field {
       width: 100%;
-      padding: 1rem 1.25rem;
-      background: #f8fafc;
-      border: 2px solid #e2e8f0;
-      border-radius: 16px;
-      font-size: 1rem;
-      font-weight: 500;
-      outline: none;
-      transition: all 0.2s ease;
+      min-height: 48px;
+      padding: 12px 14px 12px 42px;
+      background: var(--canvas);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.9375rem;
+      color: var(--navy-900);
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
+    .input-field.has-toggle { padding-right: 46px; }
+    .input-field::placeholder { color: #94a3b8; }
     .input-field:focus {
-      border-color: #667eea;
-      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
-      background: white;
+      outline: none;
+      background: var(--surface);
+      border-color: var(--royal-600);
+      box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.12);
     }
-    .input-field:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-login {
-      width: 100%;
-      padding: 1rem;
-      background: linear-gradient(135deg, #667eea, #764ba2);
-      color: white;
-      font-weight: 700;
-      font-size: 1rem;
-      border-radius: 16px;
-      border: none;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      min-height: 52px;
-    }
-    .btn-login:active { transform: scale(0.98); }
-    .btn-login:disabled { opacity: 0.7; cursor: not-allowed; transform: none !important; }
-    .toggle-password {
-      position: absolute;
-      right: 1rem;
-      top: 50%;
-      transform: translateY(-50%);
-      padding: 0.5rem;
-      color: #94a3b8;
-      cursor: pointer;
-      min-width: 44px;
-      min-height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 8px;
-      transition: all 0.2s ease;
-      background: transparent;
-      border: none;
-    }
-    .toggle-password:hover { color: #64748b; background: #e2e8f0; }
-    @media (max-width: 480px) {
-      .login-card { padding: 1.25rem; border-radius: 20px; }
-      .input-field { padding: 0.875rem 1rem; font-size: 1rem; }
-      .btn-login { padding: 0.875rem; font-size: 1rem; }
-      .text-title { font-size: 1.25rem; }
-      .text-subtitle { font-size: 0.875rem; }
-    }
-
-    /* ============================================ */
-    /* ERROR SHAKE — INPUT USERNAME / PASSWORD      */
-    /* ============================================ */
+    .input-wrap:focus-within .input-icon { color: var(--royal-600); }
     .input-field.input-error {
       border-color: #ef4444 !important;
       background: #fef2f2 !important;
-      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.15) !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14) !important;
     }
 
-    /* ============================================ */
-    /* TEXT STATES SWAP — transitions.dev style     */
-    /* ============================================ */
-    .btn-text-swap {
-      position: relative;
+    .toggle-password {
+      position: absolute;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #64748b;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+    .toggle-password:hover { background: #e2e8f0; color: var(--navy-900); }
+
+    .btn-login {
+      width: 100%;
+      min-height: 50px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--royal-600);
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px -4px rgba(29, 78, 216, 0.35);
+      transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.625rem;              /* ✅ JARAK spinner ↔ teks */
-      overflow: hidden;
-      min-height: 1.4em;
-    }
-
-    .btn-text-swap .swap-text {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      will-change: transform, opacity, filter;
-      transition: none;
-    }
-
-    /* Animasi keluar — slide UP + fade + blur */
-    @keyframes textSwapOut {
-      0%   { transform: translateY(0)    scale(1);    opacity: 1; filter: blur(0);   }
-      100% { transform: translateY(-120%) scale(0.92); opacity: 0; filter: blur(4px); }
-    }
-
-    /* Animasi masuk — slide UP dari bawah + fade in + unblur */
-    @keyframes textSwapIn {
-      0%   { transform: translateY(120%) scale(0.92); opacity: 0; filter: blur(4px); }
-      100% { transform: translateY(0)    scale(1);    opacity: 1; filter: blur(0);   }
-    }
-
-    .swap-exit  { animation: textSwapOut 280ms cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-    .swap-enter { animation: textSwapIn  380ms cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards; }
-
-    /* Spinner fade in */
-    @keyframes spinnerFadeIn {
-      from { opacity: 0; transform: scale(0.6) rotate(-90deg); }
-      to   { opacity: 1; transform: scale(1)   rotate(0);      }
-    }
-    .swap-spinner-in { animation: spinnerFadeIn 300ms cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards; }
-  
-/* Redesain visual login mobile */
-@media (max-width: 640px) {
-  body {
-    min-height:100svh;
-    align-items:center;
-    justify-content:center;
-    padding:26px 16px max(24px, env(safe-area-inset-bottom));
-    background:
-      radial-gradient(circle at 100% 0%, rgba(255,255,255,.16), transparent 34%),
-      radial-gradient(circle at 0% 100%, rgba(255,255,255,.12), transparent 30%),
-      linear-gradient(145deg,#596fe0 0%,#6f55b5 58%,#764ba2 100%);
-  }
-  .login-card {
-    position:relative;
-    overflow:hidden;
-    width:100%;
-    max-width:440px;
-    padding:30px 23px 23px;
-    border:1px solid rgba(255,255,255,.7);
-    border-radius:28px;
-    box-shadow:0 24px 60px rgba(25,25,75,.25);
-  }
-  .login-card::before {
-    content:"";
-    position:absolute;
-    top:0;left:0;right:0;height:6px;
-    background:linear-gradient(90deg,#667eea,#8b5cf6,#764ba2);
-  }
-  .login-card > .text-center:first-child { margin-bottom:26px; }
-  .login-card > .text-center:first-child > div:first-child {
-    width:78px !important;height:78px !important;
-    margin-bottom:16px !important;
-    border-radius:23px;
-    background:#eef2ff;
-    box-shadow:0 9px 22px rgba(79,70,229,.12);
-  }
-  .login-card > .text-center:first-child img,
-  .login-card > .text-center:first-child #loginLogoFallback {
-    width:64px !important;height:64px !important;
-    border-radius:17px !important;
-  }
-  .login-card #pageTitle { font-size:24px;letter-spacing:-.6px; }
-  .login-card .text-subtitle { font-size:13px; }
-  .login-card form { display:flex;flex-direction:column;gap:17px; }
-  .login-card form > div label { display:block;margin-bottom:8px;font-size:12px;letter-spacing:.1px; }
-  .input-field {
-    min-height:56px;
-    padding:15px 16px;
-    background:#f8faff;
-    border:1.5px solid #e4e8f2;
-    border-radius:15px;
-    font-size:16px !important;
-  }
-  .input-field:focus { background:#fff; }
-  .btn-login {
-    min-height:58px;
-    margin-top:3px;
-    border-radius:16px;
-    box-shadow:0 9px 18px rgba(102,126,234,.24);
-    font-size:15px;
-    letter-spacing:.1px;
-  }
-  .login-card > .mt-6 { margin-top:19px; }
-  .btn-back-portal {
-    min-height:48px;
-    width:100%;
-    justify-content:center;
-    border-radius:14px;
-    background:#f8faff;
-    border:1px solid #e6eaf2;
-    font-size:13px;
-  }
-  .alert-box { border-radius:13px;font-size:13px; }
-}
-@media (max-width: 360px) {
-  .login-card { padding:27px 18px 19px;border-radius:24px; }
-  .login-card #pageTitle { font-size:22px; }
-}
-
-/* Penyempurnaan pengalaman login di layar sentuh */
-@media (max-width: 640px) {
-  body {
-    min-height: 100svh;
-    padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
-  }
-  .login-card {
-    width: 100%;
-    max-width: 460px;
-    padding: clamp(20px, 5.5vw, 26px);
-    border-radius: 22px;
-  }
-  .input-field {
-    min-height: 54px;
-    border-radius: 14px;
-  }
-  .btn-login {
-    min-height: 56px;
-    border-radius: 15px;
-  }
-  .btn-back-portal {
-    min-height: 46px;
-    justify-content: center;
-    padding-inline: 18px;
-  }
-}
-@media (max-width: 360px) {
-  body { padding-left: 11px; padding-right: 11px; }
-  .login-card { padding: 19px 16px; }
-}
-:where(button, input):focus-visible {
-  outline: 3px solid rgba(102, 126, 234, .45);
-  outline-offset: 3px;
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-}
-
-/* FINAL OVERRIDE: redesain login mobile */
-@media (max-width: 640px) {
-  body { min-height:100svh;align-items:center;justify-content:center;padding:26px 16px max(24px,env(safe-area-inset-bottom));background:radial-gradient(circle at 100% 0%,rgba(255,255,255,.16),transparent 34%),radial-gradient(circle at 0% 100%,rgba(255,255,255,.12),transparent 30%),linear-gradient(145deg,#596fe0 0%,#6f55b5 58%,#764ba2 100%); }
-  .login-card { position:relative;overflow:hidden;width:100%;max-width:440px;padding:30px 23px 23px;border:1px solid rgba(255,255,255,.7);border-radius:28px;box-shadow:0 24px 60px rgba(25,25,75,.25); }
-  .login-card::before { content:"";position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#667eea,#8b5cf6,#764ba2); }
-  .login-card > .text-center:first-child { margin-bottom:26px; }
-  .login-card > .text-center:first-child > div:first-child { width:78px !important;height:78px !important;margin-bottom:16px !important;border-radius:23px;background:#eef2ff;box-shadow:0 9px 22px rgba(79,70,229,.12); }
-  .login-card > .text-center:first-child img,.login-card > .text-center:first-child #loginLogoFallback { width:64px !important;height:64px !important;border-radius:17px !important; }
-  .login-card #pageTitle { font-size:24px;letter-spacing:-.6px; }
-  .login-card .text-subtitle { font-size:13px; }
-  .login-card form { display:flex;flex-direction:column;gap:17px; }
-  .login-card form > div label { display:block;margin-bottom:8px;font-size:12px;letter-spacing:.1px; }
-  .input-field { min-height:56px;padding:15px 16px;background:#f8faff;border:1.5px solid #e4e8f2;border-radius:15px;font-size:16px !important; }
-  .input-field:focus { background:#fff; }
-  .btn-login { min-height:58px;margin-top:3px;border-radius:16px;box-shadow:0 9px 18px rgba(102,126,234,.24);font-size:15px;letter-spacing:.1px; }
-  .login-card > .mt-6 { margin-top:19px; }
-  .btn-back-portal { min-height:48px;width:100%;justify-content:center;border-radius:14px;background:#f8faff;border:1px solid #e6eaf2;font-size:13px; }
-  .alert-box { border-radius:13px;font-size:13px; }
-}
-@media (max-width: 360px) { .login-card { padding:27px 18px 19px;border-radius:24px; } .login-card #pageTitle { font-size:22px; } }
-
-
-    
-    /* PENYELARASAN LOGIN DENGAN DESAIN PORTAL */
-    body {
-      background:
-        radial-gradient(circle at 12% 12%, rgba(255,255,255,.18), transparent 28%),
-        radial-gradient(circle at 88% 88%, rgba(255,255,255,.13), transparent 30%),
-        linear-gradient(135deg, #596fe0 0%, #6f55b5 58%, #764ba2 100%);
-    }
-    .login-card {
-      border: 1px solid rgba(255,255,255,.72);
-      box-shadow: 0 24px 64px rgba(31, 35, 90, .24);
-    }
-    .login-card form { gap: 18px; }
-    .login-card form > div label {
-      color: #334155;
-      font-weight: 700;
-    }
-    .input-field {
-      min-height: 54px;
-      border-color: #e2e8f0;
-      border-radius: 14px;
-    }
-    .input-field:focus {
-      border-color: #667eea;
-      box-shadow: 0 0 0 4px rgba(102,126,234,.13);
-    }
-    .btn-login {
-      min-height: 54px;
-      border-radius: 14px;
-      box-shadow: 0 8px 18px rgba(102,126,234,.22);
     }
     .btn-login:hover:not(:disabled) {
-      filter: brightness(1.04);
-      box-shadow: 0 11px 23px rgba(102,126,234,.28);
+      background: #1e40af;
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px -4px rgba(29, 78, 216, 0.42);
     }
-    @media (max-width: 640px) {
-      body {
-        min-height: 100svh;
-        padding: max(18px, env(safe-area-inset-top)) 15px max(18px, env(safe-area-inset-bottom));
+    .btn-login:active:not(:disabled) { transform: scale(0.99); }
+    .btn-login:disabled { opacity: 0.72; cursor: not-allowed; }
+    .btn-text-swap { display: inline-flex; align-items: center; gap: 8px; }
+
+    .login-footer-actions {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-back-portal {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--canvas);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-back-portal:hover {
+      background: var(--royal-50);
+      border-color: #bfdbfe;
+      color: var(--royal-600);
+    }
+
+    /* Right Panel: Deep Navy Interactive Showcase */
+    .login-showcase {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(28px, 4vw, 46px);
+      background: linear-gradient(155deg, var(--navy-900) 0%, var(--navy-800) 58%, #152c56 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .showcase-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+    .showcase-glow {
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      right: -100px;
+      top: -90px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.42), transparent 68%);
+      pointer-events: none;
+    }
+
+    .showcase-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .showcase-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      color: #dbeafe;
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.22);
+    }
+
+    /* Interactive Preview Card */
+    .showcase-preview-card {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 20px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 45px rgba(6, 16, 33, 0.35);
+      transform-style: preserve-3d;
+      margin: 24px 0;
+    }
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 14px;
+    }
+    .preview-role-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--royal-600);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .preview-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.76rem;
+    }
+    .preview-table th {
+      text-align: left;
+      color: #93c5fd;
+      font-weight: 600;
+      padding: 6px 0;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .preview-table td {
+      padding: 9px 0;
+      color: #f8fafc;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .preview-table tr:last-child td { border-bottom: none; }
+    .preview-status {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.16);
+      color: #6ee7b7;
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+
+    .showcase-copy {
+      position: relative;
+      z-index: 2;
+    }
+    .showcase-copy h2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      margin: 0 0 10px;
+      color: #ffffff;
+    }
+    .showcase-copy h2 span { color: var(--royal-400); }
+    .showcase-copy p {
+      margin: 0;
+      font-size: 0.84rem;
+      line-height: 1.65;
+      color: #cbd5e1;
+    }
+
+    @media (max-width: 820px) {
+      body.login-page { padding: 14px; align-items: start; }
+      .login-shell {
+        grid-template-columns: 1fr;
+        min-height: auto;
+        border-radius: 20px;
       }
-      .login-card {
-        max-width: 440px;
-        padding: 26px 22px 22px;
-        border-radius: 24px;
+      .login-showcase {
+        order: -1;
+        padding: 22px 20px;
       }
-      .login-card form { gap: 16px; }
-      .input-field { min-height: 54px; }
-      .btn-login { min-height: 56px; }
+      .showcase-preview-card { display: none; }
+      .showcase-copy { margin-top: 14px; }
+      .showcase-copy h2 { font-size: 1.25rem; margin-bottom: 4px; }
+      .showcase-copy p { font-size: 0.78rem; }
+      .login-card { padding: 24px 20px; }
+      .role-tabs { gap: 4px; }
+      .role-tab { font-size: 0.74rem; padding: 9px 4px; }
     }
-    @media (max-width: 360px) {
-      .login-card { padding: 22px 17px 19px; }
-      .login-card #pageTitle { font-size: 21px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     }
-  
-</style>
-  
-  <link rel="stylesheet" href="/assets/minimalist-navy-theme.css">
+  </style>
 </head>
 <body class="login-page">
 
   <main class="login-shell" aria-label="Login Ujian Online SMK Turiday">
-  <section class="login-card" id="loginCard" aria-labelledby="pageTitle">
-    <!-- Logo & Header -->
-    <div class="text-center mb-5">
-      
-        <div class="mx-auto mb-3 flex items-center justify-center" style="width:64px;height:64px">
-        <img data-school-logo data-school-logo-fallback="loginLogoFallback" alt="Logo sekolah" style="display:none;width:64px;height:64px;object-fit:contain;border-radius:12px">
-        <div id="loginLogoFallback" class="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center text-white text-xl sm:text-2xl font-bold">CBT</div>
-      </div>
-      
-      <h1 class="text-title text-xl font-black text-slate-800" id="pageTitle">Login</h1>
-      <p class="text-subtitle text-slate-500 mt-1.5">Masukkan kredensial Anda</p>
-    </div>
-
-    <!-- ✅ ALERT ERROR INLINE (PENGGANTI POPUP) -->
-    <div id="alertError" class="alert-box alert-error hidden" role="alert">
-      <svg class="alert-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path>
-      </svg>
-      <div class="flex-1 min-w-0">
-        <p class="font-bold" id="alertErrorTitle">Login Gagal</p>
-        <p id="alertErrorMsg" class="text-xs mt-0.5 opacity-90">Username atau password salah!</p>
-      </div>
-      <button type="button" class="alert-close" onclick="hideErrorBox()" aria-label="Tutup">&times;</button>
-    </div>
-
-    <!-- ✅ ALERT SUKSES INLINE -->
-    <div id="alertSuccess" class="alert-box alert-success hidden" role="status">
-      <svg class="alert-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-      </svg>
-      <div class="flex-1 min-w-0" id="alertSuccessMsg"></div>
-    </div>
-
-    <!-- Login Form -->
-    <form onsubmit="event.preventDefault(); prosesLogin();" class="space-y-4">
-      <div>
-        <label class="block text-sm font-bold text-slate-700 mb-2">Username / NIS</label>
-        <input type="text" id="username" class="input-field" placeholder="Masukkan username" required autocomplete="username">
-      </div>
-
-      <div>
-        <label class="block text-sm font-bold text-slate-700 mb-2">Password</label>
-        <div class="relative">
-          <input type="password" id="password" class="input-field pr-12" placeholder="Masukkan password" required autocomplete="current-password">
-          <button type="button" onclick="togglePassword()" class="toggle-password" aria-label="Toggle password visibility">
-            <svg id="eyeOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-            </svg>
-            <svg id="eyeClosed" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
-            </svg>
-          </button>
+    <!-- LEFT: INTERACTIVE FORM -->
+    <section class="login-card" id="loginCard" aria-labelledby="pageTitle">
+      <div class="brand-header gsap-login-item">
+        <div class="brand-logo-wrap">
+          <img data-school-logo data-school-logo-fallback="loginLogoFallback" alt="Logo sekolah" style="display:none">
+          <div id="loginLogoFallback" class="brand-fallback-badge">CBT</div>
+        </div>
+        <div>
+          <h1 class="brand-title" id="pageTitle">Login Siswa</h1>
+          <p class="brand-subtitle" id="pageSubtitle">Masukkan kredensial akun Anda untuk memulai</p>
         </div>
       </div>
 
-      <div class="flex items-center justify-between -mt-1 mb-1">
-        <label for="rememberMe" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 cursor-pointer select-none">
-          <input type="checkbox" id="rememberMe" class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-          <span>Ingat saya</span>
-        </label>
+      <!-- Interactive Role Tabs -->
+      <div class="role-tabs gsap-login-item" role="tablist" aria-label="Pilih peran login">
+        <button type="button" class="role-tab is-active" data-role-tab="siswa" role="tab" aria-selected="true" onclick="selectLoginRole('siswa')">Siswa</button>
+        <button type="button" class="role-tab" data-role-tab="guru" role="tab" aria-selected="false" onclick="selectLoginRole('guru')">Guru</button>
+        <button type="button" class="role-tab" data-role-tab="pengawas" role="tab" aria-selected="false" onclick="selectLoginRole('pengawas')">Pengawas</button>
+        <button type="button" class="role-tab" data-role-tab="admin" role="tab" aria-selected="false" onclick="selectLoginRole('admin')">Admin</button>
       </div>
 
-      <button type="submit" id="btnLogin" class="btn-login">
-        <span class="btn-text-swap">
-          <svg id="btnSpinner" class="hidden animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-          </svg>
-          <span id="btnLoginText" class="swap-text swap-enter">Masuk Sekarang</span>
-        </span>
-      </button>
-    </form>
-
-    <!-- Back to Portal -->
-    <div class="mt-6 text-center">
-      <button onclick="kembaliKePortal()" class="btn-back-portal" type="button">
-        <svg class="arrow-icon w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+      <!-- Inline Alerts -->
+      <div id="alertError" class="alert-box alert-error hidden" role="alert">
+        <svg class="alert-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path>
         </svg>
-        <span>Kembali ke Portal</span>
-      </button>
-    </div>
-  </section>
-  <aside class="login-showcase" aria-label="Informasi platform ujian">
-    <div class="showcase-topline"><span class="showcase-mark">T</span><span>SMK TURIDAY</span><span class="showcase-tag">UJIAN DIGITAL</span></div>
-    <div class="showcase-visual" aria-hidden="true">
-      <div class="visual-float visual-timer"><span class="visual-dot"></span><span><b>Waktu ujian</b><small>Terpantau otomatis</small></span></div>
-      <div class="visual-float visual-score"><span class="score-icon">✓</span><span><b>Hasil evaluasi</b><small>Rekap lebih cepat</small></span></div>
-      <div class="monitor"><div class="monitor-bar"><i></i><i></i><i></i><span>cbt-turiday</span></div><div class="monitor-screen">
-        <div class="screen-heading"><span></span><b>Ujian berlangsung</b><em>AKTIF</em></div>
-        <div class="screen-question"><b>01.</b><span></span><span></span></div>
-        <div class="screen-option selected"><i></i><span></span><strong>✓</strong></div><div class="screen-option"><i></i><span></span></div><div class="screen-option"><i></i><span></span></div><div class="screen-progress"><span></span></div>
-      </div><div class="monitor-stand"></div><div class="monitor-base"></div></div>
-      <div class="visual-spark spark-one">✦</div><div class="visual-spark spark-two">✧</div>
-    </div>
-    <div class="showcase-copy"><span class="showcase-eyebrow">BELAJAR • UJIAN • EVALUASI</span><h2>Ujian lebih terarah,<br><span>hasil lebih terukur.</span></h2><p>Platform ujian digital SMK Turiday untuk pengalaman ujian yang tertib, praktis, dan terpantau.</p></div>
-    <div class="showcase-footer"><span><i></i> Sistem ujian online sekolah</span><span>SMK Turiday</span></div>
-  </aside>
-</main>
+        <div class="flex-1 min-w-0">
+          <p class="font-bold m-0" id="alertErrorTitle">Login Gagal</p>
+          <p id="alertErrorMsg" class="text-xs mt-0.5 mb-0 opacity-90">Username atau password salah!</p>
+        </div>
+        <button type="button" class="alert-close" onclick="hideErrorBox()" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div id="alertSuccess" class="alert-box alert-success hidden" role="status">
+        <svg class="alert-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <div class="flex-1 min-w-0" id="alertSuccessMsg"></div>
+      </div>
+
+      <!-- Form -->
+      <form onsubmit="event.preventDefault(); prosesLogin();" class="gsap-login-item">
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="username" id="usernameLabel" class="field-label">NIS / Username Siswa</label>
+          </div>
+          <div class="input-wrap">
+            <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+            </svg>
+            <input type="text" id="username" class="input-field" placeholder="Masukkan NIS atau username" required autocomplete="username">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="password" class="field-label">Password</label>
+            <span id="capsWarning" class="capslock-pill" aria-live="polite">Caps Lock aktif</span>
+          </div>
+          <div class="input-wrap">
+            <svg class="input-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+            </svg>
+            <input type="password" id="password" class="input-field has-toggle" placeholder="Masukkan password" required autocomplete="current-password">
+            <button type="button" onclick="togglePassword()" class="toggle-password" aria-label="Tampilkan atau sembunyikan password">
+              <svg id="eyeOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+              </svg>
+              <svg id="eyeClosed" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between mb-5">
+          <label for="rememberMe" class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer select-none">
+            <input type="checkbox" id="rememberMe" class="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-600">
+            <span>Ingat username saya</span>
+          </label>
+          <span class="text-[11px] font-mono text-slate-400" data-school-name>SMK Turiday</span>
+        </div>
+
+        <button type="submit" id="btnLogin" class="btn-login">
+          <span class="btn-text-swap">
+            <svg id="btnSpinner" class="hidden animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span id="btnLoginText">Masuk Sekarang</span>
+          </span>
+        </button>
+      </form>
+
+      <div class="login-footer-actions gsap-login-item">
+        <button onclick="kembaliKePortal()" class="btn-back-portal" type="button">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+          </svg>
+          <span>Kembali ke Portal</span>
+        </button>
+        <span class="text-[11px] text-slate-400 font-medium">Akses terenkripsi &amp; terpantau</span>
+      </div>
+    </section>
+
+    <!-- RIGHT: DEEP NAVY INTERACTIVE SHOWCASE -->
+    <aside class="login-showcase" id="loginShowcase" aria-label="Informasi platform ujian">
+      <div class="showcase-grid-bg" aria-hidden="true"></div>
+      <div class="showcase-glow" aria-hidden="true"></div>
+
+      <div class="showcase-top">
+        <span class="showcase-pill"><span class="pulse-dot"></span> SYSTEM ONLINE</span>
+        <span class="text-[11px] font-semibold tracking-widest text-blue-200 uppercase" data-app-name>CBT Turiday</span>
+      </div>
+
+      <div class="showcase-preview-card" id="showcaseTiltCard">
+        <div class="preview-header">
+          <div>
+            <p class="text-[10px] uppercase tracking-widest text-blue-300 font-semibold m-0">Ringkasan Ruang Kerja</p>
+            <strong class="text-sm font-bold text-white" id="previewCardTitle">Mode Peserta Ujian</strong>
+          </div>
+          <span class="preview-role-badge" id="previewRoleBadge">SISWA</span>
+        </div>
+        <table class="preview-table">
+          <thead>
+            <tr>
+              <th>Modul</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="previewTableBody">
+            <tr><td>Verifikasi Token Ujian</td><td><span class="preview-status">Siap</span></td></tr>
+            <tr><td>Simpan Jawaban Otomatis</td><td><span class="preview-status">Aktif</span></td></tr>
+            <tr><td>Timer &amp; Proteksi Sesi</td><td><span class="preview-status">Terjaga</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="showcase-copy">
+        <h2>Ujian digital lebih <span>tertib, fokus, dan terukur.</span></h2>
+        <p id="showcaseDesc">Platform asesmen berbasis komputer SMK Turiday dengan sinkronisasi real-time untuk siswa, guru, pengawas, dan admin.</p>
+      </div>
+    </aside>
+  </main>
 
   <script>
     const APP_CONFIG = {
@@ -643,13 +693,107 @@
     const scriptUrl = "/portal.html";
     let currentRole = 'siswa';
 
+    const ROLE_META = {
+      siswa: {
+        title: 'Login Siswa',
+        subtitle: 'Masukkan NIS & password ujian Anda',
+        label: 'NIS / Username Siswa',
+        placeholder: 'Contoh: 20241001',
+        badge: 'SISWA',
+        previewTitle: 'Ruang Ujian Siswa',
+        rows: [
+          ['Verifikasi Token Ujian', 'Siap'],
+          ['Simpan Jawaban Otomatis', 'Aktif'],
+          ['Timer & Proteksi Sesi', 'Terjaga']
+        ]
+      },
+      guru: {
+        title: 'Login Guru',
+        subtitle: 'Kelola bank soal, koreksi esai & rekap nilai',
+        label: 'Username Guru',
+        placeholder: 'Masukkan username guru',
+        badge: 'GURU',
+        previewTitle: 'Workspace Pengajar',
+        rows: [
+          ['Bank Soal & Preview', 'Tersedia'],
+          ['Koreksi Jawaban Esai', 'Terstruktur'],
+          ['Rekap & Analisis Butir', 'Real-time']
+        ]
+      },
+      pengawas: {
+        title: 'Login Pengawas',
+        subtitle: 'Pantau peserta dan integritas ruangan ujian',
+        label: 'Username Pengawas',
+        placeholder: 'Masukkan username pengawas',
+        badge: 'PENGAWAS',
+        previewTitle: 'Live Room Monitoring',
+        rows: [
+          ['Jadwal Ruang Tugas', 'Terpantau'],
+          ['Status Peserta Online', 'Live 5s'],
+          ['Log Pelanggaran & Kunci', 'Aktif']
+        ]
+      },
+      admin: {
+        title: 'Login Administrator',
+        subtitle: 'Kontrol sistem, token, akun & konfigurasi',
+        label: 'Username Admin',
+        placeholder: 'Masukkan username admin',
+        badge: 'ADMIN',
+        previewTitle: 'Pusat Kontrol Admin',
+        rows: [
+          ['Manajemen Akun & Akses', 'Penuh'],
+          ['Generator Token Sesi', 'Siap'],
+          ['Health & Backup Data', 'Tersinkron']
+        ]
+      }
+    };
+
+    function applyRoleUI(role, animate) {
+      if (!ROLE_META[role]) role = 'siswa';
+      currentRole = role;
+      const meta = ROLE_META[role];
+
+      document.getElementById('pageTitle').innerText = meta.title;
+      document.getElementById('pageSubtitle').innerText = meta.subtitle;
+      document.getElementById('usernameLabel').innerText = meta.label;
+      document.getElementById('username').placeholder = meta.placeholder;
+      document.getElementById('previewRoleBadge').innerText = meta.badge;
+      document.getElementById('previewCardTitle').innerText = meta.previewTitle;
+
+      const tbody = document.getElementById('previewTableBody');
+      if (tbody) {
+        tbody.innerHTML = meta.rows.map(function (r) {
+          return '<tr><td>' + r[0] + '</td><td><span class="preview-status">' + r[1] + '</span></td></tr>';
+        }).join('');
+      }
+
+      document.querySelectorAll('[data-role-tab]').forEach(function (btn) {
+        const active = btn.getAttribute('data-role-tab') === role;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+
+      if (animate && window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        gsap.fromTo('#showcaseTiltCard', { y: 8, opacity: 0.75 }, { y: 0, opacity: 1, duration: 0.32, ease: 'power2.out' });
+      }
+      loadRememberedUsername();
+    }
+
+    function selectLoginRole(role) {
+      applyRoleUI(role, true);
+      try {
+        const u = new URL(location.href);
+        u.searchParams.set('role', role);
+        history.replaceState(null, '', u.pathname + u.search);
+      } catch (e) {}
+    }
+
     google.script.url.getLocation(function(location) {
       var roleParam = location.parameter.role;
       if (roleParam && ['admin', 'guru', 'pengawas', 'siswa'].includes(roleParam)) {
-        currentRole = roleParam;
-        const titles = { 'admin': 'Login Administrator', 'guru': 'Login Guru', 'pengawas': 'Login Pengawas', 'siswa': 'Login Siswa' };
-        document.getElementById('pageTitle').innerText = titles[currentRole];
-        loadRememberedUsername();
+        applyRoleUI(roleParam, false);
+      } else {
+        applyRoleUI('siswa', false);
       }
     });
 
@@ -677,29 +821,18 @@
       }
     }
 
-    // ============================================
-    // ERROR STATE SHAKE — TARGET: INPUT FIELD
-    // ============================================
     function shakeInput(el) {
       if (!el) return;
-      // Animasi getar via Web Animations API (anti konflik CSS)
       if (typeof el.animate === 'function') {
         el.animate([
           { transform: 'translateX(0)' },
-          { transform: 'translateX(-10px)' },
-          { transform: 'translateX(10px)' },
-          { transform: 'translateX(-7px)' },
-          { transform: 'translateX(7px)' },
-          { transform: 'translateX(-4px)' },
-          { transform: 'translateX(4px)' },
-          { transform: 'translateX(-2px)' },
+          { transform: 'translateX(-8px)' },
+          { transform: 'translateX(8px)' },
+          { transform: 'translateX(-5px)' },
+          { transform: 'translateX(5px)' },
           { transform: 'translateX(0)' }
-        ], {
-          duration: 500,
-          easing: 'cubic-bezier(0.36, 0.07, 0.19, 0.97)'
-        });
+        ], { duration: 420, easing: 'ease-out' });
       }
-      // Flash merah pada field
       el.classList.add('input-error');
       setTimeout(() => el.classList.remove('input-error'), 900);
     }
@@ -707,352 +840,170 @@
     function triggerErrorShake(target) {
       const userInput = document.getElementById('username');
       const passInput = document.getElementById('password');
-      if (target === 'username') {
-        shakeInput(userInput);
-        userInput.focus();
-      } else if (target === 'password') {
-        shakeInput(passInput);
-        passInput.focus();
-      } else { // 'both' → salah password / username tidak ditemukan
-        shakeInput(userInput);
-        shakeInput(passInput);
-        passInput.focus();
-      }
+      if (target === 'username') { shakeInput(userInput); userInput.focus(); }
+      else if (target === 'password') { shakeInput(passInput); passInput.focus(); }
+      else { shakeInput(userInput); shakeInput(passInput); passInput.focus(); }
     }
 
-    /* ============================================ */
-    /* ALERT INLINE (TANPA POPUP)                   */
-    /* ============================================ */
     function showErrorBox(title, message) {
       document.getElementById('alertSuccess').classList.add('hidden');
       document.getElementById('alertErrorTitle').innerText = title;
       document.getElementById('alertErrorMsg').innerText = message;
-      const box = document.getElementById('alertError');
-      box.classList.remove('hidden');
-      // restart animasi masuk alert
-      box.style.animation = 'none';
-      void box.offsetWidth;
-      box.style.animation = '';
+      document.getElementById('alertError').classList.remove('hidden');
     }
-
     function hideErrorBox() {
       document.getElementById('alertError').classList.add('hidden');
     }
-
     function showSuccessBox(html) {
       hideErrorBox();
       document.getElementById('alertSuccessMsg').innerHTML = html;
       document.getElementById('alertSuccess').classList.remove('hidden');
     }
-
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
     }
 
-    // ============================================
-    // TEXT STATES SWAP — ANIMASI PERGANTIAN TEKS
-    // ============================================
     function setLoginLoading(isLoading, successText) {
-      const btn     = document.getElementById('btnLogin');
-      const textEl  = document.getElementById('btnLoginText');
+      const btn = document.getElementById('btnLogin');
+      const textEl = document.getElementById('btnLoginText');
       const spinner = document.getElementById('btnSpinner');
-      
       btn.disabled = isLoading;
-      
-      // Tentukan teks target
       let newText = 'Masuk Sekarang';
       let showSpinner = false;
-      if (isLoading) {
-        newText = 'Memverifikasi...';
-        showSpinner = true;
-      } else if (successText) {
-        newText = successText;
-      }
-      
-      // Skip animasi jika teks sama
-      if (textEl.innerText === newText && spinner.classList.contains('hidden') === !showSpinner) {
+      if (isLoading) { newText = 'Memverifikasi...'; showSpinner = true; }
+      else if (successText) { newText = successText; }
+      textEl.innerText = newText;
+      spinner.classList.toggle('hidden', !showSpinner);
+    }
+
+    function prosesLogin() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const role = currentRole;
+      const rememberMe = document.getElementById('rememberMe').checked;
+
+      if (!username && !password) {
+        showErrorBox('Peringatan', 'Username dan Password wajib diisi!');
+        triggerErrorShake('both');
         return;
       }
-      
-      // 1. Animasi keluar teks lama
-      textEl.classList.remove('swap-enter');
-      textEl.classList.add('swap-exit');
-      
-      // 2. Spinner fade out jika akan disembunyikan
-      if (!showSpinner) {
-        spinner.classList.add('hidden');
+      if (!username) {
+        showErrorBox('Peringatan', 'Username wajib diisi!');
+        triggerErrorShake('username');
+        return;
       }
-      
-      // 3. Setelah teks lama hilang (280ms), ganti & animasi masuk
-      setTimeout(() => {
-        textEl.innerText = newText;
-        textEl.classList.remove('swap-exit');
-        // Force reflow agar animasi masuk bisa jalan
-        void textEl.offsetWidth;
-        textEl.classList.add('swap-enter');
-        
-        // Tampilkan spinner dengan animasi fade-in
-        if (showSpinner) {
-          spinner.classList.remove('hidden');
-          spinner.classList.remove('swap-spinner-in');
-          void spinner.offsetWidth;
-          spinner.classList.add('swap-spinner-in');
-        }
-      }, 280);
-    }
-   // ============================================
-  // PROSES LOGIN — INLINE ERROR + SHAKE INPUT + TEXT SWAP
-  // ============================================
-  function prosesLogin() {
-    const username = document.getElementById('username').value.trim();
-    const password = document.getElementById('password').value.trim();
-    const role = currentRole;
-    const rememberMe = document.getElementById('rememberMe').checked;
+      if (!password) {
+        showErrorBox('Peringatan', 'Password wajib diisi!');
+        triggerErrorShake('password');
+        return;
+      }
 
-    // ❌ VALIDASI KOSONG → shake HANYA field yang kosong
-    if (!username && !password) {
-      showErrorBox('Peringatan', 'Username dan Password wajib diisi!');
-      triggerErrorShake('both');
-      return;
-    }
-    if (!username) {
-      showErrorBox('Peringatan', 'Username wajib diisi!');
-      triggerErrorShake('username');
-      return;
-    }
-    if (!password) {
-      showErrorBox('Peringatan', 'Password wajib diisi!');
-      triggerErrorShake('password');
-      return;
-    }
+      hideErrorBox();
+      setLoginLoading(true);
 
-    // ✅ Semua terisi → bersihkan error & mulai loading (text swap: "Masuk Sekarang" → "Memverifikasi...")
-    hideErrorBox();
-    setLoginLoading(true);
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res.status === 'success') {
+            try {
+              if (rememberMe) localStorage.setItem(rememberStorageKey(), username);
+              else localStorage.removeItem(rememberStorageKey());
+            } catch (e) {}
 
-    google.script.run
-      .withSuccessHandler(function(res) {
-        if (res.status === 'success') {
-          // Ingat hanya username; password tidak pernah disimpan di browser.
-          try {
-            if (rememberMe) localStorage.setItem(rememberStorageKey(), username);
-            else localStorage.removeItem(rememberStorageKey());
-          } catch (e) { console.warn('Remember Me tidak dapat disimpan:', e); }
-          // 1. Simpan data sesi
-          sessionStorage.setItem('cbt_nis', res.nis || res.username);
-          sessionStorage.setItem('cbt_username', res.username || res.nis || '');
-          sessionStorage.setItem('cbt_user', res.username || res.nis || '');
-          sessionStorage.setItem('cbt_nama', res.nama);
-          sessionStorage.setItem('cbt_role', res.role);
+            sessionStorage.setItem('cbt_nis', res.nis || res.username);
+            sessionStorage.setItem('cbt_username', res.username || res.nis || '');
+            sessionStorage.setItem('cbt_user', res.username || res.nis || '');
+            sessionStorage.setItem('cbt_nama', res.nama);
+            sessionStorage.setItem('cbt_role', res.role);
 
-          // 2. Kunci form agar tidak bisa double-submit
-          document.getElementById('username').disabled = true;
-          document.getElementById('password').disabled = true;
+            document.getElementById('username').disabled = true;
+            document.getElementById('password').disabled = true;
 
-          // 3. ✅ TEXT SWAP: "Memverifikasi..." → "✅ Berhasil!" + kotak hijau inline
-          setLoginLoading(false, '✅ Berhasil!');
-          showSuccessBox(
-            'Selamat datang, <strong>' + escapeHtml(res.nama) + '</strong><br>' +
-            '<span style="font-size:0.8em;opacity:0.8">Mengalihkan ke dashboard...</span>'
-          );
+            setLoginLoading(false, 'Berhasil Masuk');
+            showSuccessBox(
+              'Selamat datang, <strong>' + escapeHtml(res.nama) + '</strong><br>' +
+              '<span style="font-size:0.8em;opacity:0.85">Mengalihkan ke dashboard...</span>'
+            );
 
-          // 4. Matikan tombol setelah swap selesai, lalu redirect
-          setTimeout(() => {
-            document.getElementById('btnLogin').disabled = true;
-          }, 700);
-          setTimeout(() => {
-            const targetRoutes = { Dashboardadmin: '/admin.html', Dashboardguru: '/teacher.html', Dashboardpengawas: '/invigilator.html', DashboardSiswa: '/student.html' };
-            const targetUrl = targetRoutes[res.targetPage] || '/login.html';
-            if (window.self !== window.top) {
-              window.location.replace(targetUrl);
-            } else {
-              window.location.href = targetUrl;
-            }
-          }, 1200); // tunggu animasi swap selesai dulu
-        } else {
-          // ❌ SALAH PASSWORD / USERNAME TIDAK ADA
-          // Text swap balik ke "Masuk Sekarang" + shake kedua field + pesan inline
+            setTimeout(() => { document.getElementById('btnLogin').disabled = true; }, 500);
+            setTimeout(() => {
+              const targetRoutes = {
+                Dashboardadmin: '/admin.html',
+                Dashboardguru: '/teacher.html',
+                Dashboardpengawas: '/invigilator.html',
+                DashboardSiswa: '/student.html'
+              };
+              const targetUrl = targetRoutes[res.targetPage] || '/login.html';
+              if (window.self !== window.top) window.location.replace(targetUrl);
+              else window.location.href = targetUrl;
+            }, 950);
+          } else {
+            setLoginLoading(false);
+            showErrorBox('Login Gagal', res.message || 'Periksa kembali username & password Anda.');
+            triggerErrorShake('both');
+          }
+        })
+        .withFailureHandler(function(err) {
           setLoginLoading(false);
-          showErrorBox('Login Gagal', res.message || 'Periksa kembali username & password Anda.');
-          triggerErrorShake('both');
-        }
-      })
-      .withFailureHandler(function(err) {
-        // ⚠️ ERROR JARINGAN / SERVER: swap balik + pesan inline, TANPA shake (bukan kesalahan user)
-        setLoginLoading(false);
-        showErrorBox('Gangguan Sistem', 'Terjadi kesalahan jaringan. Silakan coba lagi.');
-        console.error('Login Error:', err);
-      })
-      .cekLoginServer(username, password, role);
-  }
+          showErrorBox('Gangguan Sistem', 'Terjadi kesalahan jaringan. Silakan coba lagi.');
+          console.error('Login Error:', err);
+        })
+        .cekLoginServer(username, password, role);
+    }
 
-    /**
-     * Global Error Boundary — tanpa popup, pakai alert inline
-     */
-    window.onerror = function(message, source, lineno, colno, error) {
+    window.onerror = function(message) {
       console.error('Global Error Captured:', message);
       try { showErrorBox('System Error', 'Terjadi kesalahan teknis. Silakan refresh halaman.'); } catch(e) {}
       return true;
     };
 
-    // Fungsi kembali ke portal dengan animasi smooth
     function kembaliKePortal() {
       document.body.classList.add('fade-out');
       setTimeout(() => {
-        try {
-          window.top.location.href = scriptUrl;
-        } catch(e) {
-          window.location.href = scriptUrl;
-        }
-      }, 600);
+        try { window.top.location.href = scriptUrl; }
+        catch(e) { window.location.href = scriptUrl; }
+      }, 320);
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-    document.body.classList.add('fade-in');
-    setTimeout(() => document.body.classList.remove('fade-in'), 500);
-
-    // ✅ FIX: Setelah animasi cardSlideUp selesai (600ms),
-    // paksa matikan animasinya via inline style.
-    // Ini mencegah cardSlideUp ter-trigger ulang saat error shake.
-    const card = document.getElementById('loginCard');
-    if (card) {
-      setTimeout(() => {
-        card.style.animation = 'none';
-      }, 700); // 700ms > durasi cardSlideUp (600ms)
-    }
-
-    // Shake saat user tekan Enter di form kosong
-    const form = document.querySelector('form');
-    if (form) {
-      form.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') {
-          const username = document.getElementById('username').value.trim();
-          const password = document.getElementById('password').value.trim();
-          if (!username || !password) {
-            e.preventDefault();
-            triggerErrorShake();
+    document.addEventListener('DOMContentLoaded', function () {
+      // CapsLock live indicator
+      const pwd = document.getElementById('password');
+      const caps = document.getElementById('capsWarning');
+      if (pwd && caps) {
+        const updateCaps = function (e) {
+          if (typeof e.getModifierState === 'function') {
+            caps.classList.toggle('is-visible', e.getModifierState('CapsLock'));
           }
-        }
-      });
-    }
-  });
-  </script>
-<script src="/assets/branding.js"></script>
-<style id="cbt-final-ui-import">@import url("/assets/ui-refresh.css?v=5");</style>
+        };
+        pwd.addEventListener('keydown', updateCaps);
+        pwd.addEventListener('keyup', updateCaps);
+        pwd.addEventListener('blur', () => caps.classList.remove('is-visible'));
+      }
 
-<style id="login-split-layout">
-  body.login-page{min-height:100svh;margin:0;padding:clamp(14px,3vw,40px);display:grid;place-items:center;overflow-x:hidden;background:linear-gradient(180deg,#5d00db 0%,#5d00db 50%,#cbd3f7 50%,#cbd3f7 100%);color:#1c1e26}
-  .login-shell{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:min(100%,960px);min-height:590px;overflow:hidden;background:#fff;border:1px solid rgba(255,255,255,.72);border-radius:22px;box-shadow:0 24px 60px rgba(34,24,92,.16),0 8px 24px rgba(34,24,92,.08)}
-  .login-shell .login-card{width:100%;max-width:none;min-width:0;margin:0;padding:clamp(28px,5vw,58px);display:flex;flex-direction:column;justify-content:center;border:0;border-radius:0;box-shadow:none;animation:none}
-  .login-card>.text-center:first-child{margin-bottom:26px}.login-card #pageTitle{color:#1c1e26;font-size:clamp(25px,3vw,29px);font-weight:750;letter-spacing:-.8px}.login-card .text-subtitle{color:#788092;font-size:13px}
-  .login-card form{display:flex;flex-direction:column;gap:17px}.login-card form>div label{color:#687083;font-size:12px;font-weight:600}
-  .login-card .input-field{min-height:48px;padding:12px 14px;background:#f4f6fa;border:1px solid #e5eaf2;border-radius:9px;color:#1c1e26;font-size:15px!important;box-shadow:none}
-  .login-card .input-field:focus{background:#fff;border-color:#4256db;box-shadow:0 0 0 3px rgba(66,86,219,.12)}.login-card #rememberMe{accent-color:#4256db}
-  .login-card .btn-login{min-height:48px;padding:12px 20px;border:0;border-radius:999px;background:#4256db;color:#fff;font-size:14px;font-weight:650;box-shadow:0 8px 20px rgba(66,86,219,.28);transition:background .2s,box-shadow .2s,transform .2s}
-  .login-card .btn-login:hover:not(:disabled){background:#3649c7;box-shadow:0 10px 24px rgba(66,86,219,.32)}.login-card .btn-login:active:not(:disabled){transform:scale(.99)}
-  .login-card .btn-back-portal{min-height:42px;padding:8px 13px;border:1px solid #e5eaf2;border-radius:999px;background:#f8fafc;font-size:12px}.login-card .btn-back-portal:hover{transform:none}
-  .login-showcase{position:relative;min-width:0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(25px,4vw,42px);background:#f4f5f9;border-left:1px solid #ebedf3}
-  .showcase-topline,.showcase-footer{position:relative;z-index:1;display:flex;align-items:center;gap:10px;color:#6d7486;font-size:10px;font-weight:700;letter-spacing:.12em}
-  .showcase-mark{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#4256db;color:white;font-size:14px;letter-spacing:0}.showcase-tag{margin-left:auto;padding:6px 9px;border-radius:999px;background:#e6eaff;color:#4256db;font-size:9px;letter-spacing:.08em}
-  .showcase-visual{position:relative;z-index:1;display:grid;place-items:center;min-height:275px;margin:8px 0 2px}
-  .monitor{position:relative;width:min(82%,330px);padding:8px 8px 0;border-radius:13px;background:#25294a;box-shadow:0 24px 40px rgba(38,43,99,.2);transform:perspective(900px) rotateY(-7deg) rotateX(2deg)}
-  .monitor-bar{height:22px;display:flex;align-items:center;gap:4px;padding:0 8px;color:#aeb5df;font-size:8px}.monitor-bar i{width:5px;height:5px;border-radius:50%;background:#9aa4e8}.monitor-bar span{margin-left:auto}
-  .monitor-screen{min-height:172px;padding:17px 15px 14px;border-radius:7px 7px 0 0;background:#fff}
-  .screen-heading{display:flex;align-items:center;gap:7px;color:#202644;font-size:10px}.screen-heading>span{width:8px;height:8px;border-radius:3px;background:#4256db}.screen-heading em{margin-left:auto;padding:3px 6px;border-radius:99px;background:#e9f8ef;color:#16834a;font-size:7px;font-style:normal;font-weight:800}
-  .screen-question{display:flex;flex-direction:column;gap:6px;margin:18px 0 12px;color:#4256db;font-size:9px}.screen-question span{height:5px;width:82%;border-radius:9px;background:#e5e9f2}.screen-question span:last-child{width:57%}
-  .screen-option{display:flex;align-items:center;gap:8px;height:25px;margin-top:7px;padding:0 8px;border:1px solid #e7eaf2;border-radius:6px}.screen-option i{width:9px;height:9px;border:1px solid #b8c0d4;border-radius:50%}.screen-option span{width:48%;height:4px;border-radius:8px;background:#e2e6f0}.screen-option.selected{border-color:#aab7fa;background:#f1f3ff}.screen-option.selected i{border:3px solid #4256db}.screen-option strong{margin-left:auto;color:#4256db;font-size:10px}
-  .screen-progress{height:5px;margin-top:13px;border-radius:8px;background:#edf0f7;overflow:hidden}.screen-progress span{display:block;width:68%;height:100%;border-radius:8px;background:linear-gradient(90deg,#4256db,#8b5cf6)}
-  .monitor-stand{width:48px;height:27px;margin:auto;background:#cbd3f7;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}.monitor-base{width:104px;height:7px;margin:auto;border-radius:9px;background:#38369a}
-  .visual-float{position:absolute;z-index:2;display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid #edf0f7;border-radius:10px;background:#fff;box-shadow:0 12px 25px rgba(36,43,94,.1)}.visual-float b,.visual-float small{display:block;white-space:nowrap}.visual-float b{color:#242943;font-size:9px}.visual-float small{margin-top:3px;color:#8a91a3;font-size:8px}
-  .visual-timer{top:31px;left:0}.visual-dot{width:8px;height:8px;border-radius:50%;background:#4256db;box-shadow:0 0 0 4px #e8ebff}.visual-score{right:-2px;bottom:31px}.score-icon{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:#eeeaff;color:#6746d7;font-weight:800}.visual-spark{position:absolute;color:#7b61e8;font-size:22px}.spark-one{top:28px;right:22px}.spark-two{bottom:31px;left:28px;font-size:17px}
-  .showcase-copy{position:relative;z-index:1;max-width:350px;margin:0 auto 20px;text-align:center}.showcase-eyebrow{color:#5967c9;font-size:9px;font-weight:800;letter-spacing:.16em}.showcase-copy h2{margin:10px 0 9px;color:#1c1e26;font-size:clamp(22px,2.5vw,29px);font-weight:750;line-height:1.18;letter-spacing:-.8px}.showcase-copy h2 span{color:#4256db}.showcase-copy p{max-width:310px;margin:0 auto;color:#737b8e;font-size:11px;line-height:1.7}
-  .showcase-footer{justify-content:space-between;border-top:1px solid #e4e7ef;padding-top:13px;font-size:8px;letter-spacing:.04em}.showcase-footer i{display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#16a36a}
-  /* Mobile keeps both panels visible in one compact split card. */
-  @media(max-width:700px){
-    body.login-page{
-      min-height:100svh;
-      padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));
-      background:linear-gradient(180deg,#5d00db 0%,#5d00db 34%,#cbd3f7 34%,#cbd3f7 100%);
-    }
-    .login-shell{
-      width:100%;
-      max-width:560px;
-      height:min(720px,calc(100svh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
-      min-height:560px;
-      grid-template-columns:minmax(0,1.12fr) minmax(108px,.88fr);
-      border-radius:17px;
-    }
-    .login-shell .login-card{
-      padding:18px 12px 15px;
-      justify-content:center;
-    }
-    .login-card>.text-center:first-child{margin-bottom:15px}
-    .login-card>.text-center:first-child>div:first-child{width:38px!important;height:38px!important;margin-bottom:9px!important}
-    .login-card [data-school-logo],.login-card #loginLogoFallback{width:38px!important;height:38px!important}
-    .login-card #pageTitle{font-size:clamp(19px,5vw,23px);letter-spacing:-.5px}
-    .login-card .text-subtitle{font-size:10px}
-    .login-card form{gap:12px}
-    .login-card form>div label{font-size:10px}
-    .login-card .input-field{min-height:42px;padding:9px 10px;font-size:13px!important}
-    .login-card .btn-login{min-height:44px;padding:10px 8px;font-size:12px}
-    .login-card .btn-back-portal{min-height:38px;padding:7px 8px;font-size:10px}
-    .login-card .mt-6{margin-top:12px}
-    .login-showcase{
-      order:initial;
-      min-height:0;
-      padding:13px 8px 11px;
-      border-left:1px solid #ebedf3;
-      border-top:0;
-      justify-content:center;
-      gap:8px;
-    }
-    .showcase-topline{gap:5px;font-size:7px;letter-spacing:.06em;flex-wrap:wrap}
-    .showcase-mark{width:23px;height:23px;font-size:11px}
-    .showcase-tag{padding:4px 5px;font-size:6px}
-    .showcase-visual{min-height:150px;margin:0;overflow:visible}
-    .monitor{width:100%;padding:5px 5px 0;border-radius:9px;transform:none}
-    .monitor-bar{height:16px;padding:0 5px;font-size:6px}
-    .monitor-bar i{width:4px;height:4px}
-    .monitor-screen{min-height:105px;padding:9px 7px 8px}
-    .screen-heading{gap:3px;font-size:6px}
-    .screen-question{margin-top:8px}
-    .screen-option{height:17px;margin-top:5px}
-    .screen-progress{margin-top:8px}
-    .monitor-stand{height:17px;width:34px}
-    .monitor-base{width:75px;height:5px}
-    .visual-float{gap:4px;padding:5px 6px;border-radius:7px}
-    .visual-float b{font-size:6px}
-    .visual-float small{font-size:5px}
-    .visual-dot{width:6px;height:6px}
-    .visual-score{right:-5px;bottom:12px}
-    .score-icon{width:17px;height:17px;font-size:10px}
-    .visual-timer{top:10px;left:-5px}
-    .visual-spark{font-size:14px}
-    .showcase-copy{margin:0 auto;text-align:center}
-    .showcase-eyebrow{font-size:7px;letter-spacing:.08em}
-    .showcase-copy h2{margin:5px 0;font-size:clamp(13px,3.6vw,18px);line-height:1.2;letter-spacing:-.3px}
-    .showcase-copy p{font-size:8px;line-height:1.45}
-    .showcase-footer{display:none}
-  }
-  @media(max-width:380px){
-    body.login-page{padding-left:7px;padding-right:7px}
-    .login-shell{grid-template-columns:minmax(0,1.1fr) minmax(102px,.9fr);min-height:540px}
-    .login-shell .login-card{padding:14px 9px 12px}
-    .login-card form{gap:10px}
-    .login-card .input-field{min-height:40px;padding:8px}
-    .showcase-visual{min-height:132px}
-    .monitor-screen{min-height:94px}
-    .visual-float{display:none}
-    .showcase-copy p{font-size:7px}
-  }
-  @media(max-height:620px) and (max-width:700px){
-    .login-shell{height:auto;min-height:560px}
-    body.login-page{align-items:flex-start}
-  }
-  @media(prefers-reduced-motion:reduce){.login-shell *,.login-shell *:before,.login-shell *:after{animation:none!important;transition:none!important}}
-</style>
+      // GSAP entrance & interactive showcase tilt
+      if (window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        gsap.from('.login-shell', { y: 18, opacity: 0, duration: 0.55, ease: 'power3.out', clearProps: 'transform,opacity' });
+        gsap.from('.gsap-login-item', { y: 12, opacity: 0, duration: 0.45, stagger: 0.06, delay: 0.1, ease: 'power2.out', clearProps: 'transform,opacity' });
+        gsap.from('#showcaseTiltCard', { y: 16, opacity: 0, duration: 0.55, delay: 0.18, ease: 'power2.out', clearProps: 'transform,opacity' });
+
+        const showcase = document.getElementById('loginShowcase');
+        const tiltCard = document.getElementById('showcaseTiltCard');
+        if (showcase && tiltCard && window.matchMedia('(pointer: fine)').matches) {
+          const rx = gsap.quickTo(tiltCard, 'rotationX', { duration: 0.4, ease: 'power2.out' });
+          const ry = gsap.quickTo(tiltCard, 'rotationY', { duration: 0.4, ease: 'power2.out' });
+          showcase.addEventListener('mousemove', function (e) {
+            const rect = showcase.getBoundingClientRect();
+            const nx = (e.clientX - rect.left) / rect.width - 0.5;
+            const ny = (e.clientY - rect.top) / rect.height - 0.5;
+            rx(-ny * 6);
+            ry(nx * 7);
+          });
+          showcase.addEventListener('mouseleave', function () { rx(0); ry(0); });
+        }
+      }
+    });
+  </script>
+  <script src="/assets/branding.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="/assets/minimalist-motion.js"></script>
 </body>
 </html>

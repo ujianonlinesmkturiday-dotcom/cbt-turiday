@@ -2006,7 +2006,6 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
 </style>
 
   
-  <link rel="stylesheet" href="/assets/minimalist-navy-theme.css">
 </head>
 <body class="bg-slate-50 admin-dashboard">
 
@@ -2623,8 +2622,8 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
       <div><span class="overview-eyebrow">PEMANTAUAN LANGSUNG</span><h3>Aktivitas peserta ujian</h3><p>Perubahan status diperbarui otomatis setiap 5 detik.</p></div>
       <span class="overview-live-pill"><i></i> LIVE ROOM</span>
     </div>
-    <div id="liveRoomContainer" class="live-room-grid overview-live-grid">
-      <p class="text-center text-slate-400 col-span-full py-4">Memuat data peserta...</p>
+    <div id="liveRoomContainer" class="cbt-table-wrap">
+      <p class="text-center text-slate-400 py-4">Memuat data peserta...</p>
     </div>
   </section>
 
@@ -3316,23 +3315,21 @@ function renderLiveRoom(students) {
   lastLiveRoomJSON = json;
   const container = document.getElementById('liveRoomContainer');
   if (list.length === 0) {
-    container.innerHTML = '<p class="text-center text-slate-400 col-span-full py-4">Tidak ada siswa yang sedang ujian.</p>';
+    container.innerHTML = '<p class="text-center text-slate-400 py-6 text-sm">Tidak ada siswa yang sedang ujian.</p>';
     return;
   }
-  let html = '';
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let rows = '';
   list.forEach(s => {
-    let icon = s.status === 'TERKUNCI' ? '🔒' : (s.status === 'SELESAI' ? '✅' : '✍️');
-    let colorClass = s.status === 'TERKUNCI' ? 'text-red-600' : (s.status === 'SELESAI' ? 'text-blue-600' : 'text-emerald-600');
-    html += `
-    <div class="student-card status-${s.status.replace(' ', '-')}">
-      <div class="text-2xl mb-1">${icon}</div>
-      <div class="font-bold text-slate-800 text-sm truncate">${s.nama}</div>
-      <div class="text-xs text-slate-500 mb-2">${s.nis}</div>
-      <div class="text-[10px] font-bold uppercase ${colorClass} bg-slate-100 px-2 py-1 rounded">${s.status}</div>
-      <div class="text-[10px] text-slate-400 mt-1 truncate">${s.mapel || '-'}</div>
-    </div>`;
+    let badgeClass = s.status === 'TERKUNCI' ? 'cbt-badge-danger' : (s.status === 'SELESAI' ? 'cbt-badge-royal' : 'cbt-badge-success');
+    rows += `<tr>
+      <td class="cbt-mono font-semibold text-slate-600">${esc(s.nis)}</td>
+      <td class="font-bold text-slate-900">${esc(s.nama)}</td>
+      <td class="text-slate-600">${esc(s.mapel || '-')}</td>
+      <td><span class="cbt-badge ${badgeClass}">${esc(s.status)}</span></td>
+    </tr>`;
   });
-  container.innerHTML = html;
+  container.innerHTML = `<table class="cbt-table"><thead><tr><th>NIS</th><th>Nama Siswa</th><th>Mata Pelajaran</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 function renderPengawasTable(pengawas) {
@@ -5221,21 +5218,21 @@ function hapusTokenRiwayat(nis, token) {
           
           <!-- List Mapel + Badge Kelas -->
           <div id="${idAccordion}" class="hidden border-t border-slate-100 bg-slate-50/50">
-            <table class="w-full text-xs text-left">
-              <tbody class="divide-y divide-slate-100">
+            <table class="cbt-table">
+              <thead><tr><th>Mata Pelajaran &amp; Kelas</th><th class="text-right">Status</th></tr></thead>
+              <tbody>
                 ${guru.mapel.map(m => `
-                  <tr class="hover:bg-white transition">
-                    <td class="px-4 py-3">
-                      <div class="font-bold text-slate-700 text-sm mb-1">${m.nama}</div>
-                      <!-- TAMPILAN BADGE KELAS DI SINI -->
+                  <tr>
+                    <td>
+                      <div class="font-bold text-slate-800 text-sm mb-1">${m.nama}</div>
                       <div class="flex flex-wrap gap-1.5">
-                        ${m.kelas.map(k => `<span class="bg-white border border-slate-200 text-slate-600 px-2 py-0.5 rounded text-[10px] font-medium shadow-sm">${k}</span>`).join('')}
+                        ${m.kelas.map(k => `<span class="bg-slate-50 border border-slate-200 text-slate-600 px-2 py-0.5 rounded text-[10px] font-semibold">${k}</span>`).join('')}
                       </div>
                     </td>
-                    <td class="px-4 py-3 text-right align-top pt-3.5">
+                    <td class="text-right align-top">
                       ${m.status === 'Ada Soal' 
-                        ? '<span class="text-emerald-600 font-bold flex items-center justify-end gap-1 text-xs"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Ada</span>' 
-                        : '<span class="text-red-500 font-bold flex items-center justify-end gap-1 text-xs"><span class="w-2 h-2 rounded-full bg-red-400"></span> Kosong</span>'}
+                        ? '<span class="cbt-badge cbt-badge-success">Ada Soal</span>' 
+                        : '<span class="cbt-badge cbt-badge-danger">Kosong</span>'}
                     </td>
                   </tr>
                 `).join('')}
@@ -6624,14 +6621,14 @@ function loadPusatNotifikasiAdmin() {
     if(!res||res.status!=='success'){box.innerHTML='<p class="text-sm text-red-500">Gagal memuat notifikasi.</p>';return;}
     const esc=function(v){return String(v||'').replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]);});};
     const items=res.items||[];
-    box.innerHTML=items.length?items.map(function(x){return '<article class="border border-slate-200 rounded-lg p-3"><div class="flex flex-wrap justify-between gap-2"><strong class="text-sm text-slate-800">'+esc(x.judul)+'</strong><span class="text-[10px] font-bold text-slate-500">'+esc(x.targetRole)+' • '+esc(x.prioritas)+'</span></div><p class="text-xs text-slate-600 mt-1 whitespace-pre-wrap">'+esc(x.pesan)+'</p><p class="text-[10px] text-slate-400 mt-2">'+esc(x.dibuat)+' • '+esc(x.pembuat)+'</p></article>';}).join(''):'<p class="text-sm text-slate-400">Belum ada notifikasi yang dikirim.</p>';
+    box.innerHTML=items.length?'<div class="cbt-table-wrap"><table class="cbt-table"><thead><tr><th>Judul &amp; Pesan</th><th>Target</th><th>Prioritas</th><th>Waktu &amp; Pembuat</th></tr></thead><tbody>'+items.map(function(x){return '<tr><td><strong class="block text-slate-900 text-xs">'+esc(x.judul)+'</strong><span class="text-xs text-slate-500 whitespace-pre-wrap">'+esc(x.pesan)+'</span></td><td><span class="cbt-badge cbt-badge-royal">'+esc(x.targetRole)+'</span></td><td><span class="cbt-badge cbt-badge-navy">'+esc(x.prioritas)+'</span></td><td class="text-xs text-slate-500">'+esc(x.dibuat)+'<span class="block text-[10px] text-slate-400">'+esc(x.pembuat)+'</span></td></tr>';}).join('')+'</tbody></table></div>':'<p class="text-sm text-slate-400">Belum ada notifikasi yang dikirim.</p>';
   }).getNotifikasiAdmin(100);
   google.script.run.withSuccessHandler(function(res) {
     const box=document.getElementById('insidenAdminList');if(!box)return;
     if(!res||res.status!=='success'){box.innerHTML='<p class="text-sm text-red-500">Gagal memuat insiden.</p>';return;}
     const esc=function(v){return String(v||'').replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]);});};
     const items=res.items||[];
-    box.innerHTML=items.length?items.map(function(x){const action=x.status==='DITANGANI'?'<span class="text-xs font-bold text-emerald-700">Ditangani</span>':'<button type="button" onclick="tanganiInsidenAdmin('+Number(x.row)+')" class="text-xs font-bold text-blue-700 hover:underline">Tandai ditangani</button>';return '<article class="border border-amber-200 bg-amber-50/50 rounded-lg p-3"><div class="flex justify-between gap-2"><strong class="text-sm text-slate-800">'+esc(x.nama)+' • '+esc(x.nis)+'</strong>'+action+'</div><p class="text-xs text-slate-600 mt-1">'+esc(x.alasan)+'</p><p class="text-[10px] text-slate-400 mt-2">'+esc(x.waktu)+' • '+esc(x.sumber)+' • '+esc(x.mapel)+'</p></article>';}).join(''):'<p class="text-sm text-slate-400">Belum ada insiden tercatat.</p>';
+    box.innerHTML=items.length?'<div class="cbt-table-wrap"><table class="cbt-table"><thead><tr><th>Peserta</th><th>Keterangan</th><th>Waktu &amp; Mapel</th><th class="text-right">Aksi</th></tr></thead><tbody>'+items.map(function(x){const action=x.status==='DITANGANI'?'<span class="cbt-badge cbt-badge-success">Ditangani</span>':'<button type="button" onclick="tanganiInsidenAdmin('+Number(x.row)+')" class="text-xs font-bold text-blue-700 hover:underline">Tandai ditangani</button>';return '<tr><td><strong class="block text-slate-900 text-xs">'+esc(x.nama)+'</strong><span class="cbt-mono text-[11px] text-slate-500">'+esc(x.nis)+'</span></td><td class="text-xs text-amber-800 font-medium">'+esc(x.alasan)+'</td><td class="text-xs text-slate-500">'+esc(x.waktu)+'<span class="block text-[10px] text-slate-400">'+esc(x.sumber)+' · '+esc(x.mapel)+'</span></td><td class="text-right">'+action+'</td></tr>';}).join('')+'</tbody></table></div>':'<p class="text-sm text-slate-400">Belum ada insiden tercatat.</p>';
   }).getInsidenAdmin(100);
 }
   loadStatusJadwalNotifAdmin();
@@ -7083,6 +7080,7 @@ $('srAdminStudent').addEventListener('change',()=>{const x=students.find(s=>Stri
 window.addEventListener('DOMContentLoaded',loadSelectors);
 })();
 </script>
+  <link rel="stylesheet" href="/assets/minimalist-navy-theme.css?v=2">
   <script src="/assets/minimalist-motion.js"></script>
 </body>
 </html>

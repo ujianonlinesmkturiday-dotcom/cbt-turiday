@@ -1,168 +1,315 @@
 /* ==========================================================================
-   CBT Turiday — Minimalist Navy, Royal Blue & White Design System
+   CBT Turiday — DESIGN.md Implementation (Navy, Royal Blue & White)
+   Loaded LAST in <body> to serve as the single visual source of truth.
    ========================================================================== */
 :root {
-  --bg-primary: #ffffff;
-  --bg-surface: #f8fafc;
-  --navy-900: #0a192f;
-  --navy-800: #112240;
-  --navy-700: #1e293b;
-  --royal-600: #1d4ed8;
-  --royal-500: #2563eb;
-  --royal-100: #dbeafe;
-  --royal-50: #eff6ff;
-  --border-subtle: #e2e8f0;
-  --text-primary: #0a192f;
-  --text-muted: #64748b;
-  --shadow-minimal: 0 1px 3px rgba(10, 25, 47, 0.06), 0 1px 2px rgba(10, 25, 47, 0.04);
-  --shadow-elevated: 0 10px 25px -5px rgba(10, 25, 47, 0.08), 0 4px 10px -4px rgba(10, 25, 47, 0.04);
-  --radius-card: 14px;
-  --radius-btn: 10px;
+  --color-primary: #0a192f;
+  --color-primary-800: #112240;
+  --color-secondary: #475569;
+  --color-muted: #64748b;
+  --color-tertiary: #1d4ed8;
+  --color-tertiary-hover: #1e40af;
+  --color-tertiary-soft: #eff6ff;
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-border: #e2e8f0;
+  --color-on-primary: #ffffff;
+  --color-success: #059669;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --shadow-card: 0 1px 3px rgba(10, 25, 47, 0.05), 0 1px 2px rgba(10, 25, 47, 0.03);
+  --shadow-hover: 0 12px 28px -8px rgba(10, 25, 47, 0.10), 0 4px 10px -4px rgba(10, 25, 47, 0.04);
 }
 
-html,
-body {
-  background-color: var(--bg-surface) !important;
-  color: var(--text-primary);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+html {
+  background-color: var(--color-bg) !important;
+  color: var(--color-primary);
+}
+
+body,
+body.admin-dashboard,
+body.teacher-dashboard,
+body.invigilator-dashboard,
+body.student-dashboard,
+body.portal-page {
+  background: var(--color-bg) !important;
+  background-color: var(--color-bg) !important;
+  color: var(--color-primary) !important;
+  font-family: var(--font-sans) !important;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Minimalist Card & Surface Overrides */
-.bento-card,
-.turiday-card,
-.glass-card,
-.card-minimal {
-  background-color: var(--bg-primary) !important;
-  border: 1px solid var(--border-subtle) !important;
-  border-radius: var(--radius-card) !important;
-  box-shadow: var(--shadow-minimal) !important;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  color: var(--color-primary);
+  letter-spacing: -0.025em;
 }
 
-.bento-card:hover,
-.turiday-card:hover,
-.card-minimal:hover {
+/* ---------- Top Navigation & Headers ---------- */
+body.admin-dashboard > nav,
+body.teacher-dashboard > nav,
+body.invigilator-dashboard > nav,
+body.student-dashboard > header.header-modern,
+body.portal-page > header.site-header {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-bottom: 1px solid var(--color-border) !important;
+  box-shadow: 0 1px 4px rgba(10, 25, 47, 0.04) !important;
+  backdrop-filter: blur(12px);
+}
+
+/* Active & Hover Tabs */
+body.admin-dashboard > nav .tab-btn.active,
+body.teacher-dashboard #teacherMainNav .tab-btn.active,
+body.teacher-dashboard nav .tab-btn.active,
+body.invigilator-dashboard .invigilator-top-link.is-active,
+body.portal-page .main-nav a[aria-current="page"] {
+  background: var(--color-tertiary-soft) !important;
+  color: var(--color-tertiary) !important;
+  border: 1px solid #bfdbfe !important;
+  box-shadow: none !important;
+}
+
+body.admin-dashboard > nav .tab-btn:hover,
+body.teacher-dashboard #teacherMainNav .tab-btn:hover,
+body.teacher-dashboard nav .tab-btn:hover,
+body.invigilator-dashboard .invigilator-top-link:hover {
+  background: #f1f5f9 !important;
+  color: var(--color-primary) !important;
+}
+
+/* Mobile Sidebar Drawer in Navy */
+#mobileSidebarPanel,
+.mobile-drawer-panel,
+aside.navy-drawer {
+  background: var(--color-primary) !important;
+  color: var(--color-on-primary) !important;
+}
+
+/* ---------- Surfaces & Cards ---------- */
+body.admin-dashboard .glass-card,
+body.admin-dashboard .overview-chart-card,
+body.admin-dashboard .overview-detail-card,
+body.admin-dashboard .account-directory,
+body.admin-dashboard .account-workspace-hero,
+body.teacher-dashboard .glass-card,
+body.teacher-dashboard .panel-view,
+body.teacher-dashboard .rounded-2xl.bg-white,
+body.invigilator-dashboard .monitor-card,
+body.invigilator-dashboard .glass-card,
+body.student-dashboard .card-token,
+body.student-dashboard .question-card,
+body.portal-page .portal-card,
+body.portal-page .content-section {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+
+body.admin-dashboard .glass-card:hover,
+body.teacher-dashboard .panel-view:hover,
+body.invigilator-dashboard .monitor-card:hover {
   border-color: #cbd5e1 !important;
-  box-shadow: var(--shadow-elevated) !important;
+  box-shadow: var(--shadow-hover) !important;
 }
 
-/* Navy Sidebar / Header Accents */
-aside,
-.sidebar,
-#sidebar,
-.turiday-sidebar {
-  background-color: var(--navy-900) !important;
-  color: #ffffff !important;
-  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+/* Portal Hero & Role Cards in Navy + Royal Blue */
+body.portal-page .portal-intro {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-800) 55%, var(--color-tertiary) 100%) !important;
+  color: var(--color-on-primary) !important;
+}
+body.portal-page .role-tile {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-lg) !important;
+}
+body.portal-page .t-admin,
+body.portal-page .t-pengawas,
+body.portal-page .t-guru,
+body.portal-page .t-siswa {
+  --role: var(--color-tertiary);
+  --role-soft: rgba(29, 78, 216, 0.16);
+}
+body.portal-page .role-tile:hover {
+  border-color: var(--color-tertiary) !important;
+}
+body.portal-page footer {
+  color: var(--color-muted) !important;
 }
 
-aside a,
-aside button,
-.sidebar a,
-.sidebar button {
-  transition: background-color 0.18s ease, color 0.18s ease;
+/* Navy Hero Banners (Admin Account, Susulan/Remedial) */
+.sr-hero,
+.account-workspace-hero {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-800) 60%, var(--color-tertiary) 100%) !important;
+  color: var(--color-on-primary) !important;
+  border: none !important;
+}
+.sr-hero h2,
+.sr-hero p,
+.account-workspace-hero h2,
+.account-workspace-hero p {
+  color: var(--color-on-primary) !important;
 }
 
-aside .active,
-aside [aria-current="page"],
-.sidebar .active {
-  background-color: var(--royal-600) !important;
-  color: #ffffff !important;
-}
-
-/* Primary & Secondary Buttons */
+/* ---------- Buttons & Interactive States ---------- */
+button.bg-blue-600,
+button.bg-blue-700,
+button.bg-indigo-600,
 .btn-primary,
-button[type="submit"],
-.bg-blue-600,
-.bg-indigo-600 {
-  background-color: var(--royal-600) !important;
-  color: #ffffff !important;
-  border-radius: var(--radius-btn);
-  transition: background-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+.account-add-button {
+  background: var(--color-tertiary) !important;
+  background-color: var(--color-tertiary) !important;
+  color: var(--color-on-primary) !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: 0 2px 6px rgba(29, 78, 216, 0.18) !important;
+  transition: background-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease !important;
 }
 
+button.bg-blue-600:hover,
+button.bg-blue-700:hover,
+button.bg-indigo-600:hover,
 .btn-primary:hover,
-button[type="submit"]:hover,
-.bg-blue-600:hover,
-.bg-indigo-600:hover {
-  background-color: var(--royal-500) !important;
+.account-add-button:hover {
+  background: var(--color-tertiary-hover) !important;
+  background-color: var(--color-tertiary-hover) !important;
+  box-shadow: 0 6px 14px rgba(29, 78, 216, 0.24) !important;
 }
 
-/* Inputs & Selects */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none !important;
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-tertiary) !important;
+}
+
+/* ---------- Inputs & Form Fields ---------- */
 input[type="text"],
 input[type="password"],
 input[type="email"],
 input[type="number"],
 input[type="search"],
+input[type="datetime-local"],
 select,
-textarea {
-  background-color: var(--bg-primary) !important;
-  border: 1px solid var(--border-subtle) !important;
-  border-radius: var(--radius-btn) !important;
-  color: var(--text-primary) !important;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+textarea,
+.set-inp {
+  background-color: var(--color-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-sm) !important;
+  color: var(--color-primary) !important;
 }
 
-input:focus,
-select:focus,
-textarea:focus {
-  outline: none !important;
-  border-color: var(--royal-600) !important;
-  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14) !important;
-}
-
-/* Tabular Numbers for Timers & Scores */
-.tabular-nums,
-#timer,
-#exam-timer,
-.exam-timer,
-[data-timer] {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Responsive Tables */
-.table-responsive,
-.overflow-x-auto {
+/* ---------- Standardized Minimalist Data Tables ---------- */
+.cbt-table-wrap,
+.table-scroll,
+.overview-table-wrap,
+.sr-table-wrap {
   width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
 }
 
+.cbt-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.84rem;
+}
+
+.cbt-table thead th,
 table thead th {
-  background-color: var(--bg-surface) !important;
-  color: var(--navy-900) !important;
-  font-weight: 600;
-  border-bottom: 1px solid var(--border-subtle) !important;
+  background: #f1f5f9 !important;
+  color: var(--color-primary) !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 12px 14px !important;
+  border-bottom: 1px solid var(--color-border) !important;
+  white-space: nowrap;
 }
 
-table tbody tr {
-  border-bottom: 1px solid var(--border-subtle);
+.cbt-table tbody td,
+table tbody td {
+  padding: 11px 14px;
+  border-bottom: 1px solid #f1f5f9;
+  color: var(--color-primary);
+  vertical-align: middle;
 }
 
+.cbt-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.cbt-table tbody tr:hover,
 table tbody tr:hover {
-  background-color: var(--royal-50) !important;
+  background-color: var(--color-tertiary-soft) !important;
 }
 
-/* Mobile Touch Targets */
+.cbt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.cbt-badge-navy { background: #e2e8f0; color: var(--color-primary); }
+.cbt-badge-royal { background: var(--color-tertiary-soft); color: var(--color-tertiary); }
+.cbt-badge-success { background: #ecfdf5; color: #047857; }
+.cbt-badge-warning { background: #fffbeb; color: #b45309; }
+.cbt-badge-danger { background: #fef2f2; color: #b91c1c; }
+
+.cbt-mono,
+.tabular-nums,
+#timer,
+#landscapeTimerText {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Responsive Polish ---------- */
 @media (max-width: 767px) {
+  body.admin-dashboard > main,
+  body.teacher-dashboard > main,
+  body.invigilator-dashboard > main {
+    width: 100% !important;
+    padding: 16px 12px 40px !important;
+  }
+  .cbt-table thead th,
+  .cbt-table tbody td {
+    padding: 10px 11px !important;
+    font-size: 0.78rem !important;
+  }
   button,
   .btn,
   input[type="text"],
   input[type="password"],
-  input[type="email"],
+  input[type="search"],
   select {
-    min-height: 44px;
+    min-height: 42px;
   }
 }
 
-/* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

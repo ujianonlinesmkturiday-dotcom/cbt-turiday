@@ -963,8 +963,6 @@ window.MathJax = {
 };
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
-  
-  <link rel="stylesheet" href="/assets/minimalist-navy-theme.css">
 </head>
 <body class="teacher-dashboard text-slate-800 font-sans">
 
@@ -3968,8 +3966,9 @@ function renderKoreksiList() {
     }
     html +=     '</div>';
     html +=   '</div>';
-    // ---- isi kartu: daftar siswa ----
-    html +=   '<div id="' + gid + '" class="' + (open ? '' : 'hidden') + ' divide-y divide-slate-100 border-t border-slate-100">';
+    // ---- isi kartu: daftar siswa dalam tabel ----
+    html +=   '<div id="' + gid + '" class="' + (open ? '' : 'hidden') + ' border-t border-slate-200 overflow-x-auto">';
+    html +=     '<table class="cbt-table"><thead><tr><th class="w-12">No</th><th>Nama Siswa</th><th>NIS</th><th>Status</th><th class="text-center">Rata-rata</th><th class="text-right">Aksi</th></tr></thead><tbody>';
     g.students.forEach(function (si, no) {
       koreksiTreeOrder.push(si);
       const s  = koreksiStudents[si];
@@ -3977,15 +3976,16 @@ function renderKoreksiList() {
       const rata = st.dinilai > 0
         ? Math.round(s.items.reduce(function (a, i) { return a + (parseFloat(allKoreksiData[i].nilai) || 0); }, 0) / st.dinilai)
         : '-';
-      html += '<div class="p-3 hover:bg-indigo-50/60 transition flex items-center gap-3 cursor-pointer" onclick="bukaModalKoreksi(' + si + ')">';
-      html +=   '<span class="w-7 h-7 flex-shrink-0 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center font-bold text-xs">' + (no + 1) + '</span>';
-      html +=   '<div class="flex-1 min-w-0"><p class="font-bold text-slate-800 text-sm truncate">' + s.nama + '</p><p class="text-xs text-slate-500">NIS: ' + s.username + '</p></div>';
-      html +=   '<div class="flex items-center gap-2 flex-shrink-0">' + koreksiBadge(st);
-      html +=     '<span class="text-xs text-slate-400 hidden sm:block">Rata²: ' + rata + '</span>';
-      html +=     '<button class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">Koreksi</button>';
-      html +=   '</div>';
-      html += '</div>';
+      html += '<tr class="cursor-pointer" onclick="bukaModalKoreksi(' + si + ')">';
+      html +=   '<td class="cbt-mono font-bold text-slate-500">' + (no + 1) + '</td>';
+      html +=   '<td class="font-bold text-slate-900">' + s.nama + '</td>';
+      html +=   '<td class="cbt-mono text-xs text-slate-500">' + s.username + '</td>';
+      html +=   '<td>' + koreksiBadge(st) + '</td>';
+      html +=   '<td class="text-center cbt-mono font-semibold text-slate-700">' + rata + '</td>';
+      html +=   '<td class="text-right"><button type="button" class="bg-blue-700 hover:bg-blue-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">Koreksi</button></td>';
+      html += '</tr>';
     });
+    html +=     '</tbody></table>';
     html +=   '</div>';
     html += '</div>';
   });
@@ -6274,8 +6274,7 @@ function cetakLaporanAnalisis() {
       .ttd { margin-top: 40px; display: flex; justify-content: space-between; font-size: 12px; text-align: center; }
       .ttd div { width: 45%; }
       .space { height: 70px; }
-    </style>  <link rel="stylesheet" href="/assets/minimalist-navy-theme.css">
-</head><body>
+    </style></head><body>
     <h1>LAPORAN ANALISIS BUTIR SOAL</h1>
     <h2>${escPrint(namaSekolah)}</h2>
     <div class="info">
@@ -6302,7 +6301,6 @@ function cetakLaporanAnalisis() {
 
 
 
-  <script src="/assets/minimalist-motion.js"></script>
 </body></html>`;
 
   const w = window.open('', '_blank');
@@ -7101,13 +7099,10 @@ function resetFormPkl() {
     }
     function doc(judul, sub, isi, land, uid) {
         return '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>' + esc(judul) + '</title><style>' + css(land) + '</style>' +
-            '' +
-            '  <link rel="stylesheet" href="/assets/minimalist-navy-theme.css">
-</head><body>' +
+            '</head><body>' +
             '<div class="np" style="margin:8px 0"><button onclick="window.print()" style="padding:6px 14px;font:bold 12px Arial;cursor:pointer">Cetak / Simpan PDF</button></div>' +
             kop(uid) + '<div class="judul">' + esc(judul) + '</div><div class="sub">' + esc(sub) + '</div>' + isi +
-            '<div class="footer"><span>Dicetak dari Portal Guru: ' + esc(new Date().toLocaleString('id-ID')) + '</span><span>' + esc((IDENT && IDENT.sekolah) || '') + ' · ' + ta() + '</span></div>  <script src="/assets/minimalist-motion.js"></script>
-</body></html>';
+            '<div class="footer"><span>Dicetak dari Portal Guru: ' + esc(new Date().toLocaleString('id-ID')) + '</span><span>' + esc((IDENT && IDENT.sekolah) || '') + ' · ' + ta() + '</span></div></body></html>';
     }
     function kirim(html) {
         var f = document.getElementById('pklPrintFrame');
@@ -7688,6 +7683,7 @@ body.teacher-dashboard #teacherImportExcelDescription{
   body.teacher-dashboard>nav>div:nth-of-type(2)>.max-w-7xl{padding:0 16px!important}
 }
 </style>
+  <link rel="stylesheet" href="/assets/minimalist-navy-theme.css?v=2">
   <script src="/assets/minimalist-motion.js"></script>
 </body>
 </html>
