@@ -5523,7 +5523,9 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
     min-height:0!important;max-height:100dvh!important;max-width:none!important;
     margin:0!important;padding:8px!important;overflow:hidden!important;box-sizing:border-box!important;
   }
-  #stateSedangUjian {
+  /* Jangan tampilkan workspace ujian sebelum state ujian benar-benar aktif. */
+  #stateSedangUjian:not(.active) { display:none!important; }
+  #stateSedangUjian.active {
     display:block!important;width:100%!important;height:100%!important;
     min-height:0!important;max-height:100%!important;margin:0!important;padding:0!important;overflow:hidden!important;
   }
