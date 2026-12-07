@@ -2522,7 +2522,7 @@ function saveState() {
 
  function mulaiUjian() {
     const code = getKodeMasukValue();
-    if (!/^\\d{6}$/.test(code) || kodeValidatedValue !== code) {
+    if (!/^\d{6}$/.test(code) || kodeValidatedValue !== code) {
         setKodeValidationStatus('error', 'Tunggu hingga kode 6 digit selesai diperiksa.');
         return;
     }
@@ -2577,9 +2577,6 @@ function saveState() {
  }
 
  function mulaiUjianDenganToken(token) {
-    const token = document.getElementById('tokenInput').value.trim();
-    if (!token) return Swal.fire('Warning', 'Token tidak boleh kosong!', 'warning');
-
     const btnMulai = document.getElementById('btnMulai');
     setLoadingSwap(btnMulai, '⏳ Memuat Soal...');
     btnMulai.disabled = true;
