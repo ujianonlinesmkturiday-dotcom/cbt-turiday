@@ -527,3 +527,200 @@ body.invigilator-dashboard .turiday-role-mobile-dock { display:none; }
     text-shadow:none!important;
   }
 }
+
+
+/* Teacher dashboard: focused mobile layout, scoped to the Guru role. */
+@media (max-width:760px) {
+  body.teacher-dashboard > nav > div:first-child {
+    padding:0 12px!important;
+  }
+  body.teacher-dashboard > nav > div:first-child > div:first-child {
+    display:flex!important;
+    min-height:60px!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:7px!important;
+  }
+  body.teacher-dashboard > nav .mobile-menu-trigger {
+    width:36px!important;
+    height:36px!important;
+    min-height:36px!important;
+    flex:0 0 36px!important;
+    border-radius:11px!important;
+    font-size:18px!important;
+  }
+  body.teacher-dashboard > nav > div:first-child > div:first-child > div:first-child {
+    min-width:0!important;
+    flex:1 1 auto!important;
+    gap:8px!important;
+  }
+  body.teacher-dashboard > nav [data-school-logo] {
+    width:34px!important;
+    height:34px!important;
+    flex:0 0 34px!important;
+    border-radius:10px!important;
+  }
+  body.teacher-dashboard > nav [data-school-name] {
+    max-width:100%!important;
+    overflow:hidden!important;
+    font-size:11px!important;
+    line-height:1.2!important;
+    letter-spacing:-.02em!important;
+    text-overflow:ellipsis!important;
+    white-space:nowrap!important;
+  }
+  body.teacher-dashboard > nav > div:first-child > div:first-child > div:last-child {
+    flex:0 0 auto!important;
+    gap:6px!important;
+  }
+  body.teacher-dashboard > nav .cbt-icon-button,
+  body.teacher-dashboard > nav .cbt-logout-button {
+    width:34px!important;
+    height:34px!important;
+    min-width:34px!important;
+    min-height:34px!important;
+    padding:8px!important;
+    border-radius:10px!important;
+  }
+  body.teacher-dashboard > nav .cbt-logout-button span {
+    display:none!important;
+  }
+  body.teacher-dashboard > nav .cbt-logout-button svg {
+    width:16px!important;
+    height:16px!important;
+  }
+
+  body.teacher-dashboard > main {
+    width:100%!important;
+    max-width:none!important;
+    padding:14px 14px calc(92px + env(safe-area-inset-bottom))!important;
+  }
+  body.teacher-dashboard > main > .tab-content {
+    min-width:0!important;
+  }
+  body.teacher-dashboard > main .grid {
+    min-width:0!important;
+    column-gap:12px!important;
+    row-gap:13px!important;
+  }
+  body.teacher-dashboard > main .bg-white.rounded-xl,
+  body.teacher-dashboard > main .bg-white.rounded-2xl,
+  body.teacher-dashboard > main .glass-card {
+    min-width:0!important;
+    border-radius:16px!important;
+  }
+  body.teacher-dashboard > main .bg-white.rounded-xl.p-5,
+  body.teacher-dashboard > main .bg-white.rounded-2xl.p-5,
+  body.teacher-dashboard > main .glass-card {
+    padding:14px!important;
+  }
+  body.teacher-dashboard > main h2 {
+    overflow-wrap:anywhere;
+    font-size:clamp(16px,4.5vw,20px)!important;
+    line-height:1.25!important;
+  }
+  body.teacher-dashboard > main h3 {
+    font-size:14px!important;
+    line-height:1.35!important;
+  }
+  body.teacher-dashboard > main input:not([type=checkbox]):not([type=radio]),
+  body.teacher-dashboard > main select,
+  body.teacher-dashboard > main textarea {
+    min-width:0!important;
+    width:100%!important;
+    min-height:42px!important;
+    padding:10px 11px!important;
+    font-size:14px!important;
+  }
+  body.teacher-dashboard > main textarea {
+    min-height:104px!important;
+  }
+  body.teacher-dashboard > main label {
+    line-height:1.4!important;
+  }
+  body.teacher-dashboard > main .overflow-x-auto,
+  body.teacher-dashboard > main .table-scroll {
+    max-width:100%!important;
+    overflow-x:auto!important;
+    -webkit-overflow-scrolling:touch;
+  }
+  body.teacher-dashboard > main table {
+    min-width:620px!important;
+  }
+  body.teacher-dashboard #buatSoal > .mb-6 {
+    margin-bottom:16px!important;
+  }
+  body.teacher-dashboard #buatSoal > .mb-6 nav {
+    display:flex!important;
+    width:100%!important;
+    gap:7px!important;
+    overflow-x:auto!important;
+    padding:0 0 7px!important;
+    scrollbar-width:none!important;
+    -webkit-overflow-scrolling:touch;
+  }
+  body.teacher-dashboard #buatSoal > .mb-6 nav::-webkit-scrollbar {
+    display:none!important;
+  }
+  body.teacher-dashboard #buatSoal > .mb-6 nav button {
+    flex:0 0 auto!important;
+    min-height:40px!important;
+    padding:9px 12px!important;
+    border-radius:11px!important;
+    font-size:11px!important;
+    white-space:nowrap!important;
+  }
+  body.teacher-dashboard .mobile-main-sidebar {
+    width:min(86vw,330px)!important;
+  }
+  body.teacher-dashboard .mobile-sidebar-item {
+    min-height:48px!important;
+    font-size:12px!important;
+  }
+  body.teacher-dashboard .turiday-role-mobile-dock {
+    width:min(350px,calc(100vw - 28px))!important;
+  }
+  body.teacher-dashboard #modalDetailKelas > div,
+  body.teacher-dashboard #modalPreviewArsip > div {
+    width:100%!important;
+    max-height:calc(100dvh - 24px)!important;
+    border-radius:18px!important;
+  }
+}
+@media (max-width:390px) {
+  body.teacher-dashboard > nav > div:first-child {
+    padding-inline:9px!important;
+  }
+  body.teacher-dashboard > nav > div:first-child > div:first-child {
+    gap:5px!important;
+  }
+  body.teacher-dashboard > nav [data-school-logo] {
+    width:30px!important;
+    height:30px!important;
+    flex-basis:30px!important;
+  }
+  body.teacher-dashboard > nav [data-school-name] {
+    font-size:10px!important;
+  }
+  body.teacher-dashboard > nav .cbt-icon-button,
+  body.teacher-dashboard > nav .cbt-logout-button {
+    width:32px!important;
+    height:32px!important;
+    min-width:32px!important;
+    min-height:32px!important;
+    padding:7px!important;
+  }
+  body.teacher-dashboard > main {
+    padding-left:12px!important;
+    padding-right:12px!important;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  body.teacher-dashboard > main *,
+  body.teacher-dashboard .mobile-main-sidebar,
+  body.teacher-dashboard .turiday-role-mobile-dock {
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    transition-duration:.01ms!important;
+  }
+}
