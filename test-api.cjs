@@ -69,6 +69,15 @@ async function call(body, method = 'POST') {
     res = await call({ action: 'rpc', functionName: 'getAkunData', args: ['admin'], sessionToken: 'existing-session' });
     ok(res.statusCode === 200 && sent.body.sessionToken === 'existing-session', 'forward authenticated RPC');
 
+    for (const functionName of ['previewKodeMasuk', 'cekKodeMasuk']) {
+      sent = null;
+      res = await call({ action: 'rpc', functionName, args: ['123456', '654321'], sessionToken: 'student-session' });
+      ok(
+        res.statusCode === 200 && sent.body.functionName === functionName && sent.body.sessionToken === 'student-session',
+        'allow and forward student code RPC: ' + functionName
+      );
+    }
+
     sent = null;
     res = await call({ action: 'rpc', functionName: 'bukaKunciSemuaSiswaAdmin', args: [], sessionToken: 'admin-session' });
     ok(res.statusCode === 200 && sent.body.functionName === 'bukaKunciSemuaSiswaAdmin' && sent.body.sessionToken === 'admin-session', 'allow and forward admin bulk unlock RPC');
