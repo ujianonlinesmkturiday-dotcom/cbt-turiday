@@ -1675,6 +1675,66 @@ window.MathJax = {
 };
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style id="student-live-code-validation">
+  .kode-input-grid {
+    display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.55rem;
+    width:100%; max-width:360px; margin:.55rem auto .75rem;
+  }
+  .kode-digit {
+    width:100%; min-width:0; height:58px; padding:0; text-align:center;
+    border:1.5px solid #dbe4f3!important; border-radius:13px!important;
+    background:#f8faff!important; color:#172554!important;
+    font:800 1.45rem/1 Inter,system-ui,sans-serif!important;
+    box-shadow:0 2px 5px rgba(30,64,175,.04);
+    transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease;
+    caret-color:#4f46e5;
+  }
+  .kode-digit:focus {
+    outline:none; border-color:#6366f1!important; background:#fff!important;
+    box-shadow:0 0 0 4px rgba(99,102,241,.13),0 5px 14px rgba(79,70,229,.08);
+    transform:translateY(-2px);
+  }
+  .kode-digit.is-checking { border-color:#60a5fa!important; background:#eff6ff!important; }
+  .kode-digit.is-valid { border-color:#34d399!important; background:#ecfdf5!important; color:#047857!important; }
+  .kode-digit.is-invalid { border-color:#f87171!important; background:#fff1f2!important; color:#b91c1c!important; }
+  .kode-validation-status {
+    display:flex; align-items:flex-start; gap:.55rem; min-height:38px;
+    margin:.25rem 0 .15rem; padding:.65rem .8rem; border:1px solid #e2e8f0;
+    border-radius:12px; background:#f8fafc; color:#64748b;
+    font-size:.78rem; line-height:1.45; text-align:left; font-weight:600;
+    transition:background .2s ease,border-color .2s ease,color .2s ease;
+  }
+  .kode-status-dot {
+    flex:0 0 8px; width:8px; height:8px; margin-top:.27rem;
+    border-radius:50%; background:#94a3b8;
+  }
+  .kode-validation-status[data-state="checking"] { background:#eff6ff; border-color:#bfdbfe; color:#1d4ed8; }
+  .kode-validation-status[data-state="checking"] .kode-status-dot { background:#3b82f6; box-shadow:0 0 0 4px rgba(59,130,246,.12); animation:kodePulse 1s ease-in-out infinite; }
+  .kode-validation-status[data-state="success"] { background:#ecfdf5; border-color:#a7f3d0; color:#047857; }
+  .kode-validation-status[data-state="success"] .kode-status-dot { background:#10b981; box-shadow:0 0 0 4px rgba(16,185,129,.12); }
+  .kode-validation-status[data-state="error"] { background:#fff1f2; border-color:#fecdd3; color:#be123c; }
+  .kode-validation-status[data-state="error"] .kode-status-dot { background:#ef4444; box-shadow:0 0 0 4px rgba(239,68,68,.1); }
+  .kode-expiry-row {
+    display:flex; align-items:center; justify-content:space-between; gap:1rem;
+    margin:.65rem 0 .9rem; color:#94a3b8; font-size:.72rem; font-weight:600;
+  }
+  .kode-expiry-row strong {
+    color:#475569; font:800 .82rem/1.2 Inter,system-ui,sans-serif;
+    font-variant-numeric:tabular-nums; letter-spacing:.04em;
+  }
+  #btnMulai:disabled { cursor:not-allowed!important; opacity:.48!important; filter:saturate(.65); box-shadow:none!important; transform:none!important; }
+  @keyframes kodePulse { 50% { opacity:.45; transform:scale(.82); } }
+  @media(max-width:420px) {
+    .kode-input-grid { gap:.38rem; }
+    .kode-digit { height:52px; border-radius:11px!important; font-size:1.25rem!important; }
+    .kode-validation-status { font-size:.73rem; padding:.6rem .7rem; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    .kode-digit,.kode-validation-status { transition:none!important; }
+    .kode-validation-status[data-state="checking"] .kode-status-dot { animation:none!important; }
+  }
+</style>
+
 </head>
 <body class="flex flex-col min-h-screen student-dashboard">
 
@@ -1731,9 +1791,25 @@ window.MathJax = {
           <p>Masukkan token ujian untuk melanjutkan.</p>
         </div>
         <div class="token-entry-form">
-          <label for="tokenInput">Token ujian</label>
-          <input type="text" id="tokenInput" placeholder="Masukkan token dari pengawas" autocomplete="off" maxlength="50" spellcheck="false">
-          <button onclick="mulaiUjian()" class="btn btn-primary w-full" id="btnMulai">
+          <label id="kodeMasukLabel">Kode masuk ujian</label>
+          <div class="kode-input-grid" id="kodeInputGrid" role="group" aria-labelledby="kodeMasukLabel">
+            <input class="kode-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1">
+            <input class="kode-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 2">
+            <input class="kode-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 3">
+            <input class="kode-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 4">
+            <input class="kode-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 5">
+            <input class="kode-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 6">
+          </div>
+          <input type="hidden" id="tokenInput" value="">
+          <div id="kodeValidationStatus" class="kode-validation-status" data-state="idle" role="status" aria-live="polite">
+            <span class="kode-status-dot" aria-hidden="true"></span>
+            <span id="kodeValidationMessage">Masukkan 6 digit kode dari pengawas.</span>
+          </div>
+          <div class="kode-expiry-row">
+            <span>Kode berganti dalam</span>
+            <strong id="kodeCountdown">--:--</strong>
+          </div>
+          <button onclick="mulaiUjian()" class="btn btn-primary w-full" id="btnMulai" disabled>
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
             MULAI UJIAN
           </button>
@@ -1953,6 +2029,12 @@ window.MathJax = {
     let nama = sessionStorage.getItem('cbt_nama') || '';
     let soalData = [], jawabanSiswa = {}, currentIndex = 0, mapelAktif = '';
     let currentToken = "";
+    let kodeValidationTimer = null;
+    let kodeValidationSequence = 0;
+    let kodeValidatedValue = '';
+    let kodeLastPreviewValue = '';
+    let kodeExpiresAt = 0;
+    let kodeCountdownInterval = null;
 
     // TIMER PERSISTENT VARIABLES
     let timerInterval = null;
@@ -2277,12 +2359,175 @@ function saveState() {
         restoreDraftFromServer();
       }
 
- function mulaiUjian() {
-    const token = document.getElementById('tokenInput').value.trim();
-    if (!token) return Swal.fire('Warning', 'Token tidak boleh kosong!', 'warning');
 
-    // Minta fullscreen langsung dari klik tombol MULAI UJIAN.
-    // Browser mensyaratkan permintaan fullscreen berasal dari interaksi pengguna.
+    // Pemeriksaan kode dilakukan saat 6 digit lengkap; server hanya membaca data pada tahap ini.
+    function getKodeMasukValue() {
+        return Array.from(document.querySelectorAll('.kode-digit')).map(function (el) {
+            return String(el.value || '').replace(/\D/g, '').slice(-1);
+        }).join('');
+    }
+
+    function setKodeValidationStatus(state, message) {
+        const status = document.getElementById('kodeValidationStatus');
+        const text = document.getElementById('kodeValidationMessage');
+        if (!status || !text) return;
+        status.dataset.state = state || 'idle';
+        text.textContent = message || '';
+    }
+
+    function paintKodeBoxes(state) {
+        document.querySelectorAll('.kode-digit').forEach(function (el) {
+            el.classList.toggle('is-checking', state === 'checking');
+            el.classList.toggle('is-valid', state === 'success');
+            el.classList.toggle('is-invalid', state === 'error');
+        });
+    }
+
+    function setKodeCountdown() {
+        const el = document.getElementById('kodeCountdown');
+        if (!el) return;
+        const nextBoundary = (Math.floor(Date.now() / 900000) + 1) * 900000;
+        const target = kodeExpiresAt || nextBoundary;
+        const seconds = Math.max(0, Math.ceil((target - Date.now()) / 1000));
+        const minutes = Math.floor(seconds / 60);
+        const remainder = seconds % 60;
+        el.textContent = String(minutes).padStart(2, '0') + ':' + String(remainder).padStart(2, '0');
+
+        if (kodeExpiresAt && seconds === 0) {
+            kodeExpiresAt = 0;
+            kodeValidatedValue = '';
+            const button = document.getElementById('btnMulai');
+            if (button) button.disabled = true;
+            paintKodeBoxes('error');
+            setKodeValidationStatus('error', 'Kode sudah berganti. Minta kode terbaru kepada pengawas.');
+        }
+    }
+
+    function startKodeCountdown() {
+        if (kodeCountdownInterval) clearInterval(kodeCountdownInterval);
+        setKodeCountdown();
+        kodeCountdownInterval = setInterval(setKodeCountdown, 1000);
+    }
+
+    function requestPreviewKodeMasuk(code, sequence) {
+        if (typeof google === 'undefined' || !google.script || !google.script.run) {
+            paintKodeBoxes('error');
+            setKodeValidationStatus('error', 'Layanan validasi belum terhubung. Muat ulang halaman.');
+            return;
+        }
+        google.script.run
+            .withSuccessHandler(function (result) {
+                if (sequence !== kodeValidationSequence || getKodeMasukValue() !== code) return;
+                if (result && result.status === 'success') {
+                    kodeValidatedValue = code;
+                    kodeExpiresAt = Number(result.kodeExpiresAt) || 0;
+                    const subject = String(result.mapel || '').trim();
+                    const message = subject
+                        ? 'Kode valid untuk ' + subject + '. Ujian siap dimulai.'
+                        : 'Kode valid. Ujian siap dimulai.';
+                    paintKodeBoxes('success');
+                    setKodeValidationStatus('success', message);
+                    const button = document.getElementById('btnMulai');
+                    if (button) button.disabled = false;
+                    setKodeCountdown();
+                    return;
+                }
+                kodeValidatedValue = '';
+                kodeExpiresAt = 0;
+                paintKodeBoxes('error');
+                setKodeValidationStatus('error', (result && result.message) || 'Kode tidak valid. Periksa kembali.');
+                const button = document.getElementById('btnMulai');
+                if (button) button.disabled = true;
+                setKodeCountdown();
+            })
+            .withFailureHandler(function () {
+                if (sequence !== kodeValidationSequence || getKodeMasukValue() !== code) return;
+                kodeValidatedValue = '';
+                paintKodeBoxes('error');
+                setKodeValidationStatus('error', 'Koneksi terganggu. Kode belum dapat diperiksa.');
+                const button = document.getElementById('btnMulai');
+                if (button) button.disabled = true;
+            })
+            .previewKodeMasuk(nis, code);
+    }
+
+    function syncKodeMasukInput() {
+        const code = getKodeMasukValue();
+        const hidden = document.getElementById('tokenInput');
+        if (hidden) hidden.value = code;
+        const button = document.getElementById('btnMulai');
+        if (button) button.disabled = true;
+        kodeValidatedValue = '';
+        kodeExpiresAt = 0;
+        kodeLastPreviewValue = '';
+        kodeValidationSequence++;
+        if (kodeValidationTimer) clearTimeout(kodeValidationTimer);
+        paintKodeBoxes('');
+
+        if (code.length < 6) {
+            setKodeValidationStatus('idle', code.length
+                ? 'Lengkapi ' + (6 - code.length) + ' digit lagi.'
+                : 'Masukkan 6 digit kode dari pengawas.');
+            setKodeCountdown();
+            return;
+        }
+
+        const sequence = kodeValidationSequence;
+        kodeLastPreviewValue = code;
+        paintKodeBoxes('checking');
+        setKodeValidationStatus('checking', 'Memeriksa kode dan kecocokan jadwal...');
+        kodeValidationTimer = setTimeout(function () {
+            requestPreviewKodeMasuk(code, sequence);
+        }, 320);
+    }
+
+    function initKodeMasukInput() {
+        const boxes = Array.from(document.querySelectorAll('.kode-digit'));
+        boxes.forEach(function (box, index) {
+            box.addEventListener('input', function () {
+                const digits = String(box.value || '').replace(/\D/g, '');
+                box.value = digits ? digits.slice(-1) : '';
+                if (box.value && index < boxes.length - 1) boxes[index + 1].focus();
+                syncKodeMasukInput();
+            });
+            box.addEventListener('keydown', function (event) {
+                if (event.key === 'Backspace' && !box.value && index > 0) {
+                    boxes[index - 1].value = '';
+                    boxes[index - 1].focus();
+                    syncKodeMasukInput();
+                } else if (event.key === 'ArrowLeft' && index > 0) {
+                    event.preventDefault();
+                    boxes[index - 1].focus();
+                } else if (event.key === 'ArrowRight' && index < boxes.length - 1) {
+                    event.preventDefault();
+                    boxes[index + 1].focus();
+                } else if (event.key === 'Enter') {
+                    const button = document.getElementById('btnMulai');
+                    if (button && !button.disabled) mulaiUjian();
+                }
+            });
+            box.addEventListener('paste', function (event) {
+                event.preventDefault();
+                const clipboard = event.clipboardData && event.clipboardData.getData('text');
+                const digits = String(clipboard || '').replace(/\D/g, '').slice(0, 6);
+                boxes.forEach(function (item, i) { item.value = digits[i] || ''; });
+                const focusIndex = Math.min(digits.length, boxes.length - 1);
+                boxes[focusIndex].focus();
+                syncKodeMasukInput();
+            });
+        });
+        startKodeCountdown();
+    }
+
+
+ function mulaiUjian() {
+    const code = getKodeMasukValue();
+    if (!/^\\d{6}$/.test(code) || kodeValidatedValue !== code) {
+        setKodeValidationStatus('error', 'Tunggu hingga kode 6 digit selesai diperiksa.');
+        return;
+    }
+
+    // Fullscreen harus dipicu langsung dari klik pengguna, sebelum pemeriksaan server.
     try {
         const fsTarget = document.documentElement;
         if (!document.fullscreenElement && !document.webkitFullscreenElement) {
@@ -2296,6 +2541,44 @@ function saveState() {
     } catch (err) {
         console.warn('Fullscreen tidak dapat dimulai:', err);
     }
+
+    const button = document.getElementById('btnMulai');
+    setLoadingSwap(button, '⏳ Memvalidasi Kode...');
+    if (button) button.disabled = true;
+    setKodeValidationStatus('checking', 'Memastikan kode masih berlaku...');
+
+    google.script.run
+        .withSuccessHandler(function (result) {
+            if (!result || result.status !== 'success' || !result.tokenUjian) {
+                resetBtnMulai();
+                kodeValidatedValue = '';
+                kodeExpiresAt = 0;
+                paintKodeBoxes('error');
+                setKodeValidationStatus('error', (result && result.message) || 'Kode sudah tidak berlaku.');
+                Swal.fire('Kode Tidak Valid', (result && result.message) || 'Minta kode terbaru kepada pengawas.', 'error');
+                return;
+            }
+            if (getKodeMasukValue() !== code) {
+                resetBtnMulai();
+                return;
+            }
+            kodeValidatedValue = code;
+            paintKodeBoxes('success');
+            setKodeValidationStatus('success', 'Kode terverifikasi. Menyiapkan ujian...');
+            mulaiUjianDenganToken(String(result.tokenUjian).trim());
+        })
+        .withFailureHandler(function (err) {
+            resetBtnMulai();
+            paintKodeBoxes('error');
+            setKodeValidationStatus('error', 'Koneksi terganggu. Kode belum dapat diverifikasi.');
+            Swal.fire('Error Server', (err && err.message) || 'Gagal memverifikasi kode.', 'error');
+        })
+        .cekKodeMasuk(nis, code);
+ }
+
+ function mulaiUjianDenganToken(token) {
+    const token = document.getElementById('tokenInput').value.trim();
+    if (!token) return Swal.fire('Warning', 'Token tidak boleh kosong!', 'warning');
 
     const btnMulai = document.getElementById('btnMulai');
     setLoadingSwap(btnMulai, '⏳ Memuat Soal...');
@@ -2402,64 +2685,49 @@ function saveState() {
         showConfirmButton: false
     });
     google.script.run
-        .withSuccessHandler(function (resToken) {
-            // ✅ TOKEN DITOLAK (salah / terpakai / belum waktunya) → KEMBALIKAN TOMBOL!
-            if (!resToken || resToken.status !== 'success') {
+        .withSuccessHandler(function (resUjian) {
+            Swal.close();
+            if (!resUjian || resUjian.status !== 'success') {
                 resetBtnMulai();
-                Swal.fire('Token Tidak Valid', (resToken && resToken.message) || 'Token salah!', 'error');
-                return;
+                return Swal.fire('Gagal Memuat Soal', (resUjian && resUjian.message) || 'Coba lagi', 'error');
             }
-            google.script.run
-                .withSuccessHandler(function (resUjian) {
-                    Swal.close();
-                    if (!resUjian || resUjian.status !== 'success') {
-                        resetBtnMulai(); // ✅ PERBAIKAN: tombol dikembalikan
-                        return Swal.fire('Gagal Memuat Soal', (resUjian && resUjian.message) || 'Coba lagi', 'error');
-                    }
-                    currentToken = token;
-                    soalData     = resUjian.soal;
-                    mapelAktif   = resUjian.mapel || '';
-                    setModeUjian(resUjian.modeUjian);
-                    const now         = Date.now();
-                    const durasiMenit = resUjian.durasi || 90;
-                    examStartTime = now;
-                    examDuration  = durasiMenit * 60;
-                    examEndTime   = examStartTime + (examDuration * 1000);
-                    localStorage.setItem('cbt_token_'         + nis, token);
-                    localStorage.setItem('cbt_exam_start_'    + nis, examStartTime);
-                    localStorage.setItem('cbt_exam_duration_' + nis, examDuration);
-                    localStorage.setItem('cbt_exam_end_'      + nis, examEndTime);
-                    localStorage.setItem('cbt_soal_'          + nis, JSON.stringify(soalData));
-                    localStorage.setItem('cbt_mapel_'         + nis, mapelAktif);
-                    loadState();
-                    aktivasiUIUjian();
-                    renderSoal();
-                    renderNav();
-                    updateProgress();
-                    if (timerInterval) clearInterval(timerInterval);
-                    setTimeout(() => mulaiTimer(), 100);
-                    startHeartbeat();
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Ujian Dimulai',
-                        text: 'Selamat mengerjakan!',
-                        timer: 1500,
-                        showConfirmButton: false
-                    });
-                })
-                .withFailureHandler(function (err) {   // ✅ BARU: handler gagal muat soal
-                    Swal.close();
-                    resetBtnMulai();
-                    Swal.fire('Error', 'Gagal memuat soal: ' + err.message, 'error');
-                })
-                .getUjianSekaligus(token, nis);
+            currentToken = token;
+            soalData     = resUjian.soal;
+            mapelAktif   = resUjian.mapel || '';
+            setModeUjian(resUjian.modeUjian);
+            const now         = Date.now();
+            const durasiMenit = resUjian.durasi || 90;
+            examStartTime = now;
+            examDuration  = durasiMenit * 60;
+            examEndTime   = examStartTime + (examDuration * 1000);
+            localStorage.setItem('cbt_token_'         + nis, token);
+            localStorage.setItem('cbt_exam_start_'    + nis, examStartTime);
+            localStorage.setItem('cbt_exam_duration_' + nis, examDuration);
+            localStorage.setItem('cbt_exam_end_'      + nis, examEndTime);
+            localStorage.setItem('cbt_soal_'          + nis, JSON.stringify(soalData));
+            localStorage.setItem('cbt_mapel_'         + nis, mapelAktif);
+            loadState();
+            aktivasiUIUjian();
+            renderSoal();
+            renderNav();
+            updateProgress();
+            if (timerInterval) clearInterval(timerInterval);
+            setTimeout(() => mulaiTimer(), 100);
+            startHeartbeat();
+            Swal.fire({
+                icon: 'success',
+                title: 'Ujian Dimulai',
+                text: 'Selamat mengerjakan!',
+                timer: 1500,
+                showConfirmButton: false
+            });
         })
-        .withFailureHandler(function (err) {           // ✅ BARU: handler gagal cek token
+        .withFailureHandler(function (err) {
             Swal.close();
             resetBtnMulai();
-            Swal.fire('Error', 'Gagal mengecek token: ' + err.message, 'error');
+            Swal.fire('Error', 'Gagal memuat soal: ' + err.message, 'error');
         })
-        .cekToken(nis, token);
+        .getUjianSekaligus(token, nis);
 }
     // ==================== ZOOM FEATURE (SMOOTH TEXT ZOOM) ====================
     function zoomIn() {
@@ -3565,9 +3833,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('headerNama').innerText = nama || 'Siswa';
     document.getElementById('headerNis').innerText = nis;
     document.getElementById('welcomeName').innerText = nama ? nama.split(' ')[0] : 'Siswa';
+    initKodeMasukInput();
     
-    const savedToken = localStorage.getItem('cbt_token_' + nis);
-    if (savedToken) document.getElementById('tokenInput').value = savedToken;
+    // Master token tersimpan hanya untuk pemulihan sesi; tidak ditampilkan ke kolom kode.
       // ✅ Cek status kunci sekali saat load (misal siswa refresh saat terkunci)
       google.script.run
         .withSuccessHandler(res => {
@@ -3647,10 +3915,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function resetBtnMulai() {
     const b = document.getElementById('btnMulai');
-    if (b) { setIdleSwap(b); b.disabled = false; }
-    // ✅ Kembalikan kursor ke kolom token & select teks lama agar gampang diketik ulang
-    const ti = document.getElementById('tokenInput');
-    if (ti) { ti.focus(); ti.select(); }
+    const code = getKodeMasukValue();
+    if (b) { setIdleSwap(b); b.disabled = !code || kodeValidatedValue !== code; }
+    const boxes = Array.from(document.querySelectorAll('.kode-digit'));
+    const focusTarget = boxes.find(function (item) { return !item.value; }) || boxes[boxes.length - 1];
+    if (focusTarget) focusTarget.focus();
 }
 
 // ==================== LOAD STATE ====================
