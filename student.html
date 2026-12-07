@@ -1827,17 +1827,18 @@ window.MathJax = {
           </div>
           <div class="cbt-entry-form">
             <label id="kodeMasukLabel" for="otpDigit1">Kode masuk ujian</label>
-            <div class="cbt-otp-grid" id="otpGrid" role="group" aria-labelledby="kodeMasukLabel">
-              <input id="otpDigit1" class="cbt-otp-digit" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Digit 1" data-otp-index="0">
-              <input class="cbt-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" data-otp-index="1">
-              <input class="cbt-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" data-otp-index="2">
-              <input class="cbt-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" data-otp-index="3">
-              <input class="cbt-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" data-otp-index="4">
-              <input class="cbt-otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" data-otp-index="5">
+            <div class="cbt-otp-grid" id="otpGrid" role="group" aria-labelledby="kodeMasukLabel" aria-describedby="otpStatus otpError">
+              <input id="otpDigit1" class="cbt-otp-digit" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" aria-label="Digit 1" data-otp-index="0" autocapitalize="off" spellcheck="false">
+              <input class="cbt-otp-digit" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]*" aria-label="Digit 2" data-otp-index="1" autocapitalize="off" spellcheck="false">
+              <input class="cbt-otp-digit" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]*" aria-label="Digit 3" data-otp-index="2" autocapitalize="off" spellcheck="false">
+              <input class="cbt-otp-digit" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]*" aria-label="Digit 4" data-otp-index="3" autocapitalize="off" spellcheck="false">
+              <input class="cbt-otp-digit" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]*" aria-label="Digit 5" data-otp-index="4" autocapitalize="off" spellcheck="false">
+              <input class="cbt-otp-digit" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]*" aria-label="Digit 6" data-otp-index="5" autocapitalize="off" spellcheck="false">
             </div>
             <input type="hidden" id="tokenInput" value="">
+            <p id="otpStatus" class="cbt-otp-status" aria-live="polite">0/6 digit</p>
             <p id="otpError" class="cbt-otp-error-message" role="alert" aria-live="polite"></p>
-            <button type="button" onclick="mulaiUjian()" class="btn btn-primary w-full" id="btnMulai">
+            <button type="button" onclick="mulaiUjian()" class="btn btn-primary w-full" id="btnMulai" disabled aria-disabled="true">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
               MULAI UJIAN
             </button>
@@ -2382,14 +2383,35 @@ function saveState() {
  function ambilKodeOtp() {
    return Array.from(document.querySelectorAll('.cbt-otp-digit')).map(el => el.value).join('').replace(/\D/g, '').slice(0, 6);
  }
+ function perbaruiStatusOtp() {
+   const code = ambilKodeOtp();
+   const complete = /^\d{6}$/.test(code);
+   const cells = Array.from(document.querySelectorAll('.cbt-otp-digit'));
+   const grid = document.getElementById('otpGrid');
+   const status = document.getElementById('otpStatus');
+   const button = document.getElementById('btnMulai');
+   cells.forEach(cell => cell.classList.toggle('has-value', Boolean(cell.value)));
+   if (grid) grid.classList.toggle('is-complete', complete);
+   if (status) status.textContent = complete ? '6/6 digit • Format lengkap' : code.length + '/6 digit • Lengkapi kode';
+   if (button) {
+     const busy = button.dataset.busy === 'true';
+     button.disabled = !complete || busy;
+     button.setAttribute('aria-disabled', String(button.disabled));
+     button.classList.toggle('is-ready', complete && !busy);
+   }
+ }
  function sinkronKodeOtp() {
    const hidden = document.getElementById('tokenInput');
    if (hidden) hidden.value = ambilKodeOtp();
+   perbaruiStatusOtp();
  }
  function hapusErrorOtp() {
    const grid = document.getElementById('otpGrid');
    const error = document.getElementById('otpError');
-   if (grid) grid.classList.remove('cbt-otp-invalid', 'cbt-otp-shake');
+   if (grid) {
+     grid.classList.remove('cbt-otp-invalid', 'cbt-otp-shake');
+     grid.setAttribute('aria-invalid', 'false');
+   }
    if (error) error.textContent = '';
  }
  function tampilkanErrorOtp(message) {
@@ -2398,41 +2420,64 @@ function saveState() {
    if (grid) {
      grid.classList.remove('cbt-otp-shake');
      grid.classList.add('cbt-otp-invalid');
+     grid.setAttribute('aria-invalid', 'true');
      void grid.offsetWidth;
      grid.classList.add('cbt-otp-shake');
    }
    if (error) error.textContent = message || 'Kode tidak valid. Periksa kembali kode dari pengawas.';
  }
+ function isiKodeOtp(digits, startIndex) {
+   const cells = Array.from(document.querySelectorAll('.cbt-otp-digit'));
+   const value = String(digits || '').replace(/\D/g, '').slice(0, 6);
+   if (value.length === 6) startIndex = 0;
+   cells.forEach((cell, index) => {
+     if (index >= startIndex) cell.value = value[index - startIndex] || '';
+   });
+   sinkronKodeOtp();
+   hapusErrorOtp();
+   const nextIndex = Math.min(startIndex + value.length, cells.length - 1);
+   if (cells[nextIndex]) cells[nextIndex].focus();
+ }
  function initOtpInputs() {
    const cells = Array.from(document.querySelectorAll('.cbt-otp-digit'));
+   const button = document.getElementById('btnMulai');
+   if (button) button.dataset.busy = 'false';
    cells.forEach((cell, index) => {
      cell.addEventListener('input', function () {
        const digits = this.value.replace(/\D/g, '').slice(0, 6 - index);
        if (digits.length > 1) {
-         digits.split('').forEach((digit, offset) => { if (cells[index + offset]) cells[index + offset].value = digit; });
-       } else {
-         this.value = digits.slice(-1);
+         isiKodeOtp(digits, index);
+         return;
        }
+       this.value = digits.slice(-1);
        sinkronKodeOtp();
        hapusErrorOtp();
-       if (digits && cells[Math.min(index + digits.length, 5)]) cells[Math.min(index + digits.length, 5)].focus();
+       if (digits && cells[index + 1]) cells[index + 1].focus();
      });
      cell.addEventListener('keydown', function (event) {
-       if (event.key === 'Backspace' && !this.value && cells[index - 1]) cells[index - 1].focus();
+       if (event.key === 'Backspace' && !this.value && cells[index - 1]) {
+         event.preventDefault();
+         cells[index - 1].value = '';
+         cells[index - 1].focus();
+         sinkronKodeOtp();
+         hapusErrorOtp();
+       }
        if (event.key === 'ArrowLeft' && cells[index - 1]) { event.preventDefault(); cells[index - 1].focus(); }
        if (event.key === 'ArrowRight' && cells[index + 1]) { event.preventDefault(); cells[index + 1].focus(); }
        if (event.key === 'Enter') mulaiUjian();
      });
      cell.addEventListener('paste', function (event) {
        const pasted = (event.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
-       if (!pasted) return;
+       if (!pasted) {
+         event.preventDefault();
+         tampilkanErrorOtp('Kode hanya boleh berisi angka.');
+         return;
+       }
        event.preventDefault();
-       cells.forEach((item, i) => { item.value = pasted[i] || ''; });
-       sinkronKodeOtp();
-       hapusErrorOtp();
-       cells[Math.min(pasted.length, 5)].focus();
+       isiKodeOtp(pasted, index);
      });
    });
+   sinkronKodeOtp();
  }
  function ikonMapelUjian(mapel) {
    const value = String(mapel || '').toLowerCase();
@@ -2689,8 +2734,11 @@ function saveState() {
     }
 
     const btnMulai = document.getElementById('btnMulai');
+    btnMulai.dataset.busy = 'true';
     setLoadingSwap(btnMulai, '⏳ Memuat Soal...');
     btnMulai.disabled = true;
+    btnMulai.setAttribute('aria-disabled', 'true');
+    btnMulai.classList.remove('is-ready');
 
     // Sesi aktif dipulihkan saat halaman dimuat; kode baru hanya dipakai untuk sesi baru.
     // MULAI UJIAN BARU (tidak ada sesi tersimpan / expired)
@@ -3959,7 +4007,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function resetBtnMulai() {
     const b = document.getElementById('btnMulai');
-    if (b) { setIdleSwap(b); b.disabled = false; }
+    if (b) { b.dataset.busy = 'false'; setIdleSwap(b); }
     document.querySelectorAll('.cbt-otp-digit').forEach(function (cell) { cell.value = ''; });
     sinkronKodeOtp();
     const first = document.querySelector('.cbt-otp-digit');
@@ -6204,13 +6252,23 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
   .token-entry-card {
     animation: studentTokenCardSlideUp .6s cubic-bezier(.4,0,.2,1) both;
   }
-  .cbt-otp-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin-top:10px}
-  .cbt-otp-digit{width:100%;height:54px!important;min-width:0;padding:0!important;border:1.5px solid #dbe4f0!important;border-radius:12px!important;background:#fff!important;color:#172b4d!important;text-align:center!important;font-size:24px!important;font-weight:800!important;line-height:1!important;box-shadow:0 2px 7px rgba(30,64,120,.04)!important;transition:border-color .18s,background .18s,box-shadow .18s!important}
-  .cbt-otp-digit:focus{outline:0!important;border-color:#3978ed!important;box-shadow:0 0 0 3px rgba(57,120,237,.13)!important}
+  .cbt-otp-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(6px,2vw,9px);width:min(100%,360px);margin:10px auto 0}
+  .cbt-otp-digit{width:100%;height:auto!important;min-width:0;min-height:44px;aspect-ratio:1/1;padding:0!important;border:1.5px solid #dbe4f0!important;border-radius:12px!important;background:#fff!important;color:#172b4d!important;text-align:center!important;font-size:clamp(19px,5.5vw,24px)!important;font-weight:800!important;line-height:1!important;caret-color:transparent;box-shadow:0 2px 7px rgba(30,64,120,.04)!important;transition:transform .16s,border-color .18s,background .18s,box-shadow .18s!important}
+  .cbt-otp-digit.has-value{border-color:#b9cff8!important;background:#f5f8ff!important;color:#2458bd!important}
+  .cbt-otp-digit:focus{outline:0!important;transform:translateY(-2px) scale(1.035);border-color:#3978ed!important;background:#fff!important;box-shadow:0 0 0 3px rgba(57,120,237,.13),0 7px 16px rgba(57,120,237,.12)!important}
+  #otpGrid.is-complete .cbt-otp-digit{border-color:#a9c7ff!important;background:#f2f7ff!important}
   #otpGrid.cbt-otp-invalid .cbt-otp-digit{border-color:#ef4444!important;background:#fff5f5!important;color:#b91c1c!important}
   #otpGrid.cbt-otp-shake{animation:cbtOtpShake .42s ease}
+  .cbt-otp-status{width:min(100%,360px);margin:9px auto 0;color:#8290a5;font-size:10px;font-weight:700;text-align:right;letter-spacing:.01em}
+  #otpGrid.is-complete+.cbt-otp-status{color:#2563eb}
+  #otpGrid.cbt-otp-invalid+.cbt-otp-status{color:#dc2626}
   .cbt-otp-error-message{min-height:18px;margin-top:7px;color:#dc2626;font-size:12px;font-weight:600}
   .cbt-otp-error-message:empty{display:none}
+  .cbt-entry-form #btnMulai:disabled{opacity:.48;box-shadow:none!important;filter:saturate(.55);cursor:not-allowed}
+  .cbt-entry-form #btnMulai.is-ready:not(:disabled){box-shadow:0 8px 20px rgba(37,99,235,.2);transition:transform .18s,box-shadow .18s,opacity .18s}
+  .cbt-entry-form #btnMulai.is-ready:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 11px 24px rgba(37,99,235,.25)}
+  @media(max-width:380px){.cbt-entry-modal-card{padding-left:16px;padding-right:16px}.cbt-otp-grid{gap:5px}.cbt-otp-digit{min-height:40px;border-radius:10px!important}}
+  @media(prefers-reduced-motion:reduce){.cbt-otp-digit,#btnMulai{transition:none!important}#otpGrid.cbt-otp-shake{animation:none!important}}
   @keyframes cbtOtpShake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
   .cbt-student-home{max-width:1180px;margin:0 auto;padding:26px 2px 42px}
   .cbt-student-welcome{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:30px;padding:22px 24px;border:1px solid #e7edf6;border-radius:20px;background:linear-gradient(112deg,#fff 0%,#fbfcff 68%,#f2f5ff 100%);box-shadow:0 8px 26px rgba(31,52,89,.045)}
