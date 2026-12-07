@@ -1688,7 +1688,7 @@ window.MathJax = {
     <div class="max-w-7xl mx-auto px-2 sm:px-4 flex justify-between items-center">
       <div class="flex items-center gap-2 overflow-hidden">
         
-          <img data-school-logo src="" alt="Logo sekolah" class="w-8 h-8 object-contain rounded-lg flex-shrink-0" style="display:none"><span data-school-name class="sr-only">SMK Turiday</span>
+          <img data-school-logo src="" alt="Logo sekolah" class="w-8 h-8 object-contain rounded-lg flex-shrink-0" style="display:none"><span data-school-name class="sr-only">SMK Tutwuri Handayani</span>
         
         <div class="min-w-0 truncate">
           <h1 class="text-xs sm:text-sm font-bold text-slate-800 truncate" id="headerNama">Memuat...</h1>
@@ -1757,7 +1757,10 @@ window.MathJax = {
           <div class="cbt-preexam-topbar">
             <div class="cbt-preexam-mobile-brand">
               <span class="cbt-sidebar-brand-mark"><img data-school-logo src="" alt="Logo sekolah" data-school-logo-fallback="studentMobileLogoFallback" style="display:none"><span id="studentMobileLogoFallback" aria-hidden="true">ST</span></span>
-              <strong data-app-name>SMK Turiday</strong>
+              <span class="cbt-student-mobile-brand-copy">
+                <strong data-school-name>SMK Tutwuri Handayani</strong>
+                <small id="studentMobileNavbarGreeting">Halo, Siswa</small>
+              </span>
             </div>
             <div class="cbt-preexam-crumb"><span>Dashboard</span><span aria-hidden="true">›</span><strong>Ringkasan Siswa</strong></div>
             <div class="cbt-preexam-actions">
@@ -2662,7 +2665,8 @@ function saveState() {
     ['studentSidebarAvatar', initials || 'S'], ['studentTopName', fullName], ['studentTopClass', className],
     ['studentTopAvatar', initials || 'S'], ['studentRailAvatar', initials || 'S'],
     ['studentRailName', fullName], ['studentRailClass', className],
-    ['studentRailGreeting', greeting + ', ' + firstName]].forEach(pair => {
+    ['studentRailGreeting', greeting + ', ' + firstName],
+    ['studentMobileNavbarGreeting', 'Halo, ' + fullName]].forEach(pair => {
       const node = document.getElementById(pair[0]);
       if (node) node.textContent = pair[1];
     });
@@ -6563,7 +6567,7 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
 }
 </style>
 
-<style id="cbt-final-ui-import">@import url("/assets/ui-refresh.css?v=11"); @import url("/assets/student-course-dashboard.css?v=7");</style>
+<style id="cbt-final-ui-import">@import url("/assets/ui-refresh.css?v=11"); @import url("/assets/student-course-dashboard.css?v=8");</style>
 
 
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
