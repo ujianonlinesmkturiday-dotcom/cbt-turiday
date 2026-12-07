@@ -1,0 +1,77 @@
+/* Course-inspired student workspace; exam behavior stays in student.html. */
+body.student-dashboard{--student-canvas:#f3f3fa;--student-line:#e9eaf3;background:var(--student-canvas)!important;color:#17233d}
+body.student-dashboard .cbt-preexam-layout{grid-template-columns:212px minmax(0,1fr)!important;background:var(--student-canvas)!important}
+body.student-dashboard .cbt-preexam-sidebar{padding:24px 15px 18px!important;border-right:1px solid var(--student-line)!important;box-shadow:2px 0 18px rgba(37,48,91,.025)}
+body.student-dashboard .cbt-sidebar-brand{padding-bottom:29px}
+body.student-dashboard .cbt-sidebar-nav a{min-height:41px;border-radius:10px}
+body.student-dashboard .cbt-preexam-main{min-width:0;padding:0 20px 38px!important}
+body.student-dashboard .cbt-preexam-topbar{height:68px;border-color:var(--student-line)}
+.cbt-student-dashboard-grid{display:grid;grid-template-columns:minmax(0,1fr) 248px;align-items:start;gap:17px;min-width:0}
+body.student-dashboard .cbt-student-home{width:100%;max-width:none;min-width:0;margin:0;padding:16px 0 42px}
+body.student-dashboard .cbt-student-welcome{position:relative;isolation:isolate;display:flex;min-height:142px;align-items:center;justify-content:space-between;gap:18px;overflow:hidden;margin:0 0 17px;padding:22px 23px;border:0;border-radius:18px;background:linear-gradient(112deg,#2a5ce6 0%,#5b70eb 54%,#7961ee 100%);box-shadow:0 11px 25px rgba(82,87,202,.17)}
+body.student-dashboard .cbt-student-welcome:before,body.student-dashboard .cbt-student-welcome:after{position:absolute;z-index:-1;pointer-events:none;content:""}
+body.student-dashboard .cbt-student-welcome:before{width:190px;height:190px;top:-83px;right:8px;border:1px solid rgba(255,255,255,.21);border-radius:50%;box-shadow:0 0 0 18px rgba(255,255,255,.035),0 0 0 39px rgba(255,255,255,.025)}
+body.student-dashboard .cbt-student-welcome:after{width:140px;height:140px;right:45px;bottom:-105px;border:1px solid rgba(255,255,255,.22);border-radius:50%}
+body.student-dashboard .cbt-student-welcome>div:first-child{max-width:520px}
+body.student-dashboard .cbt-student-welcome .cbt-home-eyebrow{margin:0 0 9px;color:rgba(255,255,255,.78)!important;font-size:9px;font-weight:850;letter-spacing:.14em}
+body.student-dashboard .cbt-student-welcome h1{margin:0;color:#fff!important;font-size:clamp(21px,2.1vw,28px);font-weight:850;letter-spacing:-.045em;line-height:1.14}
+body.student-dashboard .cbt-student-welcome p:not(.cbt-home-eyebrow){margin:8px 0 0;color:rgba(255,255,255,.82)!important;font-size:11px;line-height:1.5}
+body.student-dashboard .cbt-student-date-chip{position:relative;z-index:1;flex:0 0 auto;max-width:190px;padding:9px 11px;border:1px solid rgba(255,255,255,.24);border-radius:11px;background:rgba(255,255,255,.13);color:#fff;box-shadow:none;font-size:9px;white-space:normal;backdrop-filter:blur(8px)}
+body.student-dashboard .cbt-student-date-chip svg{stroke:#fff}
+body.student-dashboard .cbt-schedule-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 15px}
+body.student-dashboard .cbt-summary-card{min-height:76px;gap:8px;padding:11px 12px;border:1px solid var(--student-line);border-radius:14px;box-shadow:0 4px 14px rgba(44,53,94,.035)}
+body.student-dashboard .cbt-summary-card p{color:#7b849a;font-size:9px}
+body.student-dashboard .cbt-summary-card strong{margin-top:3px;font-size:21px}
+body.student-dashboard .cbt-summary-card small{margin-top:3px;font-size:8px}
+body.student-dashboard .cbt-summary-icon{width:35px;height:35px;flex-basis:35px;border-radius:11px}
+body.student-dashboard .cbt-summary-icon svg{width:17px;height:17px}
+body.student-dashboard .cbt-schedule-notice{margin:0 0 19px;padding:11px 13px;border-color:#e4e7f7;border-radius:13px;background:linear-gradient(100deg,#f0f4ff,#f8f5ff)}
+body.student-dashboard #stateBelumMulai .cbt-schedule-heading{align-items:center;margin-bottom:12px}
+body.student-dashboard #stateBelumMulai .cbt-schedule-heading h2{color:#1f2c4a!important;font-size:16px}
+body.student-dashboard #stateBelumMulai .cbt-schedule-heading p{font-size:9px}
+body.student-dashboard #stateBelumMulai .cbt-schedule-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+body.student-dashboard #stateBelumMulai .cbt-schedule-card{min-height:185px!important;padding:13px!important;border-radius:14px!important;box-shadow:0 5px 16px rgba(35,53,91,.045)!important}
+body.student-dashboard #stateBelumMulai .cbt-schedule-subject-icon{width:37px!important;height:37px!important;flex-basis:37px!important;border-radius:11px!important}
+body.student-dashboard #stateBelumMulai .cbt-schedule-status{padding:4px 6px!important;font-size:7px!important}
+body.student-dashboard #stateBelumMulai .cbt-schedule-card-title{font-size:11px!important}
+body.student-dashboard #stateBelumMulai .cbt-schedule-card-meta{font-size:8px!important}
+body.student-dashboard #stateBelumMulai .cbt-schedule-card-info{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important;gap:7px!important;margin-top:11px!important;padding:9px 0!important}
+body.student-dashboard #stateBelumMulai .cbt-schedule-card-info strong{font-size:8px!important}
+body.student-dashboard #stateBelumMulai .cbt-schedule-card-footer{gap:6px!important}
+body.student-dashboard #stateBelumMulai .cbt-schedule-card-footer small{font-size:8px!important}
+body.student-dashboard #stateBelumMulai .cbt-schedule-action{min-height:31px!important;padding:0 9px!important;font-size:8px!important}
+.cbt-student-right-rail{position:sticky;top:16px;display:grid;gap:13px;min-width:0;padding:16px 0 24px}
+.cbt-student-rail-card{min-width:0;padding:15px;border:1px solid #e9eaf3;border-radius:17px;background:#fff;box-shadow:0 5px 19px rgba(39,48,86,.045)}
+.cbt-student-rail-card-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cbt-student-rail-card-heading h2{margin:0;color:#263552;font-size:12px;font-weight:850;letter-spacing:-.02em}
+.cbt-student-live-dot{width:7px;height:7px;border-radius:50%;background:#29b886;box-shadow:0 0 0 4px rgba(41,184,134,.1)}
+.cbt-student-rail-profile{display:grid;justify-items:center;padding:13px 2px 15px;text-align:center}
+.cbt-student-rail-avatar{display:grid;width:58px;height:58px;place-items:center;margin-bottom:9px;border:4px solid #edf2ff;border-radius:50%;background:linear-gradient(145deg,#2a5ce6,#8365ef);color:#fff;font-size:15px;font-weight:850;box-shadow:0 4px 13px rgba(63,92,201,.16)}
+.cbt-student-rail-profile strong{color:#293652;font-size:11px;font-weight:850}
+.cbt-student-rail-profile p{margin:4px 0 0;color:#929bb0;font-size:9px}
+.cbt-student-chart{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:12px;min-height:145px;padding:13px 10px 10px;border-radius:14px;background:#f7f8fd}
+.cbt-student-chart-column{display:flex;min-width:0;height:118px;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px}
+.cbt-student-chart-column strong{color:#43516d;font-size:9px;font-weight:800;font-variant-numeric:tabular-nums}
+.cbt-student-chart-track{display:flex;width:100%;height:72px;align-items:flex-end;justify-content:center;overflow:hidden}
+.cbt-student-chart-track span{display:block;width:18px;height:0;min-height:0;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#a99af8,#685be8);transition:height .5s cubic-bezier(.2,.8,.2,1)}
+.cbt-student-chart-column:nth-child(2) .cbt-student-chart-track span{background:linear-gradient(180deg,#8caef6,#4778e8)}
+.cbt-student-chart-column:nth-child(3) .cbt-student-chart-track span{background:linear-gradient(180deg,#c1b4fb,#8975ed)}
+.cbt-student-chart-column small{width:100%;color:#8993a8;font-size:8px;text-align:center;white-space:nowrap}
+.cbt-student-chart-footnote{margin:8px 0 0;color:#9aa3b5;font-size:8px;text-align:center}
+.cbt-student-guide-card{padding-bottom:13px}
+.cbt-student-guide-icon{display:grid;width:25px;height:25px;place-items:center;border-radius:8px;background:#f2efff;color:#7866e9;font-size:13px}
+.cbt-student-guide-list{display:grid;gap:0;margin-top:8px}
+.cbt-student-guide-list>div{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0f1f6}
+.cbt-student-guide-list>div:last-child{border-bottom:0}
+.cbt-student-guide-list>div>span{display:grid;width:27px;height:27px;flex:0 0 27px;place-items:center;border-radius:9px;background:#f1f4ff;color:#6374d4;font-size:8px;font-weight:850}
+.cbt-student-guide-list p{min-width:0;margin:0}
+.cbt-student-guide-list strong,.cbt-student-guide-list small{display:block}
+.cbt-student-guide-list strong{color:#44516c;font-size:9px;font-weight:850}
+.cbt-student-guide-list small{margin-top:3px;color:#929bb0;font-size:8px;line-height:1.4}
+.cbt-student-guide-link{display:flex;width:100%;min-height:34px;align-items:center;justify-content:space-between;margin-top:7px;padding:0 11px;border:0;border-radius:10px;background:#f0eff9;color:#5d5caa;font-size:9px;font-weight:850;transition:background .18s,transform .18s}
+.cbt-student-guide-link:hover{background:#e6e4f6;transform:translateY(-1px)}
+@media(min-width:1280px){body.student-dashboard .cbt-preexam-layout{grid-template-columns:224px minmax(0,1fr)!important}body.student-dashboard .cbt-preexam-main{padding-inline:25px!important}.cbt-student-dashboard-grid{grid-template-columns:minmax(0,1fr) 270px;gap:20px}body.student-dashboard #stateBelumMulai .cbt-schedule-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(min-width:761px) and (max-width:1023px){body.student-dashboard .cbt-preexam-layout{grid-template-columns:190px minmax(0,1fr)!important}body.student-dashboard .cbt-preexam-main{padding-inline:15px!important}.cbt-student-dashboard-grid{grid-template-columns:minmax(0,1fr) 215px;gap:12px}body.student-dashboard #stateBelumMulai .cbt-schedule-grid{grid-template-columns:minmax(0,1fr)!important}.cbt-student-rail-card{padding:12px}.cbt-student-chart{gap:7px;padding-inline:7px}.cbt-student-chart-column small{font-size:7px}}
+@media(max-width:760px){body.student-dashboard .cbt-preexam-layout{display:block!important}body.student-dashboard .cbt-preexam-main{padding:0 14px 30px!important}body.student-dashboard .cbt-preexam-topbar{margin-inline:-14px;padding-inline:14px}.cbt-student-dashboard-grid{grid-template-columns:minmax(0,1fr);gap:0}body.student-dashboard .cbt-student-home{padding:13px 0 15px}body.student-dashboard .cbt-student-welcome{min-height:150px;flex-direction:row;align-items:center;padding:18px 16px;border-radius:16px}body.student-dashboard .cbt-student-welcome h1{font-size:clamp(20px,6vw,25px)}body.student-dashboard .cbt-student-welcome p:not(.cbt-home-eyebrow){max-width:245px;font-size:10px}body.student-dashboard .cbt-student-date-chip{max-width:130px;font-size:8px}body.student-dashboard .cbt-schedule-summary{gap:7px}body.student-dashboard .cbt-summary-card{padding:9px 8px}body.student-dashboard .cbt-summary-icon{width:29px;height:29px;flex-basis:29px}body.student-dashboard #stateBelumMulai .cbt-schedule-grid{grid-template-columns:minmax(0,1fr)!important}.cbt-student-right-rail{position:static;grid-template-columns:minmax(0,1fr);padding:0 0 24px}.cbt-student-rail-card{border-radius:15px}}
+@media(max-width:390px){body.student-dashboard .cbt-student-welcome{align-items:flex-start;flex-direction:column;gap:8px}body.student-dashboard .cbt-student-date-chip{max-width:none;padding:7px 9px}body.student-dashboard .cbt-student-welcome:before{right:-70px}body.student-dashboard .cbt-schedule-summary{grid-template-columns:repeat(3,minmax(0,1fr))}body.student-dashboard .cbt-summary-card{align-items:flex-start;flex-direction:column-reverse;gap:5px}body.student-dashboard .cbt-summary-card small{display:none}.cbt-student-chart{min-height:135px}}
+@media(prefers-reduced-motion:reduce){.cbt-student-chart-track span,.cbt-student-guide-link{transition:none!important}}
