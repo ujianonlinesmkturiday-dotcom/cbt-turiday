@@ -545,7 +545,7 @@ body.student-dashboard .cbt-student-mobile-dock{display:none}
     box-shadow:none!important;
   }
   body.student-dashboard .cbt-student-chart{background:#f2f5fa!important;border-radius:15px!important}
-  body.student-dashboard .cbt-student-guide-icon{background:#fff2d9!important;color:#94671e!important}
+  body.student-dashboard .cbt-student-guide-icon{background:#f0efff!important;color:#655bd0!important}
   body.student-dashboard .cbt-student-mobile-dock{
     position:fixed!important;z-index:1100!important;
     left:50%!important;bottom:calc(env(safe-area-inset-bottom,0px) + 11px)!important;
