@@ -7114,5 +7114,120 @@ body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
 </style>
 
 <style id="cbt-final-ui-import">@import url("/assets/ui-refresh.css?v=11");</style>
+<script id="turiday-role-mobile-dock">
+(function(){
+  'use strict';
+  const body=document.body;
+  const role=body.classList.contains('admin-dashboard')?'admin':
+    body.classList.contains('teacher-dashboard')?'teacher':
+    body.classList.contains('invigilator-dashboard')?'invigilator':'';
+  if(!role||document.querySelector('.turiday-role-mobile-dock'))return;
+
+  const icons={
+    home:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+    monitor:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4M7 9h3m-3 4h7"/></svg>',
+    users:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20"/><circle cx="9" cy="7" r="4"/><path d="M20 20v-1.5a4 4 0 0 0-3-3.87M16 3.2a4 4 0 0 1 0 7.6"/></svg>',
+    book:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 4.5v16.5M8 6h8m-8 4h8"/></svg>',
+    check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>',
+    score:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-8M22 20H2"/></svg>',
+    more:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>',
+    bell:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>',
+    exit:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>'
+  };
+  const dock=document.createElement('nav');
+  dock.className='turiday-role-mobile-dock';
+  dock.setAttribute('aria-label','Navigasi utama '+(role==='admin'?'Admin':role==='teacher'?'Guru':'Pengawas'));
+  const entries=[];
+
+  function addButton(label,icon,callback,source){
+    const button=document.createElement('button');
+    button.type='button';
+    button.innerHTML=icons[icon]+'<span>'+label+'</span>';
+    button.addEventListener('click',callback);
+    dock.appendChild(button);
+    const entry={button,source:source||null,label};
+    entries.push(entry);
+    return entry;
+  }
+  function active(source){
+    return !!source&&(source.classList.contains('active')||source.getAttribute('aria-selected')==='true');
+  }
+  function sync(){
+    if(role==='invigilator'){
+      entries.forEach(entry=>entry.button.classList.toggle('active',active(entry.source)));
+      return;
+    }
+    let extraIsActive=false;
+    entries.forEach(entry=>{
+      if(entry.source){
+        const selected=active(entry.source);
+        entry.button.classList.toggle('active',selected);
+        if(entry.extra&&selected)extraIsActive=true;
+      }
+    });
+    const more=entries.find(entry=>entry.label==='Lainnya');
+    if(more)more.button.classList.toggle('active',extraIsActive);
+  }
+
+  if(role==='admin'){
+    const originals=Array.from(document.querySelectorAll('body.admin-dashboard > nav button[onclick*="switchTab("]'));
+    const find=part=>originals.find(button=>(button.getAttribute('onclick')||'').includes(part));
+    const main=[
+      ['Ringkasan','home',find("switchTab('overview'")],
+      ['Monitoring','monitor',find("switchTab('monitoring'")],
+      ['Akun','users',find("switchTab('akun'")]
+    ];
+    main.forEach(([label,icon,source])=>{if(source)addButton(label,icon,()=>source.click(),source);});
+    const extras=originals.filter(button=>!main.some(item=>item[2]===button));
+    const more=addButton('Lainnya','more',()=>{
+      const trigger=document.querySelector('body.admin-dashboard .mobile-menu-trigger');
+      if(trigger)trigger.click();
+    });
+    more.extra=true;
+    more.sources=extras;
+    originals.forEach(source=>{
+      const observer=new MutationObserver(sync);
+      observer.observe(source,{attributes:true,attributeFilter:['class','aria-selected']});
+    });
+  }
+
+  if(role==='teacher'){
+    const originals=Array.from(document.querySelectorAll('#teacherMainNav button'));
+    const find=target=>originals.find(button=>button.dataset.tabTarget===target);
+    const main=[
+      ['Bank Soal','book',find('buatSoal')],
+      ['Koreksi','check',find('koreksi')],
+      ['Nilai','score',find('nilai')]
+    ];
+    main.forEach(([label,icon,source])=>{if(source)addButton(label,icon,()=>source.click(),source);});
+    const more=addButton('Lainnya','more',()=>{
+      const trigger=document.querySelector('body.teacher-dashboard .mobile-menu-trigger');
+      if(trigger)trigger.click();
+    });
+    more.extra=true;
+    originals.forEach(source=>{
+      const observer=new MutationObserver(sync);
+      observer.observe(source,{attributes:true,attributeFilter:['class','aria-selected']});
+    });
+  }
+
+  if(role==='invigilator'){
+    const overview=document.getElementById('pengawasTabOverview');
+    const monitoring=document.getElementById('pengawasTabMonitoring');
+    if(overview)addButton('Overview','home',()=>overview.click(),overview);
+    if(monitoring)addButton('Monitoring','monitor',()=>monitoring.click(),monitoring);
+    addButton('Notifikasi','bell',()=>{if(typeof window.showNotifications==='function')window.showNotifications();});
+    addButton('Keluar','exit',()=>{if(typeof window.logout==='function')window.logout();});
+    [overview,monitoring].filter(Boolean).forEach(source=>{
+      const observer=new MutationObserver(sync);
+      observer.observe(source,{attributes:true,attributeFilter:['class','aria-selected']});
+    });
+  }
+
+  if(dock.children.length)body.appendChild(dock);
+  sync();
+  window.addEventListener('pageshow',sync);
+})();
+</script>
 </body>
 </html>
