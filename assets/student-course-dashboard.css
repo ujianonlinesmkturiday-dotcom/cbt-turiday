@@ -693,3 +693,44 @@ body.student-dashboard .cbt-student-mobile-dock{display:none}
   body.student-dashboard .cbt-summary-card.done p{font-size:9px!important}
   body.student-dashboard .cbt-summary-card.done small{font-size:7px!important}
 }
+
+
+/* Mobile navbar identity: official school name with session-based student greeting. */
+@media(max-width:760px){
+  body.student-dashboard .cbt-preexam-mobile-brand{
+    display:flex!important;
+    min-width:0!important;
+    align-items:center!important;
+    gap:9px!important;
+  }
+  body.student-dashboard .cbt-student-mobile-brand-copy{
+    display:flex!important;
+    min-width:0!important;
+    flex-direction:column!important;
+    justify-content:center!important;
+    gap:3px!important;
+    line-height:1.2!important;
+  }
+  body.student-dashboard .cbt-student-mobile-brand-copy strong{
+    display:block!important;
+    max-width:min(53vw,250px)!important;
+    overflow:hidden!important;
+    color:#fff!important;
+    font-size:11px!important;
+    font-weight:850!important;
+    line-height:1.2!important;
+    text-overflow:ellipsis!important;
+    white-space:nowrap!important;
+  }
+  body.student-dashboard .cbt-student-mobile-brand-copy small{
+    display:block!important;
+    max-width:min(53vw,250px)!important;
+    overflow:hidden!important;
+    color:rgba(255,255,255,.76)!important;
+    font-size:9px!important;
+    font-weight:650!important;
+    line-height:1.2!important;
+    text-overflow:ellipsis!important;
+    white-space:nowrap!important;
+  }
+}
