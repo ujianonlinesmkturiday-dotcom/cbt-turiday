@@ -288,12 +288,66 @@ body.invigilator-dashboard .turiday-role-mobile-dock { display:none; }
   body.mobile-sidebar-open .mobile-sidebar-backdrop,
   body.mobile-sidebar-open .mobile-main-sidebar { transition:none!important; }
 }
-@media(max-width:760px){
+@media screen and (max-width:760px) {
+  /* Aksi Pengawas tetap berada di navbar, bukan di navigasi bawah. */
   body.invigilator-dashboard>nav .notif-badge,
-  body.invigilator-dashboard>nav button[onclick*="logout"]{
-    display:none!important;
+  body.invigilator-dashboard>nav button[onclick*="logout"] {
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+  }
+  body.invigilator-dashboard nav.turiday-role-mobile-dock {
+    width:min(228px,calc(100vw - 32px))!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  /* Header Admin: nama sekolah dan sapaan memakai ritme dua baris seperti Pengawas. */
+  body.admin-dashboard .admin-brand-pair+div {
+    display:flex!important;
+    min-width:0!important;
+    flex-direction:column!important;
+    justify-content:center!important;
+    gap:3px!important;
+  }
+  body.admin-dashboard #adminSchoolName {
+    display:block!important;
+    max-width:min(54vw,270px)!important;
+    margin:0!important;
+    font-size:13px!important;
+    line-height:1.2!important;
+    font-weight:800!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere!important;
+  }
+  body.admin-dashboard #adminGreeting {
+    display:block!important;
+    max-width:min(54vw,270px)!important;
+    margin:0!important;
+    font-size:10px!important;
+    line-height:1.25!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+  }
+  /* Area kerja Guru lebih lega kiri-kanan tanpa mengubah breakpoint desktop. */
+  body.teacher-dashboard>main {
+    box-sizing:border-box!important;
+    width:100%!important;
+    padding:18px 20px calc(88px + env(safe-area-inset-bottom))!important;
+  }
+  body.teacher-dashboard>main .tab-content,
+  body.teacher-dashboard>main .panel-view {
+    width:100%!important;
+    min-width:0!important;
+  }
+  body.teacher-dashboard>main .grid {
+    column-gap:16px!important;
+    row-gap:17px!important;
   }
 }
+@media screen and (max-width:420px) {
+  body.teacher-dashboard>main { padding-left:16px!important; padding-right:16px!important; }
+}
+
 
 
 /* Hotfix: hard-cap the mobile dock so global button/nav rules cannot stretch it. */
