@@ -1827,7 +1827,7 @@ window.MathJax = {
           </div>
           <div class="cbt-entry-form">
             <label id="kodeMasukLabel" for="otpDigit1">Kode masuk ujian</label>
-            <div class="cbt-otp-grid" id="otpGrid" role="group" aria-labelledby="kodeMasukLabel" aria-describedby="otpStatus otpError">
+            <div class="cbt-otp-grid" id="otpGrid" role="group" aria-labelledby="kodeMasukLabel" aria-describedby="otpStatus otpError" aria-invalid="false">
               <input id="otpDigit1" class="cbt-otp-digit" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" aria-label="Digit 1" data-otp-index="0" autocapitalize="off" spellcheck="false">
               <input class="cbt-otp-digit" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]*" aria-label="Digit 2" data-otp-index="1" autocapitalize="off" spellcheck="false">
               <input class="cbt-otp-digit" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]*" aria-label="Digit 3" data-otp-index="2" autocapitalize="off" spellcheck="false">
@@ -2392,7 +2392,11 @@ function saveState() {
    const button = document.getElementById('btnMulai');
    cells.forEach(cell => cell.classList.toggle('has-value', Boolean(cell.value)));
    if (grid) grid.classList.toggle('is-complete', complete);
-   if (status) status.textContent = complete ? '6/6 digit • Format lengkap' : code.length + '/6 digit • Lengkapi kode';
+   if (status) {
+     status.textContent = complete ? '6/6 digit • Format lengkap' : code.length + '/6 digit • Lengkapi kode';
+     status.classList.toggle('is-complete', complete);
+     status.classList.toggle('is-invalid', Boolean(grid && grid.classList.contains('cbt-otp-invalid')));
+   }
    if (button) {
      const busy = button.dataset.busy === 'true';
      button.disabled = !complete || busy;
@@ -2413,6 +2417,7 @@ function saveState() {
      grid.setAttribute('aria-invalid', 'false');
    }
    if (error) error.textContent = '';
+   perbaruiStatusOtp();
  }
  function tampilkanErrorOtp(message) {
    const grid = document.getElementById('otpGrid');
@@ -2425,6 +2430,7 @@ function saveState() {
      grid.classList.add('cbt-otp-shake');
    }
    if (error) error.textContent = message || 'Kode tidak valid. Periksa kembali kode dari pengawas.';
+   perbaruiStatusOtp();
  }
  function isiKodeOtp(digits, startIndex) {
    const cells = Array.from(document.querySelectorAll('.cbt-otp-digit'));
@@ -6260,8 +6266,8 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
   #otpGrid.cbt-otp-invalid .cbt-otp-digit{border-color:#ef4444!important;background:#fff5f5!important;color:#b91c1c!important}
   #otpGrid.cbt-otp-shake{animation:cbtOtpShake .42s ease}
   .cbt-otp-status{width:min(100%,360px);margin:9px auto 0;color:#8290a5;font-size:10px;font-weight:700;text-align:right;letter-spacing:.01em}
-  #otpGrid.is-complete+.cbt-otp-status{color:#2563eb}
-  #otpGrid.cbt-otp-invalid+.cbt-otp-status{color:#dc2626}
+  .cbt-otp-status.is-complete{color:#2563eb}
+  .cbt-otp-status.is-invalid{color:#dc2626}
   .cbt-otp-error-message{min-height:18px;margin-top:7px;color:#dc2626;font-size:12px;font-weight:600}
   .cbt-otp-error-message:empty{display:none}
   .cbt-entry-form #btnMulai:disabled{opacity:.48;box-shadow:none!important;filter:saturate(.55);cursor:not-allowed}
