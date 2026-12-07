@@ -1759,7 +1759,7 @@ window.MathJax = {
               <span class="cbt-sidebar-brand-mark"><img data-school-logo src="" alt="Logo sekolah" data-school-logo-fallback="studentMobileLogoFallback" style="display:none"><span id="studentMobileLogoFallback" aria-hidden="true">ST</span></span>
               <strong data-app-name>SMK Turiday</strong>
             </div>
-            <div class="cbt-preexam-crumb"><span>Dashboard</span><span aria-hidden="true">›</span><strong>Jadwal Ulangan</strong></div>
+            <div class="cbt-preexam-crumb"><span>Dashboard</span><span aria-hidden="true">›</span><strong>Ringkasan Siswa</strong></div>
             <div class="cbt-preexam-actions">
               <button type="button" class="cbt-preexam-notification" onclick="openCbtNotifications()" aria-label="Notifikasi" title="Notifikasi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
               <div class="cbt-preexam-user">
@@ -1769,12 +1769,13 @@ window.MathJax = {
               <button id="btnKembaliLogin" type="button" class="cbt-preexam-logout" onclick="kembaliKeLoginSiswa()">Keluar</button>
             </div>
           </div>
+          <div class="cbt-student-dashboard-grid">
           <section class="cbt-student-home" aria-labelledby="studentHomeTitle">
         <div class="cbt-student-welcome">
           <div class="min-w-0">
-            <p class="cbt-home-eyebrow">RUANG BELAJAR SISWA</p>
-            <h1 id="studentHomeTitle">Jadwal Ulangan</h1>
-            <p>Semua jadwal ujianmu dalam satu tempat. Persiapkan diri dan datang tepat waktu.</p>
+            <p class="cbt-home-eyebrow">UJIAN ONLINE • SMK TURIDAY</p>
+            <h1 id="studentHomeTitle">Sharpen Your Skills.<br>Siap Hadapi Ujian?</h1>
+            <p>Pantau jadwal, persiapkan diri, dan mulai ujian tepat pada waktunya.</p>
           </div>
           <div class="cbt-student-date-chip">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
@@ -1813,6 +1814,32 @@ window.MathJax = {
           </div>
         </section>
           </section>
+          <aside class="cbt-student-right-rail" aria-label="Informasi siswa">
+            <section class="cbt-student-rail-card cbt-student-profile-card">
+              <div class="cbt-student-rail-card-heading"><h2>Statistik</h2><span class="cbt-student-live-dot" aria-label="Data diperbarui otomatis"></span></div>
+              <div class="cbt-student-rail-profile">
+                <span class="cbt-student-rail-avatar" id="studentRailAvatar">S</span>
+                <strong id="studentRailGreeting">Selamat datang</strong>
+                <p><span id="studentRailName">Siswa</span> · <span id="studentRailClass">Kelas</span></p>
+              </div>
+              <div class="cbt-student-chart" aria-label="Grafik jumlah jadwal ujian berdasarkan status">
+                <div class="cbt-student-chart-column"><strong id="studentBarUpcomingValue">0</strong><div class="cbt-student-chart-track"><span id="studentBarUpcomingFill"></span></div><small>Akan datang</small></div>
+                <div class="cbt-student-chart-column"><strong id="studentBarLiveValue">0</strong><div class="cbt-student-chart-track"><span id="studentBarLiveFill"></span></div><small>Berlangsung</small></div>
+                <div class="cbt-student-chart-column"><strong id="studentBarDoneValue">0</strong><div class="cbt-student-chart-track"><span id="studentBarDoneFill"></span></div><small>Selesai</small></div>
+              </div>
+              <p class="cbt-student-chart-footnote">Ringkasan jadwal ujianmu</p>
+            </section>
+            <section class="cbt-student-rail-card cbt-student-guide-card">
+              <div class="cbt-student-rail-card-heading"><h2>Persiapan Ujian</h2><span class="cbt-student-guide-icon" aria-hidden="true">✦</span></div>
+              <div class="cbt-student-guide-list">
+                <div><span>01</span><p><strong>Cek jadwal</strong><small>Pastikan tanggal dan jam ujian.</small></p></div>
+                <div><span>02</span><p><strong>Siapkan diri</strong><small>Masuk sebelum waktu dimulai.</small></p></div>
+                <div><span>03</span><p><strong>Masukkan kode</strong><small>Minta 6 digit kode kepada pengawas.</small></p></div>
+              </div>
+              <button type="button" class="cbt-student-guide-link" onclick="goStudentPreExamSection('siswaJadwalTitle','schedule')">Lihat jadwal ujian <span aria-hidden="true">→</span></button>
+            </section>
+          </aside>
+        </div>
         </div>
       </div>
 
@@ -2613,9 +2640,14 @@ function saveState() {
    const className = String(classText || sessionStorage.getItem('cbt_kelas') || 'Siswa');
    const nisText = String(nis || '-');
    const initials = fullName.split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase();
+   const hour = new Date().getHours();
+   const greeting = hour < 11 ? 'Selamat pagi' : hour < 15 ? 'Selamat siang' : hour < 19 ? 'Selamat sore' : 'Selamat malam';
+   const firstName = fullName.split(/\s+/)[0] || 'Siswa';
    [['welcomeName', fullName], ['studentSidebarClass', className], ['studentSidebarNis', nisText],
     ['studentSidebarAvatar', initials || 'S'], ['studentTopName', fullName], ['studentTopClass', className],
-    ['studentTopAvatar', initials || 'S']].forEach(pair => {
+    ['studentTopAvatar', initials || 'S'], ['studentRailAvatar', initials || 'S'],
+    ['studentRailName', fullName], ['studentRailClass', className],
+    ['studentRailGreeting', greeting + ', ' + firstName]].forEach(pair => {
       const node = document.getElementById(pair[0]);
       if (node) node.textContent = pair[1];
     });
@@ -2664,6 +2696,21 @@ function saveState() {
    renderJadwalSiswa();
  }
 
+ function updateStudentDashboardStats(counts) {
+   const items = [
+     {value:counts.upcoming,valueId:'studentBarUpcomingValue',fillId:'studentBarUpcomingFill'},
+     {value:counts.live,valueId:'studentBarLiveValue',fillId:'studentBarLiveFill'},
+     {value:counts.done,valueId:'studentBarDoneValue',fillId:'studentBarDoneFill'}
+   ];
+   const max = Math.max(0,...items.map(item=>item.value));
+   items.forEach(item=>{
+     const value=document.getElementById(item.valueId);
+     const fill=document.getElementById(item.fillId);
+     if(value)value.textContent=String(item.value);
+     if(fill)fill.style.height=(max?Math.round(item.value/max*100):0)+'%';
+   });
+ }
+
  function renderJadwalSiswa() {
    const container = document.getElementById('siswaScheduleList');
    if (!container) return;
@@ -2686,6 +2733,7 @@ function saveState() {
    [['summaryUpcomingCount', totalCounts.upcoming], ['summaryLiveCount', totalCounts.live], ['summaryDoneCount', totalCounts.done]].forEach(pair => {
      const node = document.getElementById(pair[0]); if (node) node.textContent = pair[1];
    });
+   updateStudentDashboardStats(totalCounts);
    const items = all.filter(item => filterJadwalAktif === 'SEMUA' || item.status === filterJadwalAktif);
    const totalPages = Math.max(1, Math.ceil(items.length / JADWAL_SISWA_PAGE_SIZE));
    jadwalSiswaPage = Math.min(Math.max(1, jadwalSiswaPage), totalPages);
@@ -6500,7 +6548,7 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
 }
 </style>
 
-<style id="cbt-final-ui-import">@import url("/assets/ui-refresh.css?v=11");</style>
+<style id="cbt-final-ui-import">@import url("/assets/ui-refresh.css?v=11"); @import url("/assets/student-course-dashboard.css?v=1");</style>
 
 
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
