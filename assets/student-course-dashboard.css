@@ -75,3 +75,122 @@ body.student-dashboard #stateBelumMulai .cbt-schedule-action{min-height:31px!imp
 @media(max-width:760px){body.student-dashboard .cbt-preexam-layout{display:block!important}body.student-dashboard .cbt-preexam-main{padding:0 14px 30px!important}body.student-dashboard .cbt-preexam-topbar{margin-inline:-14px;padding-inline:14px}.cbt-student-dashboard-grid{grid-template-columns:minmax(0,1fr);gap:0}body.student-dashboard .cbt-student-home{padding:13px 0 15px}body.student-dashboard .cbt-student-welcome{min-height:150px;flex-direction:row;align-items:center;padding:18px 16px;border-radius:16px}body.student-dashboard .cbt-student-welcome h1{font-size:clamp(20px,6vw,25px)}body.student-dashboard .cbt-student-welcome p:not(.cbt-home-eyebrow){max-width:245px;font-size:10px}body.student-dashboard .cbt-student-date-chip{max-width:130px;font-size:8px}body.student-dashboard .cbt-schedule-summary{gap:7px}body.student-dashboard .cbt-summary-card{padding:9px 8px}body.student-dashboard .cbt-summary-icon{width:29px;height:29px;flex-basis:29px}body.student-dashboard #stateBelumMulai .cbt-schedule-grid{grid-template-columns:minmax(0,1fr)!important}.cbt-student-right-rail{position:static;grid-template-columns:minmax(0,1fr);padding:0 0 24px}.cbt-student-rail-card{border-radius:15px}}
 @media(max-width:390px){body.student-dashboard .cbt-student-welcome{align-items:flex-start;flex-direction:column;gap:8px}body.student-dashboard .cbt-student-date-chip{max-width:none;padding:7px 9px}body.student-dashboard .cbt-student-welcome:before{right:-70px}body.student-dashboard .cbt-schedule-summary{grid-template-columns:repeat(3,minmax(0,1fr))}body.student-dashboard .cbt-summary-card{align-items:flex-start;flex-direction:column-reverse;gap:5px}body.student-dashboard .cbt-summary-card small{display:none}.cbt-student-chart{min-height:135px}}
 @media(prefers-reduced-motion:reduce){.cbt-student-chart-track span,.cbt-student-guide-link{transition:none!important}}
+
+/* Sidebar sizes to its content instead of stretching to the viewport. */
+body.student-dashboard .cbt-preexam-layout{
+  align-items:start;
+}
+body.student-dashboard .cbt-preexam-sidebar{
+  position:relative!important;
+  top:auto!important;
+  align-self:start!important;
+  height:fit-content!important;
+  min-height:0!important;
+  max-height:none!important;
+}
+body.student-dashboard .cbt-sidebar-spacer{
+  display:none!important;
+  flex:0 0 0!important;
+}
+body.student-dashboard .cbt-sidebar-help{
+  margin-top:22px;
+}
+body.student-dashboard .cbt-sidebar-profile{
+  margin-top:16px;
+}
+
+/* Rounded, unified pagination surface with consistent control corners. */
+body.student-dashboard .cbt-schedule-pagination{
+  display:flex!important;
+  width:100%!important;
+  min-width:0!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  flex-wrap:wrap!important;
+  gap:12px 18px!important;
+  margin:18px 0 0!important;
+  padding:12px 14px!important;
+  border:1px solid #e8eaf3!important;
+  border-radius:16px!important;
+  background:#fff!important;
+  box-shadow:0 5px 18px rgba(39,48,86,.045)!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+}
+body.student-dashboard .cbt-schedule-pagination-summary{
+  color:#8490a6!important;
+  font-size:10px!important;
+  font-weight:650!important;
+  line-height:1.4!important;
+}
+body.student-dashboard .cbt-schedule-pagination-controls{
+  display:flex!important;
+  min-width:0!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  flex-wrap:wrap!important;
+  gap:8px!important;
+}
+body.student-dashboard .cbt-schedule-page-button{
+  display:inline-flex!important;
+  min-height:38px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:0 13px!important;
+  border:1px solid #e9edf6!important;
+  border-radius:11px!important;
+  background:#fff!important;
+  color:#64728b!important;
+  font-size:10px!important;
+  font-weight:800!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+  transition:background .18s,border-color .18s,transform .18s!important;
+}
+body.student-dashboard .cbt-schedule-page-button:hover:not(:disabled){
+  transform:translateY(-1px);
+  border-color:#cfdcff!important;
+  background:#f6f8ff!important;
+}
+body.student-dashboard .cbt-schedule-page-button:disabled{
+  opacity:.48!important;
+  cursor:not-allowed!important;
+}
+body.student-dashboard .cbt-schedule-page-button.is-primary{
+  border-color:#315eea!important;
+  border-radius:11px!important;
+  background:#315eea!important;
+  color:#fff!important;
+  box-shadow:0 5px 12px rgba(49,94,234,.16)!important;
+}
+body.student-dashboard .cbt-schedule-page-button.is-primary:hover:not(:disabled){
+  border-color:#244fd5!important;
+  background:#244fd5!important;
+}
+body.student-dashboard .cbt-schedule-page-current{
+  padding:0 4px!important;
+  color:#586782!important;
+  font-size:10px!important;
+  font-weight:800!important;
+  white-space:nowrap!important;
+}
+@media(max-width:640px){
+  body.student-dashboard .cbt-schedule-pagination{
+    align-items:stretch!important;
+    padding:11px!important;
+    border-radius:14px!important;
+  }
+  body.student-dashboard .cbt-schedule-pagination-summary{
+    width:100%!important;
+  }
+  body.student-dashboard .cbt-schedule-pagination-controls{
+    width:100%!important;
+    justify-content:space-between!important;
+    gap:6px!important;
+  }
+  body.student-dashboard .cbt-schedule-page-button{
+    min-height:36px!important;
+    padding-inline:9px!important;
+    font-size:9px!important;
+  }
+}
