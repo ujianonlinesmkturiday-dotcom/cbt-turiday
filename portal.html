@@ -162,8 +162,78 @@ a.role-tile{min-height:205px}
 @media(max-width:760px){a.role-tile .role-icon{width:68px;height:82px;margin-bottom:6px}a.role-tile{min-height:150px}}
 @media(max-width:380px){a.role-tile .role-icon{width:58px;height:70px}a.role-tile{min-height:140px}}
 </style>
+
+<style id="portal-sky-background">
+.portal-page{
+ position:relative;
+ isolation:isolate;
+ background:linear-gradient(180deg,#2a5ce6 0%,#4774e8 28%,#7195ed 48%,#dfe8fc 69%,#fff 82%,#fff 100%);
+ background-attachment:fixed;
+}
+.portal-page::before,.portal-page::after{
+ content:"";
+ position:fixed;
+ z-index:0;
+ width:min(48vw,580px);
+ aspect-ratio:1;
+ border-radius:50%;
+ pointer-events:none;
+ filter:blur(8px);
+ opacity:.46;
+ background:radial-gradient(circle,rgba(255,255,255,.25),rgba(255,255,255,0) 68%);
+ animation:portal-orb-drift 18s ease-in-out infinite alternate;
+}
+.portal-page::before{top:-34%;left:-15%}
+.portal-page::after{top:-28%;right:-18%;animation-delay:-9s;opacity:.3}
+.site-header,main{position:relative;z-index:1}
+.site-header{background:rgba(255,255,255,.88);box-shadow:0 2px 16px rgba(31,61,130,.09)}
+.portal-sky-waves{
+ position:fixed;
+ z-index:0;
+ top:36%;
+ left:0;
+ width:100%;
+ height:min(440px,62vh);
+ min-height:245px;
+ overflow:visible;
+ pointer-events:none;
+}
+.portal-sky-wave{transform-origin:center}
+.portal-sky-wave--back{animation:portal-wave-float 16s ease-in-out infinite alternate}
+.portal-sky-wave--middle{animation:portal-wave-float 22s ease-in-out -7s infinite alternate-reverse}
+.portal-sky-wave--front{animation:portal-wave-float 19s ease-in-out -3s infinite alternate}
+.portal-intro{
+ background:
+  radial-gradient(ellipse at 14% 0%,rgba(160,197,255,.42),transparent 38%),
+  radial-gradient(ellipse at 88% 100%,rgba(170,204,255,.25),transparent 42%),
+  linear-gradient(125deg,#2a5ce6 0%,#4774e8 52%,#315fc8 100%);
+}
+main{z-index:1}
+footer{color:rgba(71,85,105,.78)}
+@keyframes portal-orb-drift{
+ from{transform:translate3d(0,0,0) scale(.95)}
+ to{transform:translate3d(25px,16px,0) scale(1.08)}
+}
+@keyframes portal-wave-float{
+ from{transform:translateX(-1.2%) translateY(0)}
+ to{transform:translateX(1.2%) translateY(8px)}
+}
+@media(max-width:760px){
+ .portal-sky-waves{top:38%;height:360px}
+}
+@media(prefers-reduced-motion:reduce){
+ .portal-page::before,.portal-page::after,.portal-sky-wave{animation:none!important}
+}
+</style>
 </head>
 <body class="portal-page">
+
+<svg class="portal-sky-waves" viewBox="0 0 1440 420" preserveAspectRatio="none" aria-hidden="true">
+ <path class="portal-sky-wave portal-sky-wave--back" d="M0 90 C190 66 350 115 535 120 C760 127 924 62 1110 62 C1250 62 1358 80 1440 72 L1440 420 L0 420 Z" fill="#c6d6fa" opacity=".52"/>
+ <path class="portal-sky-wave portal-sky-wave--middle" d="M0 175 C180 202 310 173 490 163 C700 151 820 185 1010 202 C1195 219 1318 198 1440 175 L1440 420 L0 420 Z" fill="#edf2ff" opacity=".88"/>
+ <path class="portal-sky-wave portal-sky-wave--front" d="M0 235 C180 246 318 230 495 222 C696 213 838 239 1020 242 C1194 245 1326 222 1440 232 L1440 420 L0 420 Z" fill="#fff"/>
+</svg>
+
 <header class="site-header"><div class="header-inner">
 <a class="brand" href="#beranda" aria-label="Beranda portal"><img class="brand-logo" data-school-logo data-school-logo-fallback="brand-fallback" alt="Logo sekolah" style="display:none"><span class="brand-fallback" id="brand-fallback">ST</span><span class="brand-copy"><strong data-school-name>SMK Turiday</strong><small data-app-name>Ujian Online</small></span></a>
 <nav class="main-nav" aria-label="Navigasi utama"><a href="#beranda" aria-current="page">Beranda</a><a href="#panduan">Panduan</a><a href="#kontak">Kontak</a></nav>
