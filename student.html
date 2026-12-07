@@ -2380,34 +2380,121 @@ function saveState() {
  let jadwalSiswaPage = 1;
  const JADWAL_SISWA_PAGE_SIZE = 4;
 
+ let otpValidationTimer = null;
+ let otpValidationRequest = 0;
+ let otpValidationState = 'idle';
+ let otpValidatedCode = '';
+ let otpValidationMessage = '';
+
  function ambilKodeOtp() {
    return Array.from(document.querySelectorAll('.cbt-otp-digit')).map(el => el.value).join('').replace(/\D/g, '').slice(0, 6);
  }
  function perbaruiStatusOtp() {
    const code = ambilKodeOtp();
    const complete = /^\d{6}$/.test(code);
+   const verified = complete && otpValidationState === 'valid' && otpValidatedCode === code;
+   const checking = complete && otpValidationState === 'checking';
+   const invalid = otpValidationState === 'invalid' && complete;
    const cells = Array.from(document.querySelectorAll('.cbt-otp-digit'));
    const grid = document.getElementById('otpGrid');
    const status = document.getElementById('otpStatus');
    const button = document.getElementById('btnMulai');
+
    cells.forEach(cell => cell.classList.toggle('has-value', Boolean(cell.value)));
-   if (grid) grid.classList.toggle('is-complete', complete);
+   if (grid) {
+     grid.classList.toggle('is-complete', complete);
+     grid.classList.toggle('is-validating', checking);
+     grid.classList.toggle('is-valid', verified);
+     grid.classList.toggle('is-invalid', invalid);
+     grid.setAttribute('aria-invalid', String(invalid));
+   }
    if (status) {
-     status.textContent = complete ? '6/6 digit • Format lengkap' : code.length + '/6 digit • Lengkapi kode';
-     status.classList.toggle('is-complete', complete);
-     status.classList.toggle('is-invalid', Boolean(grid && grid.classList.contains('cbt-otp-invalid')));
+     let label = code.length + '/6 digit • Lengkapi kode';
+     if (checking) label = 'Memeriksa kecocokan kode...';
+     else if (verified) label = otpValidationMessage || '✓ Kode valid • Siap memulai';
+     else if (invalid) label = 'Kode belum valid';
+     status.textContent = label;
+     status.classList.toggle('is-complete', verified);
+     status.classList.toggle('is-validating', checking);
+     status.classList.toggle('is-invalid', invalid);
    }
    if (button) {
      const busy = button.dataset.busy === 'true';
-     button.disabled = !complete || busy;
+     button.disabled = !verified || busy;
      button.setAttribute('aria-disabled', String(button.disabled));
-     button.classList.toggle('is-ready', complete && !busy);
+     button.classList.toggle('is-ready', verified && !busy);
    }
+ }
+ function batalkanValidasiKodeOtp() {
+   otpValidationRequest += 1;
+   if (otpValidationTimer) {
+     clearTimeout(otpValidationTimer);
+     otpValidationTimer = null;
+   }
+   otpValidationState = 'idle';
+   otpValidatedCode = '';
+   otpValidationMessage = '';
+ }
+ function jadwalkanValidasiKodeOtp() {
+   batalkanValidasiKodeOtp();
+   const code = ambilKodeOtp();
+   const error = document.getElementById('otpError');
+   if (error) error.textContent = '';
+   const grid = document.getElementById('otpGrid');
+   if (grid) {
+     grid.classList.remove('cbt-otp-invalid', 'cbt-otp-shake');
+     grid.setAttribute('aria-invalid', 'false');
+   }
+   if (!/^\d{6}$/.test(code)) {
+     perbaruiStatusOtp();
+     return;
+   }
+
+   const requestId = otpValidationRequest;
+   otpValidationState = 'checking';
+   perbaruiStatusOtp();
+   otpValidationTimer = window.setTimeout(function () {
+     otpValidationTimer = null;
+     if (requestId !== otpValidationRequest || code !== ambilKodeOtp()) return;
+     google.script.run
+       .withSuccessHandler(function (res) {
+         if (requestId !== otpValidationRequest || code !== ambilKodeOtp()) return;
+         if (res && res.status === 'success') {
+           otpValidationState = 'valid';
+           otpValidatedCode = code;
+           const subject = String(res.mapel || '').trim();
+           const className = [res.kelas, res.jurusan].filter(Boolean).join(' ');
+           otpValidationMessage = '✓ Kode cocok' +
+             (subject ? ' · ' + subject : '') +
+             (className ? ' · ' + className : '');
+           if (grid) {
+             grid.classList.remove('cbt-otp-invalid', 'cbt-otp-shake');
+             grid.setAttribute('aria-invalid', 'false');
+           }
+           if (error) error.textContent = '';
+         } else {
+           otpValidationState = 'invalid';
+           otpValidatedCode = '';
+           otpValidationMessage = '';
+           tampilkanErrorOtp((res && res.message) || 'Kode tidak cocok atau sudah kedaluwarsa.');
+           return;
+         }
+         perbaruiStatusOtp();
+       })
+       .withFailureHandler(function () {
+         if (requestId !== otpValidationRequest || code !== ambilKodeOtp()) return;
+         otpValidationState = 'invalid';
+         otpValidatedCode = '';
+         otpValidationMessage = '';
+         tampilkanErrorOtp('Kode belum dapat diperiksa. Periksa koneksi lalu coba lagi.');
+       })
+       .validasiKodeMasukAwal(nis, code);
+   }, 350);
  }
  function sinkronKodeOtp() {
    const hidden = document.getElementById('tokenInput');
    if (hidden) hidden.value = ambilKodeOtp();
-   perbaruiStatusOtp();
+   jadwalkanValidasiKodeOtp();
  }
  function hapusErrorOtp() {
    const grid = document.getElementById('otpGrid');
@@ -2420,11 +2507,15 @@ function saveState() {
    perbaruiStatusOtp();
  }
  function tampilkanErrorOtp(message) {
+   batalkanValidasiKodeOtp();
+   otpValidationState = 'invalid';
+   otpValidatedCode = '';
+   otpValidationMessage = '';
    const grid = document.getElementById('otpGrid');
    const error = document.getElementById('otpError');
    if (grid) {
      grid.classList.remove('cbt-otp-shake');
-     grid.classList.add('cbt-otp-invalid');
+     grid.classList.add('cbt-otp-invalid', 'is-invalid');
      grid.setAttribute('aria-invalid', 'true');
      void grid.offsetWidth;
      grid.classList.add('cbt-otp-shake');
@@ -2439,8 +2530,8 @@ function saveState() {
    cells.forEach((cell, index) => {
      if (index >= startIndex) cell.value = value[index - startIndex] || '';
    });
-   sinkronKodeOtp();
    hapusErrorOtp();
+   sinkronKodeOtp();
    const nextIndex = Math.min(startIndex + value.length, cells.length - 1);
    if (cells[nextIndex]) cells[nextIndex].focus();
  }
@@ -2456,8 +2547,8 @@ function saveState() {
          return;
        }
        this.value = digits.slice(-1);
-       sinkronKodeOtp();
        hapusErrorOtp();
+       sinkronKodeOtp();
        if (digits && cells[index + 1]) cells[index + 1].focus();
      });
      cell.addEventListener('keydown', function (event) {
@@ -2465,8 +2556,8 @@ function saveState() {
          event.preventDefault();
          cells[index - 1].value = '';
          cells[index - 1].focus();
-         sinkronKodeOtp();
          hapusErrorOtp();
+         sinkronKodeOtp();
        }
        if (event.key === 'ArrowLeft' && cells[index - 1]) { event.preventDefault(); cells[index - 1].focus(); }
        if (event.key === 'ArrowRight' && cells[index + 1]) { event.preventDefault(); cells[index + 1].focus(); }
@@ -2500,9 +2591,10 @@ function saveState() {
  function bukaModalKodeUjian() {
    const modal = document.getElementById('modalKodeMasuk');
    const first = document.getElementById('otpDigit1');
+   batalkanValidasiKodeOtp();
    document.querySelectorAll('.cbt-otp-digit').forEach(input => { input.value = ''; });
-   sinkronKodeOtp();
    hapusErrorOtp();
+   sinkronKodeOtp();
    if (modal) modal.classList.remove('hidden');
    document.body.classList.add('cbt-modal-open');
    window.setTimeout(() => { if (first) first.focus(); }, 60);
@@ -2511,9 +2603,10 @@ function saveState() {
    const modal = document.getElementById('modalKodeMasuk');
    if (modal) modal.classList.add('hidden');
    document.body.classList.remove('cbt-modal-open');
+   batalkanValidasiKodeOtp();
    document.querySelectorAll('.cbt-otp-digit').forEach(input => { input.value = ''; });
-   sinkronKodeOtp();
    hapusErrorOtp();
+   sinkronKodeOtp();
  }
  function syncStudentPreExamIdentity(classText) {
    const fullName = String(nama || 'Siswa').trim() || 'Siswa';
@@ -2720,6 +2813,10 @@ function saveState() {
     if (!/^\d{6}$/.test(kodeMasuk)) {
       tampilkanErrorOtp('Masukkan seluruh 6 digit kode dari pengawas.');
       const first = document.querySelector('.cbt-otp-digit'); if (first) first.focus();
+      return;
+    }
+    if (otpValidationState !== 'valid' || otpValidatedCode !== kodeMasuk) {
+      if (otpValidationState !== 'invalid') jadwalkanValidasiKodeOtp();
       return;
     }
 
@@ -6266,8 +6363,12 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
   #otpGrid.cbt-otp-invalid .cbt-otp-digit{border-color:#ef4444!important;background:#fff5f5!important;color:#b91c1c!important}
   #otpGrid.cbt-otp-shake{animation:cbtOtpShake .42s ease}
   .cbt-otp-status{width:min(100%,360px);margin:9px auto 0;color:#8290a5;font-size:10px;font-weight:700;text-align:right;letter-spacing:.01em}
-  .cbt-otp-status.is-complete{color:#2563eb}
+  .cbt-otp-status.is-complete{color:#16835c}
+  .cbt-otp-status.is-validating{color:#2563eb}
   .cbt-otp-status.is-invalid{color:#dc2626}
+  #otpGrid.is-validating .cbt-otp-digit{border-color:#93b4f5!important;background:#f2f7ff!important}
+  #otpGrid.is-valid .cbt-otp-digit{border-color:#86d5b0!important;background:#effbf5!important;color:#137a50!important}
+  #otpGrid.is-invalid .cbt-otp-digit,#otpGrid.cbt-otp-invalid .cbt-otp-digit{border-color:#ef4444!important;background:#fff5f5!important;color:#b91c1c!important}
   .cbt-otp-error-message{min-height:18px;margin-top:7px;color:#dc2626;font-size:12px;font-weight:600}
   .cbt-otp-error-message:empty{display:none}
   .cbt-entry-form #btnMulai:disabled{opacity:.48;box-shadow:none!important;filter:saturate(.55);cursor:not-allowed}
