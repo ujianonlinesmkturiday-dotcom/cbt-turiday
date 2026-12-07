@@ -453,3 +453,23 @@ body.invigilator-dashboard .turiday-role-mobile-dock { display:none; }
     -webkit-text-fill-color:#202b40!important;
   }
 }
+
+
+/* School identity title (e.g. SMK Tutwuri Handayani): readable on white mobile navbar. */
+@media screen and (max-width:760px) {
+  body.admin-dashboard>nav [data-school-name],
+  body.teacher-dashboard>nav [data-school-name],
+  body.invigilator-dashboard>nav [data-school-name],
+  body.admin-dashboard>nav #adminSchoolName,
+  body.teacher-dashboard>nav h1,
+  body.invigilator-dashboard>nav h1 {
+    color:#202b40!important;
+    -webkit-text-fill-color:#202b40!important;
+    background:none!important;
+    background-image:none!important;
+    -webkit-background-clip:border-box!important;
+    background-clip:border-box!important;
+    opacity:1!important;
+    text-shadow:none!important;
+  }
+}
