@@ -3314,10 +3314,12 @@ function getJadwalUjianSiswa(nis) {
   }
 }
 
-function cekKodeMasuk(nis, kode) {
+function _cbtResolveKodeMasuk_(nis, kode) {
   const cleanNis = String(nis || '').trim();
   const cleanCode = String(kode || '').replace(/\s/g, '');
+  if (!cleanNis) return { status: 'error', message: 'Identitas siswa tidak ditemukan.' };
   if (!/^\d{6}$/.test(cleanCode)) return { status: 'error', message: 'Masukkan kode ujian 6 digit.' };
+
   const nisHash = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, cleanNis, Utilities.Charset.UTF_8)
     .map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('').slice(0, 24);
   const cache = CacheService.getScriptCache();
@@ -3329,32 +3331,119 @@ function cekKodeMasuk(nis, kode) {
   const studentSheet = ss.getSheetByName('Akun_Siswa');
   const tokenSheet = ss.getSheetByName('Token');
   if (!studentSheet || !tokenSheet) return { status: 'error', message: 'Data ujian belum tersedia.' };
-  const studentRows = studentSheet.getLastRow() > 1 ? studentSheet.getRange(2, 1, studentSheet.getLastRow() - 1, 11).getValues() : [];
-  const student = studentRows.find(function (r) { return String(r[0] || '').trim() === cleanNis; });
+
+  const studentRows = studentSheet.getLastRow() > 1
+    ? studentSheet.getRange(2, 1, studentSheet.getLastRow() - 1, 11).getValues() : [];
+  const student = studentRows.find(function (row) { return String(row[0] || '').trim() === cleanNis; });
   if (!student) return { status: 'error', message: 'Akun siswa tidak ditemukan.' };
 
   const now = new Date();
   const slot = Math.floor(now.getTime() / 900000);
-  const rows = tokenSheet.getLastRow() > 1 ? tokenSheet.getRange(2, 1, tokenSheet.getLastRow() - 1, 11).getValues() : [];
-  const matches = rows.filter(function (row) {
+  const tokenRows = tokenSheet.getLastRow() > 1
+    ? tokenSheet.getRange(2, 1, tokenSheet.getLastRow() - 1, 11).getValues() : [];
+  const matches = tokenRows.filter(function (row) {
     if (String(row[4] || '').trim().toUpperCase() !== 'AKTIF' || !_cbtSiswaSesuaiToken_(student, row)) return false;
     const window = _cbtJendelaToken_(row);
-    return !!window && now >= window.start && now <= window.end && _cbtKodeMasukUntukSlot_(row[0], slot) === cleanCode;
+    return !!window && now >= window.start && now <= window.end &&
+      _cbtKodeMasukUntukSlot_(row[0], slot) === cleanCode;
   });
+
   if (matches.length !== 1) {
     cache.put(failKey, String(failures + 1), 900);
-    return { status: 'error', message: matches.length > 1 ? 'Kode masuk tidak unik. Hubungi administrator.' : 'Kode tidak cocok atau sudah berganti. Minta kode terbaru kepada pengawas.' };
+    return {
+      status: 'error',
+      message: matches.length > 1
+        ? 'Kode masuk tidak unik. Hubungi administrator.'
+        : 'Kode tidak cocok atau sudah berganti. Minta kode terbaru kepada pengawas.'
+    };
   }
 
-  const masterToken = String(matches[0][0] || '').trim();
-  const result = cekToken(cleanNis, masterToken);
+  return {
+    status: 'success',
+    nis: cleanNis,
+    student: student,
+    tokenRow: matches[0],
+    tokenMaster: String(matches[0][0] || '').trim(),
+    slot: slot,
+    failKey: failKey,
+    failures: failures
+  };
+}
+
+function validasiKodeMasukAwal(nis, kode) {
+  try {
+    const resolved = _cbtResolveKodeMasuk_(nis, kode);
+    if (!resolved || resolved.status !== 'success') return resolved;
+
+    const student = resolved.student;
+    const tokenRow = resolved.tokenRow;
+    const cache = CacheService.getScriptCache();
+    const reject = function (message, code) {
+      cache.put(resolved.failKey, String(resolved.failures + 1), 900);
+      return { status: 'error', code: code || 'CODE_REJECTED', message: message };
+    };
+
+    const access = cekAksesSiswaInternal(resolved.nis);
+    if (access && access.blokir) return reject(access.pesan, 'ACCESS_BLOCKED');
+
+    const accessStatus = String(student[3] || '').trim().toUpperCase();
+    if (accessStatus && accessStatus !== 'AKTIF') {
+      return reject('⛔ Akun Anda NON AKTIF. Hubungi administrator.', 'ACCOUNT_INACTIVE');
+    }
+
+    const lockFlag = student[6];
+    const locked = lockFlag === true || String(lockFlag || '').trim().toUpperCase() === 'TRUE';
+    const lockStatus = String(student[5] || '').trim().toUpperCase();
+    if (locked || lockStatus === 'TERKUNCI') {
+      const reason = String(student[10] || '').trim();
+      return reject('🔒 Akun ujian Anda masih terkunci.' +
+        (reason ? ' Alasan: ' + reason + '.' : '') +
+        ' Hubungi pengawas untuk membuka kunci.', 'STUDENT_LOCKED');
+    }
+
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const usageSheet = ss.getSheetByName('Penggunaan_Token');
+    if (usageSheet && usageSheet.getLastRow() > 1) {
+      const usageRows = usageSheet.getRange(2, 1, usageSheet.getLastRow() - 1, 4).getDisplayValues();
+      const completed = usageRows.some(function (row) {
+        return String(row[0] || '').trim() === resolved.nis &&
+          String(row[1] || '').trim() === resolved.tokenMaster &&
+          String(row[3] || '').trim().toUpperCase() === 'SELESAI';
+      });
+      if (completed) return reject('Anda sudah menyelesaikan ujian dengan token ini.', 'TOKEN_ALREADY_USED');
+    }
+
+    cache.remove(resolved.failKey);
+    return {
+      status: 'success',
+      message: 'Kode cocok. Anda dapat memulai ujian.',
+      mapel: String(tokenRow[1] || '').trim(),
+      kelas: String(tokenRow[2] || '').trim(),
+      jurusan: String(tokenRow[3] || '').trim(),
+      jenis: String(tokenRow[8] || 'SEMUA').trim(),
+      mode: String(tokenRow[9] || 'NORMAL').trim().toUpperCase(),
+      expiresAt: (resolved.slot + 1) * 900000
+    };
+  } catch (e) {
+    console.error('validasiKodeMasukAwal gagal:', e);
+    return { status: 'error', code: 'VALIDATION_UNAVAILABLE', message: 'Kode belum dapat diperiksa. Periksa koneksi lalu coba lagi.' };
+  }
+}
+
+function cekKodeMasuk(nis, kode) {
+  const resolved = _cbtResolveKodeMasuk_(nis, kode);
+  if (!resolved || resolved.status !== 'success') return resolved;
+
+  const result = cekToken(resolved.nis, resolved.tokenMaster);
+  const cache = CacheService.getScriptCache();
   if (!result || result.status !== 'success') {
-    cache.put(failKey, String(failures + 1), 900);
+    cache.put(resolved.failKey, String(resolved.failures + 1), 900);
     return result || { status: 'error', message: 'Kode belum dapat diverifikasi.' };
   }
-  cache.remove(failKey);
-  result.tokenUjian = masterToken;
-  result.kodeExpiresAt = (slot + 1) * 900000;
+
+  cache.remove(resolved.failKey);
+  result.tokenUjian = resolved.tokenMaster;
+  result.kodeExpiresAt = (resolved.slot + 1) * 900000;
   return result;
 }
 
@@ -8755,7 +8844,7 @@ function _vercelRpcAllowlist_() {
       'getRuangPengawasHariIni','getKodeMasukBergilir','kickSesiUjian','lockSiswa','logPengawasActivity','setPengawasOffline','getNotifikasiSaya','tandaiNotifikasiDibaca'
     ],
     siswa: [
-      'getIdentitasSekolah','cekToken','cekKodeMasuk','getJadwalUjianSiswa','checkSiswaLocked','getAksesSiswa','getUjianSekaligus','getDraftJawabanUjian','saveDraftJawabanUjian','lockSiswa','getNotifikasiSaya','tandaiNotifikasiDibaca',
+      'getIdentitasSekolah','cekToken','cekKodeMasuk','validasiKodeMasukAwal','getJadwalUjianSiswa','checkSiswaLocked','getAksesSiswa','getUjianSekaligus','getDraftJawabanUjian','saveDraftJawabanUjian','lockSiswa','getNotifikasiSaya','tandaiNotifikasiDibaca',
       'submitUjian','updateStudentActivity','uploadJawabanGambar'
     ]
   };
@@ -8920,7 +9009,7 @@ function doPost(e) {
     if (functionName === 'tandaiNotifikasiDibaca') { args[1] = role; args[2] = username; }
 
     // Ikat semua permintaan yang mengandung identitas ke identitas dalam sesi server.
-    const studentFirstArg = ['cekToken','cekKodeMasuk','getJadwalUjianSiswa','checkSiswaLocked','getAksesSiswa','submitUjian','updateStudentActivity','getDraftJawabanUjian','saveDraftJawabanUjian','lockSiswa'];
+    const studentFirstArg = ['cekToken','cekKodeMasuk','validasiKodeMasukAwal','getJadwalUjianSiswa','checkSiswaLocked','getAksesSiswa','submitUjian','updateStudentActivity','getDraftJawabanUjian','saveDraftJawabanUjian','lockSiswa'];
     if (role === 'siswa' && studentFirstArg.indexOf(functionName) !== -1 && String(args[0] || '').trim() !== username) {
       return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Siswa hanya dapat mengakses datanya sendiri.' });
     }
