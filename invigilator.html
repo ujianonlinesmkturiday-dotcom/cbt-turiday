@@ -661,7 +661,7 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
 @media(max-width:639px){#adminGreeting{font-size:9px!important;max-width:48vw}}
 
 </style>
-<link rel="stylesheet" href="/assets/turiday-mobile-theme.css?v=5">
+<link rel="stylesheet" href="/assets/turiday-mobile-theme.css?v=6">
 </head>
 <body class="bg-slate-50 invigilator-dashboard">
 
@@ -2593,8 +2593,6 @@ if(!reduceMotion){
     const monitoring=document.getElementById('pengawasTabMonitoring');
     if(overview)addButton('Overview','home',()=>overview.click(),overview);
     if(monitoring)addButton('Monitoring','monitor',()=>monitoring.click(),monitoring);
-    addButton('Notifikasi','bell',()=>{if(typeof window.showNotifications==='function')window.showNotifications();});
-    addButton('Keluar','exit',()=>{if(typeof window.logout==='function')window.logout();});
     [overview,monitoring].filter(Boolean).forEach(source=>{
       const observer=new MutationObserver(sync);
       observer.observe(source,{attributes:true,attributeFilter:['class','aria-selected']});
