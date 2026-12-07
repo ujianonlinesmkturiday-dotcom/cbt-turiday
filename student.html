@@ -1774,8 +1774,8 @@ window.MathJax = {
         <div class="cbt-student-welcome">
           <div class="min-w-0">
             <p class="cbt-home-eyebrow">UJIAN ONLINE • SMK TURIDAY</p>
-            <h1 id="studentHomeTitle">Sharpen Your Skills.<br>Siap Hadapi Ujian?</h1>
-            <p>Pantau jadwal, persiapkan diri, dan mulai ujian tepat pada waktunya.</p>
+            <h1 id="studentHomeTitle">Halo, <span id="studentMobileGreetingName">Siswa</span>!</h1>
+            <p>Siapkan diri dan pantau semua jadwal ujianmu di satu tempat.</p>
           </div>
           <div class="cbt-student-date-chip">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
@@ -1815,7 +1815,7 @@ window.MathJax = {
         </section>
           </section>
           <aside class="cbt-student-right-rail" aria-label="Informasi siswa">
-            <section class="cbt-student-rail-card cbt-student-profile-card">
+            <section id="studentProgressPanel" class="cbt-student-rail-card cbt-student-profile-card">
               <div class="cbt-student-rail-card-heading"><h2>Statistik</h2><span class="cbt-student-live-dot" aria-label="Data diperbarui otomatis"></span></div>
               <div class="cbt-student-rail-profile">
                 <span class="cbt-student-rail-avatar" id="studentRailAvatar">S</span>
@@ -1842,6 +1842,21 @@ window.MathJax = {
         </div>
         </div>
       </div>
+
+      <nav class="cbt-student-mobile-dock" aria-label="Navigasi utama siswa">
+        <button type="button" class="active" data-preexam-nav="dashboard" aria-label="Beranda" onclick="goStudentPreExamSection('studentHomeTitle','dashboard')">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Beranda</span>
+        </button>
+        <button type="button" data-preexam-nav="schedule" aria-label="Jadwal ujian" onclick="goStudentPreExamSection('siswaJadwalTitle','schedule')">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3m-3 3h6"/></svg><span>Jadwal</span>
+        </button>
+        <button type="button" data-preexam-nav="progress" aria-label="Progres ujian" onclick="goStudentPreExamSection('studentProgressPanel','progress')">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-8M22 20H2"/></svg><span>Progres</span>
+        </button>
+        <button type="button" data-preexam-nav="profile" aria-label="Profil saya" onclick="goStudentPreExamSection('studentProfile','profile')">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Profil</span>
+        </button>
+      </nav>
 
       <div id="modalKodeMasuk" class="cbt-entry-modal hidden" role="dialog" aria-modal="true" aria-labelledby="kodeMasukTitle" aria-describedby="kodeMasukDescription">
         <div class="cbt-entry-modal-card">
@@ -2643,7 +2658,7 @@ function saveState() {
    const hour = new Date().getHours();
    const greeting = hour < 11 ? 'Selamat pagi' : hour < 15 ? 'Selamat siang' : hour < 19 ? 'Selamat sore' : 'Selamat malam';
    const firstName = fullName.split(/\s+/)[0] || 'Siswa';
-   [['welcomeName', fullName], ['studentSidebarClass', className], ['studentSidebarNis', nisText],
+   [['welcomeName', fullName], ['studentSidebarClass', className], ['studentSidebarNis', nisText], ['studentMobileGreetingName', firstName],
     ['studentSidebarAvatar', initials || 'S'], ['studentTopName', fullName], ['studentTopClass', className],
     ['studentTopAvatar', initials || 'S'], ['studentRailAvatar', initials || 'S'],
     ['studentRailName', fullName], ['studentRailClass', className],
@@ -6548,7 +6563,7 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
 }
 </style>
 
-<style id="cbt-final-ui-import">@import url("/assets/ui-refresh.css?v=11"); @import url("/assets/student-course-dashboard.css?v=3");</style>
+<style id="cbt-final-ui-import">@import url("/assets/ui-refresh.css?v=11"); @import url("/assets/student-course-dashboard.css?v=4");</style>
 
 
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
