@@ -3363,7 +3363,7 @@ function previewKodeMasuk(nis, kode) {
     }
 
     const masterToken = String(matches[0][0] || '').trim();
-    const validation = cekToken(cleanNis, masterToken, true);
+    const validation = _cbtCekTokenInternal_(cleanNis, masterToken, true);
     if (!validation || validation.status !== 'success') {
       return {
         status: 'error',
@@ -3431,7 +3431,11 @@ function cekKodeMasuk(nis, kode) {
   return result;
 }
 
-function cekToken(nis, token, previewOnly) {
+function cekToken(nis, token) {
+    return _cbtCekTokenInternal_(nis, token, false);
+}
+
+function _cbtCekTokenInternal_(nis, token, previewOnly) {
     const readOnlyPreview = previewOnly === true;
     try {
         // 🎟️ GERBANG AKSES SEMENTARA (belum bayar)
@@ -8835,7 +8839,7 @@ function _vercelRpcAllowlist_() {
       'getRuangPengawasHariIni','getKodeMasukBergilir','kickSesiUjian','lockSiswa','logPengawasActivity','setPengawasOffline','getNotifikasiSaya','tandaiNotifikasiDibaca'
     ],
     siswa: [
-      'getIdentitasSekolah','cekToken','cekKodeMasuk','getJadwalUjianSiswa','checkSiswaLocked','getAksesSiswa','getUjianSekaligus','getDraftJawabanUjian','saveDraftJawabanUjian','lockSiswa','getNotifikasiSaya','tandaiNotifikasiDibaca',
+      'getIdentitasSekolah','cekToken','cekKodeMasuk','previewKodeMasuk','getJadwalUjianSiswa','checkSiswaLocked','getAksesSiswa','getUjianSekaligus','getDraftJawabanUjian','saveDraftJawabanUjian','lockSiswa','getNotifikasiSaya','tandaiNotifikasiDibaca',
       'submitUjian','updateStudentActivity','uploadJawabanGambar'
     ]
   };
@@ -9000,7 +9004,7 @@ function doPost(e) {
     if (functionName === 'tandaiNotifikasiDibaca') { args[1] = role; args[2] = username; }
 
     // Ikat semua permintaan yang mengandung identitas ke identitas dalam sesi server.
-    const studentFirstArg = ['cekToken','cekKodeMasuk','getJadwalUjianSiswa','checkSiswaLocked','getAksesSiswa','submitUjian','updateStudentActivity','getDraftJawabanUjian','saveDraftJawabanUjian','lockSiswa'];
+    const studentFirstArg = ['cekToken','cekKodeMasuk','previewKodeMasuk','getJadwalUjianSiswa','checkSiswaLocked','getAksesSiswa','submitUjian','updateStudentActivity','getDraftJawabanUjian','saveDraftJawabanUjian','lockSiswa'];
     if (role === 'siswa' && studentFirstArg.indexOf(functionName) !== -1 && String(args[0] || '').trim() !== username) {
       return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Siswa hanya dapat mengakses datanya sendiri.' });
     }
