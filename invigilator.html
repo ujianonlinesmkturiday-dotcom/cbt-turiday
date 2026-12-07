@@ -725,7 +725,16 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
     <section id="kodeBergilirPengawasPanel" class="monitor-card p-5 sm:p-6 mb-6" aria-labelledby="kodeBergilirPengawasTitle">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
         <div><p class="text-[10px] font-extrabold uppercase tracking-[.15em] text-blue-600">Kode untuk peserta</p><h3 id="kodeBergilirPengawasTitle" class="mt-1 text-lg font-extrabold text-slate-800">Kode Masuk Ujian</h3><p class="mt-1 text-xs text-slate-500">Kode ruang tugas Anda, sama dengan yang ditampilkan Admin.</p></div>
-        <span id="kodeBergilirPengawasExpiry" class="text-[11px] font-semibold text-slate-500">Memuat kode...</span>
+        <div id="kodeBergilirPengawasCountdown" class="hidden w-full shrink-0 rounded-xl border border-blue-100 bg-white/90 px-3 py-2.5 sm:w-56">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[9px] font-extrabold uppercase tracking-[.12em] text-slate-500">Berganti dalam</span>
+            <strong id="kodeBergilirPengawasExpiry" class="font-mono text-lg font-black tabular-nums text-blue-700">15:00</strong>
+          </div>
+          <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-blue-100">
+            <div id="kodeBergilirPengawasProgress" class="h-full rounded-full bg-blue-600 transition-[width] duration-1000 ease-linear" role="progressbar" aria-label="Waktu sampai kode berganti" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" style="width:100%"></div>
+          </div>
+          <p class="mt-1.5 text-[9px] text-slate-400">Siklus kode otomatis 15 menit</p>
+        </div>
       </div>
       <div id="kodeBergilirPengawasList" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"><p class="text-xs text-slate-400">Memuat kode ujian...</p></div>
     </section>
@@ -2065,22 +2074,75 @@ function kunciSiswaPgw(nis) {
         }
       });
     }
+    function stopKodePengawasCountdown() {
+      if (window.cbtPengawasKodeCountdownInterval) {
+        clearInterval(window.cbtPengawasKodeCountdownInterval);
+        window.cbtPengawasKodeCountdownInterval = null;
+      }
+    }
+
+    function startKodePengawasCountdown(expiresAt) {
+      const display = document.getElementById('kodeBergilirPengawasExpiry');
+      const progress = document.getElementById('kodeBergilirPengawasProgress');
+      const deadline = Number(expiresAt);
+      if (!display || !progress || !Number.isFinite(deadline)) return;
+
+      stopKodePengawasCountdown();
+      const tick = function () {
+        const remaining = Math.max(0, deadline - Date.now());
+        const totalSeconds = Math.ceil(remaining / 1000);
+        const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+        const seconds = String(totalSeconds % 60).padStart(2, '0');
+        const percent = Math.max(0, Math.min(100, remaining / 900000 * 100));
+        const isUrgent = remaining <= 60000;
+
+        display.textContent = minutes + ':' + seconds;
+        display.classList.toggle('text-rose-600', isUrgent);
+        display.classList.toggle('text-blue-700', !isUrgent);
+        progress.style.width = percent + '%';
+        progress.style.backgroundColor = isUrgent ? '#e11d48' : '#2563eb';
+        progress.setAttribute('aria-valuenow', String(Math.round(percent)));
+
+        if (remaining <= 0) {
+          stopKodePengawasCountdown();
+          display.textContent = '00:00';
+          window.setTimeout(function () {
+            if (!window.cbtPengawasKodeLoading) loadKodeMasukPengawas();
+          }, 500);
+        }
+      };
+
+      tick();
+      if (deadline > Date.now()) window.cbtPengawasKodeCountdownInterval = window.setInterval(tick, 1000);
+    }
+
     function loadKodeMasukPengawas() {
       const container = document.getElementById('kodeBergilirPengawasList');
-      const expiry = document.getElementById('kodeBergilirPengawasExpiry');
-      if (!container) return;
+      const countdown = document.getElementById('kodeBergilirPengawasCountdown');
+      if (!container || window.cbtPengawasKodeLoading) return;
+      window.cbtPengawasKodeLoading = true;
+
       google.script.run.withSuccessHandler(function (res) {
+        window.cbtPengawasKodeLoading = false;
         container.replaceChildren();
         if (!res || res.status !== 'success') {
+          if (countdown) countdown.classList.add('hidden');
+          stopKodePengawasCountdown();
           const error = document.createElement('p'); error.className = 'text-xs text-rose-600';
           error.textContent = (res && res.message) || 'Kode belum dapat dimuat.'; container.appendChild(error); return;
         }
+
         const list = Array.isArray(res.kodeList) ? res.kodeList : [];
-        if (expiry && res.expiresAt) expiry.textContent = 'Berganti ' + new Date(res.expiresAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
         if (!list.length) {
+          if (countdown) countdown.classList.add('hidden');
+          stopKodePengawasCountdown();
           const empty = document.createElement('p'); empty.className = 'col-span-full rounded-xl border border-dashed border-slate-200 p-5 text-center text-xs text-slate-400';
           empty.textContent = 'Belum ada ujian aktif di ruang tugas Anda.'; container.appendChild(empty); return;
         }
+
+        if (countdown) countdown.classList.remove('hidden');
+        startKodePengawasCountdown(res.expiresAt);
+
         list.forEach(function (item) {
           const card = document.createElement('article'); card.className = 'rounded-xl border border-slate-200 bg-white p-4';
           const meta = document.createElement('p'); meta.className = 'text-xs font-bold text-slate-500'; meta.textContent = [item.kelas, item.jurusan, item.jenis].filter(Boolean).join(' • ');
@@ -2093,7 +2155,10 @@ function kunciSiswaPgw(nis) {
           const time = document.createElement('p'); time.className = 'mt-2 text-[10px] text-slate-400'; time.textContent = item.jamMulai + '–' + item.jamSelesai + (item.ruang ? ' • ' + item.ruang : '');
           card.append(meta, title, codeRow, time); container.appendChild(card);
         });
-      }).withFailureHandler(function () { container.textContent = 'Koneksi kode masuk belum tersedia.'; }).getKodeMasukBergilir();
+      }).withFailureHandler(function () {
+        window.cbtPengawasKodeLoading = false;
+        container.textContent = 'Koneksi kode masuk belum tersedia.';
+      }).getKodeMasukBergilir();
     }
 
     // ==================== PEMBERITAHUAN JADWAL TUGAS PENGAWAS ====================
