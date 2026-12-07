@@ -2550,9 +2550,9 @@ function saveState() {
     google.script.run
         .withSuccessHandler(function (result) {
             if (!result || result.status !== 'success' || !result.tokenUjian) {
-                resetBtnMulai();
                 kodeValidatedValue = '';
                 kodeExpiresAt = 0;
+                resetBtnMulai();
                 paintKodeBoxes('error');
                 setKodeValidationStatus('error', (result && result.message) || 'Kode sudah tidak berlaku.');
                 Swal.fire('Kode Tidak Valid', (result && result.message) || 'Minta kode terbaru kepada pengawas.', 'error');
