@@ -222,6 +222,9 @@ body.student-dashboard .cbt-student-dashboard-grid{
 }
 
 
+/* Keep the app dock out of desktop layout. */
+body.student-dashboard .cbt-student-mobile-dock{display:none}
+
 /* FitPulse-inspired mobile workspace for the student CBT dashboard. */
 @media(max-width:760px){
   body.student-dashboard{
