@@ -3314,6 +3314,79 @@ function getJadwalUjianSiswa(nis) {
   }
 }
 
+function previewKodeMasuk(nis, kode) {
+  try {
+    const cleanNis = String(nis || '').trim();
+    const cleanCode = String(kode || '').replace(/\s/g, '');
+    if (!cleanNis) return { status: 'error', message: 'Identitas siswa tidak ditemukan.' };
+    if (!/^\d{6}$/.test(cleanCode)) return { status: 'error', message: 'Masukkan kode ujian 6 digit.' };
+
+    const nisHash = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, cleanNis, Utilities.Charset.UTF_8)
+      .map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('').slice(0, 24);
+    const cache = CacheService.getScriptCache();
+    const failKey = 'cbt_code_fail_' + nisHash;
+    const failures = Number(cache.get(failKey) || 0);
+    if (failures >= 8) {
+      return { status: 'error', message: 'Terlalu banyak percobaan kode. Coba kembali 15 menit lagi.' };
+    }
+
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const studentSheet = ss.getSheetByName('Akun_Siswa');
+    const tokenSheet = ss.getSheetByName('Token');
+    if (!studentSheet || !tokenSheet) return { status: 'error', message: 'Data ujian belum tersedia.' };
+
+    const studentRows = studentSheet.getLastRow() > 1
+      ? studentSheet.getRange(2, 1, studentSheet.getLastRow() - 1, 11).getValues() : [];
+    const student = studentRows.find(function (row) {
+      return String(row[0] || '').trim() === cleanNis;
+    });
+    if (!student) return { status: 'error', message: 'Akun siswa tidak ditemukan.' };
+
+    const now = new Date();
+    const slot = Math.floor(now.getTime() / 900000);
+    const rows = tokenSheet.getLastRow() > 1
+      ? tokenSheet.getRange(2, 1, tokenSheet.getLastRow() - 1, 11).getValues() : [];
+    const matches = rows.filter(function (row) {
+      return String(row[4] || '').trim().toUpperCase() === 'AKTIF' &&
+        _cbtSiswaSesuaiToken_(student, row) &&
+        _cbtKodeMasukUntukSlot_(row[0], slot) === cleanCode;
+    });
+
+    if (matches.length !== 1) {
+      cache.put(failKey, String(failures + 1), 900);
+      return {
+        status: 'error',
+        message: matches.length > 1
+          ? 'Kode masuk tidak unik. Hubungi administrator.'
+          : 'Kode tidak cocok. Periksa kembali 6 digit dari pengawas.'
+      };
+    }
+
+    const masterToken = String(matches[0][0] || '').trim();
+    const validation = cekToken(cleanNis, masterToken, true);
+    if (!validation || validation.status !== 'success') {
+      return {
+        status: 'error',
+        message: validation && validation.message
+          ? validation.message
+          : 'Kode belum dapat diverifikasi.',
+        code: validation && validation.code ? validation.code : ''
+      };
+    }
+
+    cache.remove(failKey);
+    return {
+      status: 'success',
+      message: 'Kode sesuai. Anda siap memulai ujian.',
+      mapel: String(matches[0][1] || '').trim(),
+      kodeExpiresAt: (slot + 1) * 900000
+    };
+  } catch (e) {
+    console.error('previewKodeMasuk gagal:', e);
+    return { status: 'error', message: 'Validasi kode belum dapat dilakukan. Periksa koneksi lalu coba lagi.' };
+  }
+}
+
 function cekKodeMasuk(nis, kode) {
   const cleanNis = String(nis || '').trim();
   const cleanCode = String(kode || '').replace(/\s/g, '');
@@ -3358,7 +3431,8 @@ function cekKodeMasuk(nis, kode) {
   return result;
 }
 
-function cekToken(nis, token) {
+function cekToken(nis, token, previewOnly) {
+    const readOnlyPreview = previewOnly === true;
     try {
         // 🎟️ GERBANG AKSES SEMENTARA (belum bayar)
         const _aks = cekAksesSiswaInternal(nis);
@@ -3590,7 +3664,7 @@ function cekToken(nis, token) {
             }
 
             // ✅ BARU CATAT PROSES SETELAH SEMUA VALIDASI LOLOS
-            if (!foundProses) {
+            if (!foundProses && !readOnlyPreview) {
                 sheetPenggunaan.appendRow([
                     nis,
                     token,
@@ -3604,7 +3678,7 @@ function cekToken(nis, token) {
         // ==========================================
         // 5. UPDATE STATUS SISWA
         // ==========================================
-        if (sheetSiswa) {
+        if (sheetSiswa && !readOnlyPreview) {
             const dataSiswa = dataSiswaCek;
             let nisDitemukan = false;
 
@@ -3646,7 +3720,7 @@ function cekToken(nis, token) {
 
         return {
             status: 'success',
-            message: 'Token valid dan sesi siswa diperbarui',
+            message: readOnlyPreview ? 'Token valid dan siap digunakan.' : 'Token valid dan sesi siswa diperbarui',
             modeUjian: tokenFound.mode || 'NORMAL'
         };
     } catch (err) {
