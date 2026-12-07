@@ -1723,7 +1723,7 @@ window.MathJax = {
                     </div>
                     <div class="bg-white/20 backdrop-blur px-4 py-2 rounded-xl">
                         <p class="text-xs text-emerald-100">Penguji</p>
-                        <p class="text-white font-bold" id="pengujiNama">Memuat...</p>
+                        <p class="text-white font-bold" id="pengujiNama">Guru</p>
                     </div>
                 </div>
             </div>
@@ -2705,18 +2705,29 @@ function loadTeacherAccessData() {
     
     function cekAksesPkl() {
       const username = getCurrentUser();
-      const nama = sessionStorage.getItem('cbt_nama') || 'Guru';
+      const nama = sessionStorage.getItem('cbt_nama') ||
+        sessionStorage.getItem('cbt_nama_lengkap') ||
+        sessionStorage.getItem('cbt_username') ||
+        username || 'Guru';
+
+      // Tampilkan identitas dari sesi lebih dahulu; tidak menunggu pemeriksaan akses server.
+      const pnama = document.getElementById('pengujiNama');
+      if (pnama) pnama.textContent = nama;
+      const pinput = document.getElementById('pklNamaPenguji');
+      if (pinput) pinput.value = nama;
+
       if (!username) return;
-      google.script.run.withSuccessHandler(function(isPenguji) {
-        if (isPenguji) {
-          const tab = document.getElementById('tabPklDesktop');
-          if (tab) tab.classList.remove('hidden');
-          const pnama = document.getElementById('pengujiNama');
-          if (pnama) pnama.textContent = nama;
-          const pinput = document.getElementById('pklNamaPenguji');
-          if (pinput) pinput.value = nama;
-        }
-      }).checkIsPengujiPkl(username);
+      google.script.run
+        .withSuccessHandler(function(isPenguji) {
+          if (isPenguji) {
+            const tab = document.getElementById('tabPklDesktop');
+            if (tab) tab.classList.remove('hidden');
+          }
+        })
+        .withFailureHandler(function(err) {
+          console.warn('[PKL] Pemeriksaan akses penguji gagal:', err && err.message ? err.message : err);
+        })
+        .checkIsPengujiPkl(username);
     }
 
     function bukaEditProfilGuru() {
@@ -7414,7 +7425,7 @@ body.mobile-sidebar-open .mobile-main-sidebar{transform:translateX(0)}
 })();
 </script>
 
-<link rel="stylesheet" href="/assets/teacher-mobile-polish.css?v=1">
+<link rel="stylesheet" href="/assets/teacher-mobile-polish.css?v=2">
 <style id="cbt-final-ui-import">@import url("/assets/ui-refresh.css?v=11");</style>
 <style id="teacher-primary-nav-alignment">
 /* Let the top-level Guru navigation use the same left gutter as page content. */
