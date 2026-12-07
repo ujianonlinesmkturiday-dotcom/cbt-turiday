@@ -1,0 +1,219 @@
+/* Mobile-first refinements for the existing Guru workspace.
+   Presentation only: no tab handlers, form logic, exam data or API behavior changed. */
+@media (max-width: 760px) {
+  body.teacher-dashboard {
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body.teacher-dashboard > nav {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 120 !important;
+  }
+
+  body.teacher-dashboard > nav > div:first-of-type .max-w-7xl,
+  body.teacher-dashboard > nav > div:nth-of-type(2) .max-w-7xl {
+    width: 100% !important;
+    max-width: none !important;
+    padding-inline: 16px !important;
+    box-sizing: border-box !important;
+  }
+
+  body.teacher-dashboard > nav > div:first-of-type .h-16 {
+    min-height: 62px !important;
+    height: auto !important;
+  }
+
+  body.teacher-dashboard > nav #teacherMainNav {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    flex-wrap: nowrap !important;
+    gap: 7px !important;
+    padding: 8px 0 10px !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.teacher-dashboard > nav #teacherMainNav::-webkit-scrollbar { display: none !important; }
+  body.teacher-dashboard > nav #teacherMainNav > button {
+    flex: 0 0 auto !important;
+    min-height: 42px !important;
+    min-width: max-content !important;
+    padding: 0 13px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+    touch-action: manipulation;
+  }
+
+  body.teacher-dashboard > main {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-inline: auto !important;
+    padding: 18px 16px calc(100px + env(safe-area-inset-bottom)) !important;
+    box-sizing: border-box !important;
+  }
+
+  body.teacher-dashboard > main > *,
+  body.teacher-dashboard .tab-content,
+  body.teacher-dashboard .panel-view,
+  body.teacher-dashboard .tab-content > *,
+  body.teacher-dashboard .panel-view > *,
+  body.teacher-dashboard .tab-content .grid,
+  body.teacher-dashboard .panel-view .grid {
+    min-width: 0 !important;
+    max-width: 100%;
+  }
+
+  /* More predictable spacing between sections and cards. */
+  body.teacher-dashboard .tab-content > .mb-6,
+  body.teacher-dashboard .tab-content > .mb-8,
+  body.teacher-dashboard .panel-view > .mb-6 {
+    margin-bottom: 16px !important;
+  }
+  body.teacher-dashboard .tab-content .glass-card,
+  body.teacher-dashboard .tab-content .monitor-card,
+  body.teacher-dashboard .tab-content .card-compact,
+  body.teacher-dashboard .tab-content .form-section,
+  body.teacher-dashboard .panel-view .glass-card,
+  body.teacher-dashboard .panel-view .monitor-card {
+    min-width: 0 !important;
+    border-radius: 16px !important;
+  }
+
+  /* KPI groups: two columns on phones, never squeeze three tiny tiles. */
+  body.teacher-dashboard #koreksi .grid.grid-cols-3,
+  body.teacher-dashboard #nilai .grid.grid-cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  body.teacher-dashboard #koreksi .grid.grid-cols-3 > div,
+  body.teacher-dashboard #nilai .grid.grid-cols-3 > div {
+    min-width: 0 !important;
+    min-height: 82px !important;
+    padding: 12px !important;
+    overflow-wrap: anywhere;
+  }
+
+  /* Multi-column input forms become a calm single-column flow. */
+  body.teacher-dashboard #panel-input .grid,
+  body.teacher-dashboard #soalForm .grid,
+  body.teacher-dashboard #pkl .grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 13px !important;
+  }
+  body.teacher-dashboard #panel-input .grid > div.bg-white {
+    min-width: 0 !important;
+    padding: 15px !important;
+  }
+  body.teacher-dashboard #panel-input .sticky-import-panel {
+    position: static !important;
+    top: auto !important;
+  }
+
+  /* Action rows wrap instead of pushing the viewport sideways. */
+  body.teacher-dashboard .tab-content .flex.items-center.justify-between,
+  body.teacher-dashboard .panel-view .flex.items-center.justify-between {
+    align-items: flex-start !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+  body.teacher-dashboard .tab-content .flex.gap-2,
+  body.teacher-dashboard .tab-content .flex.gap-3,
+  body.teacher-dashboard .panel-view .flex.gap-2,
+  body.teacher-dashboard .panel-view .flex.gap-3 {
+    flex-wrap: wrap;
+  }
+
+  /* Comfortable touch targets and readable controls. */
+  body.teacher-dashboard .tab-content button,
+  body.teacher-dashboard .panel-view button,
+  body.teacher-dashboard .tab-content a,
+  body.teacher-dashboard .panel-view a {
+    min-height: 40px;
+    touch-action: manipulation;
+  }
+  body.teacher-dashboard .tab-content input:not([type=checkbox]):not([type=radio]),
+  body.teacher-dashboard .tab-content select,
+  body.teacher-dashboard .tab-content textarea,
+  body.teacher-dashboard .panel-view input:not([type=checkbox]):not([type=radio]),
+  body.teacher-dashboard .panel-view select,
+  body.teacher-dashboard .panel-view textarea {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 44px !important;
+    font-size: 16px !important;
+  }
+  body.teacher-dashboard .tab-content textarea,
+  body.teacher-dashboard .panel-view textarea { min-height: 108px !important; }
+
+  /* Tables retain their columns and scroll inside their own frame. */
+  body.teacher-dashboard .tab-content .overflow-x-auto,
+  body.teacher-dashboard .panel-view .overflow-x-auto,
+  body.teacher-dashboard .tab-content .table-scroll {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.teacher-dashboard .tab-content table,
+  body.teacher-dashboard .panel-view table { min-width: 620px !important; }
+
+  /* Sub-navigation (Bank Soal / PKL / Arsip) stays horizontally scrollable. */
+  body.teacher-dashboard #buatSoal > div:first-child > div > nav,
+  body.teacher-dashboard #pkl #pklSubtabBar,
+  body.teacher-dashboard #arsip .flex.gap-3 {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    gap: 8px !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.teacher-dashboard #buatSoal > div:first-child > div > nav::-webkit-scrollbar,
+  body.teacher-dashboard #pkl #pklSubtabBar::-webkit-scrollbar { display: none !important; }
+  body.teacher-dashboard #buatSoal > div:first-child > div > nav > button,
+  body.teacher-dashboard #pkl #pklSubtabBar > button {
+    flex: 0 0 auto !important;
+    min-height: 42px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Dialogs fit the visible mobile viewport; content remains scrollable. */
+  body.teacher-dashboard [role=dialog],
+  body.teacher-dashboard .swal2-popup {
+    max-width: calc(100vw - 24px) !important;
+  }
+  body.teacher-dashboard #modalDetailKelas > div,
+  body.teacher-dashboard #modalPreviewArsip > div,
+  body.teacher-dashboard #modalEditProfilGuru > div {
+    width: min(100%, 560px) !important;
+    max-height: calc(100dvh - 20px - env(safe-area-inset-top)) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+}
+
+@media (max-width: 420px) {
+  body.teacher-dashboard > main { padding-inline: 13px !important; }
+  body.teacher-dashboard > nav > div:first-of-type .max-w-7xl,
+  body.teacher-dashboard > nav > div:nth-of-type(2) .max-w-7xl { padding-inline: 12px !important; }
+  body.teacher-dashboard > nav [data-school-name] { max-width: 42vw !important; }
+  body.teacher-dashboard #koreksi .grid.grid-cols-3 > div,
+  body.teacher-dashboard #nilai .grid.grid-cols-3 > div { padding: 10px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.teacher-dashboard .tab-content,
+  body.teacher-dashboard .panel-view,
+  body.teacher-dashboard .tab-content *,
+  body.teacher-dashboard .panel-view * {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
