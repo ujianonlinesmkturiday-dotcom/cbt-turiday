@@ -197,8 +197,9 @@
     .input-field {
       display: block;
       width: 100%;
-      height: 58px;
-      padding: 21px 48px 8px 16px;
+      height: 60px;
+      padding: 27px 48px 7px 16px;
+      line-height: 1.2;
       border: 1px solid #e0e5ee;
       border-radius: 15px;
       outline: 0;
@@ -216,21 +217,24 @@
     }
     .floating-label {
       position: absolute;
-      top: 19px;
+      top: 50%;
       left: 16px;
       color: #6a758c;
       font-size: .91rem;
-      line-height: 1;
+      line-height: 1.15;
       pointer-events: none;
+      transform: translateY(-50%);
       transform-origin: left top;
-      transition: top .18s ease, color .18s ease, font-size .18s ease;
+      transition: top .18s ease, transform .18s ease, color .18s ease, font-size .18s ease;
     }
-    .input-field:focus + .floating-label,
-    .input-field:not(:placeholder-shown) + .floating-label {
-      top: 9px;
+    .floating-field.is-raised .floating-label {
+      top: 8px;
       color: #5277da;
-      font-size: .66rem;
+      font-size: .67rem;
+      line-height: 1;
       font-weight: 700;
+      letter-spacing: .01em;
+      transform: none;
     }
     .toggle-password {
       position: absolute;
@@ -540,11 +544,28 @@
       loadRememberedUsername();
     }
 
+    function syncFloatingLabel(input) {
+      const field = input && input.closest('.floating-field');
+      if (!field) return;
+      field.classList.toggle('is-raised', document.activeElement === input || Boolean(input.value));
+    }
+
+    function bindFloatingLabels() {
+      document.querySelectorAll('.floating-field .input-field').forEach(function (input) {
+        ['input', 'focus', 'blur'].forEach(function (eventName) {
+          input.addEventListener(eventName, function () { syncFloatingLabel(input); });
+        });
+        syncFloatingLabel(input);
+      });
+    }
+
     function loadRememberedUsername() {
       try {
+        const input = document.getElementById('username');
         const saved = localStorage.getItem(rememberStorageKey()) || '';
-        document.getElementById('username').value = saved;
+        input.value = saved;
         document.getElementById('rememberMe').checked = Boolean(saved);
+        syncFloatingLabel(input);
       } catch (error) {
         console.warn('[login] Penyimpanan username tidak tersedia.');
       }
@@ -704,6 +725,8 @@
       event.preventDefault();
       prosesLogin();
     });
+
+    bindFloatingLabels();
 
     const queryRole = new URLSearchParams(window.location.search).get('role');
     if (Object.prototype.hasOwnProperty.call(ROLE_META, queryRole)) {
