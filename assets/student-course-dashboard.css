@@ -228,13 +228,13 @@ body.student-dashboard .cbt-student-mobile-dock{display:none}
 /* FitPulse-inspired mobile workspace for the student CBT dashboard. */
 @media(max-width:760px){
   body.student-dashboard{
-    --fit-outer:#dfe7f4;
-    --fit-screen:#f6f8fc;
+    --fit-outer:#eff0fb;
+    --fit-screen:#f3f3fa;
     --fit-card:#fff;
-    --fit-navy:#1f2633;
-    --fit-blue:#1a6dff;
-    --fit-gold:#f5c26b;
-    --fit-gold-warm:#f6ce80;
+    --fit-navy:#273654;
+    --fit-blue:#315eea;
+    --fit-gold:#e9e7ff;
+    --fit-gold-warm:#f0efff;
     background:var(--fit-screen)!important;
     color:var(--fit-navy)!important;
     overflow-x:hidden!important;
@@ -263,7 +263,7 @@ body.student-dashboard .cbt-student-mobile-dock{display:none}
     border:0!important;
     border-radius:0 0 22px 22px!important;
     background:var(--fit-navy)!important;
-    box-shadow:0 8px 22px rgba(31,38,51,.14)!important;
+    box-shadow:0 8px 22px rgba(49,94,234,.15)!important;
   }
   body.student-dashboard .cbt-preexam-mobile-brand{
     display:flex!important;
@@ -322,7 +322,7 @@ body.student-dashboard .cbt-student-mobile-dock{display:none}
     padding:21px 18px 17px!important;
     border:0!important;
     border-radius:23px!important;
-    background:linear-gradient(145deg,#1f2633 0%,#283142 72%,#34425a 100%)!important;
+    background:linear-gradient(112deg,#2a5ce6 0%,#5b70eb 54%,#7961ee 100%)!important;
     box-shadow:0 12px 26px rgba(31,38,51,.16)!important;
   }
   body.student-dashboard .cbt-student-welcome:before{
@@ -355,12 +355,12 @@ body.student-dashboard .cbt-student-mobile-dock{display:none}
     display:flex!important;max-width:118px!important;flex:0 0 auto!important;
     align-items:center!important;gap:6px!important;
     padding:8px 9px!important;border:0!important;border-radius:12px!important;
-    background:var(--fit-gold)!important;color:#47351c!important;
+    border:1px solid rgba(255,255,255,.25)!important;background:rgba(255,255,255,.15)!important;color:#fff!important;
     font-size:8px!important;font-weight:800!important;white-space:normal!important;
     box-shadow:none!important;backdrop-filter:none!important;
   }
   body.student-dashboard .cbt-student-date-chip svg{
-    width:14px!important;height:14px!important;flex:0 0 14px!important;stroke:#684c20!important;
+    width:14px!important;height:14px!important;flex:0 0 14px!important;stroke:#fff!important;
   }
   body.student-dashboard .cbt-schedule-summary{
     display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
@@ -374,10 +374,10 @@ body.student-dashboard .cbt-student-mobile-dock{display:none}
   }
   body.student-dashboard .cbt-summary-card.upcoming{
     background:var(--fit-blue)!important;color:#fff!important;
-    box-shadow:0 8px 18px rgba(26,109,255,.18)!important;
+    box-shadow:0 8px 18px rgba(49,94,234,.18)!important;
   }
   body.student-dashboard .cbt-summary-card.live{
-    background:var(--fit-gold-warm)!important;color:#47351c!important;
+    background:var(--fit-gold-warm)!important;color:#5d57c7!important;
   }
   body.student-dashboard .cbt-summary-card.done{grid-column:1/-1!important;min-height:66px!important}
   body.student-dashboard .cbt-summary-card p{
@@ -401,7 +401,7 @@ body.student-dashboard .cbt-student-mobile-dock{display:none}
     background:rgba(255,255,255,.18)!important;color:#fff!important;
   }
   body.student-dashboard .cbt-summary-card.live .cbt-summary-icon{
-    background:rgba(255,255,255,.42)!important;color:#725221!important;
+    background:#e8e5ff!important;color:#665bd3!important;
   }
   body.student-dashboard .cbt-schedule-notice{
     display:flex!important;align-items:flex-start!important;gap:10px!important;
@@ -412,7 +412,7 @@ body.student-dashboard .cbt-student-mobile-dock{display:none}
   body.student-dashboard .cbt-notice-icon{
     display:grid!important;width:30px!important;height:30px!important;flex:0 0 30px!important;
     place-items:center!important;border-radius:10px!important;
-    background:#fff2d9!important;color:#9a6a1d!important;
+    background:#f0efff!important;color:#655bd0!important;
   }
   body.student-dashboard .cbt-schedule-notice strong{color:#263142!important;font-size:10px!important}
   body.student-dashboard .cbt-schedule-notice p{margin:4px 0 0!important;color:#8490a1!important;font-size:9px!important;line-height:1.5!important}
@@ -450,7 +450,7 @@ body.student-dashboard .cbt-student-mobile-dock{display:none}
   }
   body.student-dashboard .cbt-schedule-filter.active{
     border-color:var(--fit-blue)!important;background:var(--fit-blue)!important;color:#fff!important;
-    box-shadow:0 5px 12px rgba(26,109,255,.16)!important;
+    box-shadow:0 5px 12px rgba(49,94,234,.16)!important;
   }
   body.student-dashboard .cbt-schedule-filter.active span{background:rgba(255,255,255,.2)!important;color:#fff!important}
   body.student-dashboard #stateBelumMulai .cbt-schedule-grid{
@@ -553,7 +553,7 @@ body.student-dashboard .cbt-student-mobile-dock{display:none}
     grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;
     padding:7px!important;border:1px solid rgba(255,255,255,.08)!important;
     border-radius:999px!important;background:var(--fit-navy)!important;
-    box-shadow:0 12px 30px rgba(31,38,51,.25)!important;
+    box-shadow:0 12px 30px rgba(49,94,234,.22)!important;
     transform:translateX(-50%)!important;
     backdrop-filter:blur(14px)!important;
   }
