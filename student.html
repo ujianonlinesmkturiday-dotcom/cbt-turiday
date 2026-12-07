@@ -2816,7 +2816,7 @@ function saveState() {
       return;
     }
     if (otpValidationState !== 'valid' || otpValidatedCode !== kodeMasuk) {
-      if (otpValidationState !== 'invalid') jadwalkanValidasiKodeOtp();
+      if (otpValidationState === 'idle') jadwalkanValidasiKodeOtp();
       return;
     }
 
