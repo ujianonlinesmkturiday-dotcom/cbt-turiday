@@ -288,3 +288,9 @@ body.invigilator-dashboard .turiday-role-mobile-dock { display:none; }
   body.mobile-sidebar-open .mobile-sidebar-backdrop,
   body.mobile-sidebar-open .mobile-main-sidebar { transition:none!important; }
 }
+@media(max-width:760px){
+  body.invigilator-dashboard>nav .notif-badge,
+  body.invigilator-dashboard>nav button[onclick*="logout"]{
+    display:none!important;
+  }
+}
