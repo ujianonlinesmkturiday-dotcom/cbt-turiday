@@ -265,6 +265,9 @@ body.student-dashboard .cbt-student-mobile-dock{display:none}
     background:var(--fit-navy)!important;
     box-shadow:0 8px 22px rgba(49,94,234,.15)!important;
   }
+  /* Greeting moved into the brand; avoid duplicating the student identity beside it. */
+  body.student-dashboard .cbt-preexam-user{display:none!important}
+  body.student-dashboard .cbt-preexam-actions{flex:0 0 auto!important}
   body.student-dashboard .cbt-preexam-mobile-brand{
     display:flex!important;
     min-width:0!important;
@@ -713,7 +716,7 @@ body.student-dashboard .cbt-student-mobile-dock{display:none}
   }
   body.student-dashboard .cbt-student-mobile-brand-copy strong{
     display:block!important;
-    max-width:min(53vw,250px)!important;
+    max-width:min(48vw,220px)!important;
     overflow:hidden!important;
     color:#fff!important;
     font-size:11px!important;
@@ -724,7 +727,7 @@ body.student-dashboard .cbt-student-mobile-dock{display:none}
   }
   body.student-dashboard .cbt-student-mobile-brand-copy small{
     display:block!important;
-    max-width:min(53vw,250px)!important;
+    max-width:min(48vw,220px)!important;
     overflow:hidden!important;
     color:rgba(255,255,255,.76)!important;
     font-size:9px!important;
