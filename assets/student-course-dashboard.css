@@ -587,3 +587,109 @@ body.student-dashboard .cbt-student-mobile-dock{display:none}
   body.student-dashboard .cbt-schedule-card,
   body.student-dashboard .cbt-schedule-page-button{transition:none!important}
 }
+
+/* Unified metric cards: consistent left-aligned copy and right-side icon. */
+@media(max-width:760px){
+  body.student-dashboard .cbt-schedule-summary{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    align-items:stretch!important;
+    gap:9px!important;
+  }
+  body.student-dashboard .cbt-summary-card{
+    min-width:0!important;
+    min-height:88px!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:8px!important;
+    padding:13px 12px!important;
+    text-align:left!important;
+    border-radius:17px!important;
+  }
+  body.student-dashboard .cbt-summary-card>div{
+    display:flex!important;
+    min-width:0!important;
+    flex:1 1 auto!important;
+    flex-direction:column!important;
+    align-items:flex-start!important;
+    justify-content:center!important;
+    gap:0!important;
+    text-align:left!important;
+  }
+  body.student-dashboard .cbt-summary-card p{
+    width:100%!important;
+    margin:0!important;
+    overflow-wrap:anywhere!important;
+    text-align:left!important;
+    font-size:9px!important;
+    line-height:1.3!important;
+  }
+  body.student-dashboard .cbt-summary-card strong{
+    margin:4px 0 0!important;
+    font-size:23px!important;
+    line-height:1!important;
+    text-align:left!important;
+  }
+  body.student-dashboard .cbt-summary-card small{
+    margin:4px 0 0!important;
+    font-size:8px!important;
+    line-height:1.25!important;
+    text-align:left!important;
+  }
+  body.student-dashboard .cbt-summary-card .cbt-summary-icon{
+    order:2!important;
+    width:35px!important;
+    height:35px!important;
+    flex:0 0 35px!important;
+    margin:0 0 0 5px!important;
+    border-radius:12px!important;
+  }
+  body.student-dashboard .cbt-summary-card.done{
+    grid-column:1/-1!important;
+    min-height:76px!important;
+    flex-direction:row!important;
+    justify-content:space-between!important;
+    padding:12px 15px!important;
+    background:#fff!important;
+    color:#273654!important;
+  }
+  body.student-dashboard .cbt-summary-card.done>div{
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    gap:9px!important;
+  }
+  body.student-dashboard .cbt-summary-card.done p,
+  body.student-dashboard .cbt-summary-card.done strong,
+  body.student-dashboard .cbt-summary-card.done small{
+    width:auto!important;
+    margin:0!important;
+    white-space:nowrap!important;
+  }
+  body.student-dashboard .cbt-summary-card.done p{
+    color:#68758d!important;
+    font-size:10px!important;
+    font-weight:750!important;
+  }
+  body.student-dashboard .cbt-summary-card.done strong{
+    color:#273654!important;
+    font-size:23px!important;
+  }
+  body.student-dashboard .cbt-summary-card.done small{
+    color:#8995aa!important;
+    font-size:8px!important;
+  }
+  body.student-dashboard .cbt-summary-card.done .cbt-summary-icon{
+    order:2!important;
+    margin-left:10px!important;
+    background:#edf3ff!important;
+    color:#315eea!important;
+  }
+}
+@media(max-width:390px){
+  body.student-dashboard .cbt-summary-card{padding:11px 10px!important}
+  body.student-dashboard .cbt-summary-card.done{padding-inline:12px!important}
+  body.student-dashboard .cbt-summary-card.done>div{gap:7px!important}
+  body.student-dashboard .cbt-summary-card.done p{font-size:9px!important}
+  body.student-dashboard .cbt-summary-card.done small{font-size:7px!important}
+}
