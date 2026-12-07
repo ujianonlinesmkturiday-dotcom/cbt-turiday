@@ -1,925 +1,720 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<base href="/">
-<base href="/">
-<script>
-/* Compatibility bridge for legacy Google Apps Script UI calls. */
-(function () {
-  'use strict';
-  const API = '/api/gas';
-  const SESSION_KEY = 'cbt_api_session';
-  function fail(err, handler) {
-    const error = err instanceof Error ? err : new Error((err && err.message) || 'Permintaan gagal.');
-    if (typeof handler === 'function') handler({ message: error.message, stack: error.stack || '' });
-    else console.error('[CBT API]', error);
-  }
-  function createRunner(success, failure, userObject) {
-    return new Proxy({}, {
-      get(_target, property) {
-        if (property === 'withSuccessHandler') return function (fn) { return createRunner(fn, failure, userObject); };
-        if (property === 'withFailureHandler') return function (fn) { return createRunner(success, fn, userObject); };
-        if (property === 'withUserObject') return function (obj) { return createRunner(success, failure, obj); };
-        if (property === 'then') return undefined;
-        if (typeof property !== 'string') return undefined;
-        return function (...args) { invoke(property, args, success, failure, userObject); };
-      }
-    });
-  }
-  async function invoke(functionName, args, success, failure, userObject) {
-    const isLogin = functionName === 'cekLoginServer';
-    const sessionToken = sessionStorage.getItem(SESSION_KEY) || '';
-    try {
-      const response = await fetch(API, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify({ action: isLogin ? 'login' : 'rpc', functionName, args, sessionToken })
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || !data.ok) {
-        if (data.code === 'AUTH_EXPIRED') {
-          sessionStorage.removeItem(SESSION_KEY);
-          if (!isLogin && !location.pathname.endsWith('/login.html')) {
-            location.replace('/login.html?expired=1');
-          }
-        }
-        throw new Error(data.message || ('HTTP ' + response.status));
-      }
-      if (isLogin && data.sessionToken) sessionStorage.setItem(SESSION_KEY, data.sessionToken);
-      if (typeof success === 'function') success(data.result, userObject);
-    } catch (err) { fail(err, failure); }
-  }
-  window.google = window.google || {};
-  window.google.script = window.google.script || {};
-  window.google.script.run = createRunner(null, null, null);
-  window.google.script.url = window.google.script.url || {};
-  window.google.script.url.getLocation = function (callback) {
-    if (typeof callback !== 'function') return;
-    const parameter = {};
-    new URLSearchParams(location.search).forEach((value, key) => { parameter[key] = value; });
-    callback({ parameter, hash: location.hash, queryString: location.search.replace(/^\?/, '') });
-  };
-})();
-
-</script>
-
+  <base href="/">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Ujian Online SMK Turiday</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <script>
-  // ✅ Kompensasi zoom: layar sentuh kecil tapi layout dilaporkan lebar (iframe GAS / mode desktop)
-  (function(){try{
-    var c = matchMedia('(pointer: coarse)').matches;
-    var sw = screen.width || window.innerWidth;
-    if (c && sw < 700 && window.innerWidth > sw * 1.4) {
-      document.documentElement.style.setProperty('--z', (window.innerWidth / sw).toFixed(3));
-    }
-  }catch(e){}})();
-  </script>
+  <meta name="theme-color" content="#2a5ce6">
+  <title>Masuk — Ujian Online SMK Turiday</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:,">
+  <script src="/assets/gas-bridge.js"></script>
   <style>
-    /* ============================================ */
-    /* TOMBOL KEMBALI KE PORTAL - SMOOTH VERSION    */
-    /* ============================================ */
-    .btn-back-portal {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.625rem 1.25rem;
-      background: #f8fafc;
-      border: 2px solid #e2e8f0;
-      border-radius: 12px;
-      color: #64748b;
-      font-size: 0.875rem;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    :root {
+      color-scheme: light;
+      --sky-deep: #2a5ce6;
+      --sky-mid: #5b83eb;
+      --sky-soft: #8eaaF0;
+      --ink: #11151f;
+      --muted: #68748c;
+      --line: #e1e6ef;
+      --surface: rgba(255,255,255,.94);
+      --field: #f8f9fc;
+      --danger: #bd3344;
+      --success: #13865d;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { min-width: 320px; min-height: 100%; margin: 0; }
+    body {
+      min-height: 100svh;
+      color: var(--ink);
+      background: #fff;
+      overflow-x: hidden;
+    }
+    button, input { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    .hidden { display: none !important; }
+
+    .login-page {
       position: relative;
+      isolation: isolate;
+      display: grid;
+      min-height: 100svh;
+      place-items: center;
+      padding: 34px 18px;
       overflow: hidden;
+      background: linear-gradient(180deg,
+        #2a5ce6 0%,
+        #4774e8 28%,
+        #7195ed 48%,
+        #dfe8fc 69%,
+        #fff 82%,
+        #fff 100%);
     }
-    .btn-back-portal .arrow-icon { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-    .btn-back-portal:hover {
-      background: #eff6ff;
-      border-color: #667eea;
-      color: #667eea;
-      transform: translateX(-4px);
-      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
-    }
-    .btn-back-portal:hover .arrow-icon { transform: translateX(-4px); }
-    .btn-back-portal:active {
-      transform: translateX(-2px) scale(0.98);
-      background: #dbeafe;
-      border-color: #4f6ef7;
-      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
-    }
-    .btn-back-portal::after {
-      content: '';
+    .sky-orb {
       position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(102, 126, 234, 0.15) 0%, transparent 60%);
-      opacity: 0;
-      transition: opacity 0.3s ease;
+      z-index: -1;
+      width: min(48vw, 580px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(8px);
+      opacity: .46;
+      background: radial-gradient(circle, rgba(255,255,255,.25), rgba(255,255,255,0) 68%);
+      animation: orb-drift 18s ease-in-out infinite alternate;
     }
-    .btn-back-portal:hover::after { opacity: 1; }
+    .sky-orb--one { top: -34%; left: -15%; }
+    .sky-orb--two { top: -28%; right: -18%; animation-delay: -9s; opacity: .3; }
+    .sky-grain {
+      position: absolute;
+      z-index: -1;
+      inset: 35% 0 0;
+      opacity: .12;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255,255,255,.75) .7px, transparent .7px);
+      background-size: 4px 4px;
+      mask-image: linear-gradient(to bottom, transparent, #000 18%, transparent 62%);
+    }
+    .sky-waves {
+      position: absolute;
+      z-index: -1;
+      top: 36%;
+      left: 0;
+      width: 100%;
+      height: min(440px, 62vh);
+      min-height: 245px;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .wave { transform-origin: center; }
+    .wave--back { animation: wave-float 16s ease-in-out infinite alternate; }
+    .wave--middle { animation: wave-float 22s ease-in-out -7s infinite alternate-reverse; }
+    .wave--front { animation: wave-float 19s ease-in-out -3s infinite alternate; }
 
-    /* ============================================ */
-    /* ANIMASI HALAMAN                              */
-    /* ============================================ */
-    body.fade-out { animation: smoothFadeOut 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-    @keyframes smoothFadeOut {
-      0%   { opacity: 1; transform: scale(1);    filter: blur(0px); }
-      50%  { opacity: 0.5; transform: scale(1.02); filter: blur(2px); }
-      100% { opacity: 0; transform: scale(1.05); filter: blur(8px); }
+    .login-card {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 448px);
+      padding: 38px 39px 30px;
+      border: 1px solid rgba(255,255,255,.86);
+      border-radius: 27px;
+      background: var(--surface);
+      box-shadow: 0 26px 70px rgba(39,83,190,.16), 0 5px 18px rgba(34,71,153,.07);
+      -webkit-backdrop-filter: blur(22px);
+      backdrop-filter: blur(22px);
+      animation: card-enter .62s cubic-bezier(.2,.75,.2,1) both;
     }
-    body.fade-in { animation: smoothFadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-    @keyframes smoothFadeIn {
-      0%   { opacity: 0; transform: scale(0.98); filter: blur(4px); }
-      100% { opacity: 1; transform: scale(1);    filter: blur(0px); }
+    .card-heading { text-align: center; }
+    .brand-mark {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      margin: 0 auto 20px;
+      overflow: visible;
     }
-    .login-card { animation: cardSlideUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-    @keyframes cardSlideUp {
-      0%   { opacity: 0; transform: translateY(30px) scale(0.95); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+    .brand-mark img {
+      display: block;
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #eef2ff;
+      padding: 4px;
+    }
+    .brand-fallback {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border-radius: 12px;
+      background: #4f46e5;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .card-heading h1 {
+      margin: 0;
+      color: #11151f;
+      font-size: clamp(1.42rem, 3.8vw, 1.68rem);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -.055em;
+    }
+    .card-heading p {
+      max-width: 340px;
+      margin: 9px auto 23px;
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.65;
     }
 
+    .text-link:focus-visible, .toggle-password:focus-visible,
+    .btn-login:focus-visible, .portal-link:focus-visible {
+      outline: 3px solid rgba(42,92,230,.32);
+      outline-offset: 3px;
+    }
 
-    /* ============================================ */
-    /* ALERT INLINE DI CARD (PENGGANTI POPUP)       */
-    /* ============================================ */
     .alert-box {
       display: flex;
       align-items: flex-start;
-      gap: 0.625rem;
-      padding: 0.75rem 1rem;
-      border-radius: 14px;
-      font-size: 0.875rem;
-      line-height: 1.45;
-      margin-bottom: 1rem;
-      animation: alertIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      gap: 10px;
+      margin: 0 0 16px;
+      padding: 11px 13px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      font-size: .8rem;
+      line-height: 1.5;
+      animation: alert-enter .2s ease both;
     }
-    .alert-box.hidden { display: none; }
-    @keyframes alertIn {
-      from { opacity: 0; transform: translateY(-8px) scale(0.98); }
-      to   { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .alert-error {
-      background: #fef2f2;
-      border: 1.5px solid #fecaca;
-      border-left: 5px solid #ef4444;
-      color: #b91c1c;
-    }
-    .alert-success {
-      background: #f0fdf4;
-      border: 1.5px solid #bbf7d0;
-      border-left: 5px solid #10b981;
-      color: #15803d;
-    }
-    .alert-box .alert-icon { flex-shrink: 0; width: 20px; height: 20px; margin-top: 1px; }
-    .alert-box .alert-close {
-      margin-left: auto;
+    .alert-error { color: var(--danger); border-color: #f3cbd1; background: #fff5f6; }
+    .alert-success { color: var(--success); border-color: #c5eadb; background: #f0fbf6; }
+    .alert-icon { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 1px; }
+    .alert-copy { flex: 1; min-width: 0; }
+    .alert-copy strong { display: block; margin-bottom: 1px; font-weight: 750; }
+    .alert-copy p { margin: 0; }
+    .alert-close {
+      padding: 0 2px;
+      border: 0;
       background: transparent;
-      border: none;
-      cursor: pointer;
-      color: inherit;
-      opacity: 0.6;
-      font-size: 1.15rem;
+      color: currentColor;
+      font-size: 19px;
       line-height: 1;
-      padding: 2px 6px;
-      border-radius: 6px;
-      flex-shrink: 0;
-    }
-    .alert-box .alert-close:hover { opacity: 1; background: rgba(0,0,0,0.06); }
-
-    /* ============================================ */
-    /* BASE STYLE                                   */
-    /* ============================================ */
-    * { font-family: 'Inter', sans-serif; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html { zoom: var(--z, 1); height: 100%; }
-    body {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      min-height: 100%;               /* ✅ ikut tinggi wadah sebenarnya, bukan 100vh yang bisa raksasa */
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      padding-top: calc(1rem + env(safe-area-inset-top));
-      padding-bottom: calc(1rem + env(safe-area-inset-bottom));
-    }
-    input, select, textarea { font-size: 16px !important; }
-    .login-card {
-      background: white;
-      border-radius: 24px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
-      width: 100%;
-      max-width: 440px;
-      padding: 1.5rem;
-      margin: 0 auto;
-      transition: box-shadow 0.4s ease;
-    }
-    .input-field {
-      width: 100%;
-      padding: 1rem 1.25rem;
-      background: #f8fafc;
-      border: 2px solid #e2e8f0;
-      border-radius: 16px;
-      font-size: 1rem;
-      font-weight: 500;
-      outline: none;
-      transition: all 0.2s ease;
-    }
-    .input-field:focus {
-      border-color: #667eea;
-      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
-      background: white;
-    }
-    .input-field:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-login {
-      width: 100%;
-      padding: 1rem;
-      background: linear-gradient(135deg, #667eea, #764ba2);
-      color: white;
-      font-weight: 700;
-      font-size: 1rem;
-      border-radius: 16px;
-      border: none;
       cursor: pointer;
-      transition: all 0.2s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      min-height: 52px;
+      opacity: .72;
     }
-    .btn-login:active { transform: scale(0.98); }
-    .btn-login:disabled { opacity: 0.7; cursor: not-allowed; transform: none !important; }
+
+    .field-group { margin-bottom: 14px; }
+    .floating-field { position: relative; }
+    .input-field {
+      display: block;
+      width: 100%;
+      height: 58px;
+      padding: 21px 48px 8px 16px;
+      border: 1px solid #e0e5ee;
+      border-radius: 15px;
+      outline: 0;
+      background: var(--field);
+      color: #20283a;
+      font-size: .91rem;
+      font-weight: 500;
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .input-field::placeholder { color: transparent; }
+    .input-field:focus {
+      border-color: #6d91ef;
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(42,92,230,.105);
+    }
+    .floating-label {
+      position: absolute;
+      top: 19px;
+      left: 16px;
+      color: #6a758c;
+      font-size: .91rem;
+      line-height: 1;
+      pointer-events: none;
+      transform-origin: left top;
+      transition: top .18s ease, color .18s ease, font-size .18s ease;
+    }
+    .input-field:focus + .floating-label,
+    .input-field:not(:placeholder-shown) + .floating-label {
+      top: 9px;
+      color: #5277da;
+      font-size: .66rem;
+      font-weight: 700;
+    }
     .toggle-password {
       position: absolute;
-      right: 1rem;
-      top: 50%;
-      transform: translateY(-50%);
-      padding: 0.5rem;
-      color: #94a3b8;
+      top: 11px;
+      right: 10px;
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: #748098;
       cursor: pointer;
-      min-width: 44px;
-      min-height: 44px;
+      transition: color .18s ease, background .18s ease;
+    }
+    .toggle-password:hover { color: #254fc9; background: #edf2ff; }
+    .toggle-password svg { width: 19px; height: 19px; }
+    .input-field.input-error { border-color: #e05a68; background: #fff8f8; box-shadow: 0 0 0 3px rgba(224,90,104,.11); }
+
+    .form-options {
       display: flex;
       align-items: center;
-      justify-content: center;
-      border-radius: 8px;
-      transition: all 0.2s ease;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 3px 0 18px;
+    }
+    .remember-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #68748b;
+      font-size: .78rem;
+      font-weight: 550;
+      cursor: pointer;
+      user-select: none;
+    }
+    .remember-label input {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--sky-deep);
+      cursor: pointer;
+    }
+    .text-link {
+      padding: 3px 0;
+      border: 0;
       background: transparent;
-      border: none;
+      color: #3264e8;
+      font-size: .78rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
     }
-    .toggle-password:hover { color: #64748b; background: #e2e8f0; }
-    @media (max-width: 480px) {
-      .login-card { padding: 1.25rem; border-radius: 20px; }
-      .input-field { padding: 0.875rem 1rem; font-size: 1rem; }
-      .btn-login { padding: 0.875rem; font-size: 1rem; }
-      .text-title { font-size: 1.25rem; }
-      .text-subtitle { font-size: 0.875rem; }
-    }
+    .text-link:hover { color: #1748c7; text-decoration: underline; text-underline-offset: 3px; }
 
-    /* ============================================ */
-    /* ERROR SHAKE — INPUT USERNAME / PASSWORD      */
-    /* ============================================ */
-    .input-field.input-error {
-      border-color: #ef4444 !important;
-      background: #fef2f2 !important;
-      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.15) !important;
-    }
-
-    /* ============================================ */
-    /* TEXT STATES SWAP — transitions.dev style     */
-    /* ============================================ */
-    .btn-text-swap {
+    .btn-login {
       position: relative;
-      display: inline-flex;
+      display: flex;
+      width: 100%;
+      min-height: 54px;
       align-items: center;
       justify-content: center;
-      gap: 0.625rem;              /* ✅ JARAK spinner ↔ teks */
+      gap: 10px;
       overflow: hidden;
-      min-height: 1.4em;
+      padding: 13px 20px;
+      border: 0;
+      border-radius: 15px;
+      background: linear-gradient(105deg, #2a5ce6 0%, #416feb 100%);
+      color: #fff;
+      box-shadow: 0 10px 21px rgba(42,92,230,.24);
+      font-size: .94rem;
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .2s ease, filter .2s ease;
     }
+    .btn-login::before {
+      position: absolute;
+      top: -60%;
+      left: -70%;
+      width: 45%;
+      height: 220%;
+      content: "";
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent);
+      transform: rotate(22deg);
+      transition: left .65s ease;
+    }
+    .btn-login:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 13px 25px rgba(42,92,230,.3); filter: saturate(1.05); }
+    .btn-login:hover:not(:disabled)::before { left: 130%; }
+    .btn-login:active:not(:disabled) { transform: translateY(0) scale(.99); }
+    .btn-login:disabled { cursor: wait; opacity: .78; }
+    .btn-content { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 9px; }
+    .btn-content svg { width: 18px; height: 18px; }
+    .spinner { width: 18px; height: 18px; animation: spin .8s linear infinite; }
 
-    .btn-text-swap .swap-text {
-      display: inline-flex;
+    .recovery-view { animation: view-enter .25s ease both; }
+    .recovery-icon {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      margin: 0 auto 13px;
+      border-radius: 15px;
+      background: #edf2ff;
+      color: #2f62e6;
+    }
+    .recovery-icon svg { width: 22px; height: 22px; }
+    .recovery-view h2 { margin: 0; text-align: center; font-size: 1.25rem; letter-spacing: -.04em; }
+    .recovery-view p { margin: 9px 0 18px; text-align: center; color: var(--muted); font-size: .86rem; line-height: 1.65; }
+    .recovery-note { padding: 14px 15px; border: 1px solid #e3eafe; border-radius: 14px; background: #f5f8ff; color: #51617f; font-size: .82rem; line-height: 1.6; }
+    .recovery-note strong { color: #244fc4; }
+    .recovery-back { display: block; margin: 16px auto 0; }
+
+    .card-footer {
+      display: flex;
       align-items: center;
-      gap: 0.5rem;
-      will-change: transform, opacity, filter;
-      transition: none;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 21px;
+      padding-top: 17px;
+      border-top: 1px solid #edf0f5;
     }
+    .security-label {
+      color: #7d879b;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: .62rem;
+      letter-spacing: .04em;
+      white-space: nowrap;
+    }
+    .footer-right { display: inline-flex; align-items: center; gap: 9px; color: #8a93a4; font-size: .7rem; }
+    .footer-separator { color: #b6bdc9; }
+    .portal-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 16px; color: #7c879b; font-size: .75rem; font-weight: 600; text-decoration: none; transition: color .18s ease; }
+    .portal-link:hover { color: #2c5ee3; }
+    .portal-link svg { width: 15px; height: 15px; }
 
-    /* Animasi keluar — slide UP + fade + blur */
-    @keyframes textSwapOut {
-      0%   { transform: translateY(0)    scale(1);    opacity: 1; filter: blur(0);   }
-      100% { transform: translateY(-120%) scale(0.92); opacity: 0; filter: blur(4px); }
-    }
+    .fade-out { opacity: 0; transform: translateY(5px); transition: opacity .24s ease, transform .24s ease; }
+    @keyframes card-enter { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes view-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes alert-enter { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes orb-drift { from { transform: translate3d(0,0,0) scale(.95); } to { transform: translate3d(25px,16px,0) scale(1.08); } }
+    @keyframes wave-float { from { transform: translateX(-1.2%) translateY(0); } to { transform: translateX(1.2%) translateY(8px); } }
 
-    /* Animasi masuk — slide UP dari bawah + fade in + unblur */
-    @keyframes textSwapIn {
-      0%   { transform: translateY(120%) scale(0.92); opacity: 0; filter: blur(4px); }
-      100% { transform: translateY(0)    scale(1);    opacity: 1; filter: blur(0);   }
-    }
-
-    .swap-exit  { animation: textSwapOut 280ms cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-    .swap-enter { animation: textSwapIn  380ms cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards; }
-
-    /* Spinner fade in */
-    @keyframes spinnerFadeIn {
-      from { opacity: 0; transform: scale(0.6) rotate(-90deg); }
-      to   { opacity: 1; transform: scale(1)   rotate(0);      }
-    }
-    .swap-spinner-in { animation: spinnerFadeIn 300ms cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards; }
-  
-/* Redesain visual login mobile */
-@media (max-width: 640px) {
-  body {
-    min-height:100svh;
-    align-items:center;
-    justify-content:center;
-    padding:26px 16px max(24px, env(safe-area-inset-bottom));
-    background:
-      radial-gradient(circle at 100% 0%, rgba(255,255,255,.16), transparent 34%),
-      radial-gradient(circle at 0% 100%, rgba(255,255,255,.12), transparent 30%),
-      linear-gradient(145deg,#596fe0 0%,#6f55b5 58%,#764ba2 100%);
-  }
-  .login-card {
-    position:relative;
-    overflow:hidden;
-    width:100%;
-    max-width:440px;
-    padding:30px 23px 23px;
-    border:1px solid rgba(255,255,255,.7);
-    border-radius:28px;
-    box-shadow:0 24px 60px rgba(25,25,75,.25);
-  }
-  .login-card::before {
-    content:"";
-    position:absolute;
-    top:0;left:0;right:0;height:6px;
-    background:linear-gradient(90deg,#667eea,#8b5cf6,#764ba2);
-  }
-  .login-card > .text-center:first-child { margin-bottom:26px; }
-  .login-card > .text-center:first-child > div:first-child {
-    width:78px !important;height:78px !important;
-    margin-bottom:16px !important;
-    border-radius:23px;
-    background:#eef2ff;
-    box-shadow:0 9px 22px rgba(79,70,229,.12);
-  }
-  .login-card > .text-center:first-child img,
-  .login-card > .text-center:first-child #loginLogoFallback {
-    width:64px !important;height:64px !important;
-    border-radius:17px !important;
-  }
-  .login-card #pageTitle { font-size:24px;letter-spacing:-.6px; }
-  .login-card .text-subtitle { font-size:13px; }
-  .login-card form { display:flex;flex-direction:column;gap:17px; }
-  .login-card form > div label { display:block;margin-bottom:8px;font-size:12px;letter-spacing:.1px; }
-  .input-field {
-    min-height:56px;
-    padding:15px 16px;
-    background:#f8faff;
-    border:1.5px solid #e4e8f2;
-    border-radius:15px;
-    font-size:16px !important;
-  }
-  .input-field:focus { background:#fff; }
-  .btn-login {
-    min-height:58px;
-    margin-top:3px;
-    border-radius:16px;
-    box-shadow:0 9px 18px rgba(102,126,234,.24);
-    font-size:15px;
-    letter-spacing:.1px;
-  }
-  .login-card > .mt-6 { margin-top:19px; }
-  .btn-back-portal {
-    min-height:48px;
-    width:100%;
-    justify-content:center;
-    border-radius:14px;
-    background:#f8faff;
-    border:1px solid #e6eaf2;
-    font-size:13px;
-  }
-  .alert-box { border-radius:13px;font-size:13px; }
-}
-@media (max-width: 360px) {
-  .login-card { padding:27px 18px 19px;border-radius:24px; }
-  .login-card #pageTitle { font-size:22px; }
-}
-
-/* Penyempurnaan pengalaman login di layar sentuh */
-@media (max-width: 640px) {
-  body {
-    min-height: 100svh;
-    padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
-  }
-  .login-card {
-    width: 100%;
-    max-width: 460px;
-    padding: clamp(20px, 5.5vw, 26px);
-    border-radius: 22px;
-  }
-  .input-field {
-    min-height: 54px;
-    border-radius: 14px;
-  }
-  .btn-login {
-    min-height: 56px;
-    border-radius: 15px;
-  }
-  .btn-back-portal {
-    min-height: 46px;
-    justify-content: center;
-    padding-inline: 18px;
-  }
-}
-@media (max-width: 360px) {
-  body { padding-left: 11px; padding-right: 11px; }
-  .login-card { padding: 19px 16px; }
-}
-:where(button, input):focus-visible {
-  outline: 3px solid rgba(102, 126, 234, .45);
-  outline-offset: 3px;
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-}
-
-/* FINAL OVERRIDE: redesain login mobile */
-@media (max-width: 640px) {
-  body { min-height:100svh;align-items:center;justify-content:center;padding:26px 16px max(24px,env(safe-area-inset-bottom));background:radial-gradient(circle at 100% 0%,rgba(255,255,255,.16),transparent 34%),radial-gradient(circle at 0% 100%,rgba(255,255,255,.12),transparent 30%),linear-gradient(145deg,#596fe0 0%,#6f55b5 58%,#764ba2 100%); }
-  .login-card { position:relative;overflow:hidden;width:100%;max-width:440px;padding:30px 23px 23px;border:1px solid rgba(255,255,255,.7);border-radius:28px;box-shadow:0 24px 60px rgba(25,25,75,.25); }
-  .login-card::before { content:"";position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#667eea,#8b5cf6,#764ba2); }
-  .login-card > .text-center:first-child { margin-bottom:26px; }
-  .login-card > .text-center:first-child > div:first-child { width:78px !important;height:78px !important;margin-bottom:16px !important;border-radius:23px;background:#eef2ff;box-shadow:0 9px 22px rgba(79,70,229,.12); }
-  .login-card > .text-center:first-child img,.login-card > .text-center:first-child #loginLogoFallback { width:64px !important;height:64px !important;border-radius:17px !important; }
-  .login-card #pageTitle { font-size:24px;letter-spacing:-.6px; }
-  .login-card .text-subtitle { font-size:13px; }
-  .login-card form { display:flex;flex-direction:column;gap:17px; }
-  .login-card form > div label { display:block;margin-bottom:8px;font-size:12px;letter-spacing:.1px; }
-  .input-field { min-height:56px;padding:15px 16px;background:#f8faff;border:1.5px solid #e4e8f2;border-radius:15px;font-size:16px !important; }
-  .input-field:focus { background:#fff; }
-  .btn-login { min-height:58px;margin-top:3px;border-radius:16px;box-shadow:0 9px 18px rgba(102,126,234,.24);font-size:15px;letter-spacing:.1px; }
-  .login-card > .mt-6 { margin-top:19px; }
-  .btn-back-portal { min-height:48px;width:100%;justify-content:center;border-radius:14px;background:#f8faff;border:1px solid #e6eaf2;font-size:13px; }
-  .alert-box { border-radius:13px;font-size:13px; }
-}
-@media (max-width: 360px) { .login-card { padding:27px 18px 19px;border-radius:24px; } .login-card #pageTitle { font-size:22px; } }
-
-
-    
-    /* PENYELARASAN LOGIN DENGAN DESAIN PORTAL */
-    body {
-      background:
-        radial-gradient(circle at 12% 12%, rgba(255,255,255,.18), transparent 28%),
-        radial-gradient(circle at 88% 88%, rgba(255,255,255,.13), transparent 30%),
-        linear-gradient(135deg, #596fe0 0%, #6f55b5 58%, #764ba2 100%);
-    }
-    .login-card {
-      border: 1px solid rgba(255,255,255,.72);
-      box-shadow: 0 24px 64px rgba(31, 35, 90, .24);
-    }
-    .login-card form { gap: 18px; }
-    .login-card form > div label {
-      color: #334155;
-      font-weight: 700;
-    }
-    .input-field {
-      min-height: 54px;
-      border-color: #e2e8f0;
-      border-radius: 14px;
-    }
-    .input-field:focus {
-      border-color: #667eea;
-      box-shadow: 0 0 0 4px rgba(102,126,234,.13);
-    }
-    .btn-login {
-      min-height: 54px;
-      border-radius: 14px;
-      box-shadow: 0 8px 18px rgba(102,126,234,.22);
-    }
-    .btn-login:hover:not(:disabled) {
-      filter: brightness(1.04);
-      box-shadow: 0 11px 23px rgba(102,126,234,.28);
-    }
-    @media (max-width: 640px) {
-      body {
-        min-height: 100svh;
-        padding: max(18px, env(safe-area-inset-top)) 15px max(18px, env(safe-area-inset-bottom));
-      }
-      .login-card {
-        max-width: 440px;
-        padding: 26px 22px 22px;
-        border-radius: 24px;
-      }
-      .login-card form { gap: 16px; }
-      .input-field { min-height: 54px; }
-      .btn-login { min-height: 56px; }
+    @media (max-width: 520px) {
+      .login-page { padding: 20px 12px; }
+      .sky-waves { top: 38%; height: 360px; }
+      .login-card { width: min(100%, 448px); padding: 29px 22px 23px; border-radius: 23px; }
+      .brand-mark { width: 40px; height: 40px; margin-bottom: 17px; }
+      .brand-mark img, .brand-fallback { width: 40px; height: 40px; border-radius: 11px; }
+      .card-heading p { margin: 8px auto 19px; font-size: .84rem; }
+      .input-field { height: 56px; }
+      .toggle-password { top: 10px; }
+      .form-options { margin-bottom: 16px; }
+      .btn-login { min-height: 52px; }
+      .card-footer { margin-top: 18px; padding-top: 15px; }
+      .security-label { font-size: .57rem; }
+      .footer-right { font-size: .66rem; }
     }
     @media (max-width: 360px) {
-      .login-card { padding: 22px 17px 19px; }
-      .login-card #pageTitle { font-size: 21px; }
+      .login-card { padding-right: 17px; padding-left: 17px; }
+      .security-label { font-size: .53rem; }
     }
-  
-</style>
-  
+    @media (max-height: 720px) and (min-width: 521px) {
+      .login-page { padding-top: 18px; padding-bottom: 18px; }
+      .login-card { padding-top: 27px; padding-bottom: 21px; }
+      .brand-mark { margin-bottom: 13px; }
+      .card-heading p { margin-bottom: 17px; }
+      .field-group { margin-bottom: 11px; }
+      .card-footer { margin-top: 15px; padding-top: 13px; }
+      .portal-link { margin-top: 11px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
-<body class="login-page">
+<body>
+  <main class="login-page" id="loginPage">
+    <div class="sky-orb sky-orb--one" aria-hidden="true"></div>
+    <div class="sky-orb sky-orb--two" aria-hidden="true"></div>
+    <div class="sky-grain" aria-hidden="true"></div>
+    <svg class="sky-waves" viewBox="0 0 1440 420" preserveAspectRatio="none" aria-hidden="true">
+      <path class="wave wave--back" d="M0 90 C190 66 350 115 535 120 C760 127 924 62 1110 62 C1250 62 1358 80 1440 72 L1440 420 L0 420 Z" fill="#c6d6fa" opacity=".52"/>
+      <path class="wave wave--middle" d="M0 175 C180 202 310 173 490 163 C700 151 820 185 1010 202 C1195 219 1318 198 1440 175 L1440 420 L0 420 Z" fill="#edf2ff" opacity=".88"/>
+      <path class="wave wave--front" d="M0 235 C180 246 318 230 495 222 C696 213 838 239 1020 242 C1194 245 1326 222 1440 232 L1440 420 L0 420 Z" fill="#ffffff"/>
+    </svg>
 
-  <div class="login-card" id="loginCard">
-    <!-- Logo & Header -->
-    <div class="text-center mb-5">
-      
-        <div class="mx-auto mb-3 flex items-center justify-center" style="width:64px;height:64px">
-        <img data-school-logo data-school-logo-fallback="loginLogoFallback" alt="Logo sekolah" style="display:none;width:64px;height:64px;object-fit:contain;border-radius:12px">
-        <div id="loginLogoFallback" class="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center text-white text-xl sm:text-2xl font-bold">CBT</div>
-      </div>
-      
-      <h1 class="text-title text-xl font-black text-slate-800" id="pageTitle">Login</h1>
-      <p class="text-subtitle text-slate-500 mt-1.5">Masukkan kredensial Anda</p>
-    </div>
+    <section class="login-card" aria-labelledby="pageTitle">
+      <div id="loginView">
+        <header class="card-heading">
+          <div class="brand-mark">
+            <img data-school-logo data-school-logo-fallback="loginLogoFallback" alt="Logo SMK Turiday" style="display:none">
+            <span class="brand-fallback" id="loginLogoFallback" aria-hidden="true">ST</span>
+          </div>
+          <h1 id="pageTitle">Login Siswa</h1>
+          <p id="pageSubtitle">Masukkan NIS &amp; password ujian Anda</p>
+        </header>
 
-    <!-- ✅ ALERT ERROR INLINE (PENGGANTI POPUP) -->
-    <div id="alertError" class="alert-box alert-error hidden" role="alert">
-      <svg class="alert-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path>
-      </svg>
-      <div class="flex-1 min-w-0">
-        <p class="font-bold" id="alertErrorTitle">Login Gagal</p>
-        <p id="alertErrorMsg" class="text-xs mt-0.5 opacity-90">Username atau password salah!</p>
-      </div>
-      <button type="button" class="alert-close" onclick="hideErrorBox()" aria-label="Tutup">&times;</button>
-    </div>
-
-    <!-- ✅ ALERT SUKSES INLINE -->
-    <div id="alertSuccess" class="alert-box alert-success hidden" role="status">
-      <svg class="alert-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-      </svg>
-      <div class="flex-1 min-w-0" id="alertSuccessMsg"></div>
-    </div>
-
-    <!-- Login Form -->
-    <form onsubmit="event.preventDefault(); prosesLogin();" class="space-y-4">
-      <div>
-        <label class="block text-sm font-bold text-slate-700 mb-2">Username / NIS</label>
-        <input type="text" id="username" class="input-field" placeholder="Masukkan username" required autocomplete="username">
-      </div>
-
-      <div>
-        <label class="block text-sm font-bold text-slate-700 mb-2">Password</label>
-        <div class="relative">
-          <input type="password" id="password" class="input-field pr-12" placeholder="Masukkan password" required autocomplete="current-password">
-          <button type="button" onclick="togglePassword()" class="toggle-password" aria-label="Toggle password visibility">
-            <svg id="eyeOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-            </svg>
-            <svg id="eyeClosed" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
-            </svg>
-          </button>
+        <div id="alertError" class="alert-box alert-error hidden" role="alert" aria-live="assertive">
+          <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+          <div class="alert-copy"><strong id="alertErrorTitle">Login gagal</strong><p id="alertErrorMsg">Periksa kembali data akun Anda.</p></div>
+          <button type="button" class="alert-close" onclick="hideErrorBox()" aria-label="Tutup pesan">&times;</button>
         </div>
+        <div id="alertSuccess" class="alert-box alert-success hidden" role="status" aria-live="polite">
+          <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6"/></svg>
+          <div class="alert-copy" id="alertSuccessMsg"></div>
+        </div>
+
+        <form id="loginForm" novalidate>
+          <div class="field-group">
+            <div class="floating-field">
+              <input class="input-field" type="text" id="username" name="username" placeholder=" " autocomplete="username" autocapitalize="off" spellcheck="false" required>
+              <label class="floating-label" for="username" id="usernameLabel">NIS / Username</label>
+            </div>
+          </div>
+          <div class="field-group">
+            <div class="floating-field">
+              <input class="input-field" type="password" id="password" name="password" placeholder=" " autocomplete="current-password" required>
+              <label class="floating-label" for="password">Kata Sandi</label>
+              <button type="button" id="togglePassword" class="toggle-password" aria-label="Tampilkan kata sandi" aria-pressed="false" onclick="togglePassword()">
+                <svg id="eyeOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.5 12s3.4-6.2 9.5-6.2 9.5 6.2 9.5 6.2-3.4 6.2-9.5 6.2S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.7"/></svg>
+                <svg id="eyeClosed" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m3 3 18 18M10.6 5.9A9.8 9.8 0 0 1 12 5.8c6.1 0 9.5 6.2 9.5 6.2a17 17 0 0 1-3.1 3.8M6.2 6.9C3.8 8.4 2.5 12 2.5 12s3.4 6.2 9.5 6.2c1.2 0 2.3-.3 3.3-.7"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-options">
+            <label class="remember-label" for="rememberMe">
+              <input type="checkbox" id="rememberMe" name="rememberMe">
+              <span>Ingat username saya</span>
+            </label>
+            <button class="text-link" type="button" onclick="showRecoveryView()">Lupa sandi?</button>
+          </div>
+
+          <button type="submit" id="btnLogin" class="btn-login">
+            <span class="btn-content">
+              <svg id="btnSpinner" class="spinner hidden" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".28" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+              <span id="btnLoginText">Masuk ke Akun</span>
+              <svg id="btnArrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </span>
+          </button>
+        </form>
       </div>
 
-      <div class="flex items-center justify-between -mt-1 mb-1">
-        <label for="rememberMe" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 cursor-pointer select-none">
-          <input type="checkbox" id="rememberMe" class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-          <span>Ingat saya</span>
-        </label>
-      </div>
+      <section id="recoveryView" class="recovery-view hidden" aria-labelledby="recoveryTitle">
+        <div class="recovery-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2Zm10-10V7a4 4 0 0 0-8 0v4h8Z"/></svg></div>
+        <h2 id="recoveryTitle" tabindex="-1">Bantuan kata sandi</h2>
+        <p>Pengaturan ulang kata sandi akun dilakukan melalui administrator sekolah.</p>
+        <div class="recovery-note">Hubungi <strong>Admin SMK Turiday</strong> dengan menyebutkan NIS atau username Anda. Jangan bagikan kata sandi kepada siapa pun.</div>
+        <button class="text-link recovery-back" type="button" onclick="showLoginView()">Kembali ke halaman masuk</button>
+      </section>
 
-      <button type="submit" id="btnLogin" class="btn-login">
-        <span class="btn-text-swap">
-          <svg id="btnSpinner" class="hidden animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-          </svg>
-          <span id="btnLoginText" class="swap-text swap-enter">Masuk Sekarang</span>
-        </span>
-      </button>
-    </form>
-
-    <!-- Back to Portal -->
-    <div class="mt-6 text-center">
-      <button onclick="kembaliKePortal()" class="btn-back-portal" type="button">
-        <svg class="arrow-icon w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-        </svg>
-        <span>Kembali ke Portal</span>
-      </button>
-    </div>
-  </div>
+      <footer class="card-footer">
+        <span class="security-label" id="securityLabel">SECURE ACCESS</span>
+        <span class="footer-right"><span>Privasi</span><span class="footer-separator">•</span><span data-app-name>CBT Turiday</span></span>
+      </footer>
+      <a class="portal-link" href="/portal.html" onclick="return kembaliKePortal(event)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 18 9 12l6-6M9 12h12"/></svg>
+        Kembali ke Portal
+      </a>
+    </section>
+  </main>
 
   <script>
-    const APP_CONFIG = {
-      version: "Vercel migration",
-      idleTime: 600000
-    };
-    const scriptUrl = "/portal.html";
-    let currentRole = 'siswa';
+    'use strict';
 
-    google.script.url.getLocation(function(location) {
-      var roleParam = location.parameter.role;
-      if (roleParam && ['admin', 'guru', 'pengawas', 'siswa'].includes(roleParam)) {
-        currentRole = roleParam;
-        const titles = { 'admin': 'Login Administrator', 'guru': 'Login Guru', 'pengawas': 'Login Pengawas', 'siswa': 'Login Siswa' };
-        document.getElementById('pageTitle').innerText = titles[currentRole];
-        loadRememberedUsername();
+    const ROLE_META = {
+      siswa: {
+        title: 'Login Siswa',
+        subtitle: 'Masukkan NIS & password ujian Anda',
+        label: 'NIS / Username Siswa',
+      },
+      guru: {
+        title: 'Login Guru',
+        subtitle: 'Kelola bank soal, koreksi esai & rekap nilai',
+        label: 'Username Guru',
+      },
+      pengawas: {
+        title: 'Login Pengawas',
+        subtitle: 'Pantau peserta dan integritas ruangan ujian',
+        label: 'Username Pengawas',
+      },
+      admin: {
+        title: 'Login Administrator',
+        subtitle: 'Kontrol sistem, token, akun & konfigurasi',
+        label: 'Username Admin',
       }
-    });
+    };
 
+    const scriptUrl = '/portal.html';
     const REMEMBER_PREFIX = 'cbt_remember_username_';
+    let currentRole = 'siswa';
+    let loginInProgress = false;
+
     function rememberStorageKey() { return REMEMBER_PREFIX + currentRole; }
+
+    function applyRoleUI(role) {
+      if (!Object.prototype.hasOwnProperty.call(ROLE_META, role)) return;
+      currentRole = role;
+      const meta = ROLE_META[role];
+      document.getElementById('pageTitle').textContent = meta.title;
+      document.getElementById('pageSubtitle').textContent = meta.subtitle;
+      document.getElementById('usernameLabel').textContent = meta.label;
+      document.getElementById('username').placeholder = ' ';
+      document.getElementById('username').setAttribute('aria-label', meta.label);
+      loadRememberedUsername();
+    }
+
     function loadRememberedUsername() {
       try {
         const saved = localStorage.getItem(rememberStorageKey()) || '';
         document.getElementById('username').value = saved;
-        document.getElementById('rememberMe').checked = !!saved;
-      } catch (e) { console.warn('Remember Me tidak tersedia:', e); }
+        document.getElementById('rememberMe').checked = Boolean(saved);
+      } catch (error) {
+        console.warn('[login] Penyimpanan username tidak tersedia.');
+      }
     }
 
     function togglePassword() {
-      const pwd = document.getElementById('password');
-      pwd.type = pwd.type === 'password' ? 'text' : 'password';
-      const eyeOpen = document.getElementById('eyeOpen');
-      const eyeClosed = document.getElementById('eyeClosed');
-      if (pwd.type === 'text') {
-        eyeOpen.classList.add('hidden');
-        eyeClosed.classList.remove('hidden');
-      } else {
-        eyeOpen.classList.remove('hidden');
-        eyeClosed.classList.add('hidden');
-      }
+      const password = document.getElementById('password');
+      const showing = password.type === 'password';
+      password.type = showing ? 'text' : 'password';
+      document.getElementById('eyeOpen').classList.toggle('hidden', showing);
+      document.getElementById('eyeClosed').classList.toggle('hidden', !showing);
+      document.getElementById('togglePassword').setAttribute('aria-label', showing ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+      document.getElementById('togglePassword').setAttribute('aria-pressed', String(showing));
     }
 
-    // ============================================
-    // ERROR STATE SHAKE — TARGET: INPUT FIELD
-    // ============================================
-    function shakeInput(el) {
-      if (!el) return;
-      // Animasi getar via Web Animations API (anti konflik CSS)
-      if (typeof el.animate === 'function') {
-        el.animate([
+    function shakeInput(input) {
+      if (!input) return;
+      input.classList.add('input-error');
+      if (typeof input.animate === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        input.animate([
           { transform: 'translateX(0)' },
-          { transform: 'translateX(-10px)' },
-          { transform: 'translateX(10px)' },
-          { transform: 'translateX(-7px)' },
-          { transform: 'translateX(7px)' },
+          { transform: 'translateX(-6px)' },
+          { transform: 'translateX(6px)' },
           { transform: 'translateX(-4px)' },
-          { transform: 'translateX(4px)' },
-          { transform: 'translateX(-2px)' },
           { transform: 'translateX(0)' }
-        ], {
-          duration: 500,
-          easing: 'cubic-bezier(0.36, 0.07, 0.19, 0.97)'
-        });
+        ], { duration: 330, easing: 'ease-out' });
       }
-      // Flash merah pada field
-      el.classList.add('input-error');
-      setTimeout(() => el.classList.remove('input-error'), 900);
+      window.setTimeout(function () { input.classList.remove('input-error'); }, 850);
     }
 
-    function triggerErrorShake(target) {
-      const userInput = document.getElementById('username');
-      const passInput = document.getElementById('password');
-      if (target === 'username') {
-        shakeInput(userInput);
-        userInput.focus();
-      } else if (target === 'password') {
-        shakeInput(passInput);
-        passInput.focus();
-      } else { // 'both' → salah password / username tidak ditemukan
-        shakeInput(userInput);
-        shakeInput(passInput);
-        passInput.focus();
-      }
-    }
-
-    /* ============================================ */
-    /* ALERT INLINE (TANPA POPUP)                   */
-    /* ============================================ */
     function showErrorBox(title, message) {
       document.getElementById('alertSuccess').classList.add('hidden');
-      document.getElementById('alertErrorTitle').innerText = title;
-      document.getElementById('alertErrorMsg').innerText = message;
-      const box = document.getElementById('alertError');
-      box.classList.remove('hidden');
-      // restart animasi masuk alert
-      box.style.animation = 'none';
-      void box.offsetWidth;
-      box.style.animation = '';
+      document.getElementById('alertErrorTitle').textContent = title;
+      document.getElementById('alertErrorMsg').textContent = message;
+      document.getElementById('alertError').classList.remove('hidden');
     }
 
-    function hideErrorBox() {
-      document.getElementById('alertError').classList.add('hidden');
-    }
+    function hideErrorBox() { document.getElementById('alertError').classList.add('hidden'); }
 
-    function showSuccessBox(html) {
+    function showSuccessBox(name) {
       hideErrorBox();
-      document.getElementById('alertSuccessMsg').innerHTML = html;
+      const message = document.getElementById('alertSuccessMsg');
+      message.replaceChildren();
+      const title = document.createElement('strong');
+      title.textContent = 'Selamat datang, ' + String(name || 'pengguna') + '.';
+      const detail = document.createElement('p');
+      detail.textContent = 'Mengalihkan ke dashboard…';
+      message.append(title, detail);
       document.getElementById('alertSuccess').classList.remove('hidden');
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    function setLoginLoading(loading, label) {
+      const button = document.getElementById('btnLogin');
+      button.disabled = loading;
+      document.getElementById('btnLoginText').textContent = label || (loading ? 'Memverifikasi…' : 'Masuk ke Akun');
+      document.getElementById('btnSpinner').classList.toggle('hidden', !loading);
+      document.getElementById('btnArrow').classList.toggle('hidden', loading);
+      button.setAttribute('aria-busy', String(loading));
     }
 
-    // ============================================
-    // TEXT STATES SWAP — ANIMASI PERGANTIAN TEKS
-    // ============================================
-    function setLoginLoading(isLoading, successText) {
-      const btn     = document.getElementById('btnLogin');
-      const textEl  = document.getElementById('btnLoginText');
-      const spinner = document.getElementById('btnSpinner');
-      
-      btn.disabled = isLoading;
-      
-      // Tentukan teks target
-      let newText = 'Masuk Sekarang';
-      let showSpinner = false;
-      if (isLoading) {
-        newText = 'Memverifikasi...';
-        showSpinner = true;
-      } else if (successText) {
-        newText = successText;
-      }
-      
-      // Skip animasi jika teks sama
-      if (textEl.innerText === newText && spinner.classList.contains('hidden') === !showSpinner) {
-        return;
-      }
-      
-      // 1. Animasi keluar teks lama
-      textEl.classList.remove('swap-enter');
-      textEl.classList.add('swap-exit');
-      
-      // 2. Spinner fade out jika akan disembunyikan
-      if (!showSpinner) {
-        spinner.classList.add('hidden');
-      }
-      
-      // 3. Setelah teks lama hilang (280ms), ganti & animasi masuk
-      setTimeout(() => {
-        textEl.innerText = newText;
-        textEl.classList.remove('swap-exit');
-        // Force reflow agar animasi masuk bisa jalan
-        void textEl.offsetWidth;
-        textEl.classList.add('swap-enter');
-        
-        // Tampilkan spinner dengan animasi fade-in
-        if (showSpinner) {
-          spinner.classList.remove('hidden');
-          spinner.classList.remove('swap-spinner-in');
-          void spinner.offsetWidth;
-          spinner.classList.add('swap-spinner-in');
-        }
-      }, 280);
-    }
-   // ============================================
-  // PROSES LOGIN — INLINE ERROR + SHAKE INPUT + TEXT SWAP
-  // ============================================
-  function prosesLogin() {
-    const username = document.getElementById('username').value.trim();
-    const password = document.getElementById('password').value.trim();
-    const role = currentRole;
-    const rememberMe = document.getElementById('rememberMe').checked;
-
-    // ❌ VALIDASI KOSONG → shake HANYA field yang kosong
-    if (!username && !password) {
-      showErrorBox('Peringatan', 'Username dan Password wajib diisi!');
-      triggerErrorShake('both');
-      return;
-    }
-    if (!username) {
-      showErrorBox('Peringatan', 'Username wajib diisi!');
-      triggerErrorShake('username');
-      return;
-    }
-    if (!password) {
-      showErrorBox('Peringatan', 'Password wajib diisi!');
-      triggerErrorShake('password');
-      return;
-    }
-
-    // ✅ Semua terisi → bersihkan error & mulai loading (text swap: "Masuk Sekarang" → "Memverifikasi...")
-    hideErrorBox();
-    setLoginLoading(true);
-
-    google.script.run
-      .withSuccessHandler(function(res) {
-        if (res.status === 'success') {
-          // Ingat hanya username; password tidak pernah disimpan di browser.
-          try {
-            if (rememberMe) localStorage.setItem(rememberStorageKey(), username);
-            else localStorage.removeItem(rememberStorageKey());
-          } catch (e) { console.warn('Remember Me tidak dapat disimpan:', e); }
-          // 1. Simpan data sesi
-          sessionStorage.setItem('cbt_nis', res.nis || res.username);
-          sessionStorage.setItem('cbt_username', res.username || res.nis || '');
-          sessionStorage.setItem('cbt_user', res.username || res.nis || '');
-          sessionStorage.setItem('cbt_nama', res.nama);
-          sessionStorage.setItem('cbt_role', res.role);
-
-          // 2. Kunci form agar tidak bisa double-submit
-          document.getElementById('username').disabled = true;
-          document.getElementById('password').disabled = true;
-
-          // 3. ✅ TEXT SWAP: "Memverifikasi..." → "✅ Berhasil!" + kotak hijau inline
-          setLoginLoading(false, '✅ Berhasil!');
-          showSuccessBox(
-            'Selamat datang, <strong>' + escapeHtml(res.nama) + '</strong><br>' +
-            '<span style="font-size:0.8em;opacity:0.8">Mengalihkan ke dashboard...</span>'
-          );
-
-          // 4. Matikan tombol setelah swap selesai, lalu redirect
-          setTimeout(() => {
-            document.getElementById('btnLogin').disabled = true;
-          }, 700);
-          setTimeout(() => {
-            const targetRoutes = { Dashboardadmin: '/admin.html', Dashboardguru: '/teacher.html', Dashboardpengawas: '/invigilator.html', DashboardSiswa: '/student.html' };
-            const targetUrl = targetRoutes[res.targetPage] || '/login.html';
-            if (window.self !== window.top) {
-              window.location.replace(targetUrl);
-            } else {
-              window.location.href = targetUrl;
-            }
-          }, 1200); // tunggu animasi swap selesai dulu
-        } else {
-          // ❌ SALAH PASSWORD / USERNAME TIDAK ADA
-          // Text swap balik ke "Masuk Sekarang" + shake kedua field + pesan inline
-          setLoginLoading(false);
-          showErrorBox('Login Gagal', res.message || 'Periksa kembali username & password Anda.');
-          triggerErrorShake('both');
-        }
-      })
-      .withFailureHandler(function(err) {
-        // ⚠️ ERROR JARINGAN / SERVER: swap balik + pesan inline, TANPA shake (bukan kesalahan user)
-        setLoginLoading(false);
-        showErrorBox('Gangguan Sistem', 'Terjadi kesalahan jaringan. Silakan coba lagi.');
-        console.error('Login Error:', err);
-      })
-      .cekLoginServer(username, password, role);
-  }
-
-    /**
-     * Global Error Boundary — tanpa popup, pakai alert inline
-     */
-    window.onerror = function(message, source, lineno, colno, error) {
-      console.error('Global Error Captured:', message);
-      try { showErrorBox('System Error', 'Terjadi kesalahan teknis. Silakan refresh halaman.'); } catch(e) {}
-      return true;
-    };
-
-    // Fungsi kembali ke portal dengan animasi smooth
-    function kembaliKePortal() {
-      document.body.classList.add('fade-out');
-      setTimeout(() => {
-        try {
-          window.top.location.href = scriptUrl;
-        } catch(e) {
-          window.location.href = scriptUrl;
-        }
-      }, 600);
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-    document.body.classList.add('fade-in');
-    setTimeout(() => document.body.classList.remove('fade-in'), 500);
-
-    // ✅ FIX: Setelah animasi cardSlideUp selesai (600ms),
-    // paksa matikan animasinya via inline style.
-    // Ini mencegah cardSlideUp ter-trigger ulang saat error shake.
-    const card = document.getElementById('loginCard');
-    if (card) {
-      setTimeout(() => {
-        card.style.animation = 'none';
-      }, 700); // 700ms > durasi cardSlideUp (600ms)
-    }
-
-    // Shake saat user tekan Enter di form kosong
-    const form = document.querySelector('form');
-    if (form) {
-      form.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') {
-          const username = document.getElementById('username').value.trim();
-          const password = document.getElementById('password').value.trim();
-          if (!username || !password) {
-            e.preventDefault();
-            triggerErrorShake();
-          }
-        }
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, function (character) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character];
       });
     }
-  });
+
+    function prosesLogin() {
+      if (loginInProgress) return;
+      const usernameInput = document.getElementById('username');
+      const passwordInput = document.getElementById('password');
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+      const rememberMe = document.getElementById('rememberMe').checked;
+
+      if (!username || !password) {
+        const target = !username ? usernameInput : passwordInput;
+        showErrorBox('Data belum lengkap', !username && !password ? 'NIS/username dan kata sandi wajib diisi.' : (!username ? 'NIS/username wajib diisi.' : 'Kata sandi wajib diisi.'));
+        shakeInput(target);
+        target.focus();
+        if (!username && !password) shakeInput(passwordInput);
+        return;
+      }
+
+      hideErrorBox();
+      loginInProgress = true;
+      setLoginLoading(true);
+
+      google.script.run
+        .withSuccessHandler(function (res) {
+          loginInProgress = false;
+          if (res && res.status === 'success') {
+            try {
+              if (rememberMe) localStorage.setItem(rememberStorageKey(), username);
+              else localStorage.removeItem(rememberStorageKey());
+            } catch (_) {}
+
+            sessionStorage.setItem('cbt_nis', res.nis || res.username || '');
+            sessionStorage.setItem('cbt_username', res.username || res.nis || '');
+            sessionStorage.setItem('cbt_user', res.username || res.nis || '');
+            sessionStorage.setItem('cbt_nama', res.nama || '');
+            sessionStorage.setItem('cbt_role', res.role || currentRole);
+
+            usernameInput.disabled = true;
+            passwordInput.disabled = true;
+            setLoginLoading(false, 'Berhasil Masuk');
+            document.getElementById('btnLogin').disabled = true;
+            showSuccessBox(res.nama || res.username || username);
+
+            window.setTimeout(function () {
+              const targetRoutes = {
+                Dashboardadmin: '/admin.html',
+                Dashboardguru: '/teacher.html',
+                Dashboardpengawas: '/invigilator.html',
+                DashboardSiswa: '/student.html'
+              };
+              const targetUrl = targetRoutes[res.targetPage] || '/login.html';
+              window.location.replace(targetUrl);
+            }, 900);
+            return;
+          }
+
+          setLoginLoading(false);
+          showErrorBox('Login gagal', (res && res.message) || 'Periksa kembali NIS/username dan kata sandi Anda.');
+          shakeInput(usernameInput);
+          shakeInput(passwordInput);
+        })
+        .withFailureHandler(function (error) {
+          loginInProgress = false;
+          setLoginLoading(false);
+          showErrorBox('Gangguan sistem', 'Koneksi ke server bermasalah. Silakan coba kembali.');
+          console.error('[login] Permintaan autentikasi gagal:', error);
+        })
+        .cekLoginServer(username, password, currentRole);
+    }
+
+    function showRecoveryView() {
+      hideErrorBox();
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('recoveryView').classList.remove('hidden');
+      document.getElementById('recoveryTitle').focus({ preventScroll: true });
+    }
+
+    function showLoginView() {
+      document.getElementById('recoveryView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('username').focus({ preventScroll: true });
+    }
+
+    function kembaliKePortal(event) {
+      if (event) event.preventDefault();
+      document.getElementById('loginPage').classList.add('fade-out');
+      window.setTimeout(function () { window.location.assign(scriptUrl); }, 220);
+      return false;
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+      prosesLogin();
+    });
+
+    const queryRole = new URLSearchParams(window.location.search).get('role');
+    if (Object.prototype.hasOwnProperty.call(ROLE_META, queryRole)) {
+      applyRoleUI(queryRole);
+    } else {
+      window.location.replace('/portal.html');
+    }
+
+    const securityLabel = document.getElementById('securityLabel');
+    securityLabel.textContent = window.location.protocol === 'https:' ? 'TLS · SECURE ACCESS' : 'LOCAL · SECURE ACCESS';
   </script>
-<script src="/assets/branding.js"></script>
-<style id="cbt-final-ui-import">@import url("/assets/ui-refresh.css?v=5");</style>
+  <script src="/assets/branding.js"></script>
 </body>
 </html>
