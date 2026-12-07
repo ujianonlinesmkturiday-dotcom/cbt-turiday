@@ -7162,8 +7162,8 @@ body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
       if(entry.source){
         const selected=active(entry.source);
         entry.button.classList.toggle('active',selected);
-        if(entry.extra&&selected)extraIsActive=true;
       }
+      if(entry.sources&&entry.sources.some(active))extraIsActive=true;
     });
     const more=entries.find(entry=>entry.label==='Lainnya');
     if(more)more.button.classList.toggle('active',extraIsActive);
