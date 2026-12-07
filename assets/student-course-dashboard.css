@@ -194,3 +194,29 @@ body.student-dashboard .cbt-schedule-page-current{
     font-size:9px!important;
   }
 }
+
+/* The student workspace uses a full-width content layout without a sidebar. */
+body.student-dashboard .cbt-preexam-layout{
+  display:block!important;
+  width:100%!important;
+  min-height:0!important;
+  grid-template-columns:minmax(0,1fr)!important;
+}
+body.student-dashboard .cbt-preexam-sidebar{
+  display:none!important;
+}
+body.student-dashboard .cbt-preexam-main{
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  padding:0 24px 38px!important;
+}
+body.student-dashboard .cbt-student-dashboard-grid{
+  width:100%!important;
+  max-width:none!important;
+}
+@media(max-width:760px){
+  body.student-dashboard .cbt-preexam-main{
+    padding:0 14px 30px!important;
+  }
+}
