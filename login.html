@@ -238,6 +238,7 @@
     }
     .toggle-password {
       position: absolute;
+      z-index: 2;
       top: 11px;
       right: 10px;
       display: grid;
@@ -455,7 +456,7 @@
             <div class="floating-field">
               <input class="input-field" type="password" id="password" name="password" placeholder=" " autocomplete="current-password" required>
               <label class="floating-label" for="password">Kata Sandi</label>
-              <button type="button" id="togglePassword" class="toggle-password" aria-label="Tampilkan kata sandi" aria-pressed="false" onclick="togglePassword()">
+              <button type="button" id="togglePassword" class="toggle-password" aria-label="Tampilkan kata sandi" aria-pressed="false" aria-controls="password">
                 <svg id="eyeOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.5 12s3.4-6.2 9.5-6.2 9.5 6.2 9.5 6.2-3.4 6.2-9.5 6.2S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.7"/></svg>
                 <svg id="eyeClosed" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m3 3 18 18M10.6 5.9A9.8 9.8 0 0 1 12 5.8c6.1 0 9.5 6.2 9.5 6.2a17 17 0 0 1-3.1 3.8M6.2 6.9C3.8 8.4 2.5 12 2.5 12s3.4 6.2 9.5 6.2c1.2 0 2.3-.3 3.3-.7"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
               </button>
@@ -571,14 +572,20 @@
       }
     }
 
-    function togglePassword() {
+    function togglePasswordVisibility(event) {
+      if (event) event.preventDefault();
       const password = document.getElementById('password');
+      const button = document.getElementById('togglePassword');
+      const eyeOpen = document.getElementById('eyeOpen');
+      const eyeClosed = document.getElementById('eyeClosed');
+      if (!password || !button || !eyeOpen || !eyeClosed) return;
+
       const showing = password.type === 'password';
       password.type = showing ? 'text' : 'password';
-      document.getElementById('eyeOpen').classList.toggle('hidden', showing);
-      document.getElementById('eyeClosed').classList.toggle('hidden', !showing);
-      document.getElementById('togglePassword').setAttribute('aria-label', showing ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
-      document.getElementById('togglePassword').setAttribute('aria-pressed', String(showing));
+      eyeOpen.classList.toggle('hidden', showing);
+      eyeClosed.classList.toggle('hidden', !showing);
+      button.setAttribute('aria-label', showing ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+      button.setAttribute('aria-pressed', String(showing));
     }
 
     function shakeInput(input) {
@@ -725,6 +732,11 @@
       event.preventDefault();
       prosesLogin();
     });
+
+    const togglePasswordButton = document.getElementById('togglePassword');
+    if (togglePasswordButton) {
+      togglePasswordButton.addEventListener('click', togglePasswordVisibility);
+    }
 
     bindFloatingLabels();
 
