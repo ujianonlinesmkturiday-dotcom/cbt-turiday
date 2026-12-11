@@ -1073,3 +1073,69 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) > head
 .cbt-student-layout [id^="student"] {
   scroll-margin-top: 94px;
 }
+
+
+/* Full-bleed student workspace: keep the sidebar anchored while the content scrolls. */
+@media (min-width: 861px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) > main.main-content {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout {
+    display: grid !important;
+    grid-template-columns: 240px minmax(0, 1fr) !important;
+    gap: 18px !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 18px 18px max(44px, env(safe-area-inset-bottom)) !important;
+    box-sizing: border-box !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-sidebar {
+    position: fixed !important;
+    top: 90px !important;
+    left: 18px !important;
+    z-index: 40 !important;
+    width: 240px !important;
+    height: calc(100dvh - 108px) !important;
+    min-height: 0 !important;
+    max-height: calc(100dvh - 108px) !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-main-column {
+    grid-column: 2 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-content-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 330px) !important;
+    gap: 18px !important;
+  }
+}
+
+@media (min-width: 861px) and (max-height: 700px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-sidebar {
+    top: 82px !important;
+    height: calc(100dvh - 94px) !important;
+    max-height: calc(100dvh - 94px) !important;
+    padding-block: 13px !important;
+  }
+}
+
+@media (max-width: 860px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding-inline: 12px !important;
+    box-sizing: border-box !important;
+  }
+}
