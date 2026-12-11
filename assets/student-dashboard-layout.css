@@ -1379,3 +1379,55 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) > head
     width: 100% !important;
   }
 }
+
+
+/* Student header actions: always available before and during an exam. */
+@media (min-width: 861px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout {
+    column-gap: 28px !important;
+    grid-template-columns: 240px minmax(0, 1fr) !important;
+  }
+}
+.student-header-actions { flex: 0 0 auto; }
+.student-header-actions .cbt-icon-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #dce6f4;
+  border-radius: 12px;
+  color: #2866c7;
+  background: #f5f8ff;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.student-header-actions .cbt-icon-button:hover {
+  background: #eaf1ff;
+  border-color: #b9cff5;
+}
+.student-header-actions .cbt-icon-button svg,
+.student-logout-button svg { width: 19px; height: 19px; }
+.student-logout-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid #f1caca;
+  border-radius: 12px;
+  background: #fff7f7;
+  color: #c24141;
+  font: 700 13px 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease;
+}
+.student-logout-button:hover { background: #feecec; border-color: #e9aaaa; }
+@media (max-width: 480px) {
+  .student-header-actions { gap: 6px !important; }
+  .student-header-actions .cbt-icon-button { width: 36px; height: 36px; }
+  .student-logout-button { min-height: 36px; padding: 0 9px; font-size: 12px; }
+  .student-logout-button span { display: none; }
+}
