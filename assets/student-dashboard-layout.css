@@ -1431,3 +1431,108 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) > head
   .student-logout-button { min-height: 36px; padding: 0 9px; font-size: 12px; }
   .student-logout-button span { display: none; }
 }
+
+
+/* Final scroll fix: use the document as the only vertical scroll container. */
+html:has(body.student-dashboard #stateBelumMulai.active) {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  scroll-behavior: auto !important;
+}
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) {
+  display: block !important;
+  height: auto !important;
+  min-height: 100vh !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: auto !important;
+}
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) > main.main-content {
+  display: block !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) #stateBelumMulai.active,
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-main-column {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  overscroll-behavior: auto !important;
+  padding-bottom: 36px !important;
+}
+@media (min-width: 861px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) {
+    padding-top: 72px !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) > header.header-modern {
+    position: fixed !important;
+    inset: 0 0 auto 0 !important;
+    z-index: 100 !important;
+    height: 72px !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout {
+    grid-template-columns: 240px minmax(0, 1fr) !important;
+    column-gap: 28px !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: calc(100vh - 72px) !important;
+    padding: 18px 24px 36px 18px !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-sidebar {
+    position: fixed !important;
+    top: 90px !important;
+    left: 18px !important;
+    width: 240px !important;
+    height: calc(100dvh - 108px) !important;
+    max-height: calc(100dvh - 108px) !important;
+    overflow: hidden !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-main-column {
+    grid-column: 2 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+}
+@media (max-width: 860px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) {
+    padding-top: 64px !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) > header.header-modern {
+    position: fixed !important;
+    inset: 0 0 auto 0 !important;
+    z-index: 100 !important;
+    height: 64px !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    gap: 12px !important;
+    padding: 12px !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-sidebar {
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-main-column {
+    grid-column: 1 !important;
+    padding: 0 0 24px !important;
+  }
+}
