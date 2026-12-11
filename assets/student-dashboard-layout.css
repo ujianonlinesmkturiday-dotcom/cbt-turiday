@@ -1874,3 +1874,150 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) {
     pointer-events: none !important;
   }
 }
+
+
+/* Six-digit exam-code verification. GSAP animates invalid/success states when available. */
+.cbt-student-access-panel .student-exam-code-label {
+  display: block;
+  margin: 0 0 9px;
+  color: var(--student-layout-ink);
+  font-size: 11px;
+  font-weight: 800;
+}
+.cbt-student-code-entry { width: 100%; }
+.student-exam-code-cells {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 360px;
+  margin: 0 0 12px;
+}
+.student-exam-code-digit {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 54px;
+  padding: 0 !important;
+  border: 1px solid #d9e5f5 !important;
+  border-radius: 12px !important;
+  outline: none !important;
+  background: #f8fbff !important;
+  box-shadow: inset 0 1px 2px rgba(25, 55, 100, .035) !important;
+  color: #1d3d68 !important;
+  font-family: "Plus Jakarta Sans", sans-serif !important;
+  font-size: 22px !important;
+  font-weight: 850 !important;
+  line-height: 1 !important;
+  text-align: center !important;
+  caret-color: #2866c7;
+  transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease, color .2s ease;
+}
+.student-exam-code-digit:hover { border-color: #b8cfee !important; }
+.student-exam-code-digit:focus {
+  border-color: #5790e0 !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 3px rgba(40, 102, 199, .13), 0 4px 12px rgba(40, 102, 199, .07) !important;
+}
+.student-exam-code-entry.is-invalid .student-exam-code-digit {
+  border-color: #ef8888 !important;
+  background: #fff7f7 !important;
+  color: #b42318 !important;
+  box-shadow: 0 0 0 1px rgba(220, 38, 38, .055) !important;
+}
+.student-exam-code-entry.is-verified .student-exam-code-digit {
+  border-color: #6bc59a !important;
+  background: #f1fbf5 !important;
+  color: #13744b !important;
+  box-shadow: 0 0 0 1px rgba(22, 163, 74, .06) !important;
+}
+.student-exam-code-status {
+  min-height: 18px;
+  margin: 8px 0 12px;
+  color: #71809a;
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+.student-exam-code-status[data-state="error"] { color: #c03939; }
+.student-exam-code-status[data-state="success"] { color: #168052; }
+.student-exam-code-status[data-state="loading"] { color: #2866c7; }
+.cbt-student-access-panel .student-exam-verify-button {
+  min-height: 43px !important;
+  margin: 0 !important;
+  border: 1px solid #d9e5f5 !important;
+  background: #f4f8ff !important;
+  color: #2866c7 !important;
+  box-shadow: none !important;
+  font-size: 11px !important;
+  letter-spacing: .025em;
+  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.cbt-student-access-panel .student-exam-verify-button:not(:disabled):hover {
+  border-color: #b6cef0 !important;
+  background: #eaf2ff !important;
+  box-shadow: 0 4px 12px rgba(40, 102, 199, .08) !important;
+}
+.cbt-student-access-panel .student-exam-verify-button:disabled {
+  opacity: .62;
+  cursor: not-allowed;
+}
+.student-exam-verify-button svg {
+  width: 17px;
+  height: 17px;
+}
+.student-exam-code-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(40, 102, 199, .2);
+  border-top-color: #2866c7;
+  border-radius: 50%;
+  animation: studentCodeSpin .7s linear infinite;
+  vertical-align: -2px;
+}
+@keyframes studentCodeSpin { to { transform: rotate(360deg); } }
+@keyframes studentCodeShake {
+  0%, 100% { transform: translateX(0); }
+  18% { transform: translateX(-5px); }
+  36% { transform: translateX(5px); }
+  54% { transform: translateX(-3px); }
+  72% { transform: translateX(3px); }
+  90% { transform: translateX(-1px); }
+}
+.student-exam-code-entry.is-shaking .student-exam-code-cells {
+  animation: studentCodeShake .44s cubic-bezier(.36,.07,.19,.97) both;
+}
+.cbt-student-access-panel .student-exam-start-button:disabled {
+  opacity: .48 !important;
+  filter: saturate(.65);
+  box-shadow: none !important;
+  cursor: not-allowed !important;
+}
+.cbt-student-access-panel .student-exam-start-button:not(:disabled) {
+  box-shadow: 0 5px 14px rgba(40, 102, 199, .17) !important;
+  transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+}
+.cbt-student-access-panel .student-exam-start-button:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(40, 102, 199, .22) !important;
+}
+@media (max-width: 480px) {
+  .student-exam-code-cells { gap: 6px; }
+  .student-exam-code-digit {
+    height: 49px;
+    border-radius: 10px !important;
+    font-size: 20px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .student-exam-code-digit,
+  .student-exam-verify-button,
+  .student-exam-start-button {
+    transition: none !important;
+  }
+  .student-exam-code-entry.is-shaking .student-exam-code-cells,
+  .student-exam-code-spinner {
+    animation: none !important;
+  }
+}
