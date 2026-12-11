@@ -1540,3 +1540,36 @@ body.student-dashboard #stateBelumMulai .cbt-schedule-pagination .cbt-schedule-p
   body.student-dashboard #stateBelumMulai .cbt-schedule-page-button {font-size:10px!important}
   body.student-dashboard #stateBelumMulai .cbt-schedule-page-current {font-size:9px!important}
 }
+
+
+/* Align the student sidebar rail with the full schedule column, including pagination. */
+@media (min-width:761px) {
+  body.student-dashboard:has(#stateBelumMulai.active) .cbt-preexam-layout {
+    align-items:stretch!important;
+  }
+  body.student-dashboard:has(#stateBelumMulai.active) .cbt-preexam-sidebar {
+    position:relative!important;
+    top:auto!important;
+    height:auto!important;
+    min-height:100vh!important;
+    align-self:stretch!important;
+    box-sizing:border-box!important;
+  }
+  body.student-dashboard:has(#stateBelumMulai.active) .cbt-preexam-main {
+    min-height:100vh!important;
+  }
+}
+@media (max-width:760px) {
+  body.student-dashboard:has(#stateBelumMulai.active) .cbt-preexam-layout {
+    display:block!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    width:100%!important;
+  }
+  body.student-dashboard:has(#stateBelumMulai.active) .cbt-preexam-sidebar {
+    display:none!important;
+  }
+  body.student-dashboard:has(#stateBelumMulai.active) .cbt-preexam-main {
+    width:100%!important;
+    min-width:0!important;
+  }
+}
