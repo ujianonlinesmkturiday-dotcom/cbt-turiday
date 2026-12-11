@@ -1790,3 +1790,87 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) {
     white-space: nowrap !important;
   }
 }
+
+
+/* Compact one-line status selector on mobile: no wrapped chips and no scrollbar. */
+.cbt-student-mobile-filter { display: none; }
+
+@media (max-width: 860px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-filters {
+    display: block !important;
+    margin: 0 0 14px !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: transparent !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-filter {
+    display: none !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-mobile-filter {
+    display: flex !important;
+    width: 100% !important;
+    min-height: 48px !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 6px 12px !important;
+    border: 1px solid #dfe8f5 !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    box-shadow: 0 2px 8px rgba(30, 55, 95, .035) !important;
+    color: #71809a !important;
+    font-family: "Plus Jakarta Sans", sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 750 !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-mobile-filter-control {
+    position: relative !important;
+    display: flex !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) #studentScheduleStatusSelect {
+    display: block !important;
+    width: 100% !important;
+    max-width: 230px !important;
+    min-height: 36px !important;
+    margin: 0 !important;
+    padding: 0 30px 0 10px !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    border: 1px solid #dce7f6 !important;
+    border-radius: 9px !important;
+    outline: none !important;
+    background: #f5f8ff !important;
+    box-shadow: none !important;
+    color: #245cae !important;
+    font-family: "Plus Jakarta Sans", sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) #studentScheduleStatusSelect:focus {
+    border-color: #9bbbed !important;
+    box-shadow: 0 0 0 3px rgba(40, 102, 199, .10) !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-mobile-filter-control svg {
+    position: absolute !important;
+    right: 9px !important;
+    width: 14px !important;
+    height: 14px !important;
+    fill: none !important;
+    stroke: #2866c7 !important;
+    stroke-width: 2 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+    pointer-events: none !important;
+  }
+}
