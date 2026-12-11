@@ -6679,17 +6679,39 @@ function getDataMonitoringPengawas(username, kelasFilter = 'SEMUA', bypassRoomSc
     const now = new Date();
     const results = [];
     
-    // Build map ruang dari sheet Jadwal_Ujian/Sheet1
-    // Kolom B (index 1) = NIS, Kolom H (index 7) = RUANG
-    const ruangMap = {};
-    for (let i = 1; i < dataDataSiswa.length; i++) {
-      const nisRaw = String(dataDataSiswa[i][1] || '').trim();
-      const ruang = _normalisasiNamaRuang_(dataDataSiswa[i][7]);
-      if (nisRaw && ruang) {
-        const nisNorm = nisRaw.replace(/[\.\s\-]/g, '');
-        ruangMap[nisNorm] = ruang;
+    const ruangHeaders = dataDataSiswa.length ? dataDataSiswa[0].map(_normalisasiHeaderJadwal_) : [];
+    const findRuangCol = function (aliases) {
+      return ruangHeaders.findIndex(function (header) {
+        return aliases.map(_normalisasiHeaderJadwal_).includes(header);
+      });
+    };
+    const colRuangNis = findRuangCol(['NIS', 'NISN', 'Nomor Induk Siswa']);
+    const colRuangNama = findRuangCol(['Ruang', 'Ruangan', 'Nama Ruang']);
+    const colRuangMapel = findRuangCol(['Mata Pelajaran', 'Mapel', 'Pelajaran', 'Nama Mapel', 'Mata Uji']);
+    const colRuangTanggal = findRuangCol(['Tanggal', 'Tanggal Ujian', 'Tanggal Mulai', 'Tgl Ujian', 'Date']);
+    const idxRuangNis = colRuangNis >= 0 ? colRuangNis : 1;
+    const idxRuangNama = colRuangNama >= 0 ? colRuangNama : 7;
+    const todayRoomDate = Utilities.formatDate(now, Session.getScriptTimeZone(), 'dd/MM/yyyy');
+    const resolveStudentRoom = function (nis, mapel) {
+      const nisKey = String(nis || '').replace(/[.\\s-]/g, '');
+      const mapelKey = _normalisasiHeaderJadwal_(mapel);
+      let exactRoom = '';
+      let fallbackRoom = '';
+      for (let r = 1; r < dataDataSiswa.length; r++) {
+        const row = dataDataSiswa[r];
+        if (String(row[idxRuangNis] || '').replace(/[.\\s-]/g, '') !== nisKey) continue;
+        const rowMapel = colRuangMapel >= 0 ? _normalisasiHeaderJadwal_(row[colRuangMapel]) : '';
+        if (colRuangMapel >= 0 && mapelKey && rowMapel !== mapelKey) continue;
+        const room = _normalisasiNamaRuang_(row[idxRuangNama]);
+        if (!room) continue;
+        if (colRuangTanggal >= 0) {
+          const rowDate = _tanggalJadwalString_(row[colRuangTanggal]);
+          if (rowDate === todayRoomDate) { exactRoom = room; break; }
+          if (!rowDate && !fallbackRoom) fallbackRoom = room;
+        } else { fallbackRoom = room; break; }
       }
-    }
+      return exactRoom || fallbackRoom;
+    };
     
     // Build map aktivitas
     const activityMap = {};
@@ -6721,13 +6743,7 @@ function getDataMonitoringPengawas(username, kelasFilter = 'SEMUA', bypassRoomSc
       const statusAkses = String(row[3] || '').trim().toUpperCase();
       if (statusAkses === 'NON AKTIF') continue;
       
-      const nisNorm = nisRaw.replace(/[\.\s\-]/g, '');
-      const ruangSiswa = ruangMap[nisNorm] || '';
-      
-      // ✅ FILTER: Hanya tampilkan siswa di ruang yang diawasi
-      if (!bypassRoomScope && !ruangPengawas.includes(ruangSiswa)) continue;
-      // Ruang REMOTE hanya dapat dilihat admin, bukan pengawas ruangan.
-      if (!bypassRoomScope && String(ruangSiswa || '').toUpperCase() === 'REMOTE') continue;
+      const nisNorm = nisRaw.replace(/[.\\s-]/g, '');
       const nama = String(row[1] || '').trim();
       const kelas = String(row[4] || '').trim();
       const isLocked = (row[6] === true || row[6] === 'TRUE');
@@ -6788,6 +6804,9 @@ function getDataMonitoringPengawas(username, kelasFilter = 'SEMUA', bypassRoomSc
     // ✅ Mapel hanya tampil saat sesi benar-benar aktif (mengerjakan/terkunci/offline).
     //    Siswa SELESAI atau BELUM mulai → mapel dikosongkan agar tidak nyangkut dari riwayat token.
     if (finalStatus === 'SELESAI' || finalStatus === 'BELUM') finalMapel = '';
+    const ruangSiswa = resolveStudentRoom(nisRaw, finalMapel || (tokenMap[nisRaw] && tokenMap[nisRaw].mapel) || '');
+    if (!bypassRoomScope && !ruangPengawas.includes(ruangSiswa)) continue;
+    if (!bypassRoomScope && String(ruangSiswa || '').toUpperCase() === 'REMOTE') continue;
     let waktuMulaiISO = null;
     if (finalWaktuMulai) {
         try {
