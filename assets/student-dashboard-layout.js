@@ -63,16 +63,27 @@
 
   function updateSummary(items) {
     const counts = countsFor(items);
+    const statusCounts = {
+      SEMUA: items.length,
+      AKAN_DATANG: counts.upcoming,
+      BERLANGSUNG: counts.live,
+      SELESAI: counts.done
+    };
     setText('studentUpcomingCount', counts.upcoming);
     setText('studentLiveCount', counts.live);
     setText('studentDoneCount', counts.done);
     document.querySelectorAll('[data-student-filter]').forEach(function (button) {
-      const status = button.dataset.studentFilter;
-      const count = status === 'SEMUA' ? items.length :
-        status === 'AKAN_DATANG' ? counts.upcoming :
-        status === 'BERLANGSUNG' ? counts.live : counts.done;
+      const count = statusCounts[button.dataset.studentFilter] || 0;
       const target = button.querySelector('[data-filter-count]');
       if (target) target.textContent = String(count);
+    });
+    document.querySelectorAll('[data-filter-select-option]').forEach(function (option) {
+      const status = option.dataset.filterSelectOption;
+      const count = statusCounts[status] || 0;
+      const label = status === 'SEMUA' ? 'Semua jadwal' :
+        status === 'AKAN_DATANG' ? 'Akan datang' :
+        status === 'BERLANGSUNG' ? 'Sedang berlangsung' : 'Selesai';
+      option.textContent = label + ' (' + count + ')';
     });
   }
 
@@ -236,6 +247,8 @@
       button.classList.toggle('active', active);
       button.setAttribute('aria-pressed', String(active));
     });
+    const mobileSelect = byId('studentScheduleStatusSelect');
+    if (mobileSelect && mobileSelect.value !== status) mobileSelect.value = status;
     renderSchedule();
   }
 
@@ -406,6 +419,13 @@
         setActiveFilter(button.dataset.studentFilter || 'SEMUA');
       });
     });
+
+    const mobileStatusSelect = byId('studentScheduleStatusSelect');
+    if (mobileStatusSelect) {
+      mobileStatusSelect.addEventListener('change', function () {
+        setActiveFilter(mobileStatusSelect.value || 'SEMUA');
+      });
+    }
 
     const search = byId('studentScheduleSearch');
     if (search) {
