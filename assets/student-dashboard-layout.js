@@ -9,7 +9,7 @@
   const byId = function (id) { return document.getElementById(id); };
   const text = function (value, fallback) {
     const valueText = String(value == null ? '' : value).trim();
-    return valueText || (fallback || '-');
+    return valueText || (fallback === undefined ? '-' : fallback);
   };
 
   function setText(id, value) {
@@ -246,15 +246,19 @@
 
     list.textContent = 'Memuat jadwal ujian...';
     if (!window.google || !google.script || !google.script.run) {
+      list.setAttribute('aria-busy', 'false');
       list.textContent = 'Jadwal belum dapat dimuat. Silakan muat ulang halaman.';
       return;
     }
 
     google.script.run
       .withSuccessHandler(function (response) {
+        list.setAttribute('aria-busy', 'false');
         if (!response || response.status !== 'success' || !Array.isArray(response.jadwal)) {
           scheduleItems = [];
-          renderSchedule();
+          updateSummary([]);
+          list.replaceChildren(makeNode('div', 'cbt-student-schedule-empty',
+            response && response.message ? response.message : 'Jadwal belum dapat dimuat. Coba muat ulang halaman.'));
           return;
         }
         scheduleItems = response.jadwal;
@@ -262,6 +266,7 @@
         renderSchedule();
       })
       .withFailureHandler(function () {
+        list.setAttribute('aria-busy', 'false');
         list.textContent = 'Jadwal belum dapat dimuat. Periksa koneksi dan muat ulang halaman.';
       })
       .getJadwalUjianSiswa(nis);
