@@ -1852,13 +1852,28 @@ window.MathJax = {
                     <p>Masukkan token yang diberikan pengawas saat jadwal ujian berlangsung.</p>
                   </div>
                   <div class="token-entry-form">
-                    <label for="tokenInput">Token ujian</label>
-                    <input type="text" id="tokenInput" placeholder="Masukkan token dari pengawas" autocomplete="off" maxlength="50" spellcheck="false">
-                    <button onclick="mulaiUjian()" class="btn btn-primary w-full" id="btnMulai">
+                    <label class="student-exam-code-label" id="studentExamCodeLabel">Kode ujian</label>
+                    <div class="student-exam-code-entry" id="studentExamCodeEntry">
+                      <div class="student-exam-code-cells" role="group" aria-labelledby="studentExamCodeLabel" aria-describedby="studentExamCodeStatus">
+                        <input class="student-exam-code-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" data-token-digit="0" aria-label="Digit 1 dari 6">
+                        <input class="student-exam-code-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-token-digit="1" aria-label="Digit 2 dari 6">
+                        <input class="student-exam-code-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-token-digit="2" aria-label="Digit 3 dari 6">
+                        <input class="student-exam-code-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-token-digit="3" aria-label="Digit 4 dari 6">
+                        <input class="student-exam-code-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-token-digit="4" aria-label="Digit 5 dari 6">
+                        <input class="student-exam-code-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-token-digit="5" aria-label="Digit 6 dari 6">
+                      </div>
+                    </div>
+                    <input type="hidden" id="tokenInput" value="">
+                    <button type="button" class="btn btn-secondary w-full student-exam-verify-button" id="btnVerifikasiKode" disabled>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="m5 12 4 4L19 6"/><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/></svg>
+                      VERIFIKASI KODE
+                    </button>
+                    <p id="studentExamCodeStatus" class="student-exam-code-status" role="status" aria-live="polite">Masukkan 6 digit kode dari pengawas.</p>
+                    <button type="button" onclick="mulaiUjian()" class="btn btn-primary w-full student-exam-start-button" id="btnMulai" disabled>
                       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                       MULAI UJIAN
                     </button>
-                    <p class="token-entry-note">Pastikan token sesuai dengan ujian yang sedang berlangsung.</p>
+                    <p class="token-entry-note">Kode berganti setiap 15 menit. Gunakan kode terbaru dari pengawas.</p>
                     <div class="token-entry-back-wrap">
                       <button type="button" id="btnKembaliLogin" class="btn-back-login" onclick="kembaliKeLoginSiswa()" aria-label="Kembali ke halaman login">
                         <svg class="arrow-icon" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -2083,6 +2098,8 @@ window.MathJax = {
     let nama = sessionStorage.getItem('cbt_nama') || '';
     let soalData = [], jawabanSiswa = {}, currentIndex = 0, mapelAktif = '';
     let currentToken = "";
+    let verifiedExamToken = "";
+    let verifiedExamCodeExpiresAt = 0;
 
     // TIMER PERSISTENT VARIABLES
     let timerInterval = null;
@@ -2407,9 +2424,210 @@ function saveState() {
         restoreDraftFromServer();
       }
 
+function examCodeInputs() {
+    return Array.from(document.querySelectorAll('[data-token-digit]'));
+}
+
+function examCodeValue() {
+    return examCodeInputs().map(function (input) { return input.value; }).join('');
+}
+
+function examCodeStatus(message, state) {
+    const status = document.getElementById('studentExamCodeStatus');
+    if (!status) return;
+    status.textContent = message || '';
+    status.dataset.state = state || 'idle';
+}
+
+function clearExamCodeState() {
+    const wrapper = document.getElementById('studentExamCodeEntry');
+    const hiddenToken = document.getElementById('tokenInput');
+    const startButton = document.getElementById('btnMulai');
+    const verifyButton = document.getElementById('btnVerifikasiKode');
+    verifiedExamToken = '';
+    verifiedExamCodeExpiresAt = 0;
+    if (hiddenToken) hiddenToken.value = '';
+    if (startButton) startButton.disabled = true;
+    if (wrapper) wrapper.classList.remove('is-invalid', 'is-verified', 'is-shaking');
+    if (verifyButton) {
+      verifyButton.disabled = examCodeValue().length !== 6;
+      verifyButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="m5 12 4 4L19 6"/><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/></svg> VERIFIKASI KODE';
+    }
+}
+
+function animateExamCodeError() {
+    const wrapper = document.getElementById('studentExamCodeEntry');
+    const cells = examCodeInputs();
+    if (!wrapper) return;
+    wrapper.classList.remove('is-verified', 'is-shaking');
+    wrapper.classList.add('is-invalid');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+    if (window.gsap && cells.length) {
+      window.gsap.timeline({ defaults: { ease: 'power1.inOut' } })
+        .to(cells, { x: -5, duration: 0.055, stagger: { each: 0.012, from: 'center' } })
+        .to(cells, { x: 5, duration: 0.055, stagger: { each: 0.012, from: 'center' } })
+        .to(cells, { x: -3, duration: 0.055, stagger: { each: 0.012, from: 'center' } })
+        .to(cells, { x: 3, duration: 0.055, stagger: { each: 0.012, from: 'center' } })
+        .to(cells, { x: 0, duration: 0.08, stagger: { each: 0.012, from: 'center' } });
+    } else {
+      void wrapper.offsetWidth;
+      wrapper.classList.add('is-shaking');
+    }
+}
+
+function animateExamCodeSuccess() {
+    const wrapper = document.getElementById('studentExamCodeEntry');
+    const cells = examCodeInputs();
+    if (!wrapper) return;
+    wrapper.classList.remove('is-invalid', 'is-shaking');
+    wrapper.classList.add('is-verified');
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && window.gsap && cells.length) {
+      window.gsap.fromTo(cells, { scale: 0.94 }, {
+        scale: 1,
+        duration: 0.28,
+        stagger: 0.025,
+        ease: 'back.out(2)',
+        clearProps: 'scale'
+      });
+    }
+}
+
+function syncExamCodeEntry() {
+    const value = examCodeValue();
+    const verifyButton = document.getElementById('btnVerifikasiKode');
+    const startButton = document.getElementById('btnMulai');
+    const wrapper = document.getElementById('studentExamCodeEntry');
+    if (verifiedExamToken) {
+      clearExamCodeState();
+      examCodeStatus('Kode berubah. Verifikasi ulang sebelum mulai.', 'idle');
+    } else if (wrapper) {
+      wrapper.classList.remove('is-invalid', 'is-verified', 'is-shaking');
+    }
+    if (verifyButton) verifyButton.disabled = value.length !== 6;
+    if (startButton) startButton.disabled = !verifiedExamToken || Date.now() >= verifiedExamCodeExpiresAt;
+    if (!verifiedExamToken && value.length === 6) examCodeStatus('Kode siap diverifikasi.', 'idle');
+    else if (!verifiedExamToken && value.length > 0 && value.length < 6) examCodeStatus('Lengkapi 6 digit kode.', 'idle');
+    else if (!value.length && !verifiedExamToken) examCodeStatus('Masukkan 6 digit kode dari pengawas.', 'idle');
+}
+
+function initExamCodeVerification() {
+    const inputs = examCodeInputs();
+    const verifyButton = document.getElementById('btnVerifikasiKode');
+    if (inputs.length !== 6 || !verifyButton || verifyButton.dataset.bound === '1') return;
+    verifyButton.dataset.bound = '1';
+
+    function distribute(value, startIndex) {
+      const digits = String(value || '').replace(/\\D/g, '');
+      const start = Math.max(0, startIndex || 0);
+      digits.slice(0, 6 - start).split('').forEach(function (digit, offset) {
+        inputs[start + offset].value = digit;
+      });
+      const next = Math.min(start + digits.length, 5);
+      inputs[next].focus();
+      syncExamCodeEntry();
+    }
+
+    inputs.forEach(function (input, index) {
+      input.addEventListener('input', function () {
+        const digits = input.value.replace(/\\D/g, '');
+        if (digits.length > 1) {
+          distribute(digits, index);
+          return;
+        }
+        input.value = digits.slice(0, 1);
+        if (input.value && index < inputs.length - 1) inputs[index + 1].focus();
+        syncExamCodeEntry();
+      });
+      input.addEventListener('keydown', function (event) {
+        if (event.key === 'Backspace' && !input.value && index > 0) {
+          inputs[index - 1].value = '';
+          inputs[index - 1].focus();
+          syncExamCodeEntry();
+        } else if (event.key === 'ArrowLeft' && index > 0) {
+          event.preventDefault();
+          inputs[index - 1].focus();
+        } else if (event.key === 'ArrowRight' && index < inputs.length - 1) {
+          event.preventDefault();
+          inputs[index + 1].focus();
+        } else if (event.key === 'Enter' && examCodeValue().length === 6 && !verifyButton.disabled) {
+          event.preventDefault();
+          verifikasiKodeMasuk();
+        }
+      });
+      input.addEventListener('paste', function (event) {
+        event.preventDefault();
+        const pasted = event.clipboardData && event.clipboardData.getData('text');
+        distribute(pasted, 0);
+      });
+    });
+
+    verifyButton.addEventListener('click', verifikasiKodeMasuk);
+    syncExamCodeEntry();
+}
+
+function verifikasiKodeMasuk() {
+    const code = examCodeValue();
+    const verifyButton = document.getElementById('btnVerifikasiKode');
+    const startButton = document.getElementById('btnMulai');
+    const hiddenToken = document.getElementById('tokenInput');
+    if (!verifyButton || verifyButton.disabled) return;
+    if (!/^\\d{6}$/.test(code)) {
+      examCodeStatus('Masukkan 6 digit kode dari pengawas.', 'error');
+      animateExamCodeError();
+      return;
+    }
+    if (!nis || !window.google || !google.script || !google.script.run) {
+      examCodeStatus('Layanan verifikasi belum tersedia. Periksa koneksi.', 'error');
+      animateExamCodeError();
+      return;
+    }
+
+    clearExamCodeState();
+    verifyButton.disabled = true;
+    verifyButton.innerHTML = '<span class="student-exam-code-spinner" aria-hidden="true"></span> MEMERIKSA KODE';
+    if (startButton) startButton.disabled = true;
+    examCodeStatus('Memeriksa kode ke server...', 'loading');
+
+    google.script.run
+      .withSuccessHandler(function (result) {
+        if (!result || result.status !== 'success' || !result.tokenUjian || Number(result.kodeExpiresAt) <= Date.now()) {
+          verifyButton.disabled = false;
+          verifyButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="m5 12 4 4L19 6"/><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/></svg> VERIFIKASI ULANG';
+          examCodeStatus((result && result.message) || 'Kode tidak cocok atau sudah kedaluwarsa. Minta kode terbaru kepada pengawas.', 'error');
+          animateExamCodeError();
+          return;
+        }
+        verifiedExamToken = String(result.tokenUjian);
+        verifiedExamCodeExpiresAt = Number(result.kodeExpiresAt);
+        if (hiddenToken) hiddenToken.value = verifiedExamToken;
+        verifyButton.disabled = true;
+        verifyButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> KODE TERVERIFIKASI';
+        if (startButton) startButton.disabled = false;
+        animateExamCodeSuccess();
+        examCodeStatus('Kode cocok. Anda dapat mulai ujian.', 'success');
+      })
+      .withFailureHandler(function (error) {
+        verifyButton.disabled = false;
+        verifyButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="m5 12 4 4L19 6"/><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/></svg> COBA VERIFIKASI LAGI';
+        examCodeStatus((error && error.message) || 'Verifikasi gagal. Periksa koneksi, lalu coba lagi.', 'error');
+        animateExamCodeError();
+      })
+      .cekKodeMasuk(nis, code);
+}
+
  function mulaiUjian() {
-    const token = document.getElementById('tokenInput').value.trim();
-    if (!token) return Swal.fire('Warning', 'Token tidak boleh kosong!', 'warning');
+    if (!verifiedExamToken || Date.now() >= verifiedExamCodeExpiresAt) {
+      verifiedExamToken = '';
+      verifiedExamCodeExpiresAt = 0;
+      const hiddenToken = document.getElementById('tokenInput');
+      if (hiddenToken) hiddenToken.value = '';
+      const startButton = document.getElementById('btnMulai');
+      if (startButton) startButton.disabled = true;
+      examCodeStatus('Kode belum diverifikasi atau sudah kedaluwarsa. Masukkan kode terbaru.', 'error');
+      return Swal.fire('Verifikasi Diperlukan', 'Masukkan dan verifikasi 6 digit kode dari pengawas sebelum mulai ujian.', 'info');
+    }
+    const token = verifiedExamToken;
 
     // Minta fullscreen langsung dari klik tombol MULAI UJIAN.
     // Browser mensyaratkan permintaan fullscreen berasal dari interaksi pengguna.
@@ -3697,8 +3915,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('headerNis').innerText = nis;
     document.getElementById('welcomeName').innerText = nama ? nama.split(' ')[0] : 'Siswa';
     
-    const savedToken = localStorage.getItem('cbt_token_' + nis);
-    if (savedToken) document.getElementById('tokenInput').value = savedToken;
+    initExamCodeVerification();
       // ✅ Cek status kunci sekali saat load (misal siswa refresh saat terkunci)
       google.script.run
         .withSuccessHandler(res => {
@@ -3778,10 +3995,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function resetBtnMulai() {
     const b = document.getElementById('btnMulai');
-    if (b) { setIdleSwap(b); b.disabled = false; }
-    // ✅ Kembalikan kursor ke kolom token & select teks lama agar gampang diketik ulang
-    const ti = document.getElementById('tokenInput');
-    if (ti) { ti.focus(); ti.select(); }
+    if (b) {
+      setIdleSwap(b);
+      b.disabled = !verifiedExamToken || Date.now() >= verifiedExamCodeExpiresAt;
+    }
+    const firstDigit = document.querySelector('[data-token-digit="0"]');
+    if (firstDigit) firstDigit.focus();
 }
 
 // ==================== LOAD STATE ====================
@@ -6113,7 +6332,7 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
 
 <style id="cbt-final-ui-import">@import url("/assets/ui-refresh-legacy.css?v=1");</style>
   <link rel="stylesheet" href="/assets/minimalist-navy-theme.css?v=2">
-  <link rel="stylesheet" href="/assets/student-dashboard-layout.css?v=1">
+  <link rel="stylesheet" href="/assets/student-dashboard-layout.css?v=2">
   <script src="/assets/minimalist-motion.js"></script>
   <script src="/assets/student-dashboard-layout.js?v=1"></script>
 </body>
