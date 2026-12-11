@@ -6693,13 +6693,13 @@ function getDataMonitoringPengawas(username, kelasFilter = 'SEMUA', bypassRoomSc
     const idxRuangNama = colRuangNama >= 0 ? colRuangNama : 7;
     const todayRoomDate = Utilities.formatDate(now, Session.getScriptTimeZone(), 'dd/MM/yyyy');
     const resolveStudentRoom = function (nis, mapel) {
-      const nisKey = String(nis || '').replace(/[.\\s-]/g, '');
+      const nisKey = String(nis || '').replace(/[.\s-]/g, '');
       const mapelKey = _normalisasiHeaderJadwal_(mapel);
       let exactRoom = '';
       let fallbackRoom = '';
       for (let r = 1; r < dataDataSiswa.length; r++) {
         const row = dataDataSiswa[r];
-        if (String(row[idxRuangNis] || '').replace(/[.\\s-]/g, '') !== nisKey) continue;
+        if (String(row[idxRuangNis] || '').replace(/[.\s-]/g, '') !== nisKey) continue;
         const rowMapel = colRuangMapel >= 0 ? _normalisasiHeaderJadwal_(row[colRuangMapel]) : '';
         if (colRuangMapel >= 0 && mapelKey && rowMapel !== mapelKey) continue;
         const room = _normalisasiNamaRuang_(row[idxRuangNama]);
