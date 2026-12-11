@@ -3273,6 +3273,7 @@ function getJadwalUjianSiswa(nis) {
   try {
     const cleanNis = String(nis || '').trim();
     if (!cleanNis) return { status: 'error', message: 'NIS tidak valid.', jadwal: [] };
+    const nisKey = cleanNis.replace(/[.\s-]/g, '');
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     const studentSheet = ss.getSheetByName('Akun_Siswa');
     const tokenSheet = ss.getSheetByName('Token');
@@ -3282,18 +3283,59 @@ function getJadwalUjianSiswa(nis) {
     if (!student) return { status: 'error', message: 'Akun siswa tidak ditemukan.', jadwal: [] };
     const tokenRows = tokenSheet.getLastRow() > 1 ? tokenSheet.getRange(2, 1, tokenSheet.getLastRow() - 1, 11).getValues() : [];
     const roomSheet = ss.getSheetByName('Jadwal_Ujian') || ss.getSheetByName('Sheet1');
-    let room = '';
+    let roomRows = [];
+    let nisCol = 1;
+    let subjectCol = -1;
+    let dateCol = -1;
+    let roomCol = 7;
     if (roomSheet && roomSheet.getLastRow() > 1) {
-      const roomRows = roomSheet.getRange(2, 2, roomSheet.getLastRow() - 1, 7).getValues();
-      const scheduled = roomRows.find(function (r) { return String(r[0] || '').replace(/[.\s-]/g, '') === cleanNis.replace(/[.\s-]/g, ''); });
-      if (scheduled) room = _normalisasiNamaRuang_(scheduled[6]);
+      const headers = roomSheet.getRange(1, 1, 1, roomSheet.getLastColumn()).getDisplayValues()[0];
+      const findHeader = function (aliases) {
+        const accepted = aliases.map(_normalisasiHeaderJadwal_);
+        return headers.findIndex(function (header) { return accepted.includes(_normalisasiHeaderJadwal_(header)); });
+      };
+      const detectedNis = findHeader(['NIS', 'NISN', 'Nomor Induk Siswa']);
+      const detectedRoom = findHeader(['Ruang', 'Ruangan', 'Nama Ruang']);
+      nisCol = detectedNis >= 0 ? detectedNis : 1;
+      roomCol = detectedRoom >= 0 ? detectedRoom : 7;
+      subjectCol = findHeader(['Mata Pelajaran', 'Mapel', 'Pelajaran', 'Nama Mapel', 'Mata Uji']);
+      dateCol = findHeader(['Tanggal', 'Tanggal Ujian', 'Tanggal Mulai', 'Tgl Ujian', 'Date']);
+      roomRows = roomSheet.getRange(2, 1, roomSheet.getLastRow() - 1, roomSheet.getLastColumn()).getDisplayValues();
     }
+    const resolveRoom = function (tokenRow) {
+      if (!roomRows.length) return '';
+      const tokenSubject = _normalisasiHeaderJadwal_(tokenRow[1]);
+      const tokenDate = _tanggalJadwalString_(tokenRow[5]);
+      let exactDateRoom = '';
+      let genericRoom = '';
+      for (let i = 0; i < roomRows.length; i++) {
+        const scheduled = roomRows[i];
+        const rowNis = String(scheduled[nisCol] || '').replace(/[.\s-]/g, '');
+        if (!rowNis || rowNis !== nisKey) continue;
+        if (subjectCol >= 0 && _normalisasiHeaderJadwal_(scheduled[subjectCol]) !== tokenSubject) continue;
+        const candidateRoom = _normalisasiNamaRuang_(scheduled[roomCol]);
+        if (!candidateRoom) continue;
+        if (dateCol >= 0) {
+          const scheduledDate = _tanggalJadwalString_(scheduled[dateCol]);
+          if (scheduledDate && scheduledDate === tokenDate) {
+            exactDateRoom = candidateRoom;
+            break;
+          }
+          if (!scheduledDate && !genericRoom) genericRoom = candidateRoom;
+        } else {
+          genericRoom = candidateRoom;
+          break;
+        }
+      }
+      return exactDateRoom || genericRoom;
+    };
     const now = new Date();
     const schedule = [];
     tokenRows.forEach(function (row) {
       if (String(row[4] || '').trim().toUpperCase() !== 'AKTIF' || !_cbtSiswaSesuaiToken_(student, row)) return;
       const window = _cbtJendelaToken_(row);
       if (!window) return;
+      const room = resolveRoom(row);
       schedule.push({
         mapel: String(row[1] || '').trim(), kelas: String(row[2] || '').trim(),
         jurusan: String(row[3] || '').trim(), jenis: String(row[8] || 'SEMUA').trim(),
