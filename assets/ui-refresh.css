@@ -1405,3 +1405,138 @@ body.student-dashboard .cbt-preexam-user-copy small {
     justify-content: space-between;
   }
 }
+
+
+/* Final student pagination alignment: keep the control group compact and anchored to the schedule content edge. */
+body.student-dashboard #stateBelumMulai .cbt-schedule-pagination {
+  box-sizing:border-box!important;
+  display:flex!important;
+  width:fit-content!important;
+  max-width:100%!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  flex-wrap:wrap!important;
+  gap:8px!important;
+  margin:18px 0 0 auto!important;
+  padding:8px!important;
+  border:1px solid #e6ecf6!important;
+  border-radius:14px!important;
+  background:#fff!important;
+  box-shadow:0 6px 18px rgba(31,52,89,.055)!important;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-pagination-summary {
+  display:inline-flex!important;
+  min-height:36px!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  padding:0 11px!important;
+  border:1px solid #edf1f7!important;
+  border-radius:10px!important;
+  background:#f7f9fd!important;
+  color:#687992!important;
+  font-size:10px!important;
+  font-weight:750!important;
+  line-height:1.2!important;
+  white-space:nowrap!important;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-pagination-controls {
+  display:flex!important;
+  width:auto!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:7px!important;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-page-button {
+  display:inline-flex!important;
+  min-width:106px!important;
+  min-height:40px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  padding:0 12px!important;
+  border:1px solid #e1e8f2!important;
+  border-radius:10px!important;
+  background:#fff!important;
+  color:#52627b!important;
+  font-size:10px!important;
+  font-weight:750!important;
+  line-height:1.2!important;
+  white-space:nowrap!important;
+  box-shadow:none!important;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-page-button.is-primary {
+  border-color:#2a5ce6!important;
+  background:linear-gradient(135deg,#2a5ce6,#4774ed)!important;
+  color:#fff!important;
+  box-shadow:0 5px 12px rgba(42,92,230,.16)!important;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-page-button:disabled {
+  border-color:#edf0f5!important;
+  background:#fafbfd!important;
+  color:#a4afbf!important;
+  opacity:1!important;
+  cursor:not-allowed!important;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-page-current {
+  display:inline-flex!important;
+  min-width:92px!important;
+  min-height:36px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:0 10px!important;
+  border:1px solid #e8edf6!important;
+  border-radius:10px!important;
+  background:#f6f8fd!important;
+  color:#42536f!important;
+  font-size:10px!important;
+  font-weight:800!important;
+  line-height:1.2!important;
+  white-space:nowrap!important;
+}
+body.student-dashboard #stateBelumMulai .cbt-schedule-pagination .cbt-schedule-page-button:focus-visible {
+  outline:2px solid #8fb0f7!important;
+  outline-offset:2px!important;
+}
+@media(max-width:760px) {
+  body.student-dashboard #stateBelumMulai .cbt-schedule-pagination {
+    display:flex!important;
+    width:100%!important;
+    max-width:100%!important;
+    align-items:stretch!important;
+    flex-direction:column!important;
+    flex-wrap:nowrap!important;
+    gap:10px!important;
+    margin:14px 0 0!important;
+    padding:12px!important;
+  }
+  body.student-dashboard #stateBelumMulai .cbt-schedule-pagination-summary {
+    align-self:flex-start!important;
+    min-height:32px!important;
+  }
+  body.student-dashboard #stateBelumMulai .cbt-schedule-pagination-controls {
+    display:grid!important;
+    width:100%!important;
+    grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
+    gap:7px!important;
+  }
+  body.student-dashboard #stateBelumMulai .cbt-schedule-page-button {
+    width:100%!important;
+    min-width:0!important;
+    min-height:44px!important;
+    gap:5px!important;
+    padding:0 8px!important;
+  }
+  body.student-dashboard #stateBelumMulai .cbt-schedule-page-current {
+    min-width:0!important;
+    min-height:40px!important;
+    padding:0 8px!important;
+  }
+}
+@media(max-width:380px) {
+  body.student-dashboard #stateBelumMulai .cbt-schedule-pagination {padding:10px!important}
+  body.student-dashboard #stateBelumMulai .cbt-schedule-page-label-full {display:none!important}
+  body.student-dashboard #stateBelumMulai .cbt-schedule-page-label-compact {display:inline!important}
+  body.student-dashboard #stateBelumMulai .cbt-schedule-page-button {font-size:10px!important}
+  body.student-dashboard #stateBelumMulai .cbt-schedule-page-current {font-size:9px!important}
+}
