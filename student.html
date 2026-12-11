@@ -3628,16 +3628,17 @@ function shuffleArray(array) {
 
 // Logout
 function logout() {
+    const examIsActive = !!document.querySelector('#stateSedangUjian.active');
     Swal.fire({
-        title: 'Keluar dari Ujian?',
-        text: 'Progress ujian akan tersimpan sementara.',
+        title: examIsActive ? 'Keluar dari Ujian?' : 'Keluar dari Akun?',
+        text: examIsActive ? 'Progress ujian akan tersimpan sementara.' : 'Kamu akan keluar dari sesi siswa ini.',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonText: 'Ya, Keluar',
-        cancelButtonText: 'Lanjut Ujian'
+        cancelButtonText: examIsActive ? 'Lanjut Ujian' : 'Batal'
     }).then(r => {
         if (r.isConfirmed) {
-            saveState();
+            if (examIsActive && typeof saveState === 'function') saveState();
             sessionStorage.clear();
             localStorage.removeItem('cbt_token_' + nis);
             try {
