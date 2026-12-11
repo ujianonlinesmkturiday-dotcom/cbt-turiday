@@ -1763,6 +1763,15 @@ window.MathJax = {
               <strong id="studentProfileName">Siswa</strong>
               <small>NIS <span id="studentProfileNis">-</span></small>
             </span>
+            <div class="cbt-student-sidebar-actions" aria-label="Aksi akun siswa">
+              <button type="button" id="studentSidebarNotifButton" class="cbt-student-sidebar-action" onclick="openCbtNotifications()" title="Notifikasi" aria-label="Notifikasi">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+                <span id="cbtSidebarNotifBadge" class="cbt-student-sidebar-badge hidden">0</span>
+              </button>
+              <button type="button" id="studentSidebarLogoutButton" class="cbt-student-sidebar-action is-logout" onclick="logout()" title="Keluar" aria-label="Keluar dari akun">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-6"/></svg>
+              </button>
+            </div>
           </div>
         </aside>
 
