@@ -1336,3 +1336,24 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) > head
     margin-left: 0 !important;
   }
 }
+
+
+/* Keep the fixed sidebar inside its declared width so it never crowds the content. */
+@media (min-width: 861px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout {
+    grid-template-columns: 244px minmax(0, 1fr) !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-sidebar {
+    box-sizing: border-box !important;
+    width: 240px !important;
+    min-width: 240px !important;
+    max-width: 240px !important;
+    margin: 0 !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-main-column {
+    min-width: 0 !important;
+    padding-left: 0 !important;
+  }
+}
