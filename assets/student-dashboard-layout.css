@@ -1317,3 +1317,22 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) > head
     margin-left: 10px !important;
   }
 }
+
+
+/* True edge-to-edge content: no horizontal gutters around dashboard sections. */
+@media (min-width: 861px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-welcome-panel,
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-summary,
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-content-grid {
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+  }
+}
+@media (max-width: 860px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-welcome-panel,
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-summary,
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-content-grid {
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+  }
+}
