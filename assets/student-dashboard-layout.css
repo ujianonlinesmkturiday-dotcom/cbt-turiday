@@ -2021,3 +2021,19 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) {
     animation: none !important;
   }
 }
+
+
+/* Inline progress indicator remains visible while verification is automatic. */
+.student-exam-code-status[data-state="loading"]::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 7px;
+  border: 2px solid rgba(40, 102, 199, .2);
+  border-top-color: #2866c7;
+  border-radius: 50%;
+  vertical-align: -1px;
+  animation: studentCodeSpin .7s linear infinite;
+}
+.student-exam-verify-button[hidden] { display: none !important; }
