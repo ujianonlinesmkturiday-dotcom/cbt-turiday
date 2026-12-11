@@ -1864,7 +1864,7 @@ window.MathJax = {
                       </div>
                     </div>
                     <input type="hidden" id="tokenInput" value="">
-                    <button type="button" class="btn btn-secondary w-full student-exam-verify-button" id="btnVerifikasiKode" disabled>
+                    <button type="button" class="btn btn-secondary w-full student-exam-verify-button" id="btnVerifikasiKode" disabled hidden aria-hidden="true" tabindex="-1">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="m5 12 4 4L19 6"/><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/></svg>
                       VERIFIKASI KODE
                     </button>
@@ -2100,6 +2100,7 @@ window.MathJax = {
     let currentToken = "";
     let verifiedExamToken = "";
     let verifiedExamCodeExpiresAt = 0;
+    let isExamCodeVerificationPending = false;
 
     // TIMER PERSISTENT VARIABLES
     let timerInterval = null;
@@ -2505,12 +2506,17 @@ function syncExamCodeEntry() {
     } else if (wrapper) {
       wrapper.classList.remove('is-invalid', 'is-verified', 'is-shaking');
     }
-    if (verifyButton) verifyButton.disabled = value.length !== 6;
+    if (verifyButton) verifyButton.disabled = value.length !== 6 || isExamCodeVerificationPending;
     if (startButton) startButton.disabled = !verifiedExamToken || Date.now() >= verifiedExamCodeExpiresAt;
-    if (changedVerifiedCode) examCodeStatus('Kode berubah. Verifikasi ulang sebelum mulai.', 'idle');
-    else if (!verifiedExamToken && value.length === 6) examCodeStatus('Kode siap diverifikasi.', 'idle');
-    else if (!verifiedExamToken && value.length > 0 && value.length < 6) examCodeStatus('Lengkapi 6 digit kode.', 'idle');
-    else if (!value.length && !verifiedExamToken) examCodeStatus('Masukkan 6 digit kode dari pengawas.', 'idle');
+    if (changedVerifiedCode) {
+      examCodeStatus('Kode berubah. Verifikasi ulang sebelum mulai.', 'idle');
+    } else if (!verifiedExamToken && value.length === 6 && !isExamCodeVerificationPending) {
+      verifikasiKodeMasuk();
+    } else if (!verifiedExamToken && value.length > 0 && value.length < 6) {
+      examCodeStatus('Lengkapi 6 digit kode.', 'idle');
+    } else if (!value.length && !verifiedExamToken && !isExamCodeVerificationPending) {
+      examCodeStatus('Masukkan 6 digit kode dari pengawas.', 'idle');
+    }
 }
 
 function initExamCodeVerification() {
@@ -2573,7 +2579,7 @@ function verifikasiKodeMasuk() {
     const verifyButton = document.getElementById('btnVerifikasiKode');
     const startButton = document.getElementById('btnMulai');
     const hiddenToken = document.getElementById('tokenInput');
-    if (!verifyButton || verifyButton.disabled) return;
+    if (!verifyButton || verifyButton.disabled || isExamCodeVerificationPending) return;
     if (!/^[0-9]{6}$/.test(code)) {
       examCodeStatus('Masukkan 6 digit kode dari pengawas.', 'error');
       animateExamCodeError();
@@ -2586,6 +2592,7 @@ function verifikasiKodeMasuk() {
     }
 
     clearExamCodeState();
+    isExamCodeVerificationPending = true;
     verifyButton.disabled = true;
     verifyButton.innerHTML = '<span class="student-exam-code-spinner" aria-hidden="true"></span> MEMERIKSA KODE';
     if (startButton) startButton.disabled = true;
@@ -2596,17 +2603,20 @@ function verifikasiKodeMasuk() {
       .withSuccessHandler(function (result) {
         examCodeInputs().forEach(function (input) { input.disabled = false; });
         if (examCodeValue() !== code) {
+          isExamCodeVerificationPending = false;
           verifyButton.disabled = examCodeValue().length !== 6;
           examCodeStatus('Kode berubah. Silakan verifikasi ulang.', 'error');
           return;
         }
         if (!result || result.status !== 'success' || !result.tokenUjian || Number(result.kodeExpiresAt) <= Date.now()) {
+          isExamCodeVerificationPending = false;
           verifyButton.disabled = false;
           verifyButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="m5 12 4 4L19 6"/><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/></svg> VERIFIKASI ULANG';
           examCodeStatus((result && result.message) || 'Kode tidak cocok atau sudah kedaluwarsa. Minta kode terbaru kepada pengawas.', 'error');
           animateExamCodeError();
           return;
         }
+        isExamCodeVerificationPending = false;
         verifiedExamToken = String(result.tokenUjian);
         verifiedExamCodeExpiresAt = Number(result.kodeExpiresAt);
         if (hiddenToken) hiddenToken.value = verifiedExamToken;
@@ -2617,6 +2627,7 @@ function verifikasiKodeMasuk() {
         examCodeStatus('Kode cocok. Anda dapat mulai ujian.', 'success');
       })
       .withFailureHandler(function (error) {
+        isExamCodeVerificationPending = false;
         examCodeInputs().forEach(function (input) { input.disabled = false; });
         verifyButton.disabled = false;
         verifyButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="m5 12 4 4L19 6"/><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/></svg> COBA VERIFIKASI LAGI';
