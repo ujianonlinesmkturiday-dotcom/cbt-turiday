@@ -299,9 +299,105 @@
       .getJadwalUjianSiswa(nis);
   }
 
+
+  function escapeNotificationHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (char) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char];
+    });
+  }
+
+  function updateNotificationBadge(count) {
+    const badge = byId('cbtNotifBadge');
+    if (!badge) return;
+    const unread = Math.max(0, Number(count) || 0);
+    badge.textContent = unread > 99 ? '99+' : String(unread);
+    badge.classList.toggle('hidden', unread === 0);
+    badge.classList.toggle('flex', unread > 0);
+  }
+
+  function fetchStudentNotifications(callback) {
+    const nis = sessionStorage.getItem('cbt_nis') || '';
+    if (!nis || !window.google || !google.script || !google.script.run) {
+      callback({ status: 'error', message: 'Layanan notifikasi belum tersedia.', items: [], unread: 0 });
+      return;
+    }
+    google.script.run
+      .withSuccessHandler(function (result) { callback(result || { status: 'error', items: [], unread: 0 }); })
+      .withFailureHandler(function (error) {
+        callback({ status: 'error', message: error && error.message ? error.message : 'Notifikasi gagal dimuat.', items: [], unread: 0 });
+      })
+      .getNotifikasiSaya('SISWA', nis);
+  }
+
+  function refreshStudentNotificationBadge() {
+    fetchStudentNotifications(function (result) {
+      if (result && result.status === 'success') updateNotificationBadge(result.unread);
+    });
+  }
+
+  window.openCbtNotifications = function () {
+    if (!window.Swal) return;
+    Swal.fire({
+      title: 'Notifikasi',
+      html: '<div class="cbt-student-notification-list" style="text-align:left"><p style="color:#64748b;padding:18px 8px">Memuat notifikasi...</p></div>',
+      width: 560,
+      showConfirmButton: false,
+      showCloseButton: true,
+      didOpen: function (popup) {
+        const list = popup.querySelector('.cbt-student-notification-list');
+        fetchStudentNotifications(function (result) {
+          if (!list) return;
+          if (!result || result.status !== 'success') {
+            list.textContent = result && result.message ? result.message : 'Notifikasi belum dapat dimuat.';
+            return;
+          }
+          updateNotificationBadge(result.unread);
+          if (!Array.isArray(result.items) || !result.items.length) {
+            list.innerHTML = '<div style="padding:28px 12px;text-align:center;color:#64748b"><div style="font-size:28px;margin-bottom:8px">🔔</div><strong style="display:block;color:#243b5b;margin-bottom:4px">Belum ada notifikasi</strong><span style="font-size:13px">Pengumuman dan pengingat ujian akan muncul di sini.</span></div>';
+            return;
+          }
+          list.innerHTML = result.items.map(function (item, index) {
+            return '<button type="button" data-notif-index="' + index + '" style="display:block;width:100%;text-align:left;padding:13px 14px;margin:0 0 9px;border:1px solid ' + (item.dibaca ? '#e5ebf4' : '#bfd4fb') + ';border-radius:12px;background:' + (item.dibaca ? '#fff' : '#f3f7ff') + ';cursor:pointer">' +
+              '<span style="display:flex;align-items:center;justify-content:space-between;gap:8px"><strong style="font-size:13px;color:#203653">' + escapeNotificationHtml(item.judul || 'Notifikasi') + '</strong>' +
+              (item.dibaca ? '' : '<span style="width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#2866c7"></span>') + '</span>' +
+              '<span style="display:block;margin-top:5px;font-size:12px;line-height:1.55;color:#52627a">' + escapeNotificationHtml(item.pesan || '') + '</span>' +
+              '<span style="display:block;margin-top:7px;font-size:10px;color:#8492a6">' + escapeNotificationHtml(item.dibuat || '') + '</span></button>';
+          }).join('');
+          list.querySelectorAll('[data-notif-index]').forEach(function (button) {
+            button.addEventListener('click', function () {
+              const item = result.items[Number(button.dataset.notifIndex)];
+              if (!item) return;
+              const nis = sessionStorage.getItem('cbt_nis') || '';
+              const openLink = function () {
+                if (item.link && (item.link.charAt(0) === '/' || /^https:\/\//i.test(item.link))) {
+                  window.location.href = item.link;
+                }
+              };
+              if (item.dibaca) { openLink(); return; }
+              google.script.run
+                .withSuccessHandler(function () {
+                  item.dibaca = true;
+                  updateNotificationBadge(Math.max(0, (Number(result.unread) || 0) - 1));
+                  if (item.link) {
+                    Swal.close();
+                    openLink();
+                  } else {
+                    window.openCbtNotifications();
+                  }
+                })
+                .withFailureHandler(function () { Swal.showValidationMessage('Notifikasi belum dapat ditandai dibaca.'); })
+                .tandaiNotifikasiDibaca(item.id, 'SISWA', nis);
+            });
+          });
+        });
+      }
+    });
+  };
+
   function initStudentDashboard() {
     if (!byId('stateBelumMulai')) return;
     updateStudentIdentity();
+    refreshStudentNotificationBadge();
 
     document.querySelectorAll('[data-student-filter]').forEach(function (button) {
       button.addEventListener('click', function () {
