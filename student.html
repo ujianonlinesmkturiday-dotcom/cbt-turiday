@@ -2498,15 +2498,17 @@ function syncExamCodeEntry() {
     const verifyButton = document.getElementById('btnVerifikasiKode');
     const startButton = document.getElementById('btnMulai');
     const wrapper = document.getElementById('studentExamCodeEntry');
+    let changedVerifiedCode = false;
     if (verifiedExamToken) {
       clearExamCodeState();
-      examCodeStatus('Kode berubah. Verifikasi ulang sebelum mulai.', 'idle');
+      changedVerifiedCode = true;
     } else if (wrapper) {
       wrapper.classList.remove('is-invalid', 'is-verified', 'is-shaking');
     }
     if (verifyButton) verifyButton.disabled = value.length !== 6;
     if (startButton) startButton.disabled = !verifiedExamToken || Date.now() >= verifiedExamCodeExpiresAt;
-    if (!verifiedExamToken && value.length === 6) examCodeStatus('Kode siap diverifikasi.', 'idle');
+    if (changedVerifiedCode) examCodeStatus('Kode berubah. Verifikasi ulang sebelum mulai.', 'idle');
+    else if (!verifiedExamToken && value.length === 6) examCodeStatus('Kode siap diverifikasi.', 'idle');
     else if (!verifiedExamToken && value.length > 0 && value.length < 6) examCodeStatus('Lengkapi 6 digit kode.', 'idle');
     else if (!value.length && !verifiedExamToken) examCodeStatus('Masukkan 6 digit kode dari pengawas.', 'idle');
 }
@@ -2518,7 +2520,7 @@ function initExamCodeVerification() {
     verifyButton.dataset.bound = '1';
 
     function distribute(value, startIndex) {
-      const digits = String(value || '').replace(/\\D/g, '');
+      const digits = String(value || '').replace(/[^0-9]/g, '');
       const start = Math.max(0, startIndex || 0);
       digits.slice(0, 6 - start).split('').forEach(function (digit, offset) {
         inputs[start + offset].value = digit;
@@ -2530,7 +2532,7 @@ function initExamCodeVerification() {
 
     inputs.forEach(function (input, index) {
       input.addEventListener('input', function () {
-        const digits = input.value.replace(/\\D/g, '');
+        const digits = input.value.replace(/[^0-9]/g, '');
         if (digits.length > 1) {
           distribute(digits, index);
           return;
@@ -2572,7 +2574,7 @@ function verifikasiKodeMasuk() {
     const startButton = document.getElementById('btnMulai');
     const hiddenToken = document.getElementById('tokenInput');
     if (!verifyButton || verifyButton.disabled) return;
-    if (!/^\\d{6}$/.test(code)) {
+    if (!/^[0-9]{6}$/.test(code)) {
       examCodeStatus('Masukkan 6 digit kode dari pengawas.', 'error');
       animateExamCodeError();
       return;
@@ -2587,10 +2589,17 @@ function verifikasiKodeMasuk() {
     verifyButton.disabled = true;
     verifyButton.innerHTML = '<span class="student-exam-code-spinner" aria-hidden="true"></span> MEMERIKSA KODE';
     if (startButton) startButton.disabled = true;
+    examCodeInputs().forEach(function (input) { input.disabled = true; });
     examCodeStatus('Memeriksa kode ke server...', 'loading');
 
     google.script.run
       .withSuccessHandler(function (result) {
+        examCodeInputs().forEach(function (input) { input.disabled = false; });
+        if (examCodeValue() !== code) {
+          verifyButton.disabled = examCodeValue().length !== 6;
+          examCodeStatus('Kode berubah. Silakan verifikasi ulang.', 'error');
+          return;
+        }
         if (!result || result.status !== 'success' || !result.tokenUjian || Number(result.kodeExpiresAt) <= Date.now()) {
           verifyButton.disabled = false;
           verifyButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="m5 12 4 4L19 6"/><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/></svg> VERIFIKASI ULANG';
@@ -2608,6 +2617,7 @@ function verifikasiKodeMasuk() {
         examCodeStatus('Kode cocok. Anda dapat mulai ujian.', 'success');
       })
       .withFailureHandler(function (error) {
+        examCodeInputs().forEach(function (input) { input.disabled = false; });
         verifyButton.disabled = false;
         verifyButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="m5 12 4 4L19 6"/><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/></svg> COBA VERIFIKASI LAGI';
         examCodeStatus((error && error.message) || 'Verifikasi gagal. Periksa koneksi, lalu coba lagi.', 'error');
@@ -2618,14 +2628,19 @@ function verifikasiKodeMasuk() {
 
  function mulaiUjian() {
     if (!verifiedExamToken || Date.now() >= verifiedExamCodeExpiresAt) {
+      const expired = !!verifiedExamToken;
       verifiedExamToken = '';
       verifiedExamCodeExpiresAt = 0;
       const hiddenToken = document.getElementById('tokenInput');
       if (hiddenToken) hiddenToken.value = '';
       const startButton = document.getElementById('btnMulai');
+      const verifyButton = document.getElementById('btnVerifikasiKode');
+      const wrapper = document.getElementById('studentExamCodeEntry');
       if (startButton) startButton.disabled = true;
-      examCodeStatus('Kode belum diverifikasi atau sudah kedaluwarsa. Masukkan kode terbaru.', 'error');
-      return Swal.fire('Verifikasi Diperlukan', 'Masukkan dan verifikasi 6 digit kode dari pengawas sebelum mulai ujian.', 'info');
+      if (verifyButton) verifyButton.disabled = examCodeValue().length !== 6;
+      if (wrapper) wrapper.classList.remove('is-verified', 'is-invalid', 'is-shaking');
+      examCodeStatus(expired ? 'Kode verifikasi kedaluwarsa. Minta kode terbaru dari pengawas.' : 'Kode belum diverifikasi. Verifikasi 6 digit kode sebelum mulai.', 'error');
+      return Swal.fire('Verifikasi Diperlukan', 'Masukkan dan verifikasi 6 digit kode terbaru dari pengawas sebelum mulai ujian.', 'info');
     }
     const token = verifiedExamToken;
 
