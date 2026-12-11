@@ -3175,7 +3175,7 @@ function _cbtKodeMasukUnikUntukSlot_(rows, now, slot) {
 
     const code = String(codeNumber).padStart(6, '0');
     assigned[tokenMaster] = code;
-    occupied[code] = tokenMaster;
+    occupied[String(codeNumber)] = tokenMaster;
     activeCount++;
     if (probes > 0) collisionCount++;
   }
