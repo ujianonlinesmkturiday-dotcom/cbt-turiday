@@ -1767,3 +1767,26 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) {
     font-size: 9px !important;
   }
 }
+
+
+/* Mobile schedule filters: wrap naturally instead of showing an unnecessary horizontal scrollbar. */
+@media (max-width: 860px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-filters {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    overflow-x: visible !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    row-gap: 5px !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-filters::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-filter {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+}
