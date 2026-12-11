@@ -1667,3 +1667,103 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) {
   .cbt-student-sidebar-profile-copy strong { font-size: 11px !important; }
   .cbt-student-sidebar-profile-copy small { font-size: 9px !important; }
 }
+
+
+/* Mobile glass dock navigation for the student dashboard. */
+@media (max-width: 860px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom)) !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-sidebar-nav {
+    position: fixed !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+    z-index: 1000 !important;
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 5px !important;
+    width: min(94vw, 440px) !important;
+    max-width: calc(100vw - 20px) !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    overflow: visible !important;
+    transform: translateX(-50%) !important;
+    border: 1px solid rgba(255, 255, 255, .76) !important;
+    border-radius: 22px !important;
+    background: rgba(255, 255, 255, .76) !important;
+    box-shadow:
+      0 10px 34px rgba(25, 55, 100, .16),
+      0 2px 8px rgba(25, 55, 100, .07),
+      inset 0 1px 0 rgba(255, 255, 255, .9) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(1.55) !important;
+    backdrop-filter: blur(22px) saturate(1.55) !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-sidebar-nav a {
+    display: flex !important;
+    min-width: 0 !important;
+    min-height: 58px !important;
+    flex: initial !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    padding: 7px 4px !important;
+    border: 1px solid transparent !important;
+    border-radius: 15px !important;
+    background: transparent !important;
+    color: #5c6f8c !important;
+    font-family: "Plus Jakarta Sans", sans-serif !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    box-shadow: none !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-sidebar-nav a svg {
+    display: block !important;
+    width: 19px !important;
+    height: 19px !important;
+    flex: 0 0 19px !important;
+    stroke: currentColor !important;
+    stroke-width: 1.8 !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-sidebar-nav a.active {
+    border-color: rgba(191, 215, 255, .72) !important;
+    background: rgba(226, 238, 255, .92) !important;
+    color: #245fbb !important;
+    box-shadow: 0 3px 10px rgba(45, 105, 190, .09) !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-sidebar-nav a:active {
+    transform: scale(.97);
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-sidebar-profile {
+    margin-bottom: 2px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-sidebar-nav {
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    padding: 6px !important;
+    gap: 3px !important;
+    border-radius: 19px !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-sidebar-nav a {
+    min-height: 54px !important;
+    font-size: 9px !important;
+  }
+}
