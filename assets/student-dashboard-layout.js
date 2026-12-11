@@ -1,0 +1,314 @@
+(function () {
+  'use strict';
+
+  const PAGE_SIZE = 4;
+  let scheduleItems = [];
+  let activeFilter = 'SEMUA';
+  let currentPage = 1;
+
+  const byId = function (id) { return document.getElementById(id); };
+  const text = function (value, fallback) {
+    const valueText = String(value == null ? '' : value).trim();
+    return valueText || (fallback || '-');
+  };
+
+  function setText(id, value) {
+    const node = byId(id);
+    if (node) node.textContent = value;
+  }
+
+  function subjectIcon(subject) {
+    const value = String(subject || '').toLowerCase();
+    if (value.includes('matematika')) return '📐';
+    if (value.includes('bahasa inggris')) return '🌐';
+    if (value.includes('bahasa')) return '📝';
+    if (value.includes('sejarah')) return '🏛️';
+    if (value.includes('produktif') || value.includes('kejuruan') || value.includes('teknik')) return '🛠️';
+    if (value.includes('agama')) return '📖';
+    if (value.includes('olahraga') || value.includes('pjok')) return '⚽';
+    if (value.includes('pkn') || value.includes('pancasila')) return '⚖️';
+    if (value.includes('informatika') || value.includes('komputer')) return '💻';
+    return '📚';
+  }
+
+  function makeNode(tag, className, value) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value !== undefined) node.textContent = value;
+    return node;
+  }
+
+  function updateStudentIdentity() {
+    const name = text(sessionStorage.getItem('cbt_nama'), 'Siswa');
+    const nis = text(sessionStorage.getItem('cbt_nis'), '-');
+    const initials = name.split(/\s+/).slice(0, 2).map(function (part) {
+      return part.charAt(0);
+    }).join('').toUpperCase() || 'S';
+
+    setText('studentProfileName', name);
+    setText('studentProfileNis', nis);
+    setText('studentProfileInitials', initials);
+    setText('studentCurrentDate', new Intl.DateTimeFormat('id-ID', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    }).format(new Date()));
+  }
+
+  function countsFor(items) {
+    return {
+      upcoming: items.filter(function (item) { return item.status === 'AKAN_DATANG'; }).length,
+      live: items.filter(function (item) { return item.status === 'BERLANGSUNG'; }).length,
+      done: items.filter(function (item) { return item.status === 'SELESAI'; }).length
+    };
+  }
+
+  function updateSummary(items) {
+    const counts = countsFor(items);
+    setText('studentUpcomingCount', counts.upcoming);
+    setText('studentLiveCount', counts.live);
+    setText('studentDoneCount', counts.done);
+    document.querySelectorAll('[data-student-filter]').forEach(function (button) {
+      const status = button.dataset.studentFilter;
+      const count = status === 'SEMUA' ? items.length :
+        status === 'AKAN_DATANG' ? counts.upcoming :
+        status === 'BERLANGSUNG' ? counts.live : counts.done;
+      const target = button.querySelector('[data-filter-count]');
+      if (target) target.textContent = String(count);
+    });
+  }
+
+  function focusTokenEntry() {
+    const card = byId('studentAccessCard');
+    const input = byId('tokenInput');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (card) card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    if (input) {
+      window.setTimeout(function () {
+        input.focus({ preventScroll: true });
+      }, reduceMotion ? 0 : 180);
+    }
+  }
+
+  function createScheduleCard(item) {
+    const card = makeNode('article', 'cbt-student-schedule-card');
+    const top = makeNode('div', 'cbt-student-schedule-card-top');
+    const subject = makeNode('div', 'cbt-student-subject');
+    const icon = makeNode('span', 'cbt-student-subject-icon', subjectIcon(item.mapel));
+    const copy = makeNode('div', 'cbt-student-subject-copy');
+    const title = makeNode('h3', '', text(item.mapel, 'Ujian'));
+    const meta = makeNode('p', '', [item.kelas, item.jurusan, item.jenis].filter(Boolean).join(' • ') || 'Mata pelajaran');
+    const status = makeNode('span', 'cbt-student-status');
+    copy.append(title, meta);
+    subject.append(icon, copy);
+
+    if (item.status === 'BERLANGSUNG') {
+      status.classList.add('is-live');
+      status.textContent = 'Berlangsung';
+    } else if (item.status === 'SELESAI') {
+      status.classList.add('is-done');
+      status.textContent = 'Selesai';
+    } else {
+      status.textContent = 'Akan datang';
+    }
+    top.append(subject, status);
+
+    const details = makeNode('div', 'cbt-student-card-details');
+    const date = makeNode('div');
+    date.append(makeNode('span', '', 'Tanggal'));
+    date.append(makeNode('strong', '', item.tanggalSelesai
+      ? text(item.tanggal) + ' – ' + text(item.tanggalSelesai)
+      : text(item.tanggal)));
+    const time = makeNode('div');
+    time.append(makeNode('span', '', 'Waktu'));
+    time.append(makeNode('strong', '', text(item.jamMulai, '--:--') + ' – ' + text(item.jamSelesai, '--:--')));
+    details.append(date, time);
+
+    const room = makeNode('p', 'cbt-student-card-room', 'Ruang: ' + text(item.ruang, 'Belum ditentukan'));
+    const footer = makeNode('div', 'cbt-student-card-footer');
+    const hint = makeNode('small');
+    const action = makeNode('button', 'cbt-student-card-action');
+    action.type = 'button';
+
+    if (item.status === 'BERLANGSUNG') {
+      hint.textContent = 'Kode dari pengawas diperlukan';
+      action.textContent = 'Masukkan token';
+      action.addEventListener('click', focusTokenEntry);
+    } else if (item.status === 'SELESAI') {
+      hint.textContent = 'Waktu ujian telah selesai';
+      action.textContent = 'Selesai';
+      action.disabled = true;
+    } else {
+      hint.textContent = 'Tombol aktif saat jadwal dimulai';
+      action.textContent = 'Belum dimulai';
+      action.disabled = true;
+    }
+
+    footer.append(hint, action);
+    card.append(top, details, room, footer);
+    return card;
+  }
+
+  function createPagination(totalItems, totalPages, startIndex) {
+    const pagination = makeNode('nav', 'cbt-student-pagination');
+    pagination.setAttribute('aria-label', 'Navigasi halaman jadwal ujian');
+
+    const endIndex = Math.min(startIndex + PAGE_SIZE, totalItems);
+    pagination.append(makeNode('span', 'cbt-student-pagination-summary',
+      'Menampilkan ' + (startIndex + 1) + '–' + endIndex + ' dari ' + totalItems + ' ujian'));
+
+    const controls = makeNode('div', 'cbt-student-pagination-controls');
+    const previous = makeNode('button', 'cbt-student-page-button', '← Sebelumnya');
+    previous.type = 'button';
+    previous.disabled = currentPage <= 1;
+    previous.addEventListener('click', function () {
+      if (currentPage <= 1) return;
+      currentPage -= 1;
+      renderSchedule();
+    });
+
+    const pageLabel = makeNode('span', 'cbt-student-page-current',
+      'Halaman ' + currentPage + ' / ' + totalPages);
+    pageLabel.setAttribute('aria-live', 'polite');
+
+    const next = makeNode('button', 'cbt-student-page-button is-primary', 'Selanjutnya →');
+    next.type = 'button';
+    next.disabled = currentPage >= totalPages;
+    next.addEventListener('click', function () {
+      if (currentPage >= totalPages) return;
+      currentPage += 1;
+      renderSchedule();
+    });
+
+    controls.append(previous, pageLabel, next);
+    pagination.append(controls);
+    return pagination;
+  }
+
+  function renderSchedule() {
+    const list = byId('siswaScheduleList');
+    if (!list) return;
+
+    const query = text((byId('studentScheduleSearch') || {}).value, '').toLowerCase();
+    const searched = scheduleItems.filter(function (item) {
+      const haystack = [item.mapel, item.kelas, item.jurusan, item.jenis].join(' ').toLowerCase();
+      return !query || haystack.includes(query);
+    });
+    updateSummary(scheduleItems);
+
+    const filtered = searched.filter(function (item) {
+      return activeFilter === 'SEMUA' || item.status === activeFilter;
+    });
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    currentPage = Math.min(Math.max(currentPage, 1), totalPages);
+    const startIndex = (currentPage - 1) * PAGE_SIZE;
+    const visible = filtered.slice(startIndex, startIndex + PAGE_SIZE);
+
+    list.replaceChildren();
+    if (!filtered.length) {
+      const empty = query
+        ? 'Tidak ada jadwal yang cocok dengan pencarianmu.'
+        : activeFilter === 'AKAN_DATANG'
+          ? 'Belum ada ujian yang dijadwalkan.'
+          : activeFilter === 'BERLANGSUNG'
+            ? 'Tidak ada ujian yang sedang berlangsung.'
+            : activeFilter === 'SELESAI'
+              ? 'Belum ada ujian yang selesai.'
+              : 'Belum ada jadwal ujian untuk akun ini.';
+      list.append(makeNode('div', 'cbt-student-schedule-empty', empty));
+      return;
+    }
+
+    const grid = makeNode('div', 'cbt-student-schedule-grid');
+    visible.forEach(function (item) {
+      grid.append(createScheduleCard(item));
+    });
+    list.append(grid);
+
+    if (filtered.length > PAGE_SIZE) {
+      list.append(createPagination(filtered.length, totalPages, startIndex));
+    }
+  }
+
+  function setActiveFilter(status) {
+    activeFilter = status;
+    currentPage = 1;
+    document.querySelectorAll('[data-student-filter]').forEach(function (button) {
+      const active = button.dataset.studentFilter === status;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    renderSchedule();
+  }
+
+  function loadSchedule() {
+    const list = byId('siswaScheduleList');
+    const nis = sessionStorage.getItem('cbt_nis') || '';
+    if (!list || !nis) return;
+
+    list.textContent = 'Memuat jadwal ujian...';
+    if (!window.google || !google.script || !google.script.run) {
+      list.textContent = 'Jadwal belum dapat dimuat. Silakan muat ulang halaman.';
+      return;
+    }
+
+    google.script.run
+      .withSuccessHandler(function (response) {
+        if (!response || response.status !== 'success' || !Array.isArray(response.jadwal)) {
+          scheduleItems = [];
+          renderSchedule();
+          return;
+        }
+        scheduleItems = response.jadwal;
+        currentPage = 1;
+        renderSchedule();
+      })
+      .withFailureHandler(function () {
+        list.textContent = 'Jadwal belum dapat dimuat. Periksa koneksi dan muat ulang halaman.';
+      })
+      .getJadwalUjianSiswa(nis);
+  }
+
+  function initStudentDashboard() {
+    if (!byId('stateBelumMulai')) return;
+    updateStudentIdentity();
+
+    document.querySelectorAll('[data-student-filter]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        setActiveFilter(button.dataset.studentFilter || 'SEMUA');
+      });
+    });
+
+    const search = byId('studentScheduleSearch');
+    if (search) {
+      search.addEventListener('input', function () {
+        currentPage = 1;
+        renderSchedule();
+      });
+    }
+
+    document.querySelectorAll('[data-student-nav]').forEach(function (link) {
+      link.addEventListener('click', function (event) {
+        const target = byId(link.dataset.studentNav);
+        if (!target) return;
+        event.preventDefault();
+        document.querySelectorAll('[data-student-nav]').forEach(function (item) {
+          const active = item === link;
+          item.classList.toggle('active', active);
+          if (active) item.setAttribute('aria-current', 'page');
+          else item.removeAttribute('aria-current');
+        });
+        target.scrollIntoView({
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+          block: 'start'
+        });
+      });
+    });
+
+    loadSchedule();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initStudentDashboard, { once: true });
+  } else {
+    initStudentDashboard();
+  }
+})();
