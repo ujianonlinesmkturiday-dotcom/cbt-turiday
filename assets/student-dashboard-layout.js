@@ -239,15 +239,38 @@
     renderSchedule();
   }
 
+  function showScheduleError(message) {
+    const list = byId('siswaScheduleList');
+    if (!list) return;
+    list.setAttribute('aria-busy', 'false');
+    const panel = makeNode('div', 'cbt-student-schedule-empty');
+    panel.append(makeNode('p', '', text(message, 'Jadwal belum dapat dimuat.')));
+    const retry = makeNode('button', 'cbt-student-retry-button', 'Coba lagi');
+    retry.type = 'button';
+    retry.addEventListener('click', loadSchedule);
+    panel.append(retry);
+    list.replaceChildren(panel);
+  }
+
   function loadSchedule() {
     const list = byId('siswaScheduleList');
     const nis = sessionStorage.getItem('cbt_nis') || '';
-    if (!list || !nis) return;
+    if (!list) return;
 
-    list.textContent = 'Memuat jadwal ujian...';
+    list.setAttribute('aria-busy', 'true');
+    list.replaceChildren(makeNode('div', 'cbt-student-schedule-empty', 'Memuat jadwal ujian...'));
+
+    if (!nis) {
+      scheduleItems = [];
+      updateSummary([]);
+      showScheduleError('Identitas siswa belum terbaca. Silakan keluar, lalu login kembali.');
+      return;
+    }
+
     if (!window.google || !google.script || !google.script.run) {
-      list.setAttribute('aria-busy', 'false');
-      list.textContent = 'Jadwal belum dapat dimuat. Silakan muat ulang halaman.';
+      scheduleItems = [];
+      updateSummary([]);
+      showScheduleError('Layanan jadwal belum tersedia. Muat ulang halaman untuk mencoba kembali.');
       return;
     }
 
@@ -257,17 +280,21 @@
         if (!response || response.status !== 'success' || !Array.isArray(response.jadwal)) {
           scheduleItems = [];
           updateSummary([]);
-          list.replaceChildren(makeNode('div', 'cbt-student-schedule-empty',
-            response && response.message ? response.message : 'Jadwal belum dapat dimuat. Coba muat ulang halaman.'));
+          showScheduleError(response && response.message
+            ? response.message
+            : 'Data jadwal belum dapat dibaca. Silakan coba lagi.');
           return;
         }
         scheduleItems = response.jadwal;
         currentPage = 1;
         renderSchedule();
       })
-      .withFailureHandler(function () {
-        list.setAttribute('aria-busy', 'false');
-        list.textContent = 'Jadwal belum dapat dimuat. Periksa koneksi dan muat ulang halaman.';
+      .withFailureHandler(function (error) {
+        scheduleItems = [];
+        updateSummary([]);
+        showScheduleError(error && error.message
+          ? error.message
+          : 'Koneksi ke server jadwal terputus. Periksa internet, lalu coba lagi.');
       })
       .getJadwalUjianSiswa(nis);
   }

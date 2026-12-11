@@ -955,3 +955,121 @@ body.student-dashboard #stateBelumMulai.active {
     transition: none !important;
   }
 }
+
+
+/* The pre-exam dashboard uses natural document scrolling; exam mode keeps its own viewport rules. */
+html:has(body.student-dashboard #stateBelumMulai.active) {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  scroll-padding-top: 92px;
+}
+
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) {
+  display: flex !important;
+  flex-direction: column !important;
+  height: auto !important;
+  min-height: 100vh !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: auto !important;
+}
+
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) > header.header-modern {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 50 !important;
+  flex: 0 0 auto !important;
+}
+
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) > main.main-content {
+  position: relative !important;
+  display: block !important;
+  flex: 1 0 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) #stateBelumMulai.active {
+  display: block !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout {
+  padding-bottom: max(44px, env(safe-area-inset-bottom)) !important;
+}
+
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout,
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout *,
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) > header.header-modern,
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) > header.header-modern * {
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif !important;
+  text-rendering: optimizeLegibility;
+}
+
+.cbt-student-layout .cbt-student-sidebar-brand strong { font-size: 13px; }
+.cbt-student-layout .cbt-student-sidebar-brand small,
+.cbt-student-layout .cbt-student-sidebar-label { font-size: 10px; }
+.cbt-student-layout .cbt-student-sidebar-nav a { font-size: 12px; }
+.cbt-student-layout .cbt-student-sidebar-help strong { font-size: 11px; }
+.cbt-student-layout .cbt-student-sidebar-help p { font-size: 10px; line-height: 1.6; }
+.cbt-student-layout .cbt-student-sidebar-profile-copy strong { font-size: 11px; }
+.cbt-student-layout .cbt-student-sidebar-profile-copy small { font-size: 10px; }
+.cbt-student-layout .cbt-student-welcome-kicker { font-size: 10px; }
+.cbt-student-layout .cbt-student-welcome-panel p:not(.cbt-student-welcome-kicker) { font-size: 12px; }
+.cbt-student-layout .cbt-student-date-card span { font-size: 10px; }
+.cbt-student-layout .cbt-student-date-card strong { font-size: 12px; }
+.cbt-student-layout .cbt-student-summary-card p { font-size: 10px; }
+.cbt-student-layout .cbt-student-summary-card strong { font-size: 24px; }
+.cbt-student-layout .cbt-student-panel-heading h2 { font-size: 16px; }
+.cbt-student-layout .cbt-student-panel-heading p { font-size: 11px; }
+.cbt-student-layout .cbt-student-search input { font-size: 11px !important; }
+.cbt-student-layout .cbt-student-filter { font-size: 10px; }
+.cbt-student-layout .cbt-student-filter span { font-size: 9px; }
+.cbt-student-layout .cbt-student-subject-copy h3 { font-size: 12px; }
+.cbt-student-layout .cbt-student-subject-copy p { font-size: 9px; }
+.cbt-student-layout .cbt-student-status { font-size: 9px; }
+.cbt-student-layout .cbt-student-card-details span { font-size: 9px; }
+.cbt-student-layout .cbt-student-card-details strong { font-size: 10px; }
+.cbt-student-layout .cbt-student-card-room { font-size: 10px; }
+.cbt-student-layout .cbt-student-card-footer small { font-size: 9px; }
+.cbt-student-layout .cbt-student-card-action { font-size: 10px; }
+.cbt-student-layout .cbt-student-schedule-empty { font-size: 12px; }
+.cbt-student-layout .cbt-student-pagination-summary,
+.cbt-student-layout .cbt-student-page-current,
+.cbt-student-layout .cbt-student-page-button { font-size: 10px; }
+.cbt-student-layout .token-card-heading h2 { font-size: 25px; }
+.cbt-student-layout .token-card-heading p { font-size: 12px; }
+.cbt-student-layout .token-entry-form label { font-size: 11px; }
+.cbt-student-layout .token-entry-note { font-size: 10px; }
+
+.cbt-student-retry-button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 12px;
+  padding: 0 15px;
+  border: 1px solid #cbdcf4;
+  border-radius: 10px;
+  background: #eff5ff;
+  color: #245cae;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cbt-student-retry-button:hover {
+  border-color: #a9c5ed;
+  background: #e5efff;
+}
+
+.cbt-student-layout [id^="student"] {
+  scroll-margin-top: 94px;
+}

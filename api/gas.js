@@ -1,5 +1,5 @@
 const ALLOWED_FUNCTIONS = new Set([
-  'cekLoginServer', 'logoutCbtSession', 'cekToken', 'checkSiswaLocked', 'getAksesSiswa', 'getUjianSekaligus', 'getDraftJawabanUjian', 'saveDraftJawabanUjian', 'lockSiswa',
+  'cekLoginServer', 'logoutCbtSession', 'cekToken', 'getJadwalUjianSiswa', 'checkSiswaLocked', 'getAksesSiswa', 'getUjianSekaligus', 'getDraftJawabanUjian', 'saveDraftJawabanUjian', 'lockSiswa',
   'submitUjian', 'updateStudentActivity', 'uploadJawabanGambar',
   'checkIsPengujiPkl', 'getAnalisisButirSoal', 'getArsipKoreksi', 'getArsipSoal', 'getDaftarTahunAjaran',
   'getDiaksesGuru', 'getIdentitasSekolah', 'getListKoreksi', 'getMapelAksesGuru', 'getMasterMapel',
