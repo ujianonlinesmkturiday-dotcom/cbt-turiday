@@ -1536,3 +1536,134 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-s
     padding: 0 0 24px !important;
   }
 }
+
+
+/* Pre-exam dashboard: remove the separate top bar and keep identity/actions in the sidebar. */
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) > header.header-modern {
+  display: none !important;
+}
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+.cbt-student-sidebar-profile {
+  gap: 9px;
+  align-items: center;
+}
+.cbt-student-sidebar-profile-copy {
+  flex: 1 1 auto;
+}
+.cbt-student-sidebar-actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+}
+.cbt-student-sidebar-action {
+  position: relative;
+  display: inline-flex;
+  width: 35px;
+  height: 35px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid #dce6f4;
+  border-radius: 10px;
+  background: #f5f8ff;
+  color: #2866c7;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease;
+}
+.cbt-student-sidebar-action:hover {
+  border-color: #b9cff5;
+  background: #eaf1ff;
+}
+.cbt-student-sidebar-action svg { width: 17px; height: 17px; }
+.cbt-student-sidebar-action.is-logout {
+  border-color: #f1caca;
+  background: #fff7f7;
+  color: #c24141;
+}
+.cbt-student-sidebar-action.is-logout:hover {
+  border-color: #e9aaaa;
+  background: #feecec;
+}
+.cbt-student-sidebar-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: inline-flex;
+  min-width: 17px;
+  height: 17px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border: 2px solid #fff;
+  border-radius: 99px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+}
+.cbt-student-sidebar-badge.hidden { display: none !important; }
+
+@media (min-width: 861px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout {
+    grid-template-columns: 240px minmax(0, 1fr) !important;
+    column-gap: 28px !important;
+    padding-top: 18px !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-sidebar {
+    top: 18px !important;
+    height: calc(100dvh - 36px) !important;
+    max-height: calc(100dvh - 36px) !important;
+  }
+}
+
+@media (max-width: 860px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    gap: 12px !important;
+    padding: 12px !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-sidebar {
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 12px !important;
+    overflow: visible !important;
+    border: 1px solid var(--student-layout-line) !important;
+    border-radius: 15px !important;
+    box-shadow: 0 4px 14px rgba(30, 55, 95, .04) !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-sidebar-brand {
+    display: flex !important;
+    padding: 0 3px 10px !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-sidebar-label {
+    display: block !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-sidebar-help {
+    display: none !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-sidebar-profile {
+    display: flex !important;
+    margin-top: 9px !important;
+    padding: 9px 2px 0 !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-sidebar-nav {
+    display: flex !important;
+    gap: 6px !important;
+    overflow-x: auto !important;
+  }
+}
+@media (max-width: 480px) {
+  .cbt-student-sidebar-actions { gap: 5px; }
+  .cbt-student-sidebar-action { width: 33px; height: 33px; }
+  .cbt-student-sidebar-profile-copy strong { font-size: 11px !important; }
+  .cbt-student-sidebar-profile-copy small { font-size: 9px !important; }
+}
