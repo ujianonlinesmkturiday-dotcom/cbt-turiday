@@ -3139,6 +3139,55 @@ function _cbtKodeMasukUntukSlot_(tokenMaster, slot) {
   return String(number % 1000000).padStart(6, '0');
 }
 
+function _cbtKodeMasukUnikUntukSlot_(rows, now, slot) {
+  const assigned = Object.create(null);
+  const occupied = Object.create(null);
+  let activeCount = 0;
+  let collisionCount = 0;
+
+  // Sheet rows are append-only through the token form, so existing assignments stay stable.
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    if (String(row[4] || '').trim().toUpperCase() !== 'AKTIF') continue;
+    const window = _cbtJendelaToken_(row);
+    if (!window || now < window.start || now > window.end) continue;
+
+    const tokenMaster = String(row[0] || '').trim();
+    if (!tokenMaster) {
+      return { ok: false, message: 'Ada token aktif tanpa ID. Periksa sheet Token.' };
+    }
+    if (Object.prototype.hasOwnProperty.call(assigned, tokenMaster)) {
+      return { ok: false, message: 'Ada ID token aktif yang duplikat. Periksa sheet Token sebelum ujian dilanjutkan.' };
+    }
+    if (activeCount >= 1000000) {
+      return { ok: false, message: 'Jumlah token aktif melebihi kapasitas kode akses 6 digit.' };
+    }
+
+    let codeNumber = Number(_cbtKodeMasukUntukSlot_(tokenMaster, slot));
+    let probes = 0;
+    while (occupied[String(codeNumber)] && probes < 1000000) {
+      codeNumber = (codeNumber + 1) % 1000000;
+      probes++;
+    }
+    if (probes >= 1000000) {
+      return { ok: false, message: 'Kode akses unik tidak dapat dialokasikan. Hubungi administrator.' };
+    }
+
+    const code = String(codeNumber).padStart(6, '0');
+    assigned[tokenMaster] = code;
+    occupied[code] = tokenMaster;
+    activeCount++;
+    if (probes > 0) collisionCount++;
+  }
+
+  return {
+    ok: true,
+    codes: assigned,
+    activeCount: activeCount,
+    collisionCount: collisionCount
+  };
+}
+
 function _cbtParseTanggalToken_(value) {
   if (value instanceof Date && !isNaN(value.getTime())) {
     return Utilities.formatDate(value, Session.getScriptTimeZone(), 'yyyy-MM-dd');
@@ -3190,12 +3239,12 @@ function _cbtSiswaSesuaiToken_(studentRow, tokenRow) {
     (!tokenMajor || tokenMajor === 'SEMUA' || tokenMajor === studentMajor);
 }
 
-function _cbtInfoKodeToken_(row, now, slot) {
+function _cbtInfoKodeToken_(row, now, slot, assignedCode) {
   const window = _cbtJendelaToken_(row);
   if (!window || now < window.start || now > window.end || String(row[4] || '').trim().toUpperCase() !== 'AKTIF') return null;
   const expiry = (slot + 1) * 15 * 60 * 1000;
   return {
-    kode: _cbtKodeMasukUntukSlot_(row[0], slot),
+    kode: assignedCode !== undefined ? assignedCode : _cbtKodeMasukUntukSlot_(row[0], slot),
     mapel: String(row[1] || '').trim(),
     kelas: String(row[2] || '').trim(),
     jurusan: String(row[3] || '').trim(),
@@ -3222,6 +3271,8 @@ function getKodeMasukBergilir(role, username) {
     const rows = tokenSheet.getLastRow() > 1 ? tokenSheet.getRange(2, 1, tokenSheet.getLastRow() - 1, 11).getValues() : [];
     const now = new Date();
     const slot = Math.floor(now.getTime() / 900000);
+    const codeAssignments = _cbtKodeMasukUnikUntukSlot_(rows, now, slot);
+    if (!codeAssignments.ok) return { status: 'error', message: codeAssignments.message };
     const codes = [];
 
     let studentRows = [];
@@ -3245,7 +3296,8 @@ function getKodeMasukBergilir(role, username) {
     }
 
     rows.forEach(function (row) {
-      const info = _cbtInfoKodeToken_(row, now, slot);
+      const tokenMaster = String(row[0] || '').trim();
+      const info = _cbtInfoKodeToken_(row, now, slot, codeAssignments.codes[tokenMaster]);
       if (!info) return;
       if (accessRole === 'pengawas') {
         const roomsForToken = [];
@@ -3336,10 +3388,13 @@ function cekKodeMasuk(nis, kode) {
   const now = new Date();
   const slot = Math.floor(now.getTime() / 900000);
   const rows = tokenSheet.getLastRow() > 1 ? tokenSheet.getRange(2, 1, tokenSheet.getLastRow() - 1, 11).getValues() : [];
+  const codeAssignments = _cbtKodeMasukUnikUntukSlot_(rows, now, slot);
+  if (!codeAssignments.ok) return { status: 'error', message: codeAssignments.message };
   const matches = rows.filter(function (row) {
-    if (String(row[4] || '').trim().toUpperCase() !== 'AKTIF' || !_cbtSiswaSesuaiToken_(student, row)) return false;
-    const window = _cbtJendelaToken_(row);
-    return !!window && now >= window.start && now <= window.end && _cbtKodeMasukUntukSlot_(row[0], slot) === cleanCode;
+    const tokenMaster = String(row[0] || '').trim();
+    return String(row[4] || '').trim().toUpperCase() === 'AKTIF' &&
+      _cbtSiswaSesuaiToken_(student, row) &&
+      codeAssignments.codes[tokenMaster] === cleanCode;
   });
   if (matches.length !== 1) {
     cache.put(failKey, String(failures + 1), 900);
