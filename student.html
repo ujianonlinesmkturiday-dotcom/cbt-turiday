@@ -1826,6 +1826,18 @@ window.MathJax = {
                 <button type="button" class="cbt-student-filter" data-student-filter="AKAN_DATANG" aria-pressed="false">Akan Datang <span data-filter-count>0</span></button>
                 <button type="button" class="cbt-student-filter" data-student-filter="BERLANGSUNG" aria-pressed="false">Berlangsung <span data-filter-count>0</span></button>
                 <button type="button" class="cbt-student-filter" data-student-filter="SELESAI" aria-pressed="false">Selesai <span data-filter-count>0</span></button>
+                <label class="cbt-student-mobile-filter" for="studentScheduleStatusSelect">
+                  <span>Status ujian</span>
+                  <span class="cbt-student-mobile-filter-control">
+                    <select id="studentScheduleStatusSelect" aria-label="Pilih status jadwal ujian">
+                      <option value="SEMUA" data-filter-select-option="SEMUA">Semua jadwal (0)</option>
+                      <option value="AKAN_DATANG" data-filter-select-option="AKAN_DATANG">Akan datang (0)</option>
+                      <option value="BERLANGSUNG" data-filter-select-option="BERLANGSUNG">Sedang berlangsung (0)</option>
+                      <option value="SELESAI" data-filter-select-option="SELESAI">Selesai (0)</option>
+                    </select>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  </span>
+                </label>
               </div>
               <div id="siswaScheduleList" aria-live="polite" aria-busy="true">
                 <div class="cbt-student-schedule-empty">Memuat jadwal ujian...</div>
