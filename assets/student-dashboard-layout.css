@@ -1139,3 +1139,181 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) > head
     box-sizing: border-box !important;
   }
 }
+
+
+/* Full-bleed student workspace: keep navigation stationary while the workspace scrolls. */
+@media (min-width: 861px) {
+  html:has(body.student-dashboard #stateBelumMulai.active) {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) > header.header-modern {
+    position: relative !important;
+    top: auto !important;
+    flex: 0 0 72px !important;
+    height: 72px !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) > main.main-content {
+    display: block !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: calc(100dvh - 72px) !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) #stateBelumMulai.active {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout {
+    grid-template-columns: 248px minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-sidebar {
+    position: relative !important;
+    top: auto !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: auto !important;
+    border-top: 0 !important;
+    border-bottom: 0 !important;
+    border-left: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: 1px 0 0 var(--student-layout-line) !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-main-column {
+    min-height: 0 !important;
+    height: 100% !important;
+    padding: 22px 0 30px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-welcome-panel,
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-summary,
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-content-grid {
+    margin-right: 22px !important;
+    margin-left: 22px !important;
+  }
+}
+
+@media (max-width: 860px) {
+  html:has(body.student-dashboard #stateBelumMulai.active) {
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) > header.header-modern {
+    position: relative !important;
+    top: auto !important;
+    flex: 0 0 64px !important;
+    height: 64px !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) > main.main-content {
+    display: block !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: calc(100dvh - 64px) !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) #stateBelumMulai.active,
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+    gap: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-sidebar {
+    position: relative !important;
+    top: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 7px 10px !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--student-layout-line) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-main-column {
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: 12px 0 24px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-welcome-panel,
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-summary,
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-content-grid {
+    margin-right: 12px !important;
+    margin-left: 12px !important;
+  }
+}
+
+@media (max-width: 620px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout {
+    padding: 0 !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-welcome-panel,
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-summary,
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-content-grid {
+    margin-right: 10px !important;
+    margin-left: 10px !important;
+  }
+}
