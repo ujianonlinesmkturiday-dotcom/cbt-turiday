@@ -307,12 +307,14 @@
   }
 
   function updateNotificationBadge(count) {
-    const badge = byId('cbtNotifBadge');
-    if (!badge) return;
     const unread = Math.max(0, Number(count) || 0);
-    badge.textContent = unread > 99 ? '99+' : String(unread);
-    badge.classList.toggle('hidden', unread === 0);
-    badge.classList.toggle('flex', unread > 0);
+    ['cbtNotifBadge', 'cbtSidebarNotifBadge'].forEach(function (id) {
+      const badge = byId(id);
+      if (!badge) return;
+      badge.textContent = unread > 99 ? '99+' : String(unread);
+      badge.classList.toggle('hidden', unread === 0);
+      badge.classList.toggle('flex', unread > 0);
+    });
   }
 
   function fetchStudentNotifications(callback) {
