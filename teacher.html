@@ -1474,21 +1474,11 @@ window.MathJax = {
     
       </div>
 <div id="remedialGuruPanel" class="hidden space-y-5">
- <section class="sr-panel sr-create-panel">
-  <div class="sr-panel-head"><div><span class="sr-eyebrow">REMEDIAL BARU</span><h3>Buat jadwal dan token remedial</h3><p>Pilih siswa yang mengikuti remedial. Kode akses berubah otomatis setiap 15 menit.</p></div></div>
-  <form id="srGuruCreateForm" class="sr-create-grid" onsubmit="srGuruCreateRemedial(event)">
-   <label>Mata pelajaran<select id="srGuruCreateMapel" required><option value="">Memuat mata pelajaran...</option></select></label>
-   <label>Jenis ujian<select id="srGuruCreateExamType" required><option value="UMUM">Umum</option><option value="UH">UH (Ulangan Harian)</option><option value="ASTS">ASTS</option><option value="ASAS">ASAS</option><option value="PSAJ">PSAJ</option><option value="UKK">UKK</option></select></label>
-   <label>Tahun ajaran<input id="srGuruCreateYear" type="text" readonly required aria-readonly="true" title="Mengikuti tahun ajaran aktif pada pengaturan sekolah"></label>
-   <label class="sr-create-students">Pilih siswa <span class="sr-create-hint">Bisa memilih lebih dari satu siswa.</span><select id="srGuruCreateStudents" multiple size="6" required><option value="">Pilih mata pelajaran dahulu</option></select></label>
-   <label>Tanggal remedial<input id="srGuruCreateDate" type="date" required></label>
-   <div class="sr-create-time"><label>Jam mulai<input id="srGuruCreateStart" type="time" required></label><label>Jam selesai<input id="srGuruCreateEnd" type="time" required></label></div>
-   <div class="sr-create-actions"><button type="submit" id="srGuruCreateSubmit" class="sr-action-btn">Buat jadwal & token</button><span id="srGuruCreateStatus" role="status"></span></div>
-  </form>
- </section>
- <div class="sr-stats"><article><span>Total peserta</span><strong id="srGuruTotal">0</strong><small>Peserta remedial</small></article><article><span>Terjadwal</span><strong id="srGuruScheduled">0</strong><small>Menunggu pelaksanaan</small></article><article><span>Dalam proses</span><strong id="srGuruInProgress">0</strong><small>Sedang ditangani</small></article><article><span>Selesai</span><strong id="srGuruDone">0</strong><small>Sudah ditindaklanjuti</small></article></div>
- <section class="sr-panel"><div class="sr-panel-head"><div><span class="sr-eyebrow">DAFTAR PESERTA</span><h3>Peserta remedial</h3><p>Data peserta sesuai kelas dan mata pelajaran yang Anda ampu.</p></div><button type="button" class="sr-refresh-btn" onclick="srGuruLoad()"><span aria-hidden="true">↻</span> Perbarui</button></div>
-  <div class="sr-toolbar"><label class="sr-search-wrap"><span class="sr-control-label">Pencarian</span><input id="srGuruSearch" type="search" placeholder="Nama, NIS, kelas, atau mapel"></label><label><span class="sr-control-label">Status</span><select id="srGuruFilterStatus"><option value="">Semua status</option><option value="TERJADWAL">Terjadwal</option><option value="PROSES">Dalam proses</option><option value="SELESAI">Selesai</option></select></label></div>
+ <section class="sr-panel">
+  <div class="sr-panel-head">
+   <div><span class="sr-eyebrow">DAFTAR PESERTA</span><h3>Peserta remedial</h3><p>Data peserta sesuai kelas dan mata pelajaran yang Anda ampu.</p></div>
+   <button type="button" class="sr-refresh-btn" onclick="srGuruLoad()"><span aria-hidden="true">↻</span> Perbarui</button>
+  </div>
   <div id="srGuruList" class="sr-table-wrap overflow-x-auto" aria-live="polite"><div class="sr-loading"><span></span>Memuat peserta...</div></div>
  </section>
 </div>
@@ -7575,141 +7565,56 @@ body.teacher-dashboard .tab-btn.active{background:#2866c7!important;color:#fff!i
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script><script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script><script src="https://cdn.jsdelivr.net/npm/motion@15.0.1/dist/motion.js"></script>
 <script id="remedial-teacher-script">
 (function(){
-'use strict';
-let items=[];
-const $=id=>document.getElementById(id);
-const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const label=s=>({'TERJADWAL':'Terjadwal','PROSES':'Dalam proses','SELESAI':'Selesai'}[s]||s);
-const cls=s=>s==='PROSES'?'status-proses':s==='SELESAI'?'status-selesai':'';
-function animate(){
- const root=$('srGuruList'),rows=root?root.querySelectorAll('tbody tr'):[];
- if(window.gsap&&rows.length){
-  if(window.ScrollTrigger)gsap.registerPlugin(ScrollTrigger);
-  gsap.fromTo(rows,{y:8,opacity:0},{y:0,opacity:1,duration:.28,stagger:.025,ease:'power2.out',clearProps:'transform'});
-  if(window.ScrollTrigger)ScrollTrigger.refresh();
- }
-}
-function stats(){
- const count=status=>items.filter(x=>x.status===status).length;
- $('srGuruTotal').textContent=items.length;
- $('srGuruScheduled').textContent=count('TERJADWAL');
- $('srGuruInProgress').textContent=count('PROSES');
- $('srGuruDone').textContent=count('SELESAI');
-}
-function render(){
- const root=$('srGuruList');if(!root)return;
- const q=$('srGuruSearch').value.trim().toLocaleLowerCase('id-ID');
- const status=$('srGuruFilterStatus').value;
- const rows=items.filter(x=>(!q||[x.nis,x.nama,x.kelas,x.mapel].join(' ').toLocaleLowerCase('id-ID').includes(q))&&(!status||x.status===status));
- if(!rows.length){
-  root.innerHTML='<div class="sr-empty">Belum ada peserta remedial yang sesuai dengan pencarian atau status ini.</div>';
-  return;
- }
- const score=v=>v===''||v===null||v===undefined?'–':esc(v);
- root.innerHTML='<table class="w-full text-left"><thead><tr><th>No</th><th>Peserta</th><th>Kelas</th><th>Mata pelajaran</th><th>Jadwal</th><th class="text-center">Nilai PG</th><th class="text-center">Nilai Esai</th><th class="text-center">Nilai Awal</th><th class="text-center">Nilai Remedial</th><th>Status</th><th class="text-right">Aksi</th></tr></thead><tbody class="bg-white">'+rows.map((x,i)=>'<tr><td class="text-slate-400">'+(i+1)+'</td><td><strong class="block">'+esc(x.nama)+'</strong><span class="text-slate-400">'+esc(x.nis)+'</span></td><td>'+esc(x.kelas)+'</td><td>'+esc(x.mapel)+'</td><td class="whitespace-nowrap">'+esc(x.tanggal)+'<span class="block text-slate-400">'+esc(x.jamMulai)+'–'+esc(x.jamSelesai)+'</span></td><td class="text-center font-bold text-blue-700">'+score(x.nilaiAkhirPG)+'</td><td class="text-center font-bold">'+score(x.nilaiAkhirEsai)+'</td><td class="text-center">'+score(x.nilaiAwal)+'</td><td class="text-center font-bold text-blue-800">'+score(x.nilaiAkhir)+'</td><td><span class="sr-pill '+cls(x.status)+'">'+label(x.status)+'</span></td><td class="text-right">'+(x.status==='SELESAI'?'–':'<button type="button" class="sr-action-btn" data-update="'+esc(x.id)+'">Perbarui hasil</button>')+'</td></tr>').join('')+'</tbody></table>';
- root.querySelectorAll('[data-update]').forEach(button=>button.addEventListener('click',()=>update(button.dataset.update)));
- animate();
-}
-window.srGuruRender=render;
-function loadRemedialCreateOptions(mapel){
- const subject=$('srGuruCreateMapel'),studentSelect=$('srGuruCreateStudents');
- if(!subject||!studentSelect)return;
- google.script.run.withSuccessHandler(result=>{
-  if(!result||result.status!=='success'){subject.innerHTML='<option value="">Mata pelajaran gagal dimuat</option>';return;}
-  const selected=mapel||subject.value;
-  subject.innerHTML='<option value="">Pilih mata pelajaran</option>'+(result.mapelList||[]).map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
-  if(selected)subject.value=selected;
-  if(!subject.value){studentSelect.innerHTML='<option value="">Pilih mata pelajaran dahulu</option>';return;}
-  studentSelect.innerHTML='<option value="">Memuat siswa...</option>';
-  google.script.run.withSuccessHandler(roster=>{
-   if(!roster||roster.status!=='success'){studentSelect.innerHTML='<option value="">Daftar siswa gagal dimuat</option>';return;}
-   studentSelect.innerHTML=(roster.students||[]).map(s=>'<option value="'+esc(s.nis)+'">'+esc(s.nama)+' · '+esc(s.nis)+' · '+esc(s.kelas)+'</option>').join('');
-   if(!studentSelect.options.length)studentSelect.innerHTML='<option value="">Tidak ada siswa pada mapel ini</option>';
-  }).withFailureHandler(()=>studentSelect.innerHTML='<option value="">Koneksi gagal memuat siswa</option>').getSiswaRemedialGuru(subject.value);
- }).withFailureHandler(()=>subject.innerHTML='<option value="">Koneksi gagal memuat mapel</option>').getSiswaRemedialGuru('');
-}
-window.srGuruCreateRemedial=function(event){
- event.preventDefault();
- const button=$('srGuruCreateSubmit'),mapel=$('srGuruCreateMapel').value;
- const nisList=Array.from($('srGuruCreateStudents').selectedOptions).map(option=>option.value).filter(Boolean);
- const data={jenis:'REMEDIAL',mapel:mapel,nisList:nisList,tanggal:$('srGuruCreateDate').value,jamMulai:$('srGuruCreateStart').value,jamSelesai:$('srGuruCreateEnd').value,jenisUjian:$('srGuruCreateExamType').value,tahunAjaran:$('srGuruCreateYear').value};
- if(!mapel||!nisList.length)return Swal.fire('Data belum lengkap','Pilih mata pelajaran dan minimal satu siswa.','warning');
- if(data.jamSelesai<=data.jamMulai)return Swal.fire('Jadwal tidak valid','Jam selesai harus setelah jam mulai.','warning');
- button.disabled=true;button.textContent='Menyimpan...';$('srGuruCreateStatus').textContent='Membuat jadwal dan token...';
- google.script.run.withSuccessHandler(result=>{
-  button.disabled=false;button.textContent='Buat jadwal & token';
-  if(!result||result.status!=='success'){$('srGuruCreateStatus').textContent='';return Swal.fire('Gagal',result&&result.message||'Jadwal remedial gagal dibuat.','error');}
-  $('srGuruCreateForm').reset();$('srGuruCreateStudents').innerHTML='<option value="">Pilih mata pelajaran dahulu</option>';$('srGuruCreateStatus').textContent='';
-  Swal.fire({icon:'success',title:'Remedial dibuat',text:result.jumlahSiswa+' siswa · '+result.jumlahToken+' token kelas. Kode berubah setiap 15 menit.',timer:2400,showConfirmButton:false});
-  srGuruLoad();loadRemedialCreateOptions('');
- }).withFailureHandler(error=>{
-  button.disabled=false;button.textContent='Buat jadwal & token';$('srGuruCreateStatus').textContent='';
-  Swal.fire('Gagal',error&&error.message||'Koneksi bermasalah.','error');
- }).simpanSusulanRemedial(data);
-};
-$('srGuruCreateMapel').addEventListener('change',()=>loadRemedialCreateOptions($('srGuruCreateMapel').value));
-window.srGuruLoad=function(){
- const root=$('srGuruList');if(!root)return;
- root.innerHTML='<div class="sr-loading"><span></span>Memuat peserta remedial...</div>';
- google.script.run.withSuccessHandler(result=>{
-  if(!result||result.status!=='success'){
-   root.innerHTML='<div class="sr-empty">'+esc(result&&result.message||'Data remedial gagal dimuat.')+'</div>';
+ 'use strict';
+ let items=[];
+ const $=id=>document.getElementById(id);
+ const esc=value=>String(value==null?'':value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+ const statusLabel=value=>({'TERJADWAL':'Terjadwal','PROSES':'Dalam proses','SELESAI':'Selesai'}[value]||value||'—');
+ const statusClass=value=>value==='PROSES'?'status-proses':value==='SELESAI'?'status-selesai':'';
+ function render(){
+  const root=$('srGuruList');
+  if(!root)return;
+  if(!items.length){
+   root.innerHTML='<div class="sr-empty">Belum ada peserta remedial.</div>';
    return;
   }
-  if(result.tahunAjaranAktif)$('srGuruCreateYear').value=result.tahunAjaranAktif;
-  items=(Array.isArray(result.items)?result.items:[]).filter(item=>String(item.jenis||'').trim().toUpperCase()==='REMEDIAL');
-  stats();render();
- }).withFailureHandler(error=>{
-  root.innerHTML='<div class="sr-empty">'+esc(error&&error.message||'Koneksi bermasalah. Coba perbarui data.')+'</div>';
- }).getDataSusulanRemedial();
-};
-window.switchNilaiSubtab=function(name){
- const showRemedial=name==='remedial';
- const rekap=document.getElementById('nilaiPanelRekap');
- const remedial=document.getElementById('remedialGuruPanel');
- const rekapBtn=document.getElementById('nilaiSubtabRekap');
- const remedialBtn=document.getElementById('nilaiSubtabRemedial');
- if(rekap){rekap.hidden=showRemedial;rekap.style.display=showRemedial?'none':'';}
- if(remedial){
-  remedial.hidden=!showRemedial;
-  remedial.classList.toggle('hidden',!showRemedial);
-  remedial.style.display=showRemedial?'grid':'none';
+  root.innerHTML='<table class="w-full text-left"><thead><tr><th>No</th><th>Nama siswa</th><th>NIS</th><th>Kelas</th><th>Mata pelajaran</th><th>Status</th></tr></thead><tbody class="bg-white">'+items.map((item,index)=>'<tr><td class="text-slate-400">'+(index+1)+'</td><td><strong>'+esc(item.nama)+'</strong></td><td>'+esc(item.nis)+'</td><td>'+esc(item.kelas)+'</td><td>'+esc(item.mapel)+'</td><td><span class="sr-pill '+statusClass(item.status)+'">'+esc(statusLabel(item.status))+'</span></td></tr>').join('')+'</tbody></table>';
  }
- if(rekapBtn){rekapBtn.classList.toggle('is-active',!showRemedial);rekapBtn.setAttribute('aria-selected',String(!showRemedial));}
- if(remedialBtn){remedialBtn.classList.toggle('is-active',showRemedial);remedialBtn.setAttribute('aria-selected',String(showRemedial));}
- if(showRemedial){if(window.srGuruLoad)window.srGuruLoad();loadRemedialCreateOptions('');}
- else if(typeof loadRekap==='function'){loadRekap();}
-};
-function update(id){
- const item=items.find(entry=>entry.id===id);if(!item)return;
- const options=['TERJADWAL','PROSES','SELESAI'].map(status=>'<option value="'+status+'" '+(item.status===status?'selected':'')+'>'+label(status)+'</option>').join('');
- Swal.fire({
-  title:'Perbarui hasil remedial',
-  html:'<div class="text-left"><label class="block text-xs font-bold text-slate-600">Status<select id="srModalStatus" class="swal2-input" style="width:100%;margin:6px 0 12px">'+options+'</select></label><label class="block text-xs font-bold text-slate-600">Nilai remedial (0–100)<input id="srModalScore" class="swal2-input" type="number" min="0" max="100" step="0.01" value="'+esc(item.nilaiAkhir)+'" style="width:100%;margin:6px 0 12px"></label><label class="block text-xs font-bold text-slate-600">Catatan<input id="srModalNote" class="swal2-input" maxlength="500" value="'+esc(item.catatan)+'" style="width:100%;margin:6px 0 0"></label></div>',
-  showCancelButton:true,confirmButtonText:'Simpan perubahan',cancelButtonText:'Batal',confirmButtonColor:'#2869c4',
-  preConfirm:()=>{
-   const nextStatus=$('srModalStatus').value,value=$('srModalScore').value;
-   if(nextStatus==='SELESAI'&&(value===''||!Number.isFinite(Number(value))||Number(value)<0||Number(value)>100)){
-    Swal.showValidationMessage('Isi nilai 0 sampai 100 untuk menyelesaikan remedial.');return false;
+ window.srGuruLoad=function(){
+  const root=$('srGuruList');
+  if(!root)return;
+  root.innerHTML='<div class="sr-loading"><span></span>Memuat peserta remedial...</div>';
+  google.script.run.withSuccessHandler(result=>{
+   if(!result||result.status!=='success'){
+    root.innerHTML='<div class="sr-empty">'+esc(result&&result.message||'Data peserta remedial gagal dimuat.')+'</div>';
+    return;
    }
-   if(value!==''&&(!Number.isFinite(Number(value))||Number(value)<0||Number(value)>100)){
-    Swal.showValidationMessage('Nilai harus 0 sampai 100.');return false;
-   }
-   return {status:nextStatus,nilaiAkhir:value,catatan:$('srModalNote').value};
+   items=(Array.isArray(result.items)?result.items:[]).filter(item=>String(item.jenis||'').trim().toUpperCase()==='REMEDIAL');
+   render();
+  }).withFailureHandler(error=>{
+   root.innerHTML='<div class="sr-empty">'+esc(error&&error.message||'Koneksi bermasalah. Coba perbarui data.')+'</div>';
+  }).getDataSusulanRemedial();
+ };
+ window.switchNilaiSubtab=function(name){
+  const showRemedial=name==='remedial';
+  const rekap=$('nilaiPanelRekap');
+  const remedial=$('remedialGuruPanel');
+  const rekapBtn=$('nilaiSubtabRekap');
+  const remedialBtn=$('nilaiSubtabRemedial');
+  if(rekap){rekap.hidden=showRemedial;rekap.style.display=showRemedial?'none':'';}
+  if(remedial){
+   remedial.hidden=!showRemedial;
+   remedial.classList.toggle('hidden',!showRemedial);
+   remedial.style.display=showRemedial?'grid':'none';
   }
- }).then(result=>{
-  if(!result.isConfirmed)return;
-  google.script.run.withSuccessHandler(response=>{
-   if(!response||response.status!=='success')return Swal.fire('Belum tersimpan',response&&response.message||'Perubahan gagal disimpan.','error');
-   Swal.fire({icon:'success',title:'Perubahan tersimpan',timer:1200,showConfirmButton:false});
-   srGuruLoad();
-  }).withFailureHandler(error=>Swal.fire('Gagal',error&&error.message||'Koneksi bermasalah.','error')).updateSusulanRemedial(id,result.value);
+  if(rekapBtn){rekapBtn.classList.toggle('is-active',!showRemedial);rekapBtn.setAttribute('aria-selected',String(!showRemedial));}
+  if(remedialBtn){remedialBtn.classList.toggle('is-active',showRemedial);remedialBtn.setAttribute('aria-selected',String(showRemedial));}
+  if(showRemedial)window.srGuruLoad();
+  else if(typeof loadRekap==='function')loadRekap();
+ };
+ window.addEventListener('DOMContentLoaded',()=>{
+  if(window.Lenis&&!window.__turidayTeacherLenis)window.__turidayTeacherLenis=new Lenis({autoRaf:true,smoothWheel:true,duration:1.05});
  });
-}
-window.addEventListener('DOMContentLoaded',()=>{
- if(window.Lenis&&!window.__turidayTeacherLenis)window.__turidayTeacherLenis=new Lenis({autoRaf:true,smoothWheel:true,duration:1.05});
-});
-['srGuruSearch','srGuruFilterStatus'].forEach(id=>$(id).addEventListener(id==='srGuruSearch'?'input':'change',render));
 })();
 </script>
 
