@@ -1478,6 +1478,8 @@ window.MathJax = {
   <div class="sr-panel-head"><div><span class="sr-eyebrow">REMEDIAL BARU</span><h3>Buat jadwal dan token remedial</h3><p>Pilih siswa yang mengikuti remedial. Kode akses berubah otomatis setiap 15 menit.</p></div></div>
   <form id="srGuruCreateForm" class="sr-create-grid" onsubmit="srGuruCreateRemedial(event)">
    <label>Mata pelajaran<select id="srGuruCreateMapel" required><option value="">Memuat mata pelajaran...</option></select></label>
+   <label>Jenis ujian<select id="srGuruCreateExamType" required><option value="UMUM">Umum</option><option value="UH">UH (Ulangan Harian)</option><option value="ASTS">ASTS</option><option value="ASAS">ASAS</option><option value="PSAJ">PSAJ</option><option value="UKK">UKK</option></select></label>
+   <label>Tahun ajaran<input id="srGuruCreateYear" type="text" readonly required aria-readonly="true" title="Mengikuti tahun ajaran aktif pada pengaturan sekolah"></label>
    <label class="sr-create-students">Pilih siswa <span class="sr-create-hint">Bisa memilih lebih dari satu siswa.</span><select id="srGuruCreateStudents" multiple size="6" required><option value="">Pilih mata pelajaran dahulu</option></select></label>
    <label>Tanggal remedial<input id="srGuruCreateDate" type="date" required></label>
    <div class="sr-create-time"><label>Jam mulai<input id="srGuruCreateStart" type="time" required></label><label>Jam selesai<input id="srGuruCreateEnd" type="time" required></label></div>
@@ -7630,7 +7632,7 @@ window.srGuruCreateRemedial=function(event){
  event.preventDefault();
  const button=$('srGuruCreateSubmit'),mapel=$('srGuruCreateMapel').value;
  const nisList=Array.from($('srGuruCreateStudents').selectedOptions).map(option=>option.value).filter(Boolean);
- const data={jenis:'REMEDIAL',mapel:mapel,nisList:nisList,tanggal:$('srGuruCreateDate').value,jamMulai:$('srGuruCreateStart').value,jamSelesai:$('srGuruCreateEnd').value,jenisUjian:'UMUM'};
+ const data={jenis:'REMEDIAL',mapel:mapel,nisList:nisList,tanggal:$('srGuruCreateDate').value,jamMulai:$('srGuruCreateStart').value,jamSelesai:$('srGuruCreateEnd').value,jenisUjian:$('srGuruCreateExamType').value,tahunAjaran:$('srGuruCreateYear').value};
  if(!mapel||!nisList.length)return Swal.fire('Data belum lengkap','Pilih mata pelajaran dan minimal satu siswa.','warning');
  if(data.jamSelesai<=data.jamMulai)return Swal.fire('Jadwal tidak valid','Jam selesai harus setelah jam mulai.','warning');
  button.disabled=true;button.textContent='Menyimpan...';$('srGuruCreateStatus').textContent='Membuat jadwal dan token...';
@@ -7654,6 +7656,7 @@ window.srGuruLoad=function(){
    root.innerHTML='<div class="sr-empty">'+esc(result&&result.message||'Data remedial gagal dimuat.')+'</div>';
    return;
   }
+  if(result.tahunAjaranAktif)$('srGuruCreateYear').value=result.tahunAjaranAktif;
   items=(Array.isArray(result.items)?result.items:[]).filter(item=>String(item.jenis||'').trim().toUpperCase()==='REMEDIAL');
   stats();render();
  }).withFailureHandler(error=>{
