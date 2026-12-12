@@ -9093,7 +9093,7 @@ function doPost(e) {
     }
 
     if(functionName==='getDataSusulanRemedial')args.splice(0,args.length,role,username);
-    if(functionName==='getSiswaRemedialGuru')args.splice(0,args.length,username);
+    if(functionName==='getSiswaRemedialGuru'){const requestedMapel=String(args[0]||'').trim();args.splice(0,args.length,username,requestedMapel);}
     if(functionName==='simpanSusulanRemedial')args.splice(1,args.length,role,username);
     if(functionName==='updateSusulanRemedial')args.splice(2,args.length,role,username);
     // Sliding expiration: sesi aktif diperpanjang, maksimum 6 jam dari aktivitas terakhir.
