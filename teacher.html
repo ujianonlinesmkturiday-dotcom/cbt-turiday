@@ -1411,9 +1411,9 @@ window.MathJax = {
 
         <!-- TAB 3: NILAI AKHIR -->
     <div id="nilai" class="tab-content">
-      <div class="mb-5 flex flex-wrap gap-2 border-b border-slate-200">
-        <button type="button" id="nilaiSubtabRekap" onclick="switchNilaiSubtab('rekap')" class="px-4 py-3 border-b-2 border-blue-600 text-blue-600 text-sm font-bold">Rekap Nilai</button>
-        <button type="button" id="nilaiSubtabSusulan" onclick="switchNilaiSubtab('susulan')" class="px-4 py-3 border-b-2 border-transparent text-slate-500 text-sm font-bold">Susulan &amp; Remedial</button>
+      <div class="nilai-subnav mb-5" role="tablist" aria-label="Menu nilai">
+        <button type="button" id="nilaiSubtabRekap" role="tab" aria-selected="true" onclick="switchNilaiSubtab('rekap')" class="nilai-subnav-btn is-active">Rekap Nilai</button>
+        <button type="button" id="nilaiSubtabRemedial" role="tab" aria-selected="false" onclick="switchNilaiSubtab('remedial')" class="nilai-subnav-btn">Remedial</button>
       </div>
       <div id="nilaiPanelRekap">
 
@@ -1473,11 +1473,11 @@ window.MathJax = {
       </div>
     
       </div>
-<div id="susulanRemedial" class="hidden">
- <section class="sr-hero mb-5"><div class="sr-hero-copy"><span class="sr-eyebrow">RUANG GURU</span><h2>Susulan &amp; Remedial</h2><p>Pantau peserta pada mapel yang menjadi tanggung jawab Anda.</p></div><div class="sr-hero-mark"><span>SR</span><i></i></div></section>
- <div class="sr-stats mb-5"><article><span>Total peserta</span><strong id="srGuruTotal">0</strong><small>Dalam daftar Anda</small></article><article><span>Terjadwal</span><strong id="srGuruScheduled">0</strong><small>Menunggu pelaksanaan</small></article><article><span>Dalam proses</span><strong id="srGuruInProgress">0</strong><small>Sedang ditangani</small></article><article><span>Selesai</span><strong id="srGuruDone">0</strong><small>Sudah ditindaklanjuti</small></article></div>
- <section class="sr-panel"><div class="sr-panel-head"><div><span class="sr-eyebrow">PESERTA TUGAS ANDA</span><h3>Daftar Susulan &amp; Remedial</h3></div><button type="button" class="sr-refresh-btn" onclick="srGuruLoad()">↻ Perbarui</button></div>
-  <div class="sr-toolbar"><input id="srGuruSearch" type="search" placeholder="Cari nama, NIS, atau mapel"><select id="srGuruFilterKind"><option value="">Semua jenis</option><option value="SUSULAN">Susulan</option><option value="REMEDIAL">Remedial</option></select><select id="srGuruFilterStatus"><option value="">Semua status</option><option value="TERJADWAL">Terjadwal</option><option value="PROSES">Dalam proses</option><option value="SELESAI">Selesai</option></select></div>
+<div id="remedialGuruPanel" class="hidden space-y-5">
+ <section class="sr-hero"><div class="sr-hero-copy"><span class="sr-eyebrow">RUANG GURU / NILAI</span><h2>Remedial</h2><p>Pantau dan tindak lanjuti peserta remedial pada mata pelajaran yang Anda ampu.</p></div><span class="sr-hero-mark" aria-hidden="true">R</span></section>
+ <div class="sr-stats"><article><span>Total peserta</span><strong id="srGuruTotal">0</strong><small>Peserta remedial</small></article><article><span>Terjadwal</span><strong id="srGuruScheduled">0</strong><small>Menunggu pelaksanaan</small></article><article><span>Dalam proses</span><strong id="srGuruInProgress">0</strong><small>Sedang ditangani</small></article><article><span>Selesai</span><strong id="srGuruDone">0</strong><small>Sudah ditindaklanjuti</small></article></div>
+ <section class="sr-panel"><div class="sr-panel-head"><div><span class="sr-eyebrow">DAFTAR PESERTA</span><h3>Peserta remedial</h3><p>Data peserta sesuai kelas dan mata pelajaran yang Anda ampu.</p></div><button type="button" class="sr-refresh-btn" onclick="srGuruLoad()"><span aria-hidden="true">↻</span> Perbarui</button></div>
+  <div class="sr-toolbar"><label class="sr-search-wrap"><span class="sr-control-label">Pencarian</span><input id="srGuruSearch" type="search" placeholder="Nama, NIS, kelas, atau mapel"></label><label><span class="sr-control-label">Status</span><select id="srGuruFilterStatus"><option value="">Semua status</option><option value="TERJADWAL">Terjadwal</option><option value="PROSES">Dalam proses</option><option value="SELESAI">Selesai</option></select></label></div>
   <div id="srGuruList" class="sr-table-wrap overflow-x-auto" aria-live="polite"><div class="sr-loading"><span></span>Memuat peserta...</div></div>
  </section>
 </div>
@@ -7406,85 +7406,163 @@ body.teacher-dashboard .tab-btn.active{background:#2866c7!important;color:#fff!i
 }
 </style>
 
-<style id="susulan-remedial-teacher-styles">
-.sr-hero{position:relative;display:flex;align-items:center;justify-content:space-between;overflow:hidden;min-height:154px;padding:27px 30px;border-radius:20px;background:linear-gradient(116deg,#172f59,#2857a8 62%,#6752ad);color:#fff;box-shadow:0 14px 35px #22458529}.sr-hero:after{content:"";position:absolute;width:280px;height:280px;right:8%;top:-170px;border:1px solid #ffffff29;border-radius:50%;box-shadow:0 0 0 24px #ffffff0a,0 0 0 52px #ffffff08}.sr-hero-copy{position:relative;z-index:1}.sr-eyebrow{display:block;margin-bottom:7px;color:#7894c6;font-size:9px;font-weight:850;letter-spacing:.15em}.sr-hero .sr-eyebrow{color:#bfd0f3}.sr-hero h2{margin:0;color:#fff;font-size:25px;font-weight:850;letter-spacing:-.04em}.sr-hero p{margin:7px 0 0;color:#d6e2f8;font-size:12px}.sr-hero-mark{position:relative;z-index:1;display:grid;place-items:center;width:78px;height:78px;border:1px solid #ffffff59;border-radius:23px;background:#ffffff1f;transform:rotate(-7deg)}.sr-hero-mark span{font-size:25px;font-weight:900}.sr-hero-mark i{position:absolute;right:-7px;bottom:-6px;width:18px;height:18px;border:4px solid #fff;border-radius:50%;background:#56d3b0}
-.sr-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.sr-stats article{display:flex;flex-direction:column;gap:4px;min-width:0;padding:16px 18px;border:1px solid #e5ebf5;border-radius:15px;background:#fff;box-shadow:0 5px 18px #1d365b0a}.sr-stats span{color:#71809a;font-size:11px;font-weight:700}.sr-stats strong{color:#1b3156;font-size:28px;line-height:1.15}.sr-stats small{color:#9aa6b8;font-size:10px}.sr-panel{min-width:0;padding:20px;border:1px solid #e3eaf4;border-radius:17px;background:#fff;box-shadow:0 6px 22px #1b33580b}.sr-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.sr-panel-head h3{margin:0;color:#1a3157;font-size:16px;font-weight:850}.sr-refresh-btn{padding:8px 11px;border:1px solid #dfe7f3;border-radius:9px;background:#f7f9fd;color:#49648e;font-size:10px;font-weight:800}.sr-toolbar{display:grid;grid-template-columns:minmax(160px,1fr) 130px 140px;gap:8px;margin-bottom:14px}.sr-toolbar input,.sr-toolbar select{width:100%;min-width:0;min-height:38px;padding:9px 11px;border:1px solid #dce5f1;border-radius:10px;outline:none;background:#fbfcff;color:#263a5c;font:500 11px Inter,system-ui,sans-serif}.sr-record-list{display:grid;gap:10px}.sr-record{padding:14px;border:1px solid #e7edf6;border-radius:13px;background:linear-gradient(135deg,#fff,#fbfcff);transition:border-color .18s,transform .18s,box-shadow .18s}.sr-record:hover{border-color:#cedcf3;transform:translateY(-1px);box-shadow:0 8px 20px #223c6510}.sr-record-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.sr-record-title{min-width:0}.sr-record-title strong{display:block;color:#1d3459;font-size:13px;font-weight:850}.sr-record-title p{margin:3px 0 0;color:#71809a;font-size:10px}.sr-record-tags{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}.sr-pill{display:inline-flex;align-items:center;min-height:22px;padding:3px 8px;border-radius:99px;background:#edf3ff;color:#3765aa;font-size:9px;font-weight:850;white-space:nowrap}.sr-pill.status-proses{background:#fff4df;color:#99641a}.sr-pill.status-selesai{background:#e7f8f0;color:#19815b}.sr-record-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:13px;padding-top:11px;border-top:1px solid #edf1f7}.sr-record-meta span{display:block;color:#9aa6b8;font-size:9px}.sr-record-meta strong{display:block;margin-top:3px;color:#465977;font-size:10px;font-weight:750;overflow-wrap:anywhere}.sr-record-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px}.sr-record-note{min-width:0;color:#7a879a;font-size:10px;overflow-wrap:anywhere}.sr-action-btn{padding:7px 11px;border:0;border-radius:9px;background:#2865c8;color:#fff;font-size:10px;font-weight:800;white-space:nowrap}.sr-empty,.sr-loading{display:grid;place-items:center;gap:8px;min-height:150px;color:#8a98ad;font-size:11px;text-align:center}.sr-loading span{width:22px;height:22px;border:2px solid #dce6f5;border-top-color:#3474d5;border-radius:50%;animation:sr-spin .75s linear infinite}@keyframes sr-spin{to{transform:rotate(360deg)}}@media(max-width:760px){.sr-hero{min-height:130px;padding:21px 19px;border-radius:16px}.sr-hero h2{font-size:21px}.sr-hero-mark{width:61px;height:61px;border-radius:18px}.sr-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.sr-stats article{padding:13px}.sr-stats strong{font-size:24px}.sr-panel{padding:15px;border-radius:14px}.sr-toolbar{grid-template-columns:1fr 1fr}.sr-toolbar input{grid-column:1/-1}.sr-record-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.sr-record-top{flex-direction:column}.sr-record-tags{justify-content:flex-start}}@media(prefers-reduced-motion:reduce){.sr-record{transition:none!important}.sr-loading span{animation:none!important}}
-
-/* Shared dashboard treatment: neutral section heading, standard white panels. */
-.sr-hero{display:block;min-height:0;margin-bottom:20px;padding:0;border:0;border-radius:0;background:transparent;color:inherit;box-shadow:none;overflow:visible}
-.sr-hero:after,.sr-hero-mark{display:none}
-.sr-hero-copy{position:static}
-.sr-hero .sr-eyebrow{color:#3977df}
-.sr-hero h2{color:#1e293b;font-size:22px;letter-spacing:-.03em}
-.sr-hero p{color:#64748b;font-size:12px}
-.sr-panel{border-radius:16px;box-shadow:0 5px 18px rgba(35,45,90,.045)}
-
+<style id="remedial-teacher-styles">
+.nilai-subnav{display:flex;align-items:center;gap:7px;width:max-content;max-width:100%;padding:5px;border:1px solid #dbeafe;border-radius:14px;background:#f0f7ff}
+.nilai-subnav-btn{min-height:40px;padding:9px 17px;border:0;border-radius:10px;background:transparent;color:#58708f;font-size:13px;font-weight:750;transition:background .2s,color .2s,box-shadow .2s}
+.nilai-subnav-btn:hover{color:#1d4ed8;background:#e3efff}
+.nilai-subnav-btn.is-active{background:#fff;color:#1d5fca;box-shadow:0 2px 8px rgba(38,99,190,.12)}
+.sr-hero{padding:2px 0 3px;border:0;background:transparent}
+.sr-eyebrow{display:block;margin:0 0 7px;color:#4381d5;font-size:10px;font-weight:800;letter-spacing:.13em}
+.sr-hero h2{margin:0;color:#17365f;font-size:clamp(23px,2.5vw,29px);font-weight:800;letter-spacing:-.035em;line-height:1.2}
+.sr-hero p{margin:7px 0 0;color:#647994;font-size:13px;line-height:1.6}
+.sr-hero-mark{display:grid;place-items:center;width:54px;height:54px;border:1px solid #d8e8ff;border-radius:16px;background:#eaf3ff;color:#2865c8;font-size:23px;font-weight:850}
+.sr-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.sr-stats article{display:flex;min-width:0;flex-direction:column;gap:5px;padding:17px 18px;border:1px solid #e3edf9;border-radius:15px;background:#fff;box-shadow:0 4px 16px rgba(30,74,130,.045)}
+.sr-stats span{color:#657b99;font-size:12px;font-weight:650}
+.sr-stats strong{color:#1d4f91;font-size:28px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums}
+.sr-stats small{color:#8a9bb2;font-size:11px}
+.sr-panel{min-width:0;padding:22px;border:1px solid #e1eaf6;border-radius:17px;background:#fff;box-shadow:0 5px 20px rgba(35,73,120,.045)}
+.sr-panel-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:19px}
+.sr-panel-head h3{margin:0;color:#1b3558;font-size:17px;font-weight:800;letter-spacing:-.02em}
+.sr-panel-head p{margin:5px 0 0;color:#75869d;font-size:12px;line-height:1.5}
+.sr-refresh-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 13px;border:1px solid #cfe0f7;border-radius:10px;background:#f2f7ff;color:#245eae;font-size:12px;font-weight:750;white-space:nowrap;transition:background .18s,border-color .18s}
+.sr-refresh-btn:hover{border-color:#a9c8f1;background:#e8f2ff}
+.sr-toolbar{display:grid;grid-template-columns:minmax(220px,1fr) minmax(170px,220px);gap:12px;margin-bottom:16px;padding:14px;border:1px solid #e8eff8;border-radius:13px;background:#f8fbff}
+.sr-toolbar label{display:grid;min-width:0;gap:6px}
+.sr-control-label{color:#627995;font-size:11px;font-weight:750}
+.sr-toolbar input,.sr-toolbar select{width:100%;min-width:0;min-height:42px;padding:10px 12px;border:1px solid #d7e3f2;border-radius:10px;outline:none;background:#fff;color:#243d5d;font:500 13px inherit}
+.sr-toolbar input:focus,.sr-toolbar select:focus{border-color:#72a8ed;box-shadow:0 0 0 3px rgba(58,127,218,.12)}
+.sr-table-wrap{width:100%;min-width:0;overflow-x:auto;border:1px solid #e6edf7;border-radius:12px}
+.sr-table-wrap table{min-width:980px;border-collapse:separate;border-spacing:0}
+.sr-table-wrap thead{background:#f2f7fd;color:#60758f}
+.sr-table-wrap th{padding:13px 12px;font-size:10px;font-weight:800;letter-spacing:.055em;white-space:nowrap}
+.sr-table-wrap td{padding:13px 12px;border-top:1px solid #edf2f8;color:#425873;font-size:12px;vertical-align:middle}
+.sr-table-wrap tbody tr:hover{background:#f7fbff}
+.sr-table-wrap td strong{color:#203c60;font-size:12px}
+.sr-pill{display:inline-flex;align-items:center;min-height:23px;padding:4px 9px;border-radius:99px;background:#eaf3ff;color:#2863b4;font-size:10px;font-weight:800;white-space:nowrap}
+.sr-pill.status-proses{background:#fff5df;color:#94621b}
+.sr-pill.status-selesai{background:#e8f7ef;color:#18764f}
+.sr-action-btn{min-height:34px;padding:7px 11px;border:1px solid #2869c4;border-radius:9px;background:#2869c4;color:#fff;font-size:11px;font-weight:750;white-space:nowrap;transition:background .18s,transform .18s}
+.sr-action-btn:hover{background:#1e56a5}
+.sr-empty,.sr-loading{display:grid;place-items:center;gap:8px;min-height:150px;padding:24px;color:#8092aa;font-size:12px;text-align:center}
+.sr-loading span{width:22px;height:22px;border:2px solid #dce9f8;border-top-color:#3478d1;border-radius:50%;animation:sr-spin .75s linear infinite}
+@keyframes sr-spin{to{transform:rotate(360deg)}}
+@media(max-width:760px){
+ .nilai-subnav{width:100%}.nilai-subnav-btn{flex:1;padding-inline:10px}
+ .sr-hero{padding-top:0}.sr-hero-mark{width:46px;height:46px;border-radius:13px}
+ .sr-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .sr-stats article{padding:14px}.sr-stats strong{font-size:25px}
+ .sr-panel{padding:15px;border-radius:14px}
+ .sr-panel-head{align-items:flex-start}
+ .sr-toolbar{grid-template-columns:1fr;padding:11px}
+ .sr-panel-head p{max-width:260px}
+}
+@media(max-width:420px){.sr-panel-head{flex-direction:column}.sr-refresh-btn{width:100%}}
+@media(prefers-reduced-motion:reduce){.nilai-subnav-btn,.sr-refresh-btn,.sr-action-btn{transition:none!important}.sr-loading span{animation:none!important}}
 </style>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script><script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script><script src="https://cdn.jsdelivr.net/npm/motion@15.0.1/dist/motion.js"></script>
-<script id="susulan-remedial-teacher-script">
+<script id="remedial-teacher-script">
 (function(){
-'use strict';let items=[];const $=id=>document.getElementById(id);
+'use strict';
+let items=[];
+const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const label=s=>({'TERJADWAL':'Terjadwal','PROSES':'Dalam proses','SELESAI':'Selesai'}[s]||s),cls=s=>s==='PROSES'?'status-proses':s==='SELESAI'?'status-selesai':'';
+const label=s=>({'TERJADWAL':'Terjadwal','PROSES':'Dalam proses','SELESAI':'Selesai'}[s]||s);
+const cls=s=>s==='PROSES'?'status-proses':s==='SELESAI'?'status-selesai':'';
 function animate(){
- const root=$('srGuruList'),cards=root?root.querySelectorAll('tbody tr'):[];
- if(window.gsap&&cards.length){if(window.ScrollTrigger)gsap.registerPlugin(ScrollTrigger);gsap.fromTo(cards,{y:12,opacity:0},{y:0,opacity:1,duration:.35,stagger:.04,ease:'power2.out',clearProps:'transform'});if(window.ScrollTrigger)ScrollTrigger.refresh();}
- if(window.Motion&&Motion.animate)document.querySelectorAll('#susulanRemedial .sr-stats article').forEach((el,i)=>{try{Motion.animate(el,{opacity:[0,1],y:[8,0]},{duration:.32,delay:i*.04,ease:'easeOut'});}catch(e){}});
+ const root=$('srGuruList'),rows=root?root.querySelectorAll('tbody tr'):[];
+ if(window.gsap&&rows.length){
+  if(window.ScrollTrigger)gsap.registerPlugin(ScrollTrigger);
+  gsap.fromTo(rows,{y:8,opacity:0},{y:0,opacity:1,duration:.28,stagger:.025,ease:'power2.out',clearProps:'transform'});
+  if(window.ScrollTrigger)ScrollTrigger.refresh();
+ }
 }
-function stats(){const count=s=>items.filter(x=>x.status===s).length;$('srGuruTotal').textContent=items.length;$('srGuruScheduled').textContent=count('TERJADWAL');$('srGuruInProgress').textContent=count('PROSES');$('srGuruDone').textContent=count('SELESAI');}
+function stats(){
+ const count=status=>items.filter(x=>x.status===status).length;
+ $('srGuruTotal').textContent=items.length;
+ $('srGuruScheduled').textContent=count('TERJADWAL');
+ $('srGuruInProgress').textContent=count('PROSES');
+ $('srGuruDone').textContent=count('SELESAI');
+}
 function render(){
  const root=$('srGuruList');if(!root)return;
- const q=$('srGuruSearch').value.trim().toLocaleLowerCase('id-ID'),kind=$('srGuruFilterKind').value,status=$('srGuruFilterStatus').value;
- const rows=items.filter(x=>(!q||[x.nis,x.nama,x.kelas,x.mapel].join(' ').toLocaleLowerCase('id-ID').includes(q))&&(!kind||x.jenis===kind)&&(!status||x.status===status));
- if(!rows.length){root.innerHTML='<div class="sr-empty">Belum ada peserta yang cocok dengan mapel dan kelas yang Anda ampu.</div>';return;}
+ const q=$('srGuruSearch').value.trim().toLocaleLowerCase('id-ID');
+ const status=$('srGuruFilterStatus').value;
+ const rows=items.filter(x=>(!q||[x.nis,x.nama,x.kelas,x.mapel].join(' ').toLocaleLowerCase('id-ID').includes(q))&&(!status||x.status===status));
+ if(!rows.length){
+  root.innerHTML='<div class="sr-empty">Belum ada peserta remedial yang sesuai dengan pencarian atau status ini.</div>';
+  return;
+ }
  const score=v=>v===''||v===null||v===undefined?'–':esc(v);
- root.innerHTML='<table class="min-w-[1120px] w-full text-left text-xs"><thead class="bg-slate-50 text-slate-500 uppercase"><tr><th class="px-3 py-3">No</th><th class="px-3 py-3">Peserta</th><th class="px-3 py-3">Kelas</th><th class="px-3 py-3">Mata Pelajaran</th><th class="px-3 py-3">Jenis</th><th class="px-3 py-3">Jadwal</th><th class="px-3 py-3 text-center">Nilai Akhir PG</th><th class="px-3 py-3 text-center">Nilai Akhir Esai</th><th class="px-3 py-3 text-center">Nilai Awal</th><th class="px-3 py-3 text-center">Nilai Susulan/Remedial</th><th class="px-3 py-3">Status</th><th class="px-3 py-3 text-right">Aksi</th></tr></thead><tbody class="divide-y divide-slate-100 bg-white">'+rows.map((x,i)=>'<tr class="hover:bg-blue-50/50"><td class="px-3 py-3 text-slate-400">'+(i+1)+'</td><td class="px-3 py-3"><strong class="block text-slate-800">'+esc(x.nama)+'</strong><span class="text-slate-400">'+esc(x.nis)+'</span></td><td class="px-3 py-3">'+esc(x.kelas)+'</td><td class="px-3 py-3">'+esc(x.mapel)+'</td><td class="px-3 py-3"><span class="sr-pill">'+(x.jenis==='SUSULAN'?'Susulan':'Remedial')+'</span></td><td class="px-3 py-3 whitespace-nowrap">'+esc(x.tanggal)+'<span class="block text-slate-400">'+esc(x.jamMulai)+'–'+esc(x.jamSelesai)+'</span></td><td class="px-3 py-3 text-center font-bold text-blue-700">'+score(x.nilaiAkhirPG)+'</td><td class="px-3 py-3 text-center font-bold text-amber-700">'+score(x.nilaiAkhirEsai)+'</td><td class="px-3 py-3 text-center">'+score(x.nilaiAwal)+'</td><td class="px-3 py-3 text-center font-bold">'+score(x.nilaiAkhir)+'</td><td class="px-3 py-3"><span class="sr-pill '+cls(x.status)+'">'+label(x.status)+'</span></td><td class="px-3 py-3 text-right">'+(x.status==='SELESAI'?'–':'<button type="button" class="sr-action-btn" data-update="'+esc(x.id)+'">Perbarui hasil</button>')+'</td></tr>').join('')+'</tbody></table>';
- root.querySelectorAll('[data-update]').forEach(b=>b.addEventListener('click',()=>update(b.dataset.update)));
+ root.innerHTML='<table class="w-full text-left"><thead><tr><th>No</th><th>Peserta</th><th>Kelas</th><th>Mata pelajaran</th><th>Jadwal</th><th class="text-center">Nilai PG</th><th class="text-center">Nilai Esai</th><th class="text-center">Nilai Awal</th><th class="text-center">Nilai Remedial</th><th>Status</th><th class="text-right">Aksi</th></tr></thead><tbody class="bg-white">'+rows.map((x,i)=>'<tr><td class="text-slate-400">'+(i+1)+'</td><td><strong class="block">'+esc(x.nama)+'</strong><span class="text-slate-400">'+esc(x.nis)+'</span></td><td>'+esc(x.kelas)+'</td><td>'+esc(x.mapel)+'</td><td class="whitespace-nowrap">'+esc(x.tanggal)+'<span class="block text-slate-400">'+esc(x.jamMulai)+'–'+esc(x.jamSelesai)+'</span></td><td class="text-center font-bold text-blue-700">'+score(x.nilaiAkhirPG)+'</td><td class="text-center font-bold">'+score(x.nilaiAkhirEsai)+'</td><td class="text-center">'+score(x.nilaiAwal)+'</td><td class="text-center font-bold text-blue-800">'+score(x.nilaiAkhir)+'</td><td><span class="sr-pill '+cls(x.status)+'">'+label(x.status)+'</span></td><td class="text-right">'+(x.status==='SELESAI'?'–':'<button type="button" class="sr-action-btn" data-update="'+esc(x.id)+'">Perbarui hasil</button>')+'</td></tr>').join('')+'</tbody></table>';
+ root.querySelectorAll('[data-update]').forEach(button=>button.addEventListener('click',()=>update(button.dataset.update)));
  animate();
 }
 window.srGuruRender=render;
 window.srGuruLoad=function(){
- const root=$('srGuruList');root.innerHTML='<div class="sr-loading"><span></span>Memuat peserta...</div>';
- google.script.run.withSuccessHandler(r=>{if(!r||r.status!=='success'){root.innerHTML='<div class="sr-empty">'+esc(r&&r.message||'Data gagal dimuat.')+'</div>';return;}items=Array.isArray(r.items)?r.items:[];stats();render();})
- .withFailureHandler(e=>root.innerHTML='<div class="sr-empty">'+esc(e&&e.message||'Koneksi gagal.')+'</div>').getDataSusulanRemedial();
+ const root=$('srGuruList');if(!root)return;
+ root.innerHTML='<div class="sr-loading"><span></span>Memuat peserta remedial...</div>';
+ google.script.run.withSuccessHandler(result=>{
+  if(!result||result.status!=='success'){
+   root.innerHTML='<div class="sr-empty">'+esc(result&&result.message||'Data remedial gagal dimuat.')+'</div>';
+   return;
+  }
+  items=(Array.isArray(result.items)?result.items:[]).filter(item=>String(item.jenis||'').trim().toUpperCase()==='REMEDIAL');
+  stats();render();
+ }).withFailureHandler(error=>{
+  root.innerHTML='<div class="sr-empty">'+esc(error&&error.message||'Koneksi bermasalah. Coba perbarui data.')+'</div>';
+ }).getDataSusulanRemedial();
 };
-window.switchNilaiSubtab = function(name) {
-  const showSusulan = name === 'susulan';
-  const rekap = document.getElementById('nilaiPanelRekap');
-  const susulan = document.getElementById('susulanRemedial');
-  const rekapBtn = document.getElementById('nilaiSubtabRekap');
-  const susulanBtn = document.getElementById('nilaiSubtabSusulan');
-  if (rekap) rekap.hidden = showSusulan;
-  if (susulan) susulan.classList.toggle('hidden', !showSusulan);
-  if (rekapBtn) {
-    rekapBtn.classList.toggle('border-blue-600', !showSusulan);
-    rekapBtn.classList.toggle('text-blue-600', !showSusulan);
-    rekapBtn.classList.toggle('border-transparent', showSusulan);
-    rekapBtn.classList.toggle('text-slate-500', showSusulan);
-  }
-  if (susulanBtn) {
-    susulanBtn.classList.toggle('border-blue-600', showSusulan);
-    susulanBtn.classList.toggle('text-blue-600', showSusulan);
-    susulanBtn.classList.toggle('border-transparent', !showSusulan);
-    susulanBtn.classList.toggle('text-slate-500', !showSusulan);
-  }
-  if (showSusulan) {
-    if (window.srGuruLoad) window.srGuruLoad();
-  } else if (typeof loadRekap === 'function') {
-    loadRekap();
-  }
+window.switchNilaiSubtab=function(name){
+ const showRemedial=name==='remedial';
+ const rekap=document.getElementById('nilaiPanelRekap');
+ const remedial=document.getElementById('remedialGuruPanel');
+ const rekapBtn=document.getElementById('nilaiSubtabRekap');
+ const remedialBtn=document.getElementById('nilaiSubtabRemedial');
+ if(rekap)rekap.hidden=showRemedial;
+ if(remedial)remedial.classList.toggle('hidden',!showRemedial);
+ if(rekapBtn){
+  rekapBtn.classList.toggle('is-active',!showRemedial);
+  rekapBtn.setAttribute('aria-selected',String(!showRemedial));
+ }
+ if(remedialBtn){
+  remedialBtn.classList.toggle('is-active',showRemedial);
+  remedialBtn.setAttribute('aria-selected',String(showRemedial));
+ }
+ if(showRemedial){if(window.srGuruLoad)window.srGuruLoad();}
+ else if(typeof loadRekap==='function'){loadRekap();}
 };
-
 function update(id){
- const x=items.find(a=>a.id===id);if(!x)return;
- const options=['TERJADWAL','PROSES','SELESAI'].map(s=>'<option value="'+s+'" '+(x.status===s?'selected':'')+'>'+label(s)+'</option>').join('');
- Swal.fire({title:'Perbarui hasil kegiatan',html:'<div class="text-left"><label class="block text-xs font-bold text-slate-600">Status<select id="srModalStatus" class="swal2-input" style="width:100%;margin:6px 0 12px">'+options+'</select></label><label class="block text-xs font-bold text-slate-600">Nilai akhir (0–100)<input id="srModalScore" class="swal2-input" type="number" min="0" max="100" step="0.01" value="'+esc(x.nilaiAkhir)+'" style="width:100%;margin:6px 0 12px"></label><label class="block text-xs font-bold text-slate-600">Catatan<input id="srModalNote" class="swal2-input" maxlength="500" value="'+esc(x.catatan)+'" style="width:100%;margin:6px 0 0"></label></div>',showCancelButton:true,confirmButtonText:'Simpan perubahan',cancelButtonText:'Batal',confirmButtonColor:'#2865c8',
- preConfirm:()=>{const s=$('srModalStatus').value,v=$('srModalScore').value;if(s==='SELESAI'&&(v===''||!Number.isFinite(Number(v))||Number(v)<0||Number(v)>100)){Swal.showValidationMessage('Isi nilai 0 sampai 100 untuk menyelesaikan kegiatan.');return false;}if(v!==''&&(!Number.isFinite(Number(v))||Number(v)<0||Number(v)>100)){Swal.showValidationMessage('Nilai harus 0 sampai 100.');return false;}return {status:s,nilaiAkhir:v,catatan:$('srModalNote').value};}
- }).then(r=>{if(!r.isConfirmed)return;google.script.run.withSuccessHandler(v=>{if(!v||v.status!=='success')return Swal.fire('Belum tersimpan',v&&v.message||'Perubahan gagal disimpan.','error');Swal.fire({icon:'success',title:'Perubahan tersimpan',timer:1200,showConfirmButton:false});srGuruLoad();}).withFailureHandler(e=>Swal.fire('Gagal',e&&e.message||'Koneksi bermasalah.','error')).updateSusulanRemedial(id,r.value);});
+ const item=items.find(entry=>entry.id===id);if(!item)return;
+ const options=['TERJADWAL','PROSES','SELESAI'].map(status=>'<option value="'+status+'" '+(item.status===status?'selected':'')+'>'+label(status)+'</option>').join('');
+ Swal.fire({
+  title:'Perbarui hasil remedial',
+  html:'<div class="text-left"><label class="block text-xs font-bold text-slate-600">Status<select id="srModalStatus" class="swal2-input" style="width:100%;margin:6px 0 12px">'+options+'</select></label><label class="block text-xs font-bold text-slate-600">Nilai remedial (0–100)<input id="srModalScore" class="swal2-input" type="number" min="0" max="100" step="0.01" value="'+esc(item.nilaiAkhir)+'" style="width:100%;margin:6px 0 12px"></label><label class="block text-xs font-bold text-slate-600">Catatan<input id="srModalNote" class="swal2-input" maxlength="500" value="'+esc(item.catatan)+'" style="width:100%;margin:6px 0 0"></label></div>',
+  showCancelButton:true,confirmButtonText:'Simpan perubahan',cancelButtonText:'Batal',confirmButtonColor:'#2869c4',
+  preConfirm:()=>{
+   const nextStatus=$('srModalStatus').value,value=$('srModalScore').value;
+   if(nextStatus==='SELESAI'&&(value===''||!Number.isFinite(Number(value))||Number(value)<0||Number(value)>100)){
+    Swal.showValidationMessage('Isi nilai 0 sampai 100 untuk menyelesaikan remedial.');return false;
+   }
+   if(value!==''&&(!Number.isFinite(Number(value))||Number(value)<0||Number(value)>100)){
+    Swal.showValidationMessage('Nilai harus 0 sampai 100.');return false;
+   }
+   return {status:nextStatus,nilaiAkhir:value,catatan:$('srModalNote').value};
+  }
+ }).then(result=>{
+  if(!result.isConfirmed)return;
+  google.script.run.withSuccessHandler(response=>{
+   if(!response||response.status!=='success')return Swal.fire('Belum tersimpan',response&&response.message||'Perubahan gagal disimpan.','error');
+   Swal.fire({icon:'success',title:'Perubahan tersimpan',timer:1200,showConfirmButton:false});
+   srGuruLoad();
+  }).withFailureHandler(error=>Swal.fire('Gagal',error&&error.message||'Koneksi bermasalah.','error')).updateSusulanRemedial(id,result.value);
+ });
 }
-window.addEventListener('DOMContentLoaded',()=>{if(window.Lenis&&!window.__turidayTeacherLenis)window.__turidayTeacherLenis=new Lenis({autoRaf:true,smoothWheel:true,duration:1.05});});
-['srGuruSearch','srGuruFilterKind','srGuruFilterStatus'].forEach(id=>$(id).addEventListener(id==='srGuruSearch'?'input':'change',render));
+window.addEventListener('DOMContentLoaded',()=>{
+ if(window.Lenis&&!window.__turidayTeacherLenis)window.__turidayTeacherLenis=new Lenis({autoRaf:true,smoothWheel:true,duration:1.05});
+});
+['srGuruSearch','srGuruFilterStatus'].forEach(id=>$(id).addEventListener(id==='srGuruSearch'?'input':'change',render));
 })();
 </script>
 
