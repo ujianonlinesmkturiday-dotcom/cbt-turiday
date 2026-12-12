@@ -89,7 +89,7 @@
         });
         list.replaceChildren(fragment);
       }
-      scheduleRefresh();
+      scheduleRefresh(codes.length > 0);
       updateCountdown();
     }
 
@@ -103,10 +103,13 @@
       if (remaining === 0 && expiresAt && !inFlight) loadCodes();
     }
 
-    function scheduleRefresh() {
+    function scheduleRefresh(hasActiveCodes) {
       if (refreshTimer) clearTimeout(refreshTimer);
-      if (!expiresAt) return;
-      refreshTimer = setTimeout(loadCodes, Math.max(1000, expiresAt - Date.now() + 700));
+      if (hasActiveCodes && expiresAt) {
+        refreshTimer = setTimeout(loadCodes, Math.max(1000, expiresAt - Date.now() + 700));
+      } else {
+        refreshTimer = setTimeout(loadCodes, 60000);
+      }
     }
 
     function loadCodes() {
@@ -140,6 +143,8 @@
     });
 
     host.loadRotatingCodes = loadCodes;
+    if (role === 'admin') window.loadKodeMasukBergilirAdmin = loadCodes;
+    if (role === 'pengawas') window.loadKodeMasukBergilirPengawas = loadCodes;
     loadCodes();
   }
 
