@@ -100,7 +100,6 @@
       var minutes = Math.floor(totalSeconds / 60);
       var seconds = totalSeconds % 60;
       countdown.textContent = String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
-      if (remaining === 0 && expiresAt && !inFlight) loadCodes();
     }
 
     function scheduleRefresh(hasActiveCodes) {
