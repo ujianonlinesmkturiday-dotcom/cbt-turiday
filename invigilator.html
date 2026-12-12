@@ -661,6 +661,7 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
 @media(max-width:639px){#adminGreeting{font-size:9px!important;max-width:48vw}}
 
 </style>
+  <link rel="stylesheet" href="/assets/turiday-rotating-token.css?v=1">
 </head>
 <body class="bg-slate-50 invigilator-dashboard">
 
@@ -720,6 +721,27 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
         <span class="inline-flex items-center self-start rounded-full bg-blue-50 px-3 py-1.5 text-[11px] font-bold text-blue-700">Jadwal Anda</span>
       </div>
       <div id="jadwalListContainer" class="mt-4 cbt-table-wrap"></div>
+    </section>
+
+    <section class="cbt-rotating-codes" data-rotating-codes="pengawas" aria-labelledby="pengawasRotatingCodeTitle">
+      <div class="cbt-rotating-head">
+        <div class="cbt-rotating-heading">
+          <p class="cbt-rotating-eyebrow">AKSES RUANG TUGAS</p>
+          <h3 id="pengawasRotatingCodeTitle" class="cbt-rotating-title">Kode Akses Bergilir</h3>
+          <p class="cbt-rotating-description">Kode enam digit berganti otomatis setiap 15 menit. Daftar dibatasi pada siswa dan ruang tugas Anda.</p>
+        </div>
+        <div class="cbt-rotating-controls">
+          <div class="cbt-rotating-countdown"><span class="cbt-rotating-countdown-label">Kode berikutnya dalam</span><strong data-rotating-countdown>15:00</strong></div>
+          <button type="button" class="cbt-rotating-refresh" data-rotating-refresh>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
+            Refresh
+          </button>
+        </div>
+      </div>
+      <div class="cbt-rotating-grid" data-rotating-list aria-live="polite">
+        <div class="cbt-rotating-empty">Memuat kode akses ruang tugas...</div>
+      </div>
+      <p class="cbt-rotating-note">Kode hanya ditampilkan untuk token aktif yang pesertanya berada pada ruang pengawasan Anda.</p>
     </section>
 
     <!-- STATISTIK CARD (NEW!) -->
@@ -2391,5 +2413,6 @@ if(!reduceMotion){
 <style id="cbt-final-ui-import">@import url("/assets/ui-refresh-legacy.css?v=1");</style>
   <link rel="stylesheet" href="/assets/minimalist-navy-theme.css?v=2">
   <script src="/assets/minimalist-motion.js"></script>
+  <script src="/assets/turiday-rotating-token.js?v=1"></script>
 </body>
 </html>
