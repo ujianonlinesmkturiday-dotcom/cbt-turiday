@@ -3,6 +3,7 @@
 
   var ICONS = {
     overview: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    chevron: '<path d="m6 9 6 6 6-6"/>',
     monitoring: '<path d="M3 12h4l3-8 4 16 3-8h4"/><path d="M3 20h18"/>',
     notification: '<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
     health: '<path d="M20.8 8.6c0 5.1-8.8 10.4-8.8 10.4S3.2 13.7 3.2 8.6A4.6 4.6 0 0 1 12 6.2a4.6 4.6 0 0 1 8.8 2.4Z"/><path d="M4 12h4l2-3 3 6 2-3h5"/>',
@@ -141,7 +142,7 @@
       trigger.className = 'tb-mega-trigger';
       trigger.setAttribute('aria-haspopup', 'true');
       trigger.setAttribute('aria-expanded', 'false');
-      trigger.innerHTML = '<span></span>' + svgIcon('overview', 'tb-mega-chevron');
+      trigger.innerHTML = '<span></span>' + svgIcon('chevron', 'tb-mega-chevron');
       trigger.querySelector('span').textContent = group.label;
 
       var panel = document.createElement('div');
@@ -262,7 +263,7 @@
     toggle.type = 'button';
     toggle.className = 'tb-student-nav-toggle';
     toggle.setAttribute('aria-expanded', 'false');
-    toggle.innerHTML = '<span class="tb-student-nav-toggle-main"><span class="tb-student-nav-leading">' + svgIcon('calendar') + '</span><span>Ujian</span></span>' + svgIcon('overview', 'tb-student-nav-chevron');
+    toggle.innerHTML = '<span class="tb-student-nav-toggle-main"><span class="tb-student-nav-leading">' + svgIcon('calendar') + '</span><span>Ujian</span></span>' + svgIcon('chevron', 'tb-student-nav-chevron');
     var submenu = document.createElement('div');
     submenu.className = 'tb-student-nav-submenu';
     submenu.innerHTML = '<div class="tb-student-nav-submenu-inner"><div class="tb-student-nav-submenu-list"></div></div>';
@@ -274,7 +275,9 @@
     nav.appendChild(group);
 
     function syncGroup() {
-      var active = schedule.sync() || access.sync();
+      var scheduleActive = schedule.sync();
+      var accessActive = access.sync();
+      var active = scheduleActive || accessActive;
       if (active) group.classList.add('is-open');
       toggle.setAttribute('aria-expanded', group.classList.contains('is-open') ? 'true' : 'false');
     }
