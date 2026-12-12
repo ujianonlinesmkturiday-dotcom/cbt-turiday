@@ -7459,6 +7459,40 @@ body.teacher-dashboard .tab-btn.active{background:#2866c7!important;color:#fff!i
 }
 @media(max-width:420px){.sr-panel-head{flex-direction:column}.sr-refresh-btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.nilai-subnav-btn,.sr-refresh-btn,.sr-action-btn{transition:none!important}.sr-loading span{animation:none!important}}
+/* Final alignment with the Guru dashboard's sky-blue visual system. */
+#remedialGuruPanel{display:grid;gap:18px}
+#remedialGuruPanel .sr-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:2px 2px 4px}
+#remedialGuruPanel .sr-hero-mark{flex:0 0 54px}
+#remedialGuruPanel .sr-panel{padding:22px}
+#remedialGuruPanel .sr-panel-head{align-items:center}
+#remedialGuruPanel .sr-toolbar{align-items:end;background:#f7faff;border-color:#e5edf8}
+#remedialGuruPanel .sr-control-label{font-size:12px}
+#remedialGuruPanel .sr-toolbar input,
+#remedialGuruPanel .sr-toolbar select{font-family:inherit;font-size:13px;font-weight:500}
+#remedialGuruPanel .sr-table-wrap{max-height: min(62vh, 680px);overflow:auto;overscroll-behavior:contain}
+#remedialGuruPanel .sr-table-wrap table{min-width:1040px}
+#remedialGuruPanel .sr-table-wrap thead{position:sticky;top:0;z-index:2}
+#remedialGuruPanel .sr-table-wrap th{font-size:11px;color:#526b8b;background:#f1f6ff}
+#remedialGuruPanel .sr-table-wrap td{font-size:13px;line-height:1.45}
+#remedialGuruPanel .sr-table-wrap td strong{font-size:13px}
+#remedialGuruPanel .sr-pill{font-size:11px}
+#remedialGuruPanel .sr-action-btn{font-size:12px}
+#remedialGuruPanel .sr-empty{min-height:180px;font-size:13px}
+@media(max-width:760px){
+ #remedialGuruPanel{gap:14px}
+ #remedialGuruPanel .sr-hero{align-items:flex-start;padding-inline:2px}
+ #remedialGuruPanel .sr-hero-mark{width:46px;height:46px;flex-basis:46px}
+ #remedialGuruPanel .sr-panel{padding:15px}
+ #remedialGuruPanel .sr-panel-head{gap:10px}
+ #remedialGuruPanel .sr-panel-head p{max-width:100%}
+ #remedialGuruPanel .sr-toolbar{gap:10px;padding:12px}
+ #remedialGuruPanel .sr-table-wrap{max-height:65vh}
+}
+@media(max-width:420px){
+ #remedialGuruPanel .sr-panel-head{flex-direction:row}
+ #remedialGuruPanel .sr-refresh-btn{width:auto;flex:0 0 auto}
+ #remedialGuruPanel .sr-hero h2{font-size:23px}
+}
 </style>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script><script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script><script src="https://cdn.jsdelivr.net/npm/motion@15.0.1/dist/motion.js"></script>
