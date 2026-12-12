@@ -4839,7 +4839,12 @@ function switchTokenTab(tabName) {
   Object.keys(tabs).forEach(function (key) {
     const panel = document.getElementById(tabs[key][0]);
     const button = document.getElementById(tabs[key][1]);
-    if (panel) panel.classList.toggle('hidden', key !== tabName);
+    if (panel) {
+      const isActive = key === tabName;
+      panel.classList.toggle('hidden', !isActive);
+      panel.hidden = !isActive;
+      panel.style.display = isActive ? '' : 'none';
+    }
     if (button) {
       button.classList.toggle('border-blue-600', key === tabName);
       button.classList.toggle('text-blue-600', key === tabName);
@@ -7141,5 +7146,14 @@ window.addEventListener('DOMContentLoaded',loadSelectors);
 </script>
   <link rel="stylesheet" href="/assets/minimalist-navy-theme.css?v=2">
   <script src="/assets/minimalist-motion.js"></script>
+
+<style id="admin-token-subtab-visibility-fix">
+#panel-token-aktif.hidden,#panel-token-aktif[hidden],
+#panel-token-riwayat.hidden,#panel-token-riwayat[hidden],
+#panel-token-susulan-remedial.hidden,#panel-token-susulan-remedial[hidden]{display:none!important}
+#panel-token-aktif:not(.hidden):not([hidden]),
+#panel-token-riwayat:not(.hidden):not([hidden]),
+#panel-token-susulan-remedial:not(.hidden):not([hidden]){display:block}
+</style>
 </body>
 </html>
