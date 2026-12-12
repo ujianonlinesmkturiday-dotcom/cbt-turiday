@@ -185,6 +185,9 @@
       });
       entry.addEventListener('mouseenter', openEntry);
       entry.addEventListener('mouseleave', function () { closeAll(document); });
+      entry.addEventListener('focusout', function (event) {
+        if (!entry.contains(event.relatedTarget)) closeAll(document);
+      });
       panel.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') {
           closeAll(document);
