@@ -1474,23 +1474,34 @@ window.MathJax = {
     
       </div>
 <div id="remedialGuruPanel" class="hidden space-y-5">
- <section class="sr-panel sr-create-panel">
-  <div class="sr-panel-head"><div><span class="sr-eyebrow">REMEDIAL BARU</span><h3>Buat jadwal dan token remedial</h3><p>Pilih siswa yang mengikuti remedial. Kode akses berubah otomatis setiap 15 menit.</p></div></div>
-  <form id="srGuruCreateForm" class="sr-create-grid" onsubmit="srGuruCreateRemedial(event)">
-   <label>Mata pelajaran<select id="srGuruCreateMapel" required><option value="">Memuat mata pelajaran...</option></select></label>
-   <label>Jenis ujian<select id="srGuruCreateExamType" required><option value="UMUM">Umum</option><option value="UH">UH (Ulangan Harian)</option><option value="ASTS">ASTS</option><option value="ASAS">ASAS</option><option value="PSAJ">PSAJ</option><option value="UKK">UKK</option></select></label>
-   <label>Tahun ajaran<input id="srGuruCreateYear" type="text" readonly required aria-readonly="true" title="Mengikuti tahun ajaran aktif pada pengaturan sekolah"></label>
-   <label class="sr-create-students">Pilih siswa <span class="sr-create-hint">Bisa memilih lebih dari satu siswa.</span><select id="srGuruCreateStudents" multiple size="6" required><option value="">Pilih mata pelajaran dahulu</option></select></label>
-   <label>Tanggal remedial<input id="srGuruCreateDate" type="date" required></label>
-   <div class="sr-create-time"><label>Jam mulai<input id="srGuruCreateStart" type="time" required></label><label>Jam selesai<input id="srGuruCreateEnd" type="time" required></label></div>
-   <div class="sr-create-actions"><button type="submit" id="srGuruCreateSubmit" class="sr-action-btn">Buat jadwal & token</button><span id="srGuruCreateStatus" role="status"></span></div>
-  </form>
- </section>
- <div class="sr-stats"><article><span>Total peserta</span><strong id="srGuruTotal">0</strong><small>Peserta remedial</small></article><article><span>Terjadwal</span><strong id="srGuruScheduled">0</strong><small>Menunggu pelaksanaan</small></article><article><span>Dalam proses</span><strong id="srGuruInProgress">0</strong><small>Sedang ditangani</small></article><article><span>Selesai</span><strong id="srGuruDone">0</strong><small>Sudah ditindaklanjuti</small></article></div>
- <section class="sr-panel"><div class="sr-panel-head"><div><span class="sr-eyebrow">DAFTAR PESERTA</span><h3>Peserta remedial</h3><p>Data peserta sesuai kelas dan mata pelajaran yang Anda ampu.</p></div><button type="button" class="sr-refresh-btn" onclick="srGuruLoad()"><span aria-hidden="true">↻</span> Perbarui</button></div>
-  <div class="sr-toolbar"><label class="sr-search-wrap"><span class="sr-control-label">Pencarian</span><input id="srGuruSearch" type="search" placeholder="Nama, NIS, kelas, atau mapel"></label><label><span class="sr-control-label">Status</span><select id="srGuruFilterStatus"><option value="">Semua status</option><option value="TERJADWAL">Terjadwal</option><option value="PROSES">Dalam proses</option><option value="SELESAI">Selesai</option></select></label></div>
-  <div id="srGuruList" class="sr-table-wrap overflow-x-auto" aria-live="polite"><div class="sr-loading"><span></span>Memuat peserta...</div></div>
- </section>
+ <div class="sr-stats">
+  <article><span>Total peserta</span><strong id="srGuruTotal">0</strong><small>Terdaftar</small></article>
+  <article><span>Terjadwal</span><strong id="srGuruScheduled">0</strong><small>Menunggu pelaksanaan</small></article>
+  <article><span>Dalam proses</span><strong id="srGuruInProgress">0</strong><small>Sedang ditangani</small></article>
+  <article><span>Selesai</span><strong id="srGuruDone">0</strong><small>Sudah ditindaklanjuti</small></article>
+ </div>
+ <div class="sr-guru-admin-grid">
+  <section class="sr-panel">
+   <div class="sr-panel-head"><div><span class="sr-eyebrow">JADWAL BARU</span><h3>Tambah peserta</h3><p>Pilih siswa, mata pelajaran, dan waktu remedial. Token dibuat otomatis untuk peserta terpilih.</p></div><span class="sr-icon" aria-hidden="true">＋</span></div>
+   <form id="srGuruCreateForm" class="sr-create-grid" onsubmit="srGuruCreateRemedial(event)">
+    <label>Mata pelajaran<select id="srGuruCreateMapel" required><option value="">Memuat mata pelajaran...</option></select></label>
+    <label>Jenis ujian<select id="srGuruCreateExamType" required><option value="UMUM">Umum</option><option value="UH">UH (Ulangan Harian)</option><option value="ASTS">ASTS</option><option value="ASAS">ASAS</option><option value="PSAJ">PSAJ</option><option value="UKK">UKK</option></select></label>
+    <label>Tahun ajaran<input id="srGuruCreateYear" type="text" readonly required aria-readonly="true" title="Mengikuti tahun ajaran aktif pada pengaturan sekolah"></label>
+    <label class="sr-create-students">Peserta <span class="sr-create-hint">Pilih satu atau beberapa siswa dari kelas dan mata pelajaran yang Anda ampu.</span><select id="srGuruCreateStudents" multiple size="6" required><option value="">Pilih mata pelajaran dahulu</option></select></label>
+    <label>Tanggal<input id="srGuruCreateDate" type="date" required></label>
+    <div class="sr-create-time"><label>Jam mulai<input id="srGuruCreateStart" type="time" required></label><label>Jam selesai<input id="srGuruCreateEnd" type="time" required></label></div>
+    <div class="sr-create-actions"><button type="submit" id="srGuruCreateSubmit" class="sr-action-btn">Tambah ke jadwal & buat token</button><span id="srGuruCreateStatus" role="status"></span></div>
+   </form>
+  </section>
+  <section class="sr-panel">
+   <div class="sr-panel-head"><div><span class="sr-eyebrow">DAFTAR TINDAK LANJUT</span><h3>Jadwal peserta</h3><p>Peserta remedial sesuai kelas dan mata pelajaran yang Anda ampu.</p></div><button type="button" class="sr-refresh-btn" onclick="srGuruLoad()"><span aria-hidden="true">↻</span> Perbarui</button></div>
+   <div class="sr-toolbar">
+    <label class="sr-search-wrap"><span class="sr-control-label">Pencarian</span><input id="srGuruSearch" type="search" placeholder="Cari nama, NIS, atau mapel"></label>
+    <label><span class="sr-control-label">Status</span><select id="srGuruFilterStatus"><option value="">Semua status</option><option value="TERJADWAL">Terjadwal</option><option value="PROSES">Dalam proses</option><option value="SELESAI">Selesai</option></select></label>
+   </div>
+   <div id="srGuruList" class="sr-table-wrap overflow-x-auto" aria-live="polite"><div class="sr-loading"><span></span>Memuat peserta...</div></div>
+  </section>
+ </div>
 </div>
 </div>
     </div>
@@ -7573,6 +7584,18 @@ body.teacher-dashboard .tab-btn.active{background:#2866c7!important;color:#fff!i
 </style>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script><script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script><script src="https://cdn.jsdelivr.net/npm/motion@15.0.1/dist/motion.js"></script>
+<style id="teacher-remedial-admin-layout">
+#remedialGuruPanel .sr-guru-admin-grid{display:grid;grid-template-columns:minmax(320px,.88fr) minmax(0,1.12fr);gap:18px;align-items:start}
+#remedialGuruPanel .sr-guru-admin-grid>.sr-panel{min-width:0}
+#remedialGuruPanel .sr-guru-admin-grid .sr-create-grid{grid-template-columns:minmax(0,1fr);gap:13px}
+#remedialGuruPanel .sr-guru-admin-grid .sr-create-students{grid-row:auto}
+#remedialGuruPanel .sr-guru-admin-grid .sr-create-time{grid-template-columns:repeat(2,minmax(0,1fr))}
+#remedialGuruPanel .sr-guru-admin-grid .sr-create-actions{align-items:flex-start}
+#remedialGuruPanel .sr-guru-admin-grid .sr-create-actions button{max-width:100%;white-space:normal}
+#remedialGuruPanel .sr-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:11px;background:#eaf3ff;color:#2865c8;font-size:20px;font-weight:800}
+@media(max-width:1120px){#remedialGuruPanel .sr-guru-admin-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){#remedialGuruPanel .sr-guru-admin-grid{gap:14px}#remedialGuruPanel .sr-guru-admin-grid .sr-panel{padding:15px}#remedialGuruPanel .sr-guru-admin-grid .sr-create-time{grid-template-columns:repeat(2,minmax(0,1fr))}#remedialGuruPanel .sr-guru-admin-grid .sr-create-actions button{width:100%}}
+</style>
 <script id="remedial-teacher-script">
 (function(){
 'use strict';
@@ -7637,13 +7660,13 @@ window.srGuruCreateRemedial=function(event){
  if(data.jamSelesai<=data.jamMulai)return Swal.fire('Jadwal tidak valid','Jam selesai harus setelah jam mulai.','warning');
  button.disabled=true;button.textContent='Menyimpan...';$('srGuruCreateStatus').textContent='Membuat jadwal dan token...';
  google.script.run.withSuccessHandler(result=>{
-  button.disabled=false;button.textContent='Buat jadwal & token';
+  button.disabled=false;button.textContent='Tambah ke jadwal & buat token';
   if(!result||result.status!=='success'){$('srGuruCreateStatus').textContent='';return Swal.fire('Gagal',result&&result.message||'Jadwal remedial gagal dibuat.','error');}
   $('srGuruCreateForm').reset();$('srGuruCreateStudents').innerHTML='<option value="">Pilih mata pelajaran dahulu</option>';$('srGuruCreateStatus').textContent='';
   Swal.fire({icon:'success',title:'Remedial dibuat',text:result.jumlahSiswa+' siswa · '+result.jumlahToken+' token kelas. Kode berubah setiap 15 menit.',timer:2400,showConfirmButton:false});
   srGuruLoad();loadRemedialCreateOptions('');
  }).withFailureHandler(error=>{
-  button.disabled=false;button.textContent='Buat jadwal & token';$('srGuruCreateStatus').textContent='';
+  button.disabled=false;button.textContent='Tambah ke jadwal & buat token';$('srGuruCreateStatus').textContent='';
   Swal.fire('Gagal',error&&error.message||'Koneksi bermasalah.','error');
  }).simpanSusulanRemedial(data);
 };
