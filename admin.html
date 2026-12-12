@@ -2537,10 +2537,10 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
  <div class="sr-admin-grid">
   <section class="sr-panel"><div class="sr-panel-head"><div><span class="sr-eyebrow">JADWAL BARU</span><h3>Tambah peserta</h3></div><span class="sr-icon">＋</span></div>
    <form id="srAdminForm" class="sr-form" onsubmit="srAdminSubmit(event)">
-    <input type="hidden" id="srAdminKind" value="REMEDIAL"><div class="sr-field-pair"><label>Jenis kegiatan<span class="sr-fixed-kind">Remedial</span></label><label>Jenis ujian<select id="srAdminExamType" required><option value="UMUM">Umum</option><option value="UH">UH (Ulangan Harian)</option><option value="ASTS">ASTS</option><option value="ASAS">ASAS</option><option value="PSAJ">PSAJ</option><option value="UKK">UKK</option></select></label></div>
+    <input type="hidden" id="srAdminKind" value="REMEDIAL"><div class="sr-field-pair"><label>Jenis kegiatan<span class="sr-fixed-kind">Remedial</span></label><label>Jenis ujian<select id="srAdminExamType" required><option value="UH">UH (Ulangan Harian)</option><option value="ASTS">ASTS</option><option value="ASAS">ASAS</option><option value="PSAJ">PSAJ</option><option value="UKK">UKK</option></select></label></div>
     <label>Peserta<select id="srAdminStudent" required><option value="">Memuat data siswa...</option></select></label><div id="srAdminStudentMeta" class="sr-student-meta">Kelas diambil dari data akun siswa.</div>
     <label>Mata pelajaran<select id="srAdminSubject" required><option value="">Memuat mapel...</option></select></label>
-    <label>Tahun ajaran<input id="srAdminYear" maxlength="20" readonly required aria-readonly="true" title="Mengikuti tahun ajaran aktif pada pengaturan sekolah"></label>
+    <label>Tahun Pelajaran<input id="srAdminYear" maxlength="20" readonly required aria-readonly="true" placeholder="Memuat tahun pelajaran..." title="Mengikuti tahun pelajaran aktif pada pengaturan sekolah"></label>
     <div class="sr-field-pair"><label>Tanggal<input id="srAdminDate" type="date" required></label><label>Jam mulai<input id="srAdminStart" type="time" required></label></div>
     <label>Jam selesai<input id="srAdminEnd" type="time" required></label>
     <label>Catatan <span class="sr-optional">Opsional</span><textarea id="srAdminNote" rows="3" maxlength="500"></textarea></label>
@@ -7131,11 +7131,13 @@ function loadSelectors(){
  .withFailureHandler(()=>$('srAdminStudent').innerHTML='<option value="">Gagal memuat siswa</option>').getAkunSiswa();
  google.script.run.withSuccessHandler(r=>{const a=Array.isArray(r)?r:[];$('srAdminSubject').innerHTML='<option value="">Pilih mata pelajaran</option>'+a.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');})
  .withFailureHandler(()=>$('srAdminSubject').innerHTML='<option value="">Gagal memuat mapel</option>').getMapelList();
+ google.script.run.withSuccessHandler(r=>{const year=String(r||'').trim();if(year)$('srAdminYear').value=year;})
+ .withFailureHandler(()=>{$('srAdminYear').placeholder='Tahun pelajaran belum tersedia';}).getTahunAjaranAktif();
 }
 window.srAdminSubmit=function(ev){
  ev.preventDefault();const b=$('srAdminSubmit'),p={jenis:$('srAdminKind').value,nis:$('srAdminStudent').value,mapel:$('srAdminSubject').value,jenisUjian:$('srAdminExamType').value.trim(),tahunAjaran:$('srAdminYear').value.trim(),tanggal:$('srAdminDate').value,jamMulai:$('srAdminStart').value,jamSelesai:$('srAdminEnd').value,catatan:$('srAdminNote').value.trim()};
  if(!p.nis||!p.mapel)return Swal.fire('Data belum lengkap','Pilih peserta dan mapel.','warning');b.disabled=true;b.textContent='Menyimpan...';
- google.script.run.withSuccessHandler(r=>{b.disabled=false;b.innerHTML='Tambah ke jadwal <span>＋</span>';if(!r||r.status!=='success')return Swal.fire('Gagal',r&&r.message||'Jadwal gagal disimpan.','error');Swal.fire({icon:'success',title:'Jadwal tersimpan',timer:1400,showConfirmButton:false});$('srAdminForm').reset();$('srAdminExamType').value='UMUM';$('srAdminYear').value=p.tahunAjaran;srAdminLoad();})
+ google.script.run.withSuccessHandler(r=>{b.disabled=false;b.innerHTML='Tambah ke jadwal <span>＋</span>';if(!r||r.status!=='success')return Swal.fire('Gagal',r&&r.message||'Jadwal gagal disimpan.','error');Swal.fire({icon:'success',title:'Jadwal tersimpan',timer:1400,showConfirmButton:false});$('srAdminForm').reset();$('srAdminExamType').value='UH';$('srAdminYear').value=p.tahunAjaran;srAdminLoad();})
  .withFailureHandler(e=>{b.disabled=false;b.innerHTML='Tambah ke jadwal <span>＋</span>';Swal.fire('Gagal',e&&e.message||'Koneksi bermasalah.','error');}).simpanSusulanRemedial(p);
 };
 function cancel(id){const x=items.find(i=>i.id===id);if(!x)return;Swal.fire({title:'Batalkan jadwal?',text:'Jadwal '+x.nama+' akan ditandai dibatalkan.',icon:'warning',showCancelButton:true,confirmButtonText:'Ya, batalkan',cancelButtonText:'Kembali',confirmButtonColor:'#c34e58'}).then(r=>{if(!r.isConfirmed)return;google.script.run.withSuccessHandler(v=>{if(!v||v.status!=='success')return Swal.fire('Gagal',v&&v.message||'Perubahan gagal.','error');srAdminLoad();}).withFailureHandler(e=>Swal.fire('Gagal',e&&e.message||'Koneksi bermasalah.','error')).updateSusulanRemedial(id,{status:'DIBATALKAN'});});}
