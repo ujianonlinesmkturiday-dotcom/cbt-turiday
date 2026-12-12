@@ -2538,7 +2538,14 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
   <section class="sr-panel"><div class="sr-panel-head"><div><span class="sr-eyebrow">JADWAL BARU</span><h3>Tambah peserta</h3></div><span class="sr-icon">＋</span></div>
    <form id="srAdminForm" class="sr-form" onsubmit="srAdminSubmit(event)">
     <input type="hidden" id="srAdminKind" value="REMEDIAL"><div class="sr-field-pair"><label>Jenis kegiatan<span class="sr-fixed-kind">Remedial</span></label><label>Jenis ujian<select id="srAdminExamType" required><option value="UH">UH (Ulangan Harian)</option><option value="ASTS">ASTS</option><option value="ASAS">ASAS</option><option value="PSAJ">PSAJ</option><option value="UKK">UKK</option></select></label></div>
-    <label>Peserta<select id="srAdminStudent" required><option value="">Memuat data siswa...</option></select></label><div id="srAdminStudentMeta" class="sr-student-meta">Kelas diambil dari data akun siswa.</div>
+    <div class="sr-admin-student-picker">
+     <div class="sr-admin-student-head"><div><span class="sr-admin-student-title">Peserta</span><span class="sr-student-meta">Centang satu atau beberapa siswa untuk jadwal remedial.</span></div><strong id="srAdminStudentCount" aria-live="polite">0 siswa dipilih</strong></div>
+     <div class="sr-admin-student-tools">
+      <input id="srAdminStudentSearch" type="search" placeholder="Cari nama, NIS, atau kelas" aria-label="Cari peserta">
+      <label class="sr-admin-select-all"><input id="srAdminStudentSelectAll" type="checkbox" disabled><span>Pilih semua</span></label>
+     </div>
+     <div id="srAdminStudentList" class="sr-admin-student-list" role="group" aria-label="Daftar siswa remedial"><div class="sr-admin-student-empty">Memuat data siswa...</div></div>
+    </div>
     <label>Mata pelajaran<select id="srAdminSubject" required><option value="">Memuat mapel...</option></select></label>
     <label>Tahun Pelajaran<input id="srAdminYear" maxlength="20" readonly required aria-readonly="true" placeholder="Memuat tahun pelajaran..." title="Mengikuti tahun pelajaran aktif pada pengaturan sekolah"></label>
     <div class="sr-field-pair"><label>Tanggal<input id="srAdminDate" type="date" required></label><label>Jam mulai<input id="srAdminStart" type="time" required></label></div>
@@ -7100,7 +7107,7 @@ body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
 <script src="https://cdn.jsdelivr.net/npm/motion@15.0.1/dist/motion.js"></script>
 <script id="susulan-remedial-admin-script">
 (function(){
-'use strict';let items=[],students=[];const $=id=>document.getElementById(id);
+'use strict';let items=[],students=[],selectedAdminStudentNis=new Set();const $=id=>document.getElementById(id);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const label=s=>({'TERJADWAL':'Terjadwal','PROSES':'Dalam proses','SELESAI':'Selesai','DIBATALKAN':'Dibatalkan'}[s]||s);
 const cls=s=>s==='PROSES'?'status-proses':s==='SELESAI'?'status-selesai':s==='DIBATALKAN'?'status-dibatalkan':'';
@@ -7126,22 +7133,73 @@ window.srAdminLoad=function(){
  google.script.run.withSuccessHandler(r=>{if(!r||r.status!=='success'){root.innerHTML='<div class="sr-empty">'+esc(r&&r.message||'Data gagal dimuat.')+'</div>';return;}items=(Array.isArray(r.items)?r.items:[]).filter(x=>String(x.jenis||'').toUpperCase()==='REMEDIAL');if(r.tahunAjaranAktif)$('srAdminYear').value=r.tahunAjaranAktif;stats();render();})
  .withFailureHandler(e=>root.innerHTML='<div class="sr-empty">'+esc(e&&e.message||'Koneksi gagal.')+'</div>').getDataSusulanRemedial();
 };
+function filteredAdminStudents(){
+ const query=$('srAdminStudentSearch').value.trim().toLocaleLowerCase('id-ID');
+ return students.filter(student=>[student.nama,student.nis,student.kelas].join(' ').toLocaleLowerCase('id-ID').includes(query));
+}
+function updateAdminStudentPickerState(visible){
+ const total=selectedAdminStudentNis.size,visibleSelected=visible.filter(student=>selectedAdminStudentNis.has(String(student.nis||'').trim())).length;
+ $('srAdminStudentCount').textContent=total+' siswa dipilih';
+ const selectAll=$('srAdminStudentSelectAll');
+ selectAll.disabled=!visible.length;
+ selectAll.checked=visible.length>0&&visibleSelected===visible.length;
+ selectAll.indeterminate=visibleSelected>0&&visibleSelected<visible.length;
+}
+function renderAdminStudentPicker(){
+ const root=$('srAdminStudentList');
+ if(!students.length){
+  root.innerHTML='<div class="sr-admin-student-empty">Data siswa aktif belum tersedia.</div>';
+  updateAdminStudentPickerState([]);
+  return;
+ }
+ const visible=filteredAdminStudents();
+ if(!visible.length){
+  root.innerHTML='<div class="sr-admin-student-empty">Tidak ada siswa yang cocok dengan pencarian.</div>';
+  updateAdminStudentPickerState([]);
+  return;
+ }
+ root.innerHTML=visible.map((student,index)=>{
+  const nis=String(student.nis||'').trim(),id='srAdminStudentChoice'+index;
+  return '<label class="sr-admin-student-option" for="'+id+'"><input id="'+id+'" type="checkbox" data-admin-student-check value="'+esc(nis)+'" '+(selectedAdminStudentNis.has(nis)?'checked':'')+'><span><strong>'+esc(student.nama||nis)+'</strong><small>'+esc(nis)+' · '+esc(student.kelas||'–')+'</small></span></label>';
+ }).join('');
+ updateAdminStudentPickerState(visible);
+}
 function loadSelectors(){
- google.script.run.withSuccessHandler(r=>{students=(Array.isArray(r)?r:[]).filter(x=>String(x.status||'AKTIF').toUpperCase()==='AKTIF');$('srAdminStudent').innerHTML='<option value="">Pilih siswa</option>'+students.map(x=>'<option value="'+esc(x.nis)+'">'+esc(x.nama)+' · '+esc(x.nis)+' · '+esc(x.kelas)+'</option>').join('');})
- .withFailureHandler(()=>$('srAdminStudent').innerHTML='<option value="">Gagal memuat siswa</option>').getAkunSiswa();
+ google.script.run.withSuccessHandler(r=>{
+  students=(Array.isArray(r)?r:[]).filter(x=>String(x.status||'AKTIF').toUpperCase()==='AKTIF');
+  selectedAdminStudentNis.clear();
+  renderAdminStudentPicker();
+ }).withFailureHandler(()=>{
+  $('srAdminStudentList').innerHTML='<div class="sr-admin-student-empty">Gagal memuat siswa.</div>';
+  updateAdminStudentPickerState([]);
+ }).getAkunSiswa();
  google.script.run.withSuccessHandler(r=>{const a=Array.isArray(r)?r:[];$('srAdminSubject').innerHTML='<option value="">Pilih mata pelajaran</option>'+a.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');})
  .withFailureHandler(()=>$('srAdminSubject').innerHTML='<option value="">Gagal memuat mapel</option>').getMapelList();
  google.script.run.withSuccessHandler(r=>{const year=String(r||'').trim();if(year)$('srAdminYear').value=year;})
  .withFailureHandler(()=>{$('srAdminYear').placeholder='Tahun pelajaran belum tersedia';}).getTahunAjaranAktif();
 }
 window.srAdminSubmit=function(ev){
- ev.preventDefault();const b=$('srAdminSubmit'),p={jenis:$('srAdminKind').value,nis:$('srAdminStudent').value,mapel:$('srAdminSubject').value,jenisUjian:$('srAdminExamType').value.trim(),tahunAjaran:$('srAdminYear').value.trim(),tanggal:$('srAdminDate').value,jamMulai:$('srAdminStart').value,jamSelesai:$('srAdminEnd').value,catatan:$('srAdminNote').value.trim()};
- if(!p.nis||!p.mapel)return Swal.fire('Data belum lengkap','Pilih peserta dan mapel.','warning');b.disabled=true;b.textContent='Menyimpan...';
- google.script.run.withSuccessHandler(r=>{b.disabled=false;b.innerHTML='Tambah ke jadwal <span>＋</span>';if(!r||r.status!=='success')return Swal.fire('Gagal',r&&r.message||'Jadwal gagal disimpan.','error');Swal.fire({icon:'success',title:'Jadwal tersimpan',timer:1400,showConfirmButton:false});$('srAdminForm').reset();$('srAdminExamType').value='UH';$('srAdminYear').value=p.tahunAjaran;srAdminLoad();})
+ ev.preventDefault();const b=$('srAdminSubmit'),nisList=Array.from(selectedAdminStudentNis),p={jenis:$('srAdminKind').value,nisList:nisList,mapel:$('srAdminSubject').value,jenisUjian:$('srAdminExamType').value.trim(),tahunAjaran:$('srAdminYear').value.trim(),tanggal:$('srAdminDate').value,jamMulai:$('srAdminStart').value,jamSelesai:$('srAdminEnd').value,catatan:$('srAdminNote').value.trim()};
+ if(!p.nisList.length||!p.mapel)return Swal.fire('Data belum lengkap','Pilih minimal satu siswa dan mata pelajaran.','warning');b.disabled=true;b.textContent='Menyimpan...';
+ google.script.run.withSuccessHandler(r=>{b.disabled=false;b.innerHTML='Tambah ke jadwal <span>＋</span>';if(!r||r.status!=='success')return Swal.fire('Gagal',r&&r.message||'Jadwal gagal disimpan.','error');Swal.fire({icon:'success',title:'Jadwal tersimpan',timer:1400,showConfirmButton:false});$('srAdminForm').reset();selectedAdminStudentNis.clear();$('srAdminStudentSearch').value='';renderAdminStudentPicker();$('srAdminExamType').value='UH';$('srAdminYear').value=p.tahunAjaran;srAdminLoad();})
  .withFailureHandler(e=>{b.disabled=false;b.innerHTML='Tambah ke jadwal <span>＋</span>';Swal.fire('Gagal',e&&e.message||'Koneksi bermasalah.','error');}).simpanSusulanRemedial(p);
 };
 function cancel(id){const x=items.find(i=>i.id===id);if(!x)return;Swal.fire({title:'Batalkan jadwal?',text:'Jadwal '+x.nama+' akan ditandai dibatalkan.',icon:'warning',showCancelButton:true,confirmButtonText:'Ya, batalkan',cancelButtonText:'Kembali',confirmButtonColor:'#c34e58'}).then(r=>{if(!r.isConfirmed)return;google.script.run.withSuccessHandler(v=>{if(!v||v.status!=='success')return Swal.fire('Gagal',v&&v.message||'Perubahan gagal.','error');srAdminLoad();}).withFailureHandler(e=>Swal.fire('Gagal',e&&e.message||'Koneksi bermasalah.','error')).updateSusulanRemedial(id,{status:'DIBATALKAN'});});}
-$('srAdminStudent').addEventListener('change',()=>{const x=students.find(s=>String(s.nis)===$('srAdminStudent').value);$('srAdminStudentMeta').textContent=x?'Kelas: '+(x.kelas||'–'):'Kelas diambil dari data akun siswa.';});
+$('srAdminStudentSearch').addEventListener('input',renderAdminStudentPicker);
+$('srAdminStudentSelectAll').addEventListener('change',event=>{
+ const visible=filteredAdminStudents();
+ visible.forEach(student=>{
+  const nis=String(student.nis||'').trim();
+  if(event.target.checked)selectedAdminStudentNis.add(nis);else selectedAdminStudentNis.delete(nis);
+ });
+ renderAdminStudentPicker();
+});
+$('srAdminStudentList').addEventListener('change',event=>{
+ const checkbox=event.target.closest('[data-admin-student-check]');
+ if(!checkbox)return;
+ if(checkbox.checked)selectedAdminStudentNis.add(checkbox.value);else selectedAdminStudentNis.delete(checkbox.value);
+ updateAdminStudentPickerState(filteredAdminStudents());
+});
 ['srAdminSearch','srAdminFilterStatus'].forEach(id=>$(id).addEventListener(id==='srAdminSearch'?'input':'change',render));
 window.addEventListener('DOMContentLoaded',loadSelectors);
 })();
@@ -7156,6 +7214,26 @@ window.addEventListener('DOMContentLoaded',loadSelectors);
 #panel-token-aktif:not(.hidden):not([hidden]),
 #panel-token-riwayat:not(.hidden):not([hidden]),
 #panel-token-susulan-remedial:not(.hidden):not([hidden]){display:block}
+</style>
+<style id="admin-remedial-student-checkboxes">
+#panel-token-susulan-remedial .sr-admin-student-picker{display:grid;gap:10px;min-width:0}
+#panel-token-susulan-remedial .sr-admin-student-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#panel-token-susulan-remedial .sr-admin-student-head>div{display:grid;gap:4px}
+#panel-token-susulan-remedial .sr-admin-student-title{color:#526d8c;font-size:11px;font-weight:800}
+#panel-token-susulan-remedial #srAdminStudentCount{flex:0 0 auto;color:#286bb5;font-size:11px;font-weight:800}
+#panel-token-susulan-remedial .sr-admin-student-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+#panel-token-susulan-remedial #srAdminStudentSearch{width:100%;min-width:0;min-height:42px;padding:9px 12px;border:1px solid #d8e6f6;border-radius:10px;background:#fbfdff;color:#243e5c;font-family:inherit;font-size:13px}
+#panel-token-susulan-remedial .sr-admin-select-all{display:flex;align-items:center;gap:7px;white-space:nowrap;color:#286bb5;font-size:11px;font-weight:750;cursor:pointer}
+#panel-token-susulan-remedial .sr-admin-select-all input[type=checkbox],#panel-token-susulan-remedial .sr-admin-student-option input[type=checkbox]{width:16px;height:16px;min-height:16px;margin:0;padding:0;accent-color:#2878d5;flex:0 0 16px;cursor:pointer}
+#panel-token-susulan-remedial .sr-admin-student-list{display:grid;gap:6px;max-height:245px;min-height:82px;padding:7px;overflow-y:auto;border:1px solid #dce9f8;border-radius:11px;background:#f8fbff;overscroll-behavior:contain}
+#panel-token-susulan-remedial .sr-admin-student-option{display:flex;align-items:center;gap:10px;min-width:0;padding:9px 10px;border:1px solid transparent;border-radius:8px;background:#fff;color:#294661;cursor:pointer;transition:background .15s,border-color .15s}
+#panel-token-susulan-remedial .sr-admin-student-option:hover{border-color:#cfe2f8;background:#f0f7ff}
+#panel-token-susulan-remedial .sr-admin-student-option:has(input:checked){border-color:#b9d8fa;background:#eaf4ff}
+#panel-token-susulan-remedial .sr-admin-student-option>span{display:grid;gap:2px;min-width:0}
+#panel-token-susulan-remedial .sr-admin-student-option strong{overflow:hidden;color:#294661;font-size:11px;font-weight:750;text-overflow:ellipsis;white-space:nowrap}
+#panel-token-susulan-remedial .sr-admin-student-option small{color:#7a8fa8;font-size:10px;font-weight:500}
+#panel-token-susulan-remedial .sr-admin-student-empty{display:grid;place-items:center;min-height:78px;padding:14px;color:#8094ac;font-size:11px;text-align:center}
+@media(max-width:420px){#panel-token-susulan-remedial .sr-admin-student-tools{grid-template-columns:minmax(0,1fr)}#panel-token-susulan-remedial .sr-admin-select-all{justify-self:start}}
 </style>
 </body>
 </html>
