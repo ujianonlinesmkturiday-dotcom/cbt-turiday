@@ -2533,12 +2533,12 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
       </div>
 
 <div id="panel-token-susulan-remedial" class="hidden">
- <section class="sr-hero mb-5"><div class="sr-hero-copy"><span class="sr-eyebrow">PENGELOLAAN AKADEMIK</span><h2>Susulan &amp; Remedial</h2><p>Atur jadwal peserta, pantau progres, dan lihat hasil tindak lanjut.</p></div><div class="sr-hero-mark"><span>SR</span><i></i></div></section>
+ <section class="sr-hero mb-5"><div class="sr-hero-copy"><span class="sr-eyebrow">PENGELOLAAN AKADEMIK</span><h2>Remedial</h2><p>Kelola jadwal remedial dan pantau tindak lanjut peserta berdasarkan mata pelajaran.</p><p class="sr-admin-note">Jadwal susulan cukup diatur dengan mengubah tanggal pada token ujian yang sudah dibuat.</p></div><div class="sr-hero-mark" aria-hidden="true"><span>R</span></div></section>
  <div class="sr-stats mb-5"><article><span>Total peserta</span><strong id="srAdminTotal">0</strong><small>Terdaftar</small></article><article><span>Terjadwal</span><strong id="srAdminScheduled">0</strong><small>Menunggu pelaksanaan</small></article><article><span>Dalam proses</span><strong id="srAdminInProgress">0</strong><small>Sedang ditangani</small></article><article><span>Selesai</span><strong id="srAdminDone">0</strong><small>Sudah ditindaklanjuti</small></article></div>
  <div class="sr-admin-grid">
   <section class="sr-panel"><div class="sr-panel-head"><div><span class="sr-eyebrow">JADWAL BARU</span><h3>Tambah peserta</h3></div><span class="sr-icon">＋</span></div>
    <form id="srAdminForm" class="sr-form" onsubmit="srAdminSubmit(event)">
-    <div class="sr-field-pair"><label>Jenis kegiatan<select id="srAdminKind" required><option value="SUSULAN">Susulan</option><option value="REMEDIAL">Remedial</option></select></label><label>Jenis ujian<input id="srAdminExamType" maxlength="30" value="UMUM" required></label></div>
+    <input type="hidden" id="srAdminKind" value="REMEDIAL"><div class="sr-field-pair"><label>Jenis kegiatan<span class="sr-fixed-kind">Remedial</span></label><label>Jenis ujian<input id="srAdminExamType" maxlength="30" value="UMUM" required></label></div>
     <label>Peserta<select id="srAdminStudent" required><option value="">Memuat data siswa...</option></select></label><div id="srAdminStudentMeta" class="sr-student-meta">Kelas diambil dari data akun siswa.</div>
     <label>Mata pelajaran<select id="srAdminSubject" required><option value="">Memuat mapel...</option></select></label>
     <label>Tahun ajaran<input id="srAdminYear" maxlength="20" required></label>
@@ -2549,7 +2549,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
    </form>
   </section>
   <section class="sr-panel"><div class="sr-panel-head"><div><span class="sr-eyebrow">DAFTAR TINDAK LANJUT</span><h3>Jadwal peserta</h3></div><button type="button" class="sr-refresh-btn" onclick="srAdminLoad()">↻ Perbarui</button></div>
-   <div class="sr-toolbar"><input id="srAdminSearch" type="search" placeholder="Cari nama, NIS, atau mapel"><select id="srAdminFilterKind"><option value="">Semua jenis</option><option value="SUSULAN">Susulan</option><option value="REMEDIAL">Remedial</option></select><select id="srAdminFilterStatus"><option value="">Semua status</option><option value="TERJADWAL">Terjadwal</option><option value="PROSES">Dalam proses</option><option value="SELESAI">Selesai</option><option value="DIBATALKAN">Dibatalkan</option></select></div>
+   <div class="sr-toolbar"><label class="sr-admin-search"><span>Pencarian</span><input id="srAdminSearch" type="search" placeholder="Cari nama, NIS, atau mapel"></label><label><span>Status</span><select id="srAdminFilterStatus"><option value="">Semua status</option><option value="TERJADWAL">Terjadwal</option><option value="PROSES">Dalam proses</option><option value="SELESAI">Selesai</option><option value="DIBATALKAN">Dibatalkan</option></select></label></div>
    <div id="srAdminList" class="sr-table-wrap overflow-x-auto" aria-live="polite"><div class="sr-loading"><span></span>Memuat jadwal...</div></div>
   </section>
  </div>
@@ -7031,6 +7031,66 @@ body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
 .sr-hero p{color:#64748b;font-size:12px}
 .sr-panel{border-radius:16px;box-shadow:0 5px 18px rgba(35,45,90,.045)}
 
+/* Admin remedial: align to Turiday sky-blue dashboard, scoped to this workspace. */
+#panel-token-susulan-remedial{--ra-blue:#2878d5;--ra-ink:#193653;--ra-muted:#657b96;--ra-line:#dce9f8;display:block;min-width:0}
+#panel-token-susulan-remedial .sr-hero{min-height:0;margin:0 0 20px;padding:0 0 3px;display:flex;align-items:center;justify-content:space-between;gap:18px;overflow:visible;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--ra-ink)}
+#panel-token-susulan-remedial .sr-hero:after{display:none}
+#panel-token-susulan-remedial .sr-eyebrow{color:#397dc4;font-size:10px;letter-spacing:.12em}
+#panel-token-susulan-remedial .sr-hero h2{color:var(--ra-ink);font-size:clamp(22px,2vw,27px);font-weight:800;letter-spacing:-.035em;line-height:1.18}
+#panel-token-susulan-remedial .sr-hero p{max-width:680px;margin:7px 0 0;color:var(--ra-muted);font-size:13px;line-height:1.55}
+#panel-token-susulan-remedial .sr-hero .sr-admin-note{margin-top:8px;color:#326aa8;font-size:12px;font-weight:600}
+#panel-token-susulan-remedial .sr-hero-mark{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border:1px solid #cfe2fa;border-radius:15px;background:#eaf4ff;color:#2b75c9;transform:none;box-shadow:none}
+#panel-token-susulan-remedial .sr-hero-mark span{font-size:19px}
+#panel-token-susulan-remedial .sr-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}
+#panel-token-susulan-remedial .sr-stats article{min-height:108px;padding:17px 19px;border:1px solid var(--ra-line);border-radius:15px;background:#fff;box-shadow:0 3px 12px rgba(34,91,150,.045)}
+#panel-token-susulan-remedial .sr-stats span{color:#6b809a;font-size:11px}
+#panel-token-susulan-remedial .sr-stats strong{color:#2469b5;font-size:clamp(24px,2.2vw,30px)}
+#panel-token-susulan-remedial .sr-admin-grid{grid-template-columns:minmax(290px,.78fr) minmax(0,1.55fr);gap:16px;align-items:start}
+#panel-token-susulan-remedial .sr-panel{min-width:0;padding:21px;border:1px solid var(--ra-line);border-radius:17px;background:#fff;box-shadow:0 4px 16px rgba(34,91,150,.045)}
+#panel-token-susulan-remedial .sr-panel-head{align-items:center;margin-bottom:18px}
+#panel-token-susulan-remedial .sr-panel-head h3{color:var(--ra-ink);font-size:17px;font-weight:800}
+#panel-token-susulan-remedial .sr-icon{width:39px;height:39px;border:1px solid #d6e8fb;border-radius:12px;background:#edf6ff;color:#2d76c6}
+#panel-token-susulan-remedial .sr-form{gap:13px}
+#panel-token-susulan-remedial .sr-form label{gap:7px;color:#526d8c;font-size:11px;font-weight:750}
+#panel-token-susulan-remedial .sr-form input,#panel-token-susulan-remedial .sr-form select,#panel-token-susulan-remedial .sr-form textarea{min-height:43px;padding:10px 12px;border:1px solid #d8e6f6;border-radius:10px;background:#fbfdff;color:#243e5c;font-family:inherit;font-size:13px;font-weight:500}
+#panel-token-susulan-remedial .sr-form textarea{min-height:82px}
+#panel-token-susulan-remedial .sr-form input:focus,#panel-token-susulan-remedial .sr-form select:focus,#panel-token-susulan-remedial .sr-form textarea:focus{border-color:#75a9e5;background:#fff;box-shadow:0 0 0 3px #dcecff;outline:none}
+#panel-token-susulan-remedial .sr-field-pair{gap:11px}
+#panel-token-susulan-remedial .sr-fixed-kind{display:flex;align-items:center;min-height:43px;padding:10px 12px;border:1px solid #d8e6f6;border-radius:10px;background:#edf6ff;color:#286bb5;font-size:13px;font-weight:750}
+#panel-token-susulan-remedial .sr-student-meta,#panel-token-susulan-remedial .sr-optional{color:#7188a4;font-size:11px}
+#panel-token-susulan-remedial .sr-primary-btn{min-height:46px;margin-top:2px;border-radius:11px;background:#2878d5;color:#fff;box-shadow:0 5px 13px rgba(40,120,213,.18);font-size:12px}
+#panel-token-susulan-remedial .sr-primary-btn:hover{background:#1f66b9;box-shadow:0 7px 16px rgba(40,120,213,.23)}
+#panel-token-susulan-remedial .sr-refresh-btn{min-height:39px;padding:8px 13px;border:1px solid #cfe1f6;border-radius:10px;background:#edf6ff;color:#286bb5;font-size:11px}
+#panel-token-susulan-remedial .sr-toolbar{grid-template-columns:minmax(220px,1fr) minmax(150px,190px);gap:11px;margin-bottom:15px;padding:13px;border:1px solid #e5effb;border-radius:13px;background:#f7fbff}
+#panel-token-susulan-remedial .sr-toolbar label{display:grid;gap:6px;min-width:0;color:#526d8c;font-size:11px;font-weight:750}
+#panel-token-susulan-remedial .sr-toolbar label>span{color:#5d7695}
+#panel-token-susulan-remedial .sr-toolbar input,#panel-token-susulan-remedial .sr-toolbar select{min-height:42px;padding:9px 12px;border:1px solid #d8e6f6;border-radius:10px;background:#fff;color:#243e5c;font-family:inherit;font-size:13px;font-weight:500}
+#panel-token-susulan-remedial .sr-table-wrap{max-height:min(66vh,720px);overflow:auto;border:1px solid #e3edf8;border-radius:13px;background:#fff;overscroll-behavior:contain}
+#panel-token-susulan-remedial .sr-table-wrap table{width:100%;min-width:1040px;border-collapse:separate;border-spacing:0}
+#panel-token-susulan-remedial .sr-table-wrap thead{position:sticky;top:0;z-index:2;background:#edf5ff}
+#panel-token-susulan-remedial .sr-table-wrap th{padding:13px 14px;background:#edf5ff;color:#526d8c;font-size:10px;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+#panel-token-susulan-remedial .sr-table-wrap td{padding:13px 14px;border-top:1px solid #edf2f8;color:#405873;font-size:12px;line-height:1.45;vertical-align:middle}
+#panel-token-susulan-remedial .sr-table-wrap tbody tr:hover{background:#f6faff}
+#panel-token-susulan-remedial .sr-pill{background:#eaf3ff;color:#2863b4;font-size:10px}
+#panel-token-susulan-remedial .sr-pill.status-proses{background:#fff4df;color:#94621b}
+#panel-token-susulan-remedial .sr-pill.status-selesai{background:#e8f7ef;color:#18764f}
+#panel-token-susulan-remedial .sr-cancel-btn{min-height:32px;padding:7px 10px;border:1px solid #f0d8d8;border-radius:9px;background:#fff7f7;color:#b64b55;font-size:10px}
+#panel-token-susulan-remedial .sr-empty,#panel-token-susulan-remedial .sr-loading{min-height:170px;color:#7188a4;font-size:12px}
+@media(max-width:1050px){#panel-token-susulan-remedial .sr-admin-grid{grid-template-columns:1fr}}
+@media(max-width:760px){
+ #panel-token-susulan-remedial .sr-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #panel-token-susulan-remedial .sr-stats article{min-height:96px;padding:13px}
+ #panel-token-susulan-remedial .sr-admin-grid{gap:13px}
+ #panel-token-susulan-remedial .sr-panel{padding:15px}
+ #panel-token-susulan-remedial .sr-toolbar{grid-template-columns:1fr;padding:12px}
+ #panel-token-susulan-remedial .sr-field-pair{grid-template-columns:1fr 1fr}
+}
+@media(max-width:420px){
+ #panel-token-susulan-remedial .sr-panel-head{align-items:flex-start}
+ #panel-token-susulan-remedial .sr-field-pair{grid-template-columns:1fr}
+ #panel-token-susulan-remedial .sr-hero-mark{width:42px;height:42px;flex-basis:42px}
+}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/motion@15.0.1/dist/motion.js"></script>
@@ -7048,18 +7108,18 @@ function animate(){
 function stats(){const count=s=>items.filter(x=>x.status===s).length;$('srAdminTotal').textContent=items.length;$('srAdminScheduled').textContent=count('TERJADWAL');$('srAdminInProgress').textContent=count('PROSES');$('srAdminDone').textContent=count('SELESAI');}
 function render(){
  const root=$('srAdminList');if(!root)return;
- const q=$('srAdminSearch').value.trim().toLocaleLowerCase('id-ID'),kind=$('srAdminFilterKind').value,status=$('srAdminFilterStatus').value;
- const rows=items.filter(x=>(!q||[x.nis,x.nama,x.kelas,x.mapel].join(' ').toLocaleLowerCase('id-ID').includes(q))&&(!kind||x.jenis===kind)&&(!status||x.status===status));
+ const q=$('srAdminSearch').value.trim().toLocaleLowerCase('id-ID'),status=$('srAdminFilterStatus').value;
+ const rows=items.filter(x=>String(x.jenis||'').toUpperCase()==='REMEDIAL'&&(!q||[x.nis,x.nama,x.kelas,x.mapel].join(' ').toLocaleLowerCase('id-ID').includes(q))&&(!status||x.status===status));
  if(!rows.length){root.innerHTML='<div class="sr-empty">Belum ada jadwal yang cocok dengan filter.</div>';return;}
  const score=v=>v===''||v===null||v===undefined?'–':esc(v);
- root.innerHTML='<table class="min-w-[1180px] w-full text-left text-xs"><thead class="bg-slate-50 text-slate-500 uppercase"><tr><th class="px-3 py-3">No</th><th class="px-3 py-3">Peserta</th><th class="px-3 py-3">Kelas</th><th class="px-3 py-3">Mata Pelajaran</th><th class="px-3 py-3">Jenis</th><th class="px-3 py-3">Jadwal</th><th class="px-3 py-3 text-center">Nilai Akhir PG</th><th class="px-3 py-3 text-center">Nilai Akhir Esai</th><th class="px-3 py-3 text-center">Nilai Awal</th><th class="px-3 py-3 text-center">Nilai Susulan/Remedial</th><th class="px-3 py-3">Status</th><th class="px-3 py-3 text-right">Aksi</th></tr></thead><tbody class="divide-y divide-slate-100 bg-white">'+rows.map((x,i)=>'<tr class="hover:bg-blue-50/50"><td class="px-3 py-3 text-slate-400">'+(i+1)+'</td><td class="px-3 py-3"><strong class="block text-slate-800">'+esc(x.nama)+'</strong><span class="text-slate-400">'+esc(x.nis)+'</span></td><td class="px-3 py-3">'+esc(x.kelas)+'</td><td class="px-3 py-3">'+esc(x.mapel)+'</td><td class="px-3 py-3"><span class="sr-pill">'+(x.jenis==='SUSULAN'?'Susulan':'Remedial')+'</span></td><td class="px-3 py-3 whitespace-nowrap">'+esc(x.tanggal)+'<span class="block text-slate-400">'+esc(x.jamMulai)+'–'+esc(x.jamSelesai)+'</span></td><td class="px-3 py-3 text-center font-bold text-blue-700">'+score(x.nilaiAkhirPG)+'</td><td class="px-3 py-3 text-center font-bold text-amber-700">'+score(x.nilaiAkhirEsai)+'</td><td class="px-3 py-3 text-center">'+score(x.nilaiAwal)+'</td><td class="px-3 py-3 text-center font-bold">'+score(x.nilaiAkhir)+'</td><td class="px-3 py-3"><span class="sr-pill '+cls(x.status)+'">'+label(x.status)+'</span></td><td class="px-3 py-3 text-right">'+(x.status==='DIBATALKAN'?'–':'<button class="sr-cancel-btn" data-cancel="'+esc(x.id)+'" type="button">Batalkan</button>')+'</td></tr>').join('')+'</tbody></table>';
+ root.innerHTML='<table class="min-w-[1180px] w-full text-left text-xs"><thead class="bg-slate-50 text-slate-500 uppercase"><tr><th class="px-3 py-3">No</th><th class="px-3 py-3">Peserta</th><th class="px-3 py-3">Kelas</th><th class="px-3 py-3">Mata Pelajaran</th><th class="px-3 py-3">Jenis</th><th class="px-3 py-3">Jadwal</th><th class="px-3 py-3 text-center">Nilai Akhir PG</th><th class="px-3 py-3 text-center">Nilai Akhir Esai</th><th class="px-3 py-3 text-center">Nilai Awal</th><th class="px-3 py-3 text-center">Nilai Remedial</th><th class="px-3 py-3">Status</th><th class="px-3 py-3 text-right">Aksi</th></tr></thead><tbody class="divide-y divide-slate-100 bg-white">'+rows.map((x,i)=>'<tr class="hover:bg-blue-50/50"><td class="px-3 py-3 text-slate-400">'+(i+1)+'</td><td class="px-3 py-3"><strong class="block text-slate-800">'+esc(x.nama)+'</strong><span class="text-slate-400">'+esc(x.nis)+'</span></td><td class="px-3 py-3">'+esc(x.kelas)+'</td><td class="px-3 py-3">'+esc(x.mapel)+'</td><td class="px-3 py-3"><span class="sr-pill">'+(x.jenis==='SUSULAN'?'Susulan':'Remedial')+'</span></td><td class="px-3 py-3 whitespace-nowrap">'+esc(x.tanggal)+'<span class="block text-slate-400">'+esc(x.jamMulai)+'–'+esc(x.jamSelesai)+'</span></td><td class="px-3 py-3 text-center font-bold text-blue-700">'+score(x.nilaiAkhirPG)+'</td><td class="px-3 py-3 text-center font-bold text-amber-700">'+score(x.nilaiAkhirEsai)+'</td><td class="px-3 py-3 text-center">'+score(x.nilaiAwal)+'</td><td class="px-3 py-3 text-center font-bold">'+score(x.nilaiAkhir)+'</td><td class="px-3 py-3"><span class="sr-pill '+cls(x.status)+'">'+label(x.status)+'</span></td><td class="px-3 py-3 text-right">'+(x.status==='DIBATALKAN'?'–':'<button class="sr-cancel-btn" data-cancel="'+esc(x.id)+'" type="button">Batalkan</button>')+'</td></tr>').join('')+'</tbody></table>';
  root.querySelectorAll('[data-cancel]').forEach(b=>b.addEventListener('click',()=>cancel(b.dataset.cancel)));
  animate();
 }
 window.srAdminRender=render;
 window.srAdminLoad=function(){
  const root=$('srAdminList');root.innerHTML='<div class="sr-loading"><span></span>Memuat jadwal...</div>';
- google.script.run.withSuccessHandler(r=>{if(!r||r.status!=='success'){root.innerHTML='<div class="sr-empty">'+esc(r&&r.message||'Data gagal dimuat.')+'</div>';return;}items=Array.isArray(r.items)?r.items:[];if(r.tahunAjaranAktif&&!$('srAdminYear').value)$('srAdminYear').value=r.tahunAjaranAktif;stats();render();})
+ google.script.run.withSuccessHandler(r=>{if(!r||r.status!=='success'){root.innerHTML='<div class="sr-empty">'+esc(r&&r.message||'Data gagal dimuat.')+'</div>';return;}items=(Array.isArray(r.items)?r.items:[]).filter(x=>String(x.jenis||'').toUpperCase()==='REMEDIAL');if(r.tahunAjaranAktif&&!$('srAdminYear').value)$('srAdminYear').value=r.tahunAjaranAktif;stats();render();})
  .withFailureHandler(e=>root.innerHTML='<div class="sr-empty">'+esc(e&&e.message||'Koneksi gagal.')+'</div>').getDataSusulanRemedial();
 };
 function loadSelectors(){
@@ -7076,7 +7136,7 @@ window.srAdminSubmit=function(ev){
 };
 function cancel(id){const x=items.find(i=>i.id===id);if(!x)return;Swal.fire({title:'Batalkan jadwal?',text:'Jadwal '+x.nama+' akan ditandai dibatalkan.',icon:'warning',showCancelButton:true,confirmButtonText:'Ya, batalkan',cancelButtonText:'Kembali',confirmButtonColor:'#c34e58'}).then(r=>{if(!r.isConfirmed)return;google.script.run.withSuccessHandler(v=>{if(!v||v.status!=='success')return Swal.fire('Gagal',v&&v.message||'Perubahan gagal.','error');srAdminLoad();}).withFailureHandler(e=>Swal.fire('Gagal',e&&e.message||'Koneksi bermasalah.','error')).updateSusulanRemedial(id,{status:'DIBATALKAN'});});}
 $('srAdminStudent').addEventListener('change',()=>{const x=students.find(s=>String(s.nis)===$('srAdminStudent').value);$('srAdminStudentMeta').textContent=x?'Kelas: '+(x.kelas||'–'):'Kelas diambil dari data akun siswa.';});
-['srAdminSearch','srAdminFilterKind','srAdminFilterStatus'].forEach(id=>$(id).addEventListener(id==='srAdminSearch'?'input':'change',render));
+['srAdminSearch','srAdminFilterStatus'].forEach(id=>$(id).addEventListener(id==='srAdminSearch'?'input':'change',render));
 window.addEventListener('DOMContentLoaded',loadSelectors);
 })();
 </script>
