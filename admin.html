@@ -2007,6 +2007,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
 
   
   <link rel="stylesheet" href="/assets/turiday-navigation-menu.css?v=1">
+  <link rel="stylesheet" href="/assets/turiday-rotating-token.css?v=1">
 </head>
 <body class="bg-slate-50 admin-dashboard">
 
@@ -2335,6 +2336,26 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
 
       <!-- PANEL 1: INPUT TOKEN (COMPACT LAYOUT) -->
       <div id="panel-token-aktif" class="token-workspace-grid">
+        <section class="cbt-rotating-codes" data-rotating-codes="admin" aria-labelledby="adminRotatingCodeTitle">
+          <div class="cbt-rotating-head">
+            <div class="cbt-rotating-heading">
+              <p class="cbt-rotating-eyebrow">AKSES UJIAN LANGSUNG</p>
+              <h3 id="adminRotatingCodeTitle" class="cbt-rotating-title">Kode Akses Bergilir</h3>
+              <p class="cbt-rotating-description">Kode akses enam digit berubah otomatis setiap 15 menit untuk token ujian yang sedang berlangsung.</p>
+            </div>
+            <div class="cbt-rotating-controls">
+              <div class="cbt-rotating-countdown"><span class="cbt-rotating-countdown-label">Kode berikutnya dalam</span><strong data-rotating-countdown>15:00</strong></div>
+              <button type="button" class="cbt-rotating-refresh" data-rotating-refresh>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
+                Refresh
+              </button>
+            </div>
+          </div>
+          <div class="cbt-rotating-grid" data-rotating-list aria-live="polite">
+            <div class="cbt-rotating-empty">Memuat kode akses ujian...</div>
+          </div>
+          <p class="cbt-rotating-note">Kode ini sama dengan kode yang diverifikasi pada halaman siswa. Kode baru aktif mengikuti jadwal token masing-masing.</p>
+        </section>
         <section class="token-create-column" aria-label="Form pembuatan token">
         <!-- Form Buat Token Baru - COMPACT -->
         <div class="form-section">
@@ -7237,5 +7258,6 @@ window.addEventListener('DOMContentLoaded',loadSelectors);
 @media(max-width:420px){#panel-token-susulan-remedial .sr-admin-student-tools{grid-template-columns:minmax(0,1fr)}#panel-token-susulan-remedial .sr-admin-select-all{justify-self:start}}
 </style>
   <script src="/assets/turiday-navigation-menu.js?v=1"></script>
+  <script src="/assets/turiday-rotating-token.js?v=1"></script>
 </body>
 </html>
