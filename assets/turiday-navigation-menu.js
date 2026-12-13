@@ -95,7 +95,7 @@
     source.dataset.tbMegaEnhanced = 'true';
     source.classList.add('tb-mega-source');
 
-    var originals = Array.prototype.slice.call(source.querySelectorAll('button'));
+    var originals = Array.prototype.slice.call(source.querySelectorAll(':scope > button'));
     var byTarget = {};
     originals.forEach(function (button) {
       var target = targetOf(button, role);
@@ -127,20 +127,13 @@
     var indicator = document.createElement('div');
     indicator.className = 'tb-animated-tabs-indicator';
     indicator.setAttribute('aria-hidden', 'true');
-    var indicatorInner = document.createElement('div');
-    indicatorInner.className = 'tb-animated-tabs-indicator-inner';
-    indicator.appendChild(indicatorInner);
     var overlay = document.createElement('div');
     overlay.className = 'tb-animated-tabs-overlay';
+    overlay.appendChild(indicator);
     var row = document.createElement('div');
     row.className = 'tb-animated-tabs-row';
 
-    tabs.forEach(function (tab, index) {
-      var ghost = document.createElement('span');
-      ghost.className = 'tb-animated-tabs-ghost';
-      ghost.textContent = tab.label;
-      indicatorInner.appendChild(ghost);
-
+    tabs.forEach(function (tab) {
       var button = document.createElement('button');
       button.type = 'button';
       button.className = 'tb-animated-tab';
@@ -152,10 +145,8 @@
       });
       row.appendChild(button);
       tab.button = button;
-      tab.index = index;
     });
 
-    overlay.appendChild(indicator);
     shell.append(overlay, row);
     nav.appendChild(shell);
     source.insertAdjacentElement('afterend', nav);
@@ -178,16 +169,10 @@
       });
       requestAnimationFrame(function () {
         var button = active.button;
-        var left = button.offsetLeft;
-        var right = left + button.offsetWidth;
-        var width = shell.scrollWidth || shell.offsetWidth;
-        if (!width) return;
-        var clipLeft = Math.max(0, left);
-        var clipRight = Math.min(width, right);
-        indicator.style.clipPath = 'inset(0 ' +
-          Math.max(0, 100 - (clipRight / width) * 100).toFixed(3) + '% 0 ' +
-          (clipLeft / width * 100).toFixed(3) + '% round 999px)';
-        indicatorInner.style.transform = 'translateX(' + (-left) + 'px)';
+        if (!button || !button.offsetWidth) return;
+        indicator.style.width = button.offsetWidth + 'px';
+        indicator.style.transform = 'translateX(' + button.offsetLeft + 'px)';
+        indicator.style.opacity = '1';
       });
     }
 
