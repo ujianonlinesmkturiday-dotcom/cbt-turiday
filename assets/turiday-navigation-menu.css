@@ -29,11 +29,19 @@
 .tb-mega-link.is-active .tb-mega-copy strong{color:#245fbd}
 .tb-mega-chevron{width:14px;height:14px;flex:0 0 14px;color:#93a2b7;transition:transform .2s ease}
 .tb-mega-direct:hover .tb-mega-chevron{transform:translateX(2px)}
-@media(min-width:1025px){
+@media(min-width:768px){
   .tb-mega-nav{display:block}
   .tb-mega-source{display:none!important}
 }
-@media(max-width:1024px){.tb-mega-nav{display:none!important}}
+@media(max-width:767px){.tb-mega-nav{display:none!important}}
+/* Admin dropdowns stay in one horizontal row instead of a two-column card grid. */
+@media(min-width:768px){
+  .tb-mega-nav-admin .tb-mega-panel{width:max-content;max-width:calc(100vw - 36px)}
+  .tb-mega-nav-admin .tb-mega-panel-head{display:none}
+  .tb-mega-nav-admin .tb-mega-items{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;max-width:calc(100vw - 68px);padding:1px 1px 3px}
+  .tb-mega-nav-admin .tb-mega-link{flex:0 0 148px;min-height:58px;padding:9px}
+  .tb-mega-nav-admin .tb-mega-copy small{font-size:9px}
+}
 @media(max-width:560px){.tb-mega-items{grid-template-columns:minmax(0,1fr)}.tb-mega-panel{width:min(390px,calc(100vw - 28px));padding:13px}}
 /* Student sidebar submenu */
 .tb-student-nav-source{display:none!important}
