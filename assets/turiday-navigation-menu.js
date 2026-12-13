@@ -102,126 +102,105 @@
       if (target) byTarget[target] = button;
     });
 
-    var nav = document.createElement('nav');
-    nav.className = 'tb-mega-nav tb-mega-nav-' + role;
-    nav.setAttribute('aria-label', 'Navigasi utama');
-    var list = document.createElement('ul');
-    list.className = 'tb-mega-list';
-    nav.appendChild(list);
-
-    groups.forEach(function (group, index) {
+    var tabs = [];
+    groups.forEach(function (group) {
       if (group.direct) {
-        var original = byTarget[group.direct];
-        if (!original || !isAvailable(original)) return;
-        var direct = document.createElement('button');
-        direct.type = 'button';
-        direct.className = 'tb-mega-direct';
-        direct.innerHTML = svgIcon(group.icon) + '<span></span>';
-        direct.querySelector('span').textContent = group.label;
-        direct.addEventListener('click', function () { original.click(); });
-        list.appendChild(direct);
-        var directSync = function () {
-          var active = original.classList.contains('active') || original.getAttribute('aria-selected') === 'true';
-          direct.classList.toggle('is-active', active);
-          direct.setAttribute('aria-current', active ? 'page' : 'false');
-        };
-        directSync();
-        if (window.MutationObserver) new MutationObserver(directSync).observe(original, { attributes: true, attributeFilter: ['class', 'aria-selected'] });
-        return;
-      }
-
-      var availableItems = group.items.map(function (item) {
-        return { item: item, original: byTarget[item.target] };
-      }).filter(function (entry) { return entry.original && isAvailable(entry.original); });
-      if (!availableItems.length) return;
-
-      var entry = document.createElement('li');
-      entry.className = 'tb-mega-entry';
-      var trigger = document.createElement('button');
-      trigger.type = 'button';
-      trigger.className = 'tb-mega-trigger';
-      trigger.setAttribute('aria-haspopup', 'true');
-      trigger.setAttribute('aria-expanded', 'false');
-      trigger.innerHTML = '<span></span>' + svgIcon('chevron', 'tb-mega-chevron');
-      trigger.querySelector('span').textContent = group.label;
-
-      var panel = document.createElement('div');
-      panel.className = 'tb-mega-panel';
-      panel.id = 'tbMegaPanel-' + role + '-' + index;
-      panel.dataset.open = 'false';
-      trigger.setAttribute('aria-controls', panel.id);
-      panel.innerHTML = '<div class="tb-mega-panel-head"><div><div class="tb-mega-panel-title"></div><div class="tb-mega-panel-caption"></div></div><span class="tb-mega-panel-mark">' + svgIcon(group.icon) + '</span></div><div class="tb-mega-items"></div>';
-      panel.querySelector('.tb-mega-panel-title').textContent = group.label;
-      panel.querySelector('.tb-mega-panel-caption').textContent = group.caption || 'Pilih ruang kerja.';
-      var itemGrid = panel.querySelector('.tb-mega-items');
-
-      availableItems.forEach(function (data) {
-        var itemButton = makeItem(data.item, data.original, entry);
-        itemGrid.appendChild(itemButton);
-        data.itemButton = itemButton;
-      });
-
-      function openEntry() {
-        closeAll(document);
-        entry.classList.add('is-open');
-        panel.dataset.open = 'true';
-        trigger.setAttribute('aria-expanded', 'true');
-      }
-      trigger.addEventListener('mouseenter', openEntry);
-      trigger.addEventListener('focus', openEntry);
-      trigger.addEventListener('click', function () {
-        if (entry.classList.contains('is-open')) closeAll(document);
-        else openEntry();
-      });
-      trigger.addEventListener('keydown', function (event) {
-        if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          openEntry();
-          var first = panel.querySelector('button');
-          if (first) first.focus();
-        } else if (event.key === 'Escape') {
-          closeAll(document);
-        }
-      });
-      entry.addEventListener('mouseenter', openEntry);
-      entry.addEventListener('mouseleave', function () { closeAll(document); });
-      entry.addEventListener('focusout', function (event) {
-        if (!entry.contains(event.relatedTarget)) closeAll(document);
-      });
-      panel.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') {
-          closeAll(document);
-          trigger.focus();
-        }
-      });
-
-      function syncItems() {
-        var anyActive = false;
-        availableItems.forEach(function (data) {
-          var active = data.original.classList.contains('active') || data.original.getAttribute('aria-selected') === 'true';
-          data.itemButton.classList.toggle('is-active', active);
-          data.itemButton.setAttribute('aria-current', active ? 'page' : 'false');
-          anyActive = anyActive || active;
+        tabs.push({ target: group.direct, label: group.label });
+      } else {
+        (group.items || []).forEach(function (item) {
+          tabs.push({ target: item.target, label: item.title });
         });
-        trigger.classList.toggle('is-active', anyActive);
       }
-      availableItems.forEach(function (data) {
-        if (window.MutationObserver) new MutationObserver(syncItems).observe(data.original, { attributes: true, attributeFilter: ['class', 'aria-selected'] });
+    });
+    tabs = tabs.map(function (tab) {
+      return { label: tab.label, original: byTarget[tab.target] };
+    }).filter(function (tab) {
+      return tab.original && isAvailable(tab.original);
+    });
+    if (!tabs.length) return;
+
+    var nav = document.createElement('nav');
+    nav.className = 'tb-animated-tabs tb-animated-tabs-' + role;
+    nav.setAttribute('aria-label', 'Navigasi utama');
+    var shell = document.createElement('div');
+    shell.className = 'tb-animated-tabs-shell';
+    var indicator = document.createElement('div');
+    indicator.className = 'tb-animated-tabs-indicator';
+    indicator.setAttribute('aria-hidden', 'true');
+    var indicatorInner = document.createElement('div');
+    indicatorInner.className = 'tb-animated-tabs-indicator-inner';
+    indicator.appendChild(indicatorInner);
+    var overlay = document.createElement('div');
+    overlay.className = 'tb-animated-tabs-overlay';
+    var row = document.createElement('div');
+    row.className = 'tb-animated-tabs-row';
+
+    tabs.forEach(function (tab, index) {
+      var ghost = document.createElement('span');
+      ghost.className = 'tb-animated-tabs-ghost';
+      ghost.textContent = tab.label;
+      indicatorInner.appendChild(ghost);
+
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'tb-animated-tab';
+      button.textContent = tab.label;
+      button.setAttribute('aria-label', tab.label);
+      button.addEventListener('click', function () {
+        tab.original.click();
+        sync();
       });
-      syncItems();
-
-      entry.append(trigger, panel);
-      list.appendChild(entry);
+      row.appendChild(button);
+      tab.button = button;
+      tab.index = index;
     });
 
-    if (!list.children.length) return;
+    overlay.appendChild(indicator);
+    shell.append(overlay, row);
+    nav.appendChild(shell);
     source.insertAdjacentElement('afterend', nav);
-    document.addEventListener('click', function (event) {
-      if (!nav.contains(event.target)) closeAll(document);
+
+    function activeTab() {
+      return tabs.find(function (tab) {
+        return tab.original.classList.contains('active') ||
+          tab.original.getAttribute('aria-selected') === 'true' ||
+          tab.original.getAttribute('aria-current') === 'page';
+      }) || tabs[0];
+    }
+
+    function sync() {
+      var active = activeTab();
+      tabs.forEach(function (tab) {
+        var selected = tab === active;
+        tab.button.classList.toggle('is-active', selected);
+        tab.button.setAttribute('aria-current', selected ? 'page' : 'false');
+        tab.button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      });
+      requestAnimationFrame(function () {
+        var button = active.button;
+        var left = button.offsetLeft;
+        var right = left + button.offsetWidth;
+        var width = shell.scrollWidth || shell.offsetWidth;
+        if (!width) return;
+        var clipLeft = Math.max(0, left);
+        var clipRight = Math.min(width, right);
+        indicator.style.clipPath = 'inset(0 ' +
+          Math.max(0, 100 - (clipRight / width) * 100).toFixed(3) + '% 0 ' +
+          (clipLeft / width * 100).toFixed(3) + '% round 999px)';
+        indicatorInner.style.transform = 'translateX(' + (-left) + 'px)';
+      });
+    }
+
+    tabs.forEach(function (tab) {
+      if (window.MutationObserver) {
+        new MutationObserver(sync).observe(tab.original, {
+          attributes: true,
+          attributeFilter: ['class', 'aria-selected', 'aria-current']
+        });
+      }
     });
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') closeAll(document);
-    });
+    window.addEventListener('resize', sync, { passive: true });
+    sync();
   }
 
   function buildStudentSidebar(source) {
