@@ -2826,6 +2826,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
               <tbody id="backupAdminBody"><tr><td colspan="3" class="px-3 py-6 text-center text-slate-400">Klik Muat Ulang untuk melihat backup.</td></tr></tbody>
             </table>
           </div>
+          <div id="backupAdminPagination" class="flex flex-wrap items-center justify-between gap-3 border border-slate-200 rounded-lg bg-slate-50 px-3 py-2.5"><span id="backupAdminPageInfo" class="text-xs text-slate-500">Menampilkan 0 backup</span><div class="flex items-center gap-2"><button id="backupAdminPrev" type="button" onclick="ubahHalamanBackupAdmin(-1)" disabled class="px-3 py-1.5 rounded-md border border-slate-200 bg-white text-xs font-semibold text-slate-500 disabled:opacity-40">Sebelumnya</button><span id="backupAdminPageNumber" class="min-w-12 text-center text-xs font-bold text-slate-600">0 / 0</span><button id="backupAdminNext" type="button" onclick="ubahHalamanBackupAdmin(1)" disabled class="px-3 py-1.5 rounded-md border border-slate-200 bg-white text-xs font-semibold text-slate-500 disabled:opacity-40">Berikutnya</button></div></div>
           <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">Pemulihan akan mengganti isi seluruh tab spreadsheet aktif sesuai snapshot yang dipilih. Sistem membuat backup pengaman terlebih dahulu. Gunakan hanya jika benar-benar diperlukan.</p>
         </div>
       </div>
@@ -6625,6 +6626,40 @@ function nonaktifkanBackupAdmin() {
   });
 }
 
+var backupAdminRows = [];
+var backupAdminPage = 1;
+var backupAdminPageSize = 5;
+
+function renderHalamanBackupAdmin() {
+  const body = document.getElementById('backupAdminBody');
+  const info = document.getElementById('backupAdminPageInfo');
+  const number = document.getElementById('backupAdminPageNumber');
+  const prev = document.getElementById('backupAdminPrev');
+  const next = document.getElementById('backupAdminNext');
+  const total = backupAdminRows.length;
+  const pages = Math.ceil(total / backupAdminPageSize);
+  backupAdminPage = Math.max(1, Math.min(backupAdminPage, pages || 1));
+  const from = (backupAdminPage - 1) * backupAdminPageSize;
+  const visible = backupAdminRows.slice(from, from + backupAdminPageSize);
+  if (body) body.innerHTML = visible.length ? visible.map(function(item) {
+    const safeId = String(item.id || '').replace(/[^A-Za-z0-9_-]/g, '');
+    const safeName = String(item.nama || '').replace(/[&<>"']/g, function(c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]); });
+    const safeDate = String(item.dibuat || '-').replace(/[&<>"']/g, function(c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]); });
+    const safeType = String(item.jenis || '-').replace(/[&<>"']/g, function(c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]); });
+    return '<tr class="border-t border-slate-100"><td class="px-3 py-3 text-slate-700 whitespace-nowrap">' + safeDate + '</td><td class="px-3 py-3 text-slate-500">' + safeType + '</td><td class="px-3 py-3 text-right"><button type="button" class="text-blue-700 font-bold hover:underline" onclick="pulihkanBackupAdmin(\'' + safeId + '\',\'' + safeName.replace(/'/g, '&#39;') + '\')">Pulihkan</button></td></tr>';
+  }).join('') : '<tr><td colspan="3" class="px-3 py-6 text-center text-slate-400">Belum ada backup. Buat backup pertama sekarang.</td></tr>';
+  if (info) info.textContent = total ? 'Menampilkan ' + (from + 1) + '–' + Math.min(from + backupAdminPageSize, total) + ' dari ' + total + ' backup' : 'Menampilkan 0 backup';
+  if (number) number.textContent = (pages ? backupAdminPage : 0) + ' / ' + pages;
+  if (prev) prev.disabled = backupAdminPage <= 1;
+  if (next) next.disabled = backupAdminPage >= pages;
+}
+
+function ubahHalamanBackupAdmin(delta) {
+  const pages = Math.ceil(backupAdminRows.length / backupAdminPageSize);
+  backupAdminPage = Math.max(1, Math.min(pages || 1, backupAdminPage + delta));
+  renderHalamanBackupAdmin();
+}
+
 function loadBackupAdmin() {
   muatStatusBackupOtomatis();
   const body = document.getElementById('backupAdminBody');
@@ -6636,13 +6671,10 @@ function loadBackupAdmin() {
       if (status) status.textContent = (res && res.message) || 'Gagal memuat daftar backup.';
       return;
     }
-    const rows = res.backups || [];
-    if (body) body.innerHTML = rows.length ? rows.map(function(item) {
-      const safeId = String(item.id || '').replace(/[^A-Za-z0-9_-]/g, '');
-      const safeName = String(item.nama || '').replace(/[&<>"']/g, function(c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]); });
-      return '<tr class="border-t border-slate-100"><td class="px-3 py-3 text-slate-700 whitespace-nowrap">' + (item.dibuat || '-') + '</td><td class="px-3 py-3 text-slate-500">' + (item.jenis || '-') + '</td><td class="px-3 py-3 text-right"><button type="button" class="text-blue-700 font-bold hover:underline" onclick="pulihkanBackupAdmin(\'' + safeId + '\',\'' + safeName.replace(/'/g, '&#39;') + '\')">Pulihkan</button></td></tr>';
-    }).join('') : '<tr><td colspan="3" class="px-3 py-6 text-center text-slate-400">Belum ada backup. Buat backup pertama sekarang.</td></tr>';
-    if (status) status.textContent = 'Folder: ' + (res.folderName || 'Backup Data') + ' • ' + rows.length + ' backup terbaru tersedia.';
+    backupAdminRows = res.backups || [];
+    backupAdminPage = 1;
+    renderHalamanBackupAdmin();
+    if (status) status.textContent = 'Folder: ' + (res.folderName || 'Backup Data') + ' • ' + backupAdminRows.length + ' backup terbaru tersedia.';
   }).withFailureHandler(function(err) {
     if (body) body.innerHTML = '<tr><td colspan="3" class="px-3 py-6 text-center text-red-500">Gagal memuat daftar backup.</td></tr>';
     if (status) status.textContent = err && err.message ? err.message : 'Terjadi kesalahan.';
