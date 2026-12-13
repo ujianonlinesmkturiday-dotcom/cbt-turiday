@@ -35,6 +35,11 @@
     display:none!important;
   }
 }
+/* Guru: show only the grouped navigation on desktop; retain original tabs for mobile drawer. */
+@media(min-width:761px){
+  body.teacher-dashboard #teacherMainNav{display:none!important}
+  .tb-mega-nav{display:block}
+}
 @media(min-width:768px){
   .tb-mega-nav{display:block}
   .tb-mega-source{display:none!important}
