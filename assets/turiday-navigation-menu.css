@@ -78,3 +78,11 @@
 @media(prefers-reduced-motion:reduce){
  .tb-mega-trigger,.tb-mega-direct,.tb-mega-trigger svg,.tb-mega-panel,.tb-mega-link,.tb-mega-icon,.tb-mega-chevron,.tb-student-nav-link,.tb-student-nav-toggle,.tb-student-nav-submenu,.tb-student-nav-subitem{transition:none!important}
 }
+
+/* Center grouped navigation consistently on Admin and Guru desktop dashboards. */
+@media(min-width:761px){
+ body.admin-dashboard .tb-mega-nav,
+ body.teacher-dashboard .tb-mega-nav{display:flex!important;justify-content:center!important;width:100%!important;margin-left:auto!important;margin-right:auto!important;padding-left:16px!important;padding-right:16px!important;box-sizing:border-box!important}
+ body.admin-dashboard .tb-mega-list,
+ body.teacher-dashboard .tb-mega-list{display:flex!important;justify-content:center!important;align-items:center!important;width:100%!important;max-width:1180px!important;margin-left:auto!important;margin-right:auto!important;padding:0!important}
+}
