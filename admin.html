@@ -2815,7 +2815,8 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
         <div class="p-5 space-y-4">
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="buatBackupAdmin()" class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2.5 rounded-lg text-sm font-bold">Buat Backup Sekarang</button>
-            <button type="button" onclick="aktifkanBackupAdmin()" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-bold">Aktifkan Backup Harian</button>
+            <button id="btnAktifkanBackupHarian" type="button" onclick="aktifkanBackupAdmin()" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-bold">Aktifkan Backup Harian</button>
+            <button id="btnNonaktifkanBackupHarian" type="button" onclick="nonaktifkanBackupAdmin()" class="hidden bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 px-4 py-2.5 rounded-lg text-sm font-bold">Matikan Backup Harian</button>
             <button type="button" onclick="loadBackupAdmin()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-bold">Muat Ulang</button>
           </div>
           <p id="backupAdminStatus" class="text-xs text-slate-500" aria-live="polite">Backup harian dijadwalkan pukul 02.00 sesuai zona waktu proyek Apps Script. Sistem menyimpan maksimal 30 backup terbaru.</p>
@@ -6581,7 +6582,51 @@ function augmentAksesBadge() {
     setInterval(refreshAksesExpired, 60000);
 })();
   
+function muatStatusBackupOtomatis() {
+  const onBtn = document.getElementById('btnAktifkanBackupHarian');
+  const offBtn = document.getElementById('btnNonaktifkanBackupHarian');
+  const status = document.getElementById('backupAdminStatus');
+  google.script.run.withSuccessHandler(function(res) {
+    if (!res || res.status !== 'success') {
+      if (status) status.textContent = (res && res.message) || 'Status backup harian belum dapat dibaca.';
+      return;
+    }
+    if (onBtn) onBtn.classList.toggle('hidden', !!res.aktif);
+    if (offBtn) offBtn.classList.toggle('hidden', !res.aktif);
+    if (status) status.textContent = res.aktif
+      ? 'Backup otomatis AKTIF • ' + res.jadwal + '. Maksimal 30 backup terbaru disimpan.'
+      : 'Backup otomatis NONAKTIF. Backup manual tetap dapat dibuat kapan saja.';
+  }).withFailureHandler(function(err) {
+    if (status) status.textContent = err && err.message ? err.message : 'Gagal membaca status backup harian.';
+  }).getStatusBackupOtomatis();
+}
+
+function nonaktifkanBackupAdmin() {
+  Swal.fire({
+    title: 'Matikan backup harian?',
+    text: 'Backup otomatis pukul 02.00 akan dihentikan. Backup manual dan semua file backup yang sudah ada tetap aman.',
+    icon: 'warning', showCancelButton: true,
+    confirmButtonText: 'Ya, matikan backup', cancelButtonText: 'Batal',
+    confirmButtonColor: '#dc2626'
+  }).then(function(result) {
+    if (!result.isConfirmed) return;
+    const status = document.getElementById('backupAdminStatus');
+    if (status) status.textContent = 'Menonaktifkan backup harian...';
+    google.script.run.withSuccessHandler(function(res) {
+      if (res && res.status === 'success') {
+        Swal.fire({icon:'success',title:'Backup harian diperbarui',text:res.message});
+        muatStatusBackupOtomatis();
+      } else {
+        Swal.fire({icon:'error',title:'Gagal',text:(res && res.message) || 'Tidak dapat menonaktifkan backup.'});
+      }
+    }).withFailureHandler(function(err) {
+      Swal.fire({icon:'error',title:'Gagal',text:err && err.message ? err.message : 'Terjadi kesalahan.'});
+    }).nonaktifkanBackupOtomatis();
+  });
+}
+
 function loadBackupAdmin() {
+  muatStatusBackupOtomatis();
   const body = document.getElementById('backupAdminBody');
   const status = document.getElementById('backupAdminStatus');
   if (body) body.innerHTML = '<tr><td colspan="3" class="px-3 py-6 text-center text-slate-400">Memuat daftar backup...</td></tr>';
@@ -6627,7 +6672,7 @@ function aktifkanBackupAdmin() {
   Swal.fire({title:'Aktifkan backup harian?',text:'Backup otomatis dijalankan setiap hari sekitar pukul 02.00 mengikuti zona waktu proyek Apps Script.',icon:'question',showCancelButton:true,confirmButtonText:'Aktifkan',cancelButtonText:'Batal'}).then(function(result) {
     if (!result.isConfirmed) return;
     google.script.run.withSuccessHandler(function(res) {
-      if (res && res.status === 'success') Swal.fire({icon:'success',title:'Backup otomatis',text:res.message});
+      if (res && res.status === 'success') { Swal.fire({icon:'success',title:'Backup otomatis',text:res.message}); muatStatusBackupOtomatis(); }
       else Swal.fire({icon:'error',title:'Gagal',text:(res && res.message) || 'Tidak dapat mengaktifkan backup.'});
     }).withFailureHandler(function(err) {
       Swal.fire({icon:'error',title:'Gagal',text:err && err.message ? err.message : 'Terjadi kesalahan.'});
