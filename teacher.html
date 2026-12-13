@@ -7020,7 +7020,7 @@ function resetFormPkl() {
     }
 
     function lambangSekolah(sz, uid) {
-        return '<svg viewBox="0 0 100 100" width="' + sz + '" height="' + sz + '" style="display:block">' +
+        return `<svg viewBox="0 0 100 100" width="${Number(sz) || 78}" height="${Number(sz) || 78}" style="display:block">` +
             '<defs><path id="lk' + uid + '" d="M13,54 A38,38 0 0 1 87,54"/></defs>' +
             '<path d="M50 3 L96 35 L79 93 L21 93 L4 35 Z" fill="#0b4ea2"/>' +
             '<path d="M50 15 L85 39 L72 83 L28 83 L15 39 Z" fill="#ffe000"/>' +
@@ -7036,7 +7036,7 @@ function resetFormPkl() {
             '<path d="M16,4 C20,-2 18,-8 14,-10 C14,-4 12,0 10,3 Z" fill="#0f7a34"/></g></svg>';
     }
     function lambangYayasan(sz) {
-        return '<svg viewBox="0 0 100 100" width="' + sz + '" height="' + sz + '" style="display:block">' +
+        return `<svg viewBox="0 0 100 100" width="${Number(sz) || 78}" height="${Number(sz) || 78}" style="display:block">` +
             '<path d="M50 5 C68 13 88 17 88 17 C88 58 70 84 50 95 C30 84 12 58 12 17 C12 17 32 13 50 5 Z" fill="#0f7a34" stroke="#0a5a26" stroke-width="2"/>' +
             '<circle cx="50" cy="47" r="25" fill="#eaf7ee"/>' +
             '<path d="M50 30 C44 36 34 39 27 37 C33 44 41 47 48 47 L48 60 L52 60 L52 47 C59 47 67 44 73 37 C66 39 56 36 50 30 Z" fill="#1668c9"/>' +
@@ -7048,14 +7048,13 @@ function resetFormPkl() {
         var o = IDENT || {};
         // Kop surat PKL baru berupa satu gambar terpisah dari logo website.
         if (o.pkl_kop) {
-            return '<div style="width:100%;margin:0 0 12px;text-align:center;page-break-inside:avoid">' +
-                '<img src="' + esc(o.pkl_kop) + '" alt="Kop Surat PKL" style="display:block;width:100%;max-height:220px;object-fit:contain;margin:0 auto"></div>';
+            return `<div style="width:100%;margin:0 0 12px;text-align:center;page-break-inside:avoid"><img src="${esc(o.pkl_kop)}" alt="Kop Surat PKL" style="display:block;width:100%;max-height:220px;object-fit:contain;margin:0 auto"></div>`;
         }
         // Kompatibilitas: jika kop PKL belum diunggah, gunakan kop lama agar cetakan tetap tersedia.
         var ff = o.kop_font === 'sans' ? 'Arial, Helvetica, sans-serif' : 'Times New Roman, Times, serif';
         var sz = parseInt(o.kop_logo_size, 10) || 78;
-        var kiri = o.logo_yayasan ? '<img src="' + o.logo_yayasan + '" style="width:' + sz + 'px;height:' + sz + 'px;object-fit:contain">' : lambangYayasan(sz);
-        var kanan = o.logo_sekolah ? '<img src="' + o.logo_sekolah + '" style="width:' + sz + 'px;height:' + sz + 'px;object-fit:contain">' : lambangSekolah(sz, uid);
+        var kiri = o.logo_yayasan ? `<img src="${esc(o.logo_yayasan)}" style="width:${sz}px;height:${sz}px;object-fit:contain">` : lambangYayasan(sz);
+        var kanan = o.logo_sekolah ? `<img src="${esc(o.logo_sekolah)}" style="width:${sz}px;height:${sz}px;object-fit:contain">` : lambangSekolah(sz, uid);
         var jur = String(o.rumpun_teknik || '').split('\n').filter(function (s) { return s.trim(); })
             .map(function (s, i) { return (i ? ': ' : '') + esc(s.trim()); }).join('<br>');
         var rule = o.kop_rule === 'tunggal' ? 'border-top:2px solid #000;' :
