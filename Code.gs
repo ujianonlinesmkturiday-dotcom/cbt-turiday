@@ -4147,35 +4147,36 @@ function simpanSoalDenganJenis(data) {
  */
 function checkIsPengujiPkl(username) {
   try {
-    
+    // Normalisasi username agar perbedaan huruf besar/kecil dan spasi
+    // dari session login tidak menggagalkan pencocokan akun penguji.
+    const normalizeUsername = value => String(value == null ? '' : value)
+      .trim()
+      .toLowerCase();
+
+    const targetUsername = normalizeUsername(username);
+    if (!targetUsername) return false;
+
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     const sheet = ss.getSheetByName('Akun_Penguji_PKL');
-    
+
     if (!sheet) {
-      console.error('❌ Sheet Akun_Penguji_PKL TIDAK DITEMUKAN!');
+      console.error('Sheet Akun_Penguji_PKL tidak ditemukan.');
       return false;
     }
-    
+
     const data = sheet.getDataRange().getValues();
-    console.log('📊 Total baris di sheet:', data.length);
-    console.log('📋 Isi sheet:', data);
-    
-    // Loop dari baris 2 (index 1)
     for (let i = 1; i < data.length; i++) {
-      const sheetUsername = String(data[i][0] || '').trim();
-      const sheetNama = String(data[i][1] || '').trim();
-      const status = String(data[i][2] || '').trim();
-      
-      
-      if (sheetUsername === username && status === 'AKTIF') {
+      const sheetUsername = normalizeUsername(data[i][0]);
+      const status = String(data[i][2] || '').trim().toUpperCase();
+
+      if (sheetUsername === targetUsername && status === 'AKTIF') {
         return true;
       }
     }
-    
+
     return false;
-    
   } catch (e) {
-    console.error('❌ Error di checkIsPengujiPkl:', e);
+    console.error('Error di checkIsPengujiPkl:', e);
     return false;
   }
 }
