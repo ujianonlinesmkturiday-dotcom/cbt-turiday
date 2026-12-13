@@ -84,6 +84,42 @@ function aktifkanBackupOtomatis() {
   } catch (e) { return { status: 'error', message: 'Gagal mengaktifkan backup otomatis: ' + e.message }; }
 }
 
+function getStatusBackupOtomatis() {
+  try {
+    const active = ScriptApp.getProjectTriggers().some(function(t) {
+      return t.getHandlerFunction() === 'backupOtomatisTerjadwal';
+    });
+    return {
+      status: 'success',
+      aktif: active,
+      jadwal: 'Setiap hari sekitar pukul 02.00 (' + Session.getScriptTimeZone() + ')'
+    };
+  } catch (e) {
+    return { status: 'error', message: 'Gagal membaca status backup: ' + e.message };
+  }
+}
+
+function nonaktifkanBackupOtomatis() {
+  try {
+    const triggers = ScriptApp.getProjectTriggers();
+    let removed = 0;
+    triggers.forEach(function(t) {
+      if (t.getHandlerFunction() === 'backupOtomatisTerjadwal') {
+        ScriptApp.deleteTrigger(t);
+        removed++;
+      }
+    });
+    return {
+      status: 'success',
+      message: removed
+        ? 'Backup otomatis harian berhasil dinonaktifkan. Backup manual dan data backup lama tetap aman.'
+        : 'Backup otomatis harian memang sudah nonaktif.'
+    };
+  } catch (e) {
+    return { status: 'error', message: 'Gagal menonaktifkan backup otomatis: ' + e.message };
+  }
+}
+
 function getDaftarBackupData() {
   try {
     const folder = _cbtBackupFolder_();
