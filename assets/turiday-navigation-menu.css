@@ -93,7 +93,7 @@
 .tb-animated-tabs-shell{position:relative;display:flex;align-items:center;width:max-content;max-width:100%;padding:7px 9px;border:1px solid rgba(148,163,184,.24);border-radius:999px;background:rgba(246,248,252,.9);overflow-x:auto;scrollbar-width:none}
 .tb-animated-tabs-shell::-webkit-scrollbar{display:none}
 .tb-animated-tabs-overlay{position:absolute;inset:7px 9px;z-index:0;pointer-events:none}
-.tb-animated-tabs-indicator{position:absolute;left:0;top:0;width:0;height:40px;border-radius:999px;background:#17191f;opacity:0;transform:translateX(0);transition:transform .42s cubic-bezier(.22,.8,.25,1),width .32s cubic-bezier(.22,.8,.25,1),opacity .12s ease;will-change:transform,width}
+.tb-animated-tabs-indicator{position:absolute;left:0;top:0;width:0;height:40px;border-radius:999px;background:linear-gradient(135deg,#3b82f6 0%,#60a5fa 100%);opacity:0;transform:translateX(0);transition:transform .42s cubic-bezier(.22,.8,.25,1),width .32s cubic-bezier(.22,.8,.25,1),opacity .12s ease;will-change:transform,width}
 .tb-animated-tabs-row{position:relative;z-index:1;display:flex;align-items:center;width:max-content;min-width:100%}
 .tb-animated-tab{display:flex;flex:0 0 auto;align-items:center;justify-content:center;height:40px;padding:0 17px;border:1px solid transparent;border-radius:999px;background:transparent;color:#687386;font:650 13px/1 Inter,ui-sans-serif,system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:color .22s ease}
 .tb-animated-tab:hover{color:#172033}
