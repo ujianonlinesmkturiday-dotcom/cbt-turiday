@@ -8024,6 +8024,25 @@ body.teacher-dashboard #teacherImportExcelDescription{
 </style>
   <link rel="stylesheet" href="/assets/minimalist-navy-theme.css?v=2">
   <script src="/assets/turiday-navigation-menu.js?v=1"></script>
+  <style id="teacher-single-navigation-fix">
+    /* Desktop uses the grouped mega navigation; keep original tabs only as mobile drawer source. */
+    @media (min-width: 761px) {
+      body.teacher-dashboard > nav #teacherMainNav,
+      body.teacher-dashboard #teacherMainNav {
+        display: none !important;
+        visibility: hidden !important;
+        height: 0 !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+      }
+      body.teacher-dashboard > nav .tb-mega-nav-teacher {
+        display: block !important;
+        visibility: visible !important;
+      }
+    }
+  </style>
   <script src="/assets/minimalist-motion.js"></script>
 </body>
 </html>
