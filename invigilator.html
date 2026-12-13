@@ -662,6 +662,51 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
 
 </style>
   <link rel="stylesheet" href="/assets/turiday-rotating-token.css?v=1">
+  <style id="pgw-overview-utility-layout">
+    /* Overview: kode bergilir di kiri, jadwal tugas di kanan. */
+    #pengawasOverviewPanel .pgw-overview-utility-grid {
+      display: grid;
+      grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+      align-items: stretch;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    #pengawasOverviewPanel .pgw-overview-utility-grid > .cbt-rotating-codes,
+    #pengawasOverviewPanel .pgw-overview-utility-grid > #jadwalPengawasBanner {
+      min-width: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0 !important;
+    }
+    #pengawasOverviewPanel .pgw-overview-utility-grid:has(> #jadwalPengawasBanner.hidden) > .cbt-rotating-codes {
+      grid-column: 1 / -1;
+    }
+    #pengawasOverviewPanel #jadwalListContainer,
+    #pengawasOverviewPanel #jadwalListContainer .cbt-table-wrap {
+      min-width: 0;
+      max-width: 100%;
+    }
+    #pengawasOverviewPanel #jadwalListContainer .cbt-table {
+      width: 100%;
+      min-width: 0;
+      table-layout: auto;
+    }
+    @media (max-width: 980px) {
+      #pengawasOverviewPanel .pgw-overview-utility-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+      }
+      #pengawasOverviewPanel .pgw-overview-utility-grid > .cbt-rotating-codes,
+      #pengawasOverviewPanel .pgw-overview-utility-grid > #jadwalPengawasBanner {
+        grid-column: 1 / -1;
+      }
+    }
+    @media (max-width: 640px) {
+      #pengawasOverviewPanel .pgw-overview-utility-grid { margin-bottom: 18px; gap: 12px; }
+      #pengawasOverviewPanel .pgw-overview-utility-grid > #jadwalPengawasBanner { padding: 14px !important; }
+      #pengawasOverviewPanel .pgw-overview-utility-grid .cbt-rotating-head { gap: 10px; }
+    }
+  </style>
 </head>
 <body class="bg-slate-50 invigilator-dashboard">
 
@@ -706,23 +751,7 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
   <main id="monitoring-top" class="max-w-7xl mx-auto p-4 sm:p-6">
     <section id="pengawasOverviewPanel" role="tabpanel" aria-labelledby="pengawasTabOverview">
     
-    <!-- ✅ BANNER JADWAL TUGAS PENGAWAS -->
-    <section id="jadwalPengawasBanner" class="monitor-card p-5 sm:p-6 mb-6 hidden" aria-labelledby="jadwalPengawasTitle">
-      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-        <div class="flex items-start gap-3">
-          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-xl">📅</div>
-          <div>
-            <p class="text-[10px] font-extrabold uppercase tracking-[.16em] text-blue-600">Agenda Pengawasan</p>
-            <h3 id="jadwalPengawasTitle" class="mt-1 text-lg font-extrabold text-slate-800">Jadwal Tugas Pengawas</h3>
-            <p class="mt-1 text-xs text-slate-500" id="jadwalTanggalHariIni">Memuat tanggal...</p>
-            <p class="mt-1 text-xs font-bold text-emerald-700" id="infoRuangPengawas">Ruang tugas akan ditampilkan di sini</p>
-          </div>
-        </div>
-        <span class="inline-flex items-center self-start rounded-full bg-blue-50 px-3 py-1.5 text-[11px] font-bold text-blue-700">Jadwal Anda</span>
-      </div>
-      <div id="jadwalListContainer" class="mt-4 cbt-table-wrap"></div>
-    </section>
-
+    <div class="pgw-overview-utility-grid">
     <section class="cbt-rotating-codes" data-rotating-codes="pengawas" aria-labelledby="pengawasRotatingCodeTitle">
       <div class="cbt-rotating-head">
         <div class="cbt-rotating-heading">
@@ -743,6 +772,25 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
       </div>
       <p class="cbt-rotating-note">Kode hanya ditampilkan untuk token aktif yang pesertanya berada pada ruang pengawasan Anda.</p>
     </section>
+
+    <!-- ✅ BANNER JADWAL TUGAS PENGAWAS -->
+    <section id="jadwalPengawasBanner" class="monitor-card p-5 sm:p-6 mb-6 hidden" aria-labelledby="jadwalPengawasTitle">
+      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-xl">📅</div>
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-[.16em] text-blue-600">Agenda Pengawasan</p>
+            <h3 id="jadwalPengawasTitle" class="mt-1 text-lg font-extrabold text-slate-800">Jadwal Tugas Pengawas</h3>
+            <p class="mt-1 text-xs text-slate-500" id="jadwalTanggalHariIni">Memuat tanggal...</p>
+            <p class="mt-1 text-xs font-bold text-emerald-700" id="infoRuangPengawas">Ruang tugas akan ditampilkan di sini</p>
+          </div>
+        </div>
+        <span class="inline-flex items-center self-start rounded-full bg-blue-50 px-3 py-1.5 text-[11px] font-bold text-blue-700">Jadwal Anda</span>
+      </div>
+      <div id="jadwalListContainer" class="mt-4 cbt-table-wrap"></div>
+    </section>
+
+    </div>
 
     <!-- STATISTIK CARD (NEW!) -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
