@@ -663,6 +663,57 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
 </style>
   <link rel="stylesheet" href="/assets/turiday-rotating-token.css?v=1">
 e>
+  <style id="pengawas-mobile-glass-dock">
+    .pgw-mobile-glass-tabs { display:none; }
+    @media (max-width: 860px) {
+      body.invigilator-dashboard > nav .max-w-7xl { padding-left:12px !important; padding-right:12px !important; }
+      body.invigilator-dashboard > nav .max-w-7xl > .flex.justify-between.items-center.h-16 { min-width:0; gap:8px; }
+      #pengawasBrandBlock { flex:1 1 auto; min-width:0; gap:8px !important; overflow:hidden; }
+      #pengawasBrandBlock > img { width:32px !important; height:32px !important; flex:0 0 32px !important; }
+      #pengawasBrandBlock [data-school-name] { display:block; max-width:118px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px !important; }
+      #adminGreeting { max-width:min(29vw,96px) !important; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:8px !important; line-height:1.25 !important; }
+      #pengawasHeaderActions { flex:0 0 auto; gap:5px !important; }
+      #pengawasHeaderActions > button:first-child { display:grid; width:36px; min-width:36px; height:36px; min-height:36px; place-items:center; padding:0 !important; }
+      #pengawasLogoutButton { display:inline-flex; width:auto; min-width:38px; min-height:36px; align-items:center; justify-content:center; gap:6px; padding:0 9px !important; white-space:nowrap; }
+      .invigilator-top-menu { display:none !important; }
+      .pgw-mobile-glass-tabs {
+        position:fixed; left:50%; right:auto; bottom:calc(12px + env(safe-area-inset-bottom)); z-index:1000;
+        display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:5px;
+        width:min(94vw,360px); max-width:calc(100vw - 20px); margin:0; padding:8px;
+        transform:translateX(-50%); border:1px solid rgba(255,255,255,.76); border-radius:22px;
+        background:rgba(255,255,255,.76);
+        box-shadow:0 10px 34px rgba(25,55,100,.16),0 2px 8px rgba(25,55,100,.07),inset 0 1px 0 rgba(255,255,255,.9);
+        -webkit-backdrop-filter:blur(22px) saturate(1.55); backdrop-filter:blur(22px) saturate(1.55);
+      }
+      .pgw-mobile-glass-tab {
+        display:flex; min-width:0; min-height:58px; flex-direction:column; align-items:center; justify-content:center;
+        gap:4px; padding:7px 4px; border:1px solid transparent; border-radius:15px; background:transparent;
+        color:#5c6f8c; font-family:"Plus Jakarta Sans",Inter,ui-sans-serif,system-ui,sans-serif;
+        font-size:10px; font-weight:750; line-height:1.2; text-align:center; white-space:nowrap; box-shadow:none;
+        touch-action:manipulation; transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease;
+      }
+      .pgw-mobile-glass-tab svg { display:block; width:19px; height:19px; flex:0 0 19px; }
+      .pgw-mobile-glass-tab.is-active { border-color:rgba(191,215,255,.72); background:rgba(226,238,255,.92); color:#245fbb; box-shadow:0 3px 10px rgba(45,105,190,.09); }
+      .pgw-mobile-glass-tab:active { transform:scale(.97); }
+      body.invigilator-dashboard > main { padding-bottom:calc(112px + env(safe-area-inset-bottom)) !important; }
+    }
+    @media (max-width: 480px) {
+      body.invigilator-dashboard > nav .max-w-7xl { padding-left:10px !important; padding-right:10px !important; }
+      #pengawasBrandBlock [data-school-name] { max-width:108px; font-size:11px !important; }
+      #adminGreeting { max-width:min(27vw,82px) !important; font-size:7.5px !important; }
+      #pengawasLogoutButton { width:36px; min-width:36px; min-height:36px; padding:0 !important; }
+      #pengawasLogoutButton > span { display:none !important; }
+      #pengawasLogoutButton svg { width:17px; height:17px; }
+    }
+    @media (max-width: 360px) {
+      #pengawasBrandBlock [data-school-name] { max-width:94px; }
+      #adminGreeting { max-width:68px !important; }
+      #pengawasHeaderActions { gap:4px !important; }
+      #pengawasHeaderActions > button:first-child { width:34px; min-width:34px; }
+      #pengawasLogoutButton { width:34px; min-width:34px; }
+    }
+    @media (max-width: 860px) and (prefers-reduced-motion: reduce) { .pgw-mobile-glass-tab { transition:none !important; } }
+  </style>
 </head>
 <body class="bg-slate-50 invigilator-dashboard">
 
@@ -671,7 +722,7 @@ e>
     <div class="max-w-7xl mx-auto px-4 sm:px-6">
       <div class="flex justify-between items-center h-16">
         <!-- Logo & Title -->
-        <div class="flex items-center gap-3">
+        <div id="pengawasBrandBlock" class="flex items-center gap-3">
           
             <img data-school-logo src="" alt="Logo sekolah" class="w-10 h-10 object-contain rounded-lg flex-shrink-0" style="display:none">
           
@@ -682,7 +733,7 @@ e>
         </div>
 
         <!-- Right Side: Notif + Logout -->
-        <div class="flex items-center gap-3">
+        <div id="pengawasHeaderActions" class="flex items-center gap-3">
           <!-- Notification Badge -->
           <button onclick="showNotifications()" class="notif-badge p-2 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition relative">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -692,7 +743,7 @@ e>
           </button>
            
           <!-- Logout Button -->
-          <button onclick="logout()" class="bg-red-50 text-red-600 px-4 py-2 rounded-lg font-bold text-sm hover:bg-red-100 transition flex items-center gap-2">
+          <button id="pengawasLogoutButton" type="button" aria-label="Keluar dari akun" onclick="logout()" class="bg-red-50 text-red-600 px-4 py-2 rounded-lg font-bold text-sm hover:bg-red-100 transition flex items-center gap-2">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>Keluar</span>
           </button>
         </div>
@@ -702,6 +753,18 @@ e>
         <button type="button" class="invigilator-top-link" id="pengawasTabMonitoring" role="tab" aria-selected="false" aria-controls="pengawasMonitoringPanel" onclick="switchPengawasView('monitoring', this)">Monitoring</button>
       </div>
     </div>
+  </nav>
+
+  <!-- Dock navigasi glass khusus tampilan mobile, mengikuti pola dashboard Siswa. -->
+  <nav class="pgw-mobile-glass-tabs" role="tablist" aria-label="Navigasi dashboard pengawas">
+    <button type="button" class="pgw-mobile-glass-tab is-active" data-view="overview" role="tab" aria-selected="true" aria-controls="pengawasOverviewPanel" onclick="switchPengawasView('overview', document.getElementById('pengawasTabOverview'))">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Overview</span>
+    </button>
+    <button type="button" class="pgw-mobile-glass-tab" data-view="monitoring" role="tab" aria-selected="false" aria-controls="pengawasMonitoringPanel" onclick="switchPengawasView('monitoring', document.getElementById('pengawasTabMonitoring'))">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/><path d="M3 20h18"/></svg>
+      <span>Monitoring</span>
+    </button>
   </nav>
 
   <main id="monitoring-top" class="max-w-7xl mx-auto p-4 sm:p-6">
@@ -1129,11 +1192,16 @@ function applyFilters() {
       overviewPanel.hidden = !overview;
       monitoringPanel.hidden = overview;
       ['overview','monitoring'].forEach(function(key) {
-        const tab = document.getElementById(key === 'overview' ? 'pengawasTabOverview' : 'pengawasTabMonitoring');
-        if (!tab) return;
         const active = key === view;
-        tab.classList.toggle('active', active);
-        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        const tab = document.getElementById(key === 'overview' ? 'pengawasTabOverview' : 'pengawasTabMonitoring');
+        if (tab) {
+          tab.classList.toggle('active', active);
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        }
+        document.querySelectorAll('.pgw-mobile-glass-tab[data-view="' + key + '"]').forEach(function(mobileTab) {
+          mobileTab.classList.toggle('is-active', active);
+          mobileTab.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
       });
       if (overview) {
         renderRoomOverview();
