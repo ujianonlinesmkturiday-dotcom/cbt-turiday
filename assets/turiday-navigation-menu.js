@@ -115,7 +115,9 @@
     tabs = tabs.map(function (tab) {
       return { label: tab.label, original: byTarget[tab.target] };
     }).filter(function (tab) {
-      return tab.original && isAvailable(tab.original);
+      // Keep PKL in the nav model even while its permission check is pending.
+      // The matching tab stays hidden until the server confirms access.
+      return tab.original;
     });
     if (!tabs.length) return;
 
@@ -153,15 +155,16 @@
 
     function activeTab() {
       return tabs.find(function (tab) {
-        return tab.original.classList.contains('active') ||
+        return isAvailable(tab.original) && (tab.original.classList.contains('active') ||
           tab.original.getAttribute('aria-selected') === 'true' ||
-          tab.original.getAttribute('aria-current') === 'page';
-      }) || tabs[0];
+          tab.original.getAttribute('aria-current') === 'page');
+      }) || tabs.find(function (tab) { return isAvailable(tab.original); }) || tabs[0];
     }
 
     function sync() {
       var active = activeTab();
       tabs.forEach(function (tab) {
+        tab.button.hidden = !isAvailable(tab.original);
         var selected = tab === active;
         tab.button.classList.toggle('is-active', selected);
         tab.button.setAttribute('aria-current', selected ? 'page' : 'false');
