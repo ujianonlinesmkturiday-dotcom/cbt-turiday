@@ -110,11 +110,4 @@
     initMotion();
   }
 
-  motionQuery.addEventListener?.('change', (event) => {
-    if (event.matches) {
-      if (window.gsap) window.gsap.globalTimeline.clear();
-    } else {
-      initMotion();
-    }
-  });
 })();
