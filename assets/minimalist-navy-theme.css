@@ -316,3 +316,73 @@ table tbody tr:hover {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* ---------- CBT Turiday motion layer ---------- */
+@view-transition {
+  navigation: auto;
+}
+
+.cbt-shared-header {
+  view-transition-name: cbt-app-header;
+}
+
+::view-transition-old(root) {
+  animation: cbt-page-exit 170ms ease both;
+}
+::view-transition-new(root) {
+  animation: cbt-page-enter 230ms cubic-bezier(.2,.75,.25,1) both;
+}
+::view-transition-old(cbt-app-header) {
+  animation: cbt-header-exit 160ms ease both;
+}
+::view-transition-new(cbt-app-header) {
+  animation: cbt-header-enter 240ms cubic-bezier(.2,.8,.25,1) both;
+}
+
+@keyframes cbt-page-exit {
+  to { opacity: 0; transform: translateY(-4px); }
+}
+@keyframes cbt-page-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes cbt-header-exit {
+  to { opacity: .72; filter: blur(2px); }
+}
+@keyframes cbt-header-enter {
+  from { opacity: .72; filter: blur(2px); }
+  to { opacity: 1; filter: blur(0); }
+}
+
+body.admin-dashboard button,
+body.teacher-dashboard button,
+body.invigilator-dashboard button,
+body.portal-page .role-tile,
+body.student-dashboard .btn {
+  transition: transform 180ms cubic-bezier(.2,.8,.2,1), box-shadow 180ms ease;
+}
+body.admin-dashboard button:active,
+body.teacher-dashboard button:active,
+body.invigilator-dashboard button:active,
+body.portal-page .role-tile:active,
+body.student-dashboard .btn:active {
+  transform: scale(.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  body.admin-dashboard button,
+  body.teacher-dashboard button,
+  body.invigilator-dashboard button,
+  body.portal-page .role-tile,
+  body.student-dashboard .btn {
+    transition: none !important;
+    transform: none !important;
+  }
+}
