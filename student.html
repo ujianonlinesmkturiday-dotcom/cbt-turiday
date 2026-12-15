@@ -3169,18 +3169,16 @@ function autoSaveEsai(id) {
     const esaiInput = document.getElementById('esaiInput');
     if (!esaiInput) return;
 
-    // Simpan segera ke perangkat agar teks terakhir tidak hilang saat keyboard
-    // menutup atau fokus berpindah. saveState menjadwalkan sinkronisasi server.
-    jawabanSiswa[id] = esaiInput.value;
+    // Capture this question's value now; the shared textarea may render another question.
+    const answerValue = esaiInput.value;
+    jawabanSiswa[id] = answerValue;
     saveState();
 
     if (saveTimeout) clearTimeout(saveTimeout);
     saveTimeout = setTimeout(() => {
-        const currentInput = document.getElementById('esaiInput');
-        if (currentInput) {
-            jawabanSiswa[id] = currentInput.value;
-            saveState();
-        }
+        jawabanSiswa[id] = answerValue;
+        saveState();
+        saveTimeout = null;
     }, 350);
 }
 
@@ -3766,8 +3764,21 @@ function selesaiUjian() {
         window.fullscreenRetry = null;
     }
 
+    // Flush the visible essay field and cancel any pending debounce before submit.
+    if (saveTimeout) {
+        clearTimeout(saveTimeout);
+        saveTimeout = null;
+    }
+    const activeQuestion = soalData[currentIndex];
+    const activeEssayInput = document.getElementById('esaiInput');
+    if (activeQuestion &&
+        String(activeQuestion.tipe || '').toLowerCase() === 'esai' &&
+        activeEssayInput) {
+        jawabanSiswa[activeQuestion.id] = activeEssayInput.value;
+    }
+    const finalAnswers = Object.assign({}, jawabanSiswa);
     saveState();
-    
+
     Swal.fire({
         title: 'Mengirim Jawaban...',
         text: 'Mohon tunggu, jangan tutup halaman.',
@@ -3826,7 +3837,7 @@ function selesaiUjian() {
             Swal.close();
             Swal.fire('Error', 'Gagal mengirim: ' + err.message, 'error');
         })
-        .submitUjian(nis, currentToken, jawabanSiswa);
+        .submitUjian(nis, currentToken, finalAnswers);
 }
 
 // Kirim jawaban otomatis saat waktu habis
