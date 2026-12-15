@@ -1,66 +1,120 @@
 /* ==========================================================================
-   CBT Turiday — Minimalist GSAP + ScrollTrigger Motion Controller
+   CBT Turiday — Motion system
+   Selective transitions for navigation, dashboard panels and explicit counters.
    ========================================================================== */
 (function () {
-  if (typeof window === 'undefined') return;
-  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReduced) return;
+  'use strict';
+  if (typeof window === 'undefined' || window.__cbtMotionSystem) return;
+  window.__cbtMotionSystem = true;
 
-  function initMinimalistMotion() {
-    if (typeof window.gsap === 'undefined') return;
-    const gsap = window.gsap;
+  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const panelSelector = '.panel-view:not(.hidden), [role="tabpanel"]:not([hidden]), main > section:not(.hidden)';
+  const isExamActive = () => {
+    const exam = document.getElementById('stateSedangUjian');
+    return exam && !exam.classList.contains('hidden');
+  };
 
-    if (typeof window.ScrollTrigger !== 'undefined') {
-      gsap.registerPlugin(window.ScrollTrigger);
-    }
-
-    // Skip distracting motion when student is actively taking an exam
-    const examWorkspace = document.getElementById('stateSedangUjian');
-    if (examWorkspace && !examWorkspace.classList.contains('hidden')) return;
-
-    // 1. Subtle entrance for top bars and hero panels
-    const heroTargets = document.querySelectorAll('.gsap-hero, [data-gsap="hero"], .account-workspace-hero, .sr-hero, .token-entry-card');
-    if (heroTargets.length) {
-      gsap.from(heroTargets, {
-        y: 14,
-        opacity: 0,
-        duration: 0.5,
-        stagger: 0.07,
+  function animateCounters(gsap) {
+    document.querySelectorAll('[data-count]').forEach((el) => {
+      if (el.dataset.countAnimated === '1') return;
+      const target = Number(el.dataset.count);
+      if (!Number.isFinite(target)) return;
+      el.dataset.countAnimated = '1';
+      const decimals = Math.max(0, Math.min(4, Number(el.dataset.countDecimals) || 0));
+      const counter = { value: 0 };
+      gsap.to(counter, {
+        value: target,
+        duration: 0.85,
         ease: 'power2.out',
-        clearProps: 'transform,opacity'
+        onUpdate: () => {
+          el.textContent = counter.value.toLocaleString('id-ID', {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals
+          });
+        }
+      });
+    });
+  }
+
+  function bindPanelTransitions(gsap) {
+    if (document.documentElement.dataset.cbtPanelMotion === '1') return;
+    document.documentElement.dataset.cbtPanelMotion = '1';
+
+    document.addEventListener('click', (event) => {
+      const trigger = event.target.closest('.tab-btn, .invigilator-top-link, [data-tab]');
+      if (!trigger || motionQuery.matches || isExamActive()) return;
+
+      const before = Array.from(document.querySelectorAll(panelSelector));
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const after = Array.from(document.querySelectorAll(panelSelector));
+          after.forEach((panel) => {
+            if (before.includes(panel) || panel.dataset.cbtPanelAnimated === '1') return;
+            panel.dataset.cbtPanelAnimated = '1';
+            gsap.fromTo(panel,
+              { opacity: 0, y: 9, scale: 0.995, transformOrigin: 'top center' },
+              {
+                opacity: 1, y: 0, scale: 1, duration: 0.34,
+                ease: 'back.out(1.12)', clearProps: 'transform,opacity'
+              }
+            );
+          });
+        });
+      });
+    }, true);
+  }
+
+  function initMotion() {
+    if (motionQuery.matches || isExamActive() || typeof window.gsap === 'undefined') return;
+    const gsap = window.gsap;
+    if (window.ScrollTrigger) gsap.registerPlugin(window.ScrollTrigger);
+
+    const headers = document.querySelectorAll('body > nav, body > header.header-modern, body > header.site-header');
+    headers.forEach((header) => header.classList.add('cbt-shared-header'));
+
+    const heroTargets = document.querySelectorAll(
+      '.gsap-hero, [data-gsap="hero"], .account-workspace-hero, .sr-hero, .token-entry-card'
+    );
+    if (heroTargets.length && !document.documentElement.dataset.cbtHeroMotion) {
+      document.documentElement.dataset.cbtHeroMotion = '1';
+      gsap.from(heroTargets, {
+        y: 12, opacity: 0, duration: 0.48, stagger: 0.06,
+        ease: 'back.out(1.08)', clearProps: 'transform,opacity'
       });
     }
 
-    // 2. ScrollTrigger staggered reveal for cards and tables
-    if (typeof window.ScrollTrigger !== 'undefined') {
+    if (window.ScrollTrigger) {
       const revealTargets = gsap.utils.toArray(
         '.gsap-reveal, .glass-card, .monitor-card, .overview-chart-card, .overview-detail-card, .panel-view, .cbt-table-wrap'
       );
-      revealTargets.forEach(function (el, idx) {
+      revealTargets.forEach((el, index) => {
         if (el.dataset.gsapBound || el.closest('.hidden') || el.offsetParent === null) return;
         el.dataset.gsapBound = '1';
         gsap.from(el, {
-          y: 16,
-          opacity: 0,
-          duration: 0.45,
-          delay: (idx % 4) * 0.04,
-          ease: 'power2.out',
-          clearProps: 'transform,opacity',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 92%',
-            once: true
-          }
+          y: 13, opacity: 0, duration: 0.4,
+          delay: (index % 4) * 0.035,
+          ease: 'power2.out', clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: el, start: 'top 93%', once: true }
         });
       });
     }
+
+    animateCounters(gsap);
+    bindPanelTransitions(gsap);
   }
 
-  window.refreshMinimalistMotion = initMinimalistMotion;
-
+  window.refreshMinimalistMotion = initMotion;
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initMinimalistMotion);
+    document.addEventListener('DOMContentLoaded', initMotion, { once: true });
   } else {
-    initMinimalistMotion();
+    initMotion();
   }
+
+  motionQuery.addEventListener?.('change', (event) => {
+    if (event.matches) {
+      if (window.gsap) window.gsap.globalTimeline.clear();
+    } else {
+      initMotion();
+    }
+  });
 })();
