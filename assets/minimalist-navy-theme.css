@@ -326,6 +326,9 @@ table tbody tr:hover {
 .cbt-shared-header {
   view-transition-name: cbt-app-header;
 }
+.cbt-shared-hero {
+  view-transition-name: cbt-page-hero;
+}
 
 ::view-transition-old(root) {
   animation: cbt-page-exit 170ms ease both;
@@ -338,6 +341,12 @@ table tbody tr:hover {
 }
 ::view-transition-new(cbt-app-header) {
   animation: cbt-header-enter 240ms cubic-bezier(.2,.8,.25,1) both;
+}
+::view-transition-old(cbt-page-hero) {
+  animation: cbt-page-exit 180ms ease both;
+}
+::view-transition-new(cbt-page-hero) {
+  animation: cbt-page-enter 260ms cubic-bezier(.2,.8,.25,1) both;
 }
 
 @keyframes cbt-page-exit {
