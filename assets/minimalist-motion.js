@@ -15,25 +15,33 @@
   };
 
   function animateCounters(gsap) {
-    document.querySelectorAll('[data-count]').forEach((el) => {
-      if (el.dataset.countAnimated === '1') return;
-      const target = Number(el.dataset.count);
-      if (!Number.isFinite(target)) return;
-      el.dataset.countAnimated = '1';
-      const decimals = Math.max(0, Math.min(4, Number(el.dataset.countDecimals) || 0));
-      const counter = { value: 0 };
-      gsap.to(counter, {
-        value: target,
-        duration: 0.85,
-        ease: 'power2.out',
-        onUpdate: () => {
-          el.textContent = counter.value.toLocaleString('id-ID', {
-            minimumFractionDigits: decimals,
-            maximumFractionDigits: decimals
-          });
-        }
+    const selector = '[data-count], .stat-card h3, .sr-stats strong, main .grid.grid-cols-2.lg\\:grid-cols-4 > .monitor-card h3';
+    const scan = () => {
+      document.querySelectorAll(selector).forEach((el) => {
+        if (el.dataset.countAnimated === '1') return;
+        const raw = el.hasAttribute('data-count') ? el.dataset.count : el.textContent.trim();
+        const target = Number(raw);
+        if (!raw || !Number.isFinite(target)) return;
+        el.dataset.countAnimated = '1';
+        const decimals = Math.max(0, Math.min(4, Number(el.dataset.countDecimals) || 0));
+        const counter = { value: 0 };
+        gsap.to(counter, {
+          value: target,
+          duration: 0.85,
+          ease: 'power2.out',
+          onUpdate: () => {
+            el.textContent = counter.value.toLocaleString('id-ID', {
+              minimumFractionDigits: decimals,
+              maximumFractionDigits: decimals
+            });
+          }
+        });
       });
-    });
+    };
+    scan();
+    const root = document.querySelector('main') || document.body;
+    const observer = new MutationObserver(() => requestAnimationFrame(scan));
+    observer.observe(root, { childList: true, characterData: true, subtree: true });
   }
 
   function bindPanelTransitions(gsap) {
