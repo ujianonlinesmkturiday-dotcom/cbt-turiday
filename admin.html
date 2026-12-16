@@ -4325,15 +4325,17 @@ function kunciSiswa(nis) {
         let hash = 0;
         for (const ch of nama) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
         const tone = palette[hash % palette.length];
-        const initials = nama.trim().split(/\\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase() || '?';
+        const initials = nama.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase() || '?';
         const badge = aktif
           ? '<span class="cdbt-status cdbt-status--done"><i class="cdbt-status-dot" aria-hidden="true"></i><span>Aktif</span></span>'
           : '<span class="cdbt-status cdbt-status--danger"><i class="cdbt-status-dot" aria-hidden="true"></i><span>Nonaktif</span></span>';
+        const toggleArgs = aksEsc(JSON.stringify(nis)) + ', ' + aksEsc(JSON.stringify(aktif ? 'NON AKTIF' : 'AKTIF'));
+        const editArgs = [nis, nama, String(d.password || ''), status].map(value => aksEsc(JSON.stringify(value))).join(', ');
         return '<tr>' +
           '<td class="account-nis">' + aksEsc(nis) + '</td>' +
           '<td><span class="cdbt-name-cell"><span class="cdbt-avatar" style="background:' + tone[0] + ';color:' + tone[1] + '" aria-hidden="true">' + aksEsc(initials) + '</span><span class="account-name-stack"><strong>' + aksEsc(nama) + '</strong><small>' + (kelas ? aksEsc(kelas) : '—') + '</small></span></span></td>' +
           '<td>' + badge + '</td>' +
-          '<td><div class="account-actions"><button type="button" onclick="toggleStatusSiswa(\\'' + aksEsc(escAttr(nis)) + '\\', \\' + (aktif ? 'NON AKTIF' : 'AKTIF') + '\\')" class="' + (aktif ? 'cdbt-action--danger' : 'cdbt-action--success') + '">' + (aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button><button type="button" onclick="bukaEditAkunSiswa(\\'' + aksEsc(escAttr(nis)) + '\\', \\' + aksEsc(escAttr(nama)) + '\\', \\' + aksEsc(escAttr(d.password)) + '\\', \\' + aksEsc(escAttr(status)) + '\\')" class="cdbt-action--neutral">Edit</button></div></td>' +
+          '<td><div class="account-actions"><button type="button" onclick="toggleStatusSiswa(' + toggleArgs + ')" class="' + (aktif ? 'cdbt-action--danger' : 'cdbt-action--success') + '">' + (aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button><button type="button" onclick="bukaEditAkunSiswa(' + editArgs + ')" class="cdbt-action--neutral">Edit</button></div></td>' +
           '</tr>';
       });
       tbody.innerHTML = rows.join('');
@@ -6426,9 +6428,9 @@ function pasangPanelAkses() {
         '</div>' +
         '<div class="akses-bulkbar"><span class="akses-bulk-label">Tindakan untuk siswa terpilih</span>' +
         '<div class="akses-bulk-actions">' +
-        '<button type="button" class="akses-button akses-button-quiet" onclick="aksiAksesMassal(\\'PERPANJANG\\')">Tambah 1 hari</button>' +
-        '<button type="button" class="akses-button akses-button-quiet" onclick="aksiAksesMassal(\\'TANGGAL\\')">Atur tanggal</button>' +
-        '<button type="button" class="akses-button akses-button-quiet" onclick="aksiAksesMassal(\\'LUNAS\\')">Tandai lunas</button>' +
+        '<button type="button" class="akses-button akses-button-quiet" onclick="aksiAksesMassal(&quot;PERPANJANG&quot;)">Tambah 1 hari</button>' +
+        '<button type="button" class="akses-button akses-button-quiet" onclick="aksiAksesMassal(&quot;TANGGAL&quot;)">Atur tanggal</button>' +
+        '<button type="button" class="akses-button akses-button-quiet" onclick="aksiAksesMassal(&quot;LUNAS&quot;)">Tandai lunas</button>' +
         '</div></div>' +
         '<div class="akses-table-wrap"><table class="akses-table"><thead><tr>' +
         '<th class="akses-check"><input type="checkbox" id="aksChkAll" onchange="aksToggleAll(this)" aria-label="Pilih semua siswa"></th>' +
@@ -6485,6 +6487,7 @@ function renderAkses() {
             : (r.expired ? '<span class="cdbt-status cdbt-status--danger"><i class="cdbt-status-dot" aria-hidden="true"></i><span>Akses habis</span></span>'
                 : '<span class="cdbt-status cdbt-status--warning"><i class="cdbt-status-dot" aria-hidden="true"></i><span>Sementara</span></span>');
         var sisa = r.status === 'SEMENTARA' ? (r.expired ? '0' : String(r.sisaHari)) : '—';
+        var nisArg = aksEsc(JSON.stringify(String(r.nis || '')));
         return '<tr>' +
             '<td class="akses-check"><input type="checkbox" class="aks-chk" value="' + aksEsc(r.nis) + '" aria-label="Pilih ' + aksEsc(r.nama) + '"></td>' +
             '<td class="akses-nis">' + aksEsc(r.nis) + '</td>' +
@@ -6495,10 +6498,10 @@ function renderAkses() {
             '<td class="akses-center akses-days">' + aksEsc(sisa) + '</td>' +
             '<td class="akses-notes">' + aksEsc(r.catatan || '—') + '</td>' +
             '<td class="akses-right"><div class="akses-actions">' +
-            '<button type="button" onclick="aksiAksesSatu(\\'' + aksEsc(escAttr(r.nis)) + '\\',\\'PERPANJANG\\')" class="akses-row-action" title="Tambah satu hari">+1 hari</button>' +
-            '<button type="button" onclick="aksiAksesSatu(\\'' + aksEsc(escAttr(r.nis)) + '\\',\\'TANGGAL\\')" class="akses-row-action" title="Atur tanggal berlaku">Tanggal</button>' +
-            '<button type="button" onclick="aksiAksesSatu(\\'' + aksEsc(escAttr(r.nis)) + '\\',\\'LUNAS\\')" class="akses-row-action akses-row-action-done" title="Tandai lunas">Lunas</button>' +
-            '</td></tr>';
+            '<button type="button" onclick="aksiAksesSatu(' + nisArg + ', &quot;PERPANJANG&quot;)" class="akses-row-action" title="Tambah satu hari">+1 hari</button>' +
+            '<button type="button" onclick="aksiAksesSatu(' + nisArg + ', &quot;TANGGAL&quot;)" class="akses-row-action" title="Atur tanggal berlaku">Tanggal</button>' +
+            '<button type="button" onclick="aksiAksesSatu(' + nisArg + ', &quot;LUNAS&quot;)" class="akses-row-action akses-row-action-done" title="Tandai lunas">Lunas</button>' +
+            '</div></td></tr>';
     }).join('');
 }
 function aksToggleAll(cb) { document.querySelectorAll('.aks-chk').forEach(function (x) { x.checked = cb.checked; }); }
