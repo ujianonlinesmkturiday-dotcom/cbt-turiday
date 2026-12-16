@@ -4331,8 +4331,7 @@ function kunciSiswa(nis) {
           : '<span class="cdbt-status cdbt-status--danger"><i class="cdbt-status-dot" aria-hidden="true"></i><span>Nonaktif</span></span>';
         return '<tr>' +
           '<td class="account-nis">' + aksEsc(nis) + '</td>' +
-          '<td><span class="cdbt-name-cell"><span class="cdbt-avatar" style="background:' + tone[0] + ';color:' + tone[1] + '" aria-hidden="true">' + aksEsc(initials) + '</span><span class="cdbt-name-text">' + aksEsc(nama) + '</span></span></td>' +
-          '<td class="account-class">' + (kelas ? aksEsc(kelas) : '—') + '</td>' +
+          '<td><span class="cdbt-name-cell"><span class="cdbt-avatar" style="background:' + tone[0] + ';color:' + tone[1] + '" aria-hidden="true">' + aksEsc(initials) + '</span><span class="account-name-stack"><strong>' + aksEsc(nama) + '</strong><small>' + (kelas ? aksEsc(kelas) : '—') + '</small></span></span></td>' +
           '<td>' + badge + '</td>' +
           '<td class="account-actions"><button type="button" onclick="toggleStatusSiswa(\\'' + escAttr(nis) + '\\', \\' + (aktif ? 'NON AKTIF' : 'AKTIF') + '\\')" class="' + (aktif ? 'cdbt-action--danger' : 'cdbt-action--success') + '">' + (aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button><button type="button" onclick="bukaEditAkunSiswa(\\'' + escAttr(nis) + '\\', \\' + escAttr(nama) + '\\', \\' + escAttr(d.password) + '\\', \\' + escAttr(status) + '\\')" class="cdbt-action--neutral">Edit</button></td>' +
           '</tr>';
