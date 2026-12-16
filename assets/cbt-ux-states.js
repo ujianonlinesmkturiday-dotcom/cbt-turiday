@@ -7,6 +7,7 @@
   const skeletonSnapshots = new WeakMap();
   const activeToasts = new Map();
   let pendingApiRequests = 0;
+  let manualProgressCount = 0;
   let progressDelay = null;
   let progressHide = null;
 
@@ -25,6 +26,13 @@
       bar.setAttribute('aria-label', 'Sedang memuat data');
       bar.setAttribute('aria-valuetext', 'Sedang memuat data');
       document.body.appendChild(bar);
+    }
+    if (!document.getElementById('cbt-ux-loading-label')) {
+      const label = create('div', 'cbt-ux-loading-note', 'Sedang memuat data...');
+      label.id = 'cbt-ux-loading-label';
+      label.setAttribute('role', 'status');
+      label.setAttribute('aria-live', 'polite');
+      document.body.appendChild(label);
     }
     if (!document.getElementById('cbt-ux-offline')) {
       const banner = create('div');
@@ -58,14 +66,22 @@
     if (banner) banner.classList.remove('is-visible');
   }
 
-  function showProgress() {
+  function showProgress(message) {
     const bar = document.getElementById('cbt-ux-progress');
+    const label = document.getElementById('cbt-ux-loading-label');
     if (bar) bar.classList.add('is-visible');
+    if (label) {
+      label.textContent = message || 'Sedang memuat data...';
+      label.classList.add('is-visible');
+    }
   }
 
   function hideProgress() {
+    if (pendingApiRequests > 0 || manualProgressCount > 0) return;
     const bar = document.getElementById('cbt-ux-progress');
+    const label = document.getElementById('cbt-ux-loading-label');
     if (bar) bar.classList.remove('is-visible');
+    if (label) label.classList.remove('is-visible');
   }
 
   function beginApiRequest(url) {
@@ -75,7 +91,7 @@
     if (!progressDelay) {
       progressDelay = setTimeout(function () {
         progressDelay = null;
-        if (pendingApiRequests > 0) showProgress();
+        if (pendingApiRequests > 0) showProgress('Sedang memuat data dari server...');
       }, 260);
     }
     let finished = false;
@@ -260,14 +276,16 @@
   window.CBTUX = Object.freeze({
     loading: function (message) {
       ensureChrome();
-      const start = Date.now();
-      showProgress();
+      manualProgressCount += 1;
+      showProgress(message || 'Sedang memuat data...');
+      let finished = false;
       return {
         done: function () {
-          if (Date.now() - start < 260) setTimeout(hideProgress, 180);
-          else hideProgress();
-        },
-        message: message || 'Sedang memuat data...'
+          if (finished) return;
+          finished = true;
+          manualProgressCount = Math.max(0, manualProgressCount - 1);
+          if (pendingApiRequests === 0 && manualProgressCount === 0) setTimeout(hideProgress, 180);
+        }
       };
     },
     success: function (message, options) {
@@ -295,14 +313,18 @@
     ensureChrome();
     if (!navigator.onLine) showOffline();
     document.addEventListener('click', function (event) {
-      const button = event.target.closest && event.target.closest('[data-cbt-once]');
+      const button = event.target.closest && event.target.closest('button[data-cbt-once]');
       if (!button || button.disabled) return;
-      setButtonBusy(button, button.dataset.cbtLoadingLabel || 'Memproses...');
+      setTimeout(function () {
+        if (button.isConnected && !button.disabled) setButtonBusy(button, button.dataset.cbtLoadingLabel || 'Memproses...');
+      }, 0);
     });
     document.addEventListener('click', function (event) {
-      const button = event.target.closest && event.target.closest('[data-cbt-loading]');
+      const button = event.target.closest && event.target.closest('button[data-cbt-loading]');
       if (!button || button.disabled || buttonSnapshots.has(button)) return;
-      setButtonBusy(button, button.dataset.cbtLoading || 'Sedang memproses...');
+      setTimeout(function () {
+        if (button.isConnected && !button.disabled) setButtonBusy(button, button.dataset.cbtLoading || 'Sedang memproses...');
+      }, 0);
       const timeout = Number(button.dataset.cbtLoadingTimeout) || 30000;
       setTimeout(function () { restoreButton(button); }, timeout);
     });
