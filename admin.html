@@ -3237,7 +3237,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
       <!-- Footer -->
       <div class="p-4 border-t border-slate-200 bg-slate-50 rounded-b-2xl flex justify-between items-center">
         <span class="text-xs text-slate-400 flex items-center gap-1">
-          💡 Tip: Untuk mengaktifkan kembali, buka tab <b>Akun → Siswa</b>
+           Tip: Untuk mengaktifkan kembali, buka tab <b>Akun → Siswa</b>
         </span>
         <button onclick="tutupModalSiswaNonAktif()" class="px-5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg font-bold text-sm transition">Tutup</button>
       </div>
@@ -4390,7 +4390,7 @@ function kunciSiswa(nis) {
       Swal.fire({
         title: nonaktifkan ? 'Nonaktifkan Akun?' : 'Aktifkan Akun?',
         html: 'Akun <b>' + nis + '</b> akan berstatus <b>' + statusBaru + '</b>.' +
-              (nonaktifkan ? '<br><br>⚠️ Siswa tidak bisa login, dan sesi ujian berjalan akan <b>terkunci</b>.' : '<br><br>Kunci akun akan dibuka kembali.'),
+              (nonaktifkan ? '<br><br> Siswa tidak bisa login, dan sesi ujian berjalan akan <b>terkunci</b>.' : '<br><br>Kunci akun akan dibuka kembali.'),
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: nonaktifkan ? '#ef4444' : '#10b981',
