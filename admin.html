@@ -4305,29 +4305,40 @@ function kunciSiswa(nis) {
     // Render tabel siswa dengan toggle status
     function renderAkunSiswa(data) {
       const tbody = document.getElementById('akunBody');
+      if (!tbody) return;
       if (!data || !data.length) {
         tbody.innerHTML = '<tr><td colspan="4" class="account-empty-state">Belum ada data siswa.</td></tr>';
         filterAkunTable();
         return;
       }
-      let html = '';
-      data.forEach(d => {
-        const aktif = (d.status === 'AKTIF');
+      const palette = [
+        ['#e0f2fe','#0369a1'],['#dcfce7','#166534'],['#fef3c7','#92400e'],
+        ['#ede9fe','#5b21b6'],['#ffe4e6','#9f1239'],['#ccfbf1','#0f766e'],
+        ['#e0e7ff','#3730a3'],['#fce7f3','#9d174d']
+      ];
+      const rows = data.map(d => {
+        const nis = String(d.nis || '');
+        const nama = String(d.nama || '');
+        const kelas = String(d.kelas || '');
+        const status = String(d.status || 'NON AKTIF');
+        const aktif = status === 'AKTIF';
+        let hash = 0;
+        for (const ch of nama) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+        const tone = palette[hash % palette.length];
+        const initials = nama.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase() || '?';
         const badge = aktif
-          ? '<span class="text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-full">✅ AKTIF</span>'
-          : '<span class="text-xs font-bold text-red-600 bg-red-50 border border-red-200 px-2 py-1 rounded-full">🚫 NON AKTIF</span>';
-        html += '<tr>' +
-          '<td class="px-4 py-3 font-mono font-bold">' + d.nis + '</td>' +
-          '<td class="px-4 py-3 hide-mobile">' + d.nama + (d.kelas ? '<br><span class="text-[10px] text-slate-400 font-bold">🏫 ' + d.kelas + '</span>' : '') + '</td>' +
-          '<td class="px-4 py-3">' + badge + '</td>' +
-          '<td class="px-4 py-3 text-right"><div class="flex justify-end gap-2">' +
-            '<button onclick="toggleStatusSiswa(\'' + escAttr(d.nis) + '\', \'' + (aktif ? 'NON AKTIF' : 'AKTIF') + '\')" class="' +
-              (aktif ? 'text-amber-600 bg-amber-50 hover:bg-amber-100' : 'text-emerald-600 bg-emerald-50 hover:bg-emerald-100') +
-              ' px-3 py-1.5 rounded-lg text-xs font-bold transition">' + (aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button>' +
-            '<button onclick="bukaEditAkunSiswa(\'' + escAttr(d.nis) + '\', \'' + escAttr(d.nama) + '\', \'' + escAttr(d.password) + '\', \'' + escAttr(d.status) + '\')" class="text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-100 transition">Edit</button>' +
-          '</div></td></tr>';
+          ? '<span class="cdbt-status cdbt-status--done"><i class="cdbt-status-dot" aria-hidden="true"></i><span>Aktif</span></span>'
+          : '<span class="cdbt-status cdbt-status--danger"><i class="cdbt-status-dot" aria-hidden="true"></i><span>Nonaktif</span></span>';
+        const toggleArgs = aksEsc(JSON.stringify(nis)) + ', ' + aksEsc(JSON.stringify(aktif ? 'NON AKTIF' : 'AKTIF'));
+        const editArgs = [nis, nama, String(d.password || ''), status].map(value => aksEsc(JSON.stringify(value))).join(', ');
+        return '<tr>' +
+          '<td class="account-nis">' + aksEsc(nis) + '</td>' +
+          '<td><span class="cdbt-name-cell"><span class="cdbt-avatar" style="background:' + tone[0] + ';color:' + tone[1] + '" aria-hidden="true">' + aksEsc(initials) + '</span><span class="account-name-stack"><strong>' + aksEsc(nama) + '</strong><small>' + (kelas ? aksEsc(kelas) : '—') + '</small></span></span></td>' +
+          '<td>' + badge + '</td>' +
+          '<td><div class="account-actions"><button type="button" onclick="toggleStatusSiswa(' + toggleArgs + ')" class="' + (aktif ? 'cdbt-action--danger' : 'cdbt-action--success') + '">' + (aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button><button type="button" onclick="bukaEditAkunSiswa(' + editArgs + ')" class="cdbt-action--neutral">Edit</button></div></td>' +
+          '</tr>';
       });
-      tbody.innerHTML = html;
+      tbody.innerHTML = rows.join('');
       filterAkunTable();
     }
 
@@ -6396,38 +6407,36 @@ function aksAdmin() { return sessionStorage.getItem('username') || localStorage.
 function pasangPanelAkses() {
     if (document.getElementById('panelAksesSementara')) return;
     var host = document.getElementById('tab-akun');
-    if (!host) {
-        host = Array.prototype.find.call(document.querySelectorAll('.tab-content'), function (el) { return /Akun Siswa/i.test(el.innerHTML); });
-    }
     if (!host) return;
-    var wrap = document.createElement('div');
+    var wrap = document.createElement('section');
     wrap.id = 'panelAksesSementara';
     wrap.className = 'account-access-panel';
     wrap.hidden = true;
+    wrap.setAttribute('aria-labelledby', 'aksesPanelTitle');
     wrap.innerHTML =
-        '<div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">' +
-        '<div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center gap-3" style="background:linear-gradient(90deg,#b45309,#d97706)">' +
-        '<span class="text-2xl">🎟️</span>' +
-        '<div class="flex-1"><h2 class="text-white font-bold text-base leading-tight">Akses Sementara — Siswa Belum Bayar</h2>' +
-        '<p class="text-amber-100 text-[11px]">Token tetap sama. Akses digembok per siswa sampai tanggal berlaku; perpanjangan hanya oleh admin.</p></div>' +
-        '<span id="aksCount" class="text-[11px] font-bold bg-white/20 text-white px-3 py-1 rounded-full"></span></div>' +
-        '<div class="p-4 flex flex-wrap gap-2 items-center border-b border-slate-100">' +
-        '<input id="aksSearch" oninput="renderAkses()" placeholder="Cari NIS / nama..." class="px-3 py-2 border border-slate-300 rounded-lg text-sm flex-1 min-w-[160px]">' +
-        '<select id="aksFilter" onchange="renderAkses()" class="px-3 py-2 border border-slate-300 rounded-lg text-sm">' +
-        '<option value="SEMUA">Semua</option><option value="AKTIF">Sementara aktif</option><option value="HABIS">Akses habis</option><option value="LUNAS">Lunas</option></select>' +
-        '<button onclick="bukaTandaiAkses()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-lg text-sm font-bold">Tandai belum bayar</button>' +
-        '<button onclick="aksiAksesMassal(\'PERPANJANG\')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm font-bold">⏭️ +1 Hari (terpilih)</button>' +
-        '<button onclick="aksiAksesMassal(\'TANGGAL\')" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-bold">Set tanggal</button>' +
-        '<button onclick="aksiAksesMassal(\'LUNAS\')" class="bg-slate-700 hover:bg-slate-800 text-white px-3 py-2 rounded-lg text-sm font-bold">Jadikan lunas</button>' +
-        '<button onclick="loadAkses()" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-3 py-2 rounded-lg text-sm font-bold">⟳</button></div>' +
-        '<div class="overflow-x-auto"><table class="w-full min-w-[820px] text-sm">' +
-        '<thead class="bg-slate-50 text-slate-500 text-xs uppercase"><tr>' +
-        '<th class="px-3 py-2"><input type="checkbox" id="aksChkAll" onchange="aksToggleAll(this)"></th>' +
-        '<th class="px-3 py-2 text-left">NIS</th><th class="px-3 py-2 text-left">Nama</th><th class="px-3 py-2 text-left">Kelas</th>' +
-        '<th class="px-3 py-2 text-left">Status</th><th class="px-3 py-2 text-left">Berlaku s/d</th><th class="px-3 py-2 text-center">Sisa</th>' +
-        '<th class="px-3 py-2 text-left">Catatan</th><th class="px-3 py-2 text-right">Aksi</th></tr></thead>' +
-        '<tbody id="aksesBody" class="divide-y divide-slate-100"></tbody></table></div>' +
-        '<div class="px-4 py-2 text-[11px] text-slate-500 border-t border-slate-100">Aturan: berlaku sampai 23:59 tanggal yang tertera · siswa tetap bisa login &amp; melihat nilai · sesi yang sedang berjalan tidak dihentikan · semua perubahan tercatat di sheet <b>Log_Approve_Akses</b>.</div>' +
+        '<div class="akses-card">' +
+        '<header class="akses-head">' +
+        '<div><span class="account-eyebrow">STATUS PEMBAYARAN</span><h2 id="aksesPanelTitle">Akses sementara</h2><p>Kelola masa akses siswa yang belum menyelesaikan pembayaran.</p></div>' +
+        '<span id="aksCount" class="akses-count" aria-live="polite">Memuat data</span>' +
+        '</header>' +
+        '<div class="akses-toolbar">' +
+        '<label class="akses-search" for="aksSearch"><span aria-hidden="true">⌕</span><input id="aksSearch" type="search" oninput="renderAkses()" placeholder="Cari NIS atau nama" autocomplete="off"></label>' +
+        '<label class="akses-filter-label" for="aksFilter">Status</label>' +
+        '<select id="aksFilter" onchange="renderAkses()" aria-label="Filter status akses"><option value="SEMUA">Semua status</option><option value="AKTIF">Sementara aktif</option><option value="HABIS">Akses habis</option><option value="LUNAS">Lunas</option></select>' +
+        '<button type="button" class="akses-button akses-button-primary" onclick="bukaTandaiAkses()">Tandai belum bayar</button>' +
+        '<button type="button" class="akses-button akses-button-quiet" onclick="loadAkses()" aria-label="Muat ulang daftar">Muat ulang</button>' +
+        '</div>' +
+        '<div class="akses-bulkbar"><span class="akses-bulk-label">Tindakan untuk siswa terpilih</span>' +
+        '<div class="akses-bulk-actions">' +
+        '<button type="button" class="akses-button akses-button-quiet" onclick="aksiAksesMassal(&quot;PERPANJANG&quot;)">Tambah 1 hari</button>' +
+        '<button type="button" class="akses-button akses-button-quiet" onclick="aksiAksesMassal(&quot;TANGGAL&quot;)">Atur tanggal</button>' +
+        '<button type="button" class="akses-button akses-button-quiet" onclick="aksiAksesMassal(&quot;LUNAS&quot;)">Tandai lunas</button>' +
+        '</div></div>' +
+        '<div class="akses-table-wrap"><table class="akses-table"><thead><tr>' +
+        '<th class="akses-check"><input type="checkbox" id="aksChkAll" onchange="aksToggleAll(this)" aria-label="Pilih semua siswa"></th>' +
+        '<th>NIS</th><th>Nama</th><th>Kelas</th><th>Status</th><th>Berlaku s/d</th><th class="akses-center">Sisa hari</th><th>Catatan</th><th class="akses-right">Aksi</th>' +
+        '</tr></thead><tbody id="aksesBody"></tbody></table></div>' +
+        '<footer class="akses-footer">Akses berlaku sampai pukul 23.59 pada tanggal yang ditetapkan. Perubahan tercatat pada log akses.</footer>' +
         '</div>';
     var directory = host.querySelector('.account-directory');
     if (directory) host.insertBefore(wrap, directory);
@@ -6450,11 +6459,14 @@ function loadAkses() {
         .withFailureHandler(function (e) { Swal.fire('Error', e.message, 'error'); }).getListAksesSementara();
 }
 function renderAkses() {
-    var tb = document.getElementById('aksesBody'); if (!tb) return;
-    var q = (document.getElementById('aksSearch').value || '').toLowerCase();
-    var f = document.getElementById('aksFilter').value;
+    var tb = document.getElementById('aksesBody');
+    if (!tb) return;
+    var search = document.getElementById('aksSearch');
+    var filter = document.getElementById('aksFilter');
+    var q = (search && search.value || '').trim().toLocaleLowerCase('id-ID');
+    var f = filter ? filter.value : 'SEMUA';
     var rows = AKSES_DATA.filter(function (r) {
-        if (q && (r.nis + ' ' + r.nama).toLowerCase().indexOf(q) === -1) return false;
+        if (q && (String(r.nis || '') + ' ' + String(r.nama || '')).toLocaleLowerCase('id-ID').indexOf(q) === -1) return false;
         if (f === 'AKTIF') return r.status === 'SEMENTARA' && !r.expired;
         if (f === 'HABIS') return r.status === 'SEMENTARA' && r.expired;
         if (f === 'LUNAS') return r.status === 'LUNAS';
@@ -6462,27 +6474,34 @@ function renderAkses() {
     });
     var nHabis = AKSES_DATA.filter(function (r) { return r.status === 'SEMENTARA' && r.expired; }).length;
     var nSem = AKSES_DATA.filter(function (r) { return r.status === 'SEMENTARA'; }).length;
-    var c = document.getElementById('aksCount'); if (c) c.textContent = nSem + ' sementara · ' + nHabis + ' habis';
-    if (!rows.length) { tb.innerHTML = '<tr><td colspan="9" class="p-6 text-center text-slate-400">Belum ada siswa ditandai. Klik "Tandai Belum Bayar".</td></tr>'; return; }
+    var count = document.getElementById('aksCount');
+    if (count) count.textContent = nSem + ' sementara · ' + nHabis + ' habis';
+    var all = document.getElementById('aksChkAll');
+    if (all) all.checked = false;
+    if (!rows.length) {
+        tb.innerHTML = '<tr><td colspan="9" class="akses-empty">Tidak ada data untuk filter ini.</td></tr>';
+        return;
+    }
     tb.innerHTML = rows.map(function (r) {
-        var badge = r.status === 'LUNAS' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">LUNAS</span>'
-            : (r.expired ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 border border-red-200">⛔ HABIS</span>'
-                : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">⏳ SEMENTARA</span>');
-        var sisa = r.status === 'SEMENTARA' ? (r.expired ? '0' : String(r.sisaHari)) : '–';
-        return '<tr class="hover:bg-amber-50/40">' +
-            '<td class="px-3 py-2 text-center"><input type="checkbox" class="aks-chk" value="' + aksEsc(r.nis) + '"></td>' +
-            '<td class="px-3 py-2 font-mono text-xs font-bold">' + aksEsc(r.nis) + '</td>' +
-            '<td class="px-3 py-2 font-bold">' + aksEsc(r.nama) + '</td>' +
-            '<td class="px-3 py-2 text-xs text-slate-500">' + aksEsc(r.kelas) + '</td>' +
-            '<td class="px-3 py-2">' + badge + '</td>' +
-            '<td class="px-3 py-2 text-xs font-bold">' + aksEsc(r.berlaku || '–') + '</td>' +
-            '<td class="px-3 py-2 text-center text-xs font-bold">' + sisa + '</td>' +
-            '<td class="px-3 py-2 text-xs text-slate-500">' + aksEsc(r.catatan || '–') + '</td>' +
-            '<td class="px-3 py-2 text-right whitespace-nowrap">' +
-            '<button onclick="aksiAksesSatu(\'' + aksEsc(r.nis) + '\',\'PERPANJANG\')" class="text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded text-xs font-bold" title="+1 hari">+1h</button> ' +
-            '<button onclick="aksiAksesSatu(\'' + aksEsc(r.nis) + '\',\'TANGGAL\')" class="text-blue-700 bg-blue-50 hover:bg-blue-100 px-2 py-1 rounded text-xs font-bold" title="Set tanggal"></button> ' +
-            '<button onclick="aksiAksesSatu(\'' + aksEsc(r.nis) + '\',\'LUNAS\')" class="text-slate-700 bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded text-xs font-bold" title="Jadikan lunas">✅</button>' +
-            '</td></tr>';
+        var status = r.status === 'LUNAS' ? '<span class="cdbt-status cdbt-status--success"><i class="cdbt-status-dot" aria-hidden="true"></i><span>Lunas</span></span>'
+            : (r.expired ? '<span class="cdbt-status cdbt-status--danger"><i class="cdbt-status-dot" aria-hidden="true"></i><span>Akses habis</span></span>'
+                : '<span class="cdbt-status cdbt-status--warning"><i class="cdbt-status-dot" aria-hidden="true"></i><span>Sementara</span></span>');
+        var sisa = r.status === 'SEMENTARA' ? (r.expired ? '0' : String(r.sisaHari)) : '—';
+        var nisArg = aksEsc(JSON.stringify(String(r.nis || '')));
+        return '<tr>' +
+            '<td class="akses-check"><input type="checkbox" class="aks-chk" value="' + aksEsc(r.nis) + '" aria-label="Pilih ' + aksEsc(r.nama) + '"></td>' +
+            '<td class="akses-nis">' + aksEsc(r.nis) + '</td>' +
+            '<td class="akses-name">' + aksEsc(r.nama) + '</td>' +
+            '<td>' + aksEsc(r.kelas || '—') + '</td>' +
+            '<td>' + status + '</td>' +
+            '<td class="akses-date">' + aksEsc(r.berlaku || '—') + '</td>' +
+            '<td class="akses-center akses-days">' + aksEsc(sisa) + '</td>' +
+            '<td class="akses-notes">' + aksEsc(r.catatan || '—') + '</td>' +
+            '<td class="akses-right"><div class="akses-actions">' +
+            '<button type="button" onclick="aksiAksesSatu(' + nisArg + ', &quot;PERPANJANG&quot;)" class="akses-row-action" title="Tambah satu hari">+1 hari</button>' +
+            '<button type="button" onclick="aksiAksesSatu(' + nisArg + ', &quot;TANGGAL&quot;)" class="akses-row-action" title="Atur tanggal berlaku">Tanggal</button>' +
+            '<button type="button" onclick="aksiAksesSatu(' + nisArg + ', &quot;LUNAS&quot;)" class="akses-row-action akses-row-action-done" title="Tandai lunas">Lunas</button>' +
+            '</div></td></tr>';
     }).join('');
 }
 function aksToggleAll(cb) { document.querySelectorAll('.aks-chk').forEach(function (x) { x.checked = cb.checked; }); }
@@ -7341,7 +7360,7 @@ window.addEventListener('DOMContentLoaded',loadSelectors);
 </style>
   <script src="/assets/turiday-navigation-menu.js?v=4"></script>
   <script src="/assets/turiday-rotating-token.js?v=1"></script>
-  <link rel="stylesheet" href="/assets/cbt-unified-dashboard-tables.css?v=3">
+  <link rel="stylesheet" href="/assets/cbt-unified-dashboard-tables.css?v=4">
   <script src="/assets/cbt-unified-table-enhance.js?v=1"></script>
 </body>
 </html>
