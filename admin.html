@@ -4812,7 +4812,7 @@ function loadDaftarToken() {
           <td>
             <div class="action-buttons">
               <button onclick="openEditToken('${item.token}')" class="btn-action btn-edit" title="Edit">Edit</button>
-              <button onclick="toggleStatusToken('${item.token}', '${item.status}')" class="btn-action btn-toggle" title="${item.status === 'AKTIF' ? 'Nonaktifkan' : 'Aktifkan'}">${item.status === 'AKTIF' ? 'Nonaktifkan' : 'Aktifkan'}</button>
+              <button onclick="toggleStatusToken('${item.token}', '${item.status}')" class="btn-action btn-toggle" title="${item.status === 'AKTIF' ? 'Nonaktifkan' : 'Aktifkan'}" aria-label="${item.status === 'AKTIF' ? 'Nonaktifkan' : 'Aktifkan'}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.2 6.2a8 8 0 1 0 11.6 0"/></svg></button>
               <button onclick="hapusTokenMaster('${item.token}')" class="btn-action btn-delete" title="Hapus"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button>
             </div>
           </td>
