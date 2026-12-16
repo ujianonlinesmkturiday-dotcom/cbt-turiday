@@ -25,7 +25,7 @@
 
   function statusVariant(value) {
     const status = String(value || '').trim().toLocaleLowerCase('id-ID');
-    if (/^(tidak aktif|nonaktif|non-aktif|terkunci|dikunci|gagal|ditolak|dibatalkan|expired)(\b|$)/.test(status)) return 'danger';
+    if (/^(tidak aktif|non[ -]?aktif|terkunci|dikunci|gagal|ditolak|dibatalkan|expired)(\b|$)/.test(status)) return 'danger';
     if (/^(sedang|proses|berlangsung|dikerjakan|diproses)(\b|$)/.test(status)) return 'progress';
     if (/^(offline|menunggu|pending|tertunda|perlu)(\b|$)/.test(status)) return 'warning';
     if (/^(selesai|lunas|berhasil|terverifikasi|terkirim)(\b|$)/.test(status)) return 'done';
