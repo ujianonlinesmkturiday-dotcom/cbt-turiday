@@ -1,91 +1,151 @@
-/* CBT Turiday — add Monitoring-style name avatars and status pills to plain table cells. */
 (() => {
   'use strict';
+
   const palette = [
-    ['#e0f2fe','#0369a1'],['#dcfce7','#166534'],['#fef3c7','#92400e'],
-    ['#ede9fe','#5b21b6'],['#ffe4e6','#9f1239'],['#ccfbf1','#0f766e'],
-    ['#e0e7ff','#3730a3'],['#fce7f3','#9d174d']
+    ['#e0f2fe', '#0369a1'], ['#dcfce7', '#166534'],
+    ['#fef3c7', '#92400e'], ['#ede9fe', '#5b21b6'],
+    ['#ffe4e6', '#9f1239'], ['#ccfbf1', '#0f766e'],
+    ['#e0e7ff', '#3730a3'], ['#fce7f3', '#9d174d']
   ];
+
   const hash = value => {
-    let h=0;
-    for(const ch of String(value||'')) h=(h*31+ch.charCodeAt(0))>>>0;
-    return h;
+    let result = 0;
+    for (const char of String(value || '')) result = (result * 31 + char.charCodeAt(0)) >>> 0;
+    return result;
   };
-  const initials = value => String(value||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]||'').join('').toUpperCase() || '?';
+
+  const initials = value => String(value || '').trim()
+    .split(/\s+/).filter(Boolean).slice(0, 2)
+    .map(part => part[0] || '').join('').toUpperCase() || '?';
+
   const plainCellText = cell => {
-    if(!cell || cell.children.length || cell.dataset.cdbtDecorated) return '';
-    return (cell.textContent||'').replace(/\s+/g,' ').trim();
+    if (!cell || cell.children.length || cell.dataset.cdbtDecorated) return '';
+    return (cell.textContent || '').replace(/\s+/g, ' ').trim();
   };
-  function decorateName(cell){
-    const value=plainCellText(cell);
-    if(!value || value==='-' || value.length>100) return;
-    const color=palette[hash(value)%palette.length];
-    const wrap=document.createElement('span');wrap.className='cdbt-name-cell';
-    const avatar=document.createElement('span');avatar.className='cdbt-avatar';
-    avatar.setAttribute('aria-hidden','true');avatar.textContent=initials(value);
-    avatar.style.background=color[0];avatar.style.color=color[1];
-    const name=document.createElement('span');name.className='cdbt-name-text';name.textContent=value;
-    wrap.append(avatar,name);cell.replaceChildren(wrap);cell.dataset.cdbtDecorated='name';
-  }
-  function statusVariant(value){
-    const s=String(value||'').toLowerCase();
-    if(/terkunci|dikunci|nonaktif|gagal|ditolak|dibatalkan|expired/.test(s)) return 'danger';
-    if(/sedang|proses|berlangsung|dikerjakan|diproses/.test(s)) return 'progress';
-    if(/offline|menunggu|pending|tertunda|perlu/.test(s)) return 'warning';
-    if(/selesai|lunas|berhasil|terverifikasi|terkirim/.test(s)) return 'done';
-    if(/aktif|disetujui/.test(s)) return 'success';
-    if(/belum|timeout|draft|kosong|tidak ada/.test(s)) return 'muted';
+
+  function statusVariant(value) {
+    const status = String(value || '').trim().toLocaleLowerCase('id-ID');
+    if (/^(tidak aktif|nonaktif|non-aktif|terkunci|dikunci|gagal|ditolak|dibatalkan|expired)(\b|$)/.test(status)) return 'danger';
+    if (/^(sedang|proses|berlangsung|dikerjakan|diproses)(\b|$)/.test(status)) return 'progress';
+    if (/^(offline|menunggu|pending|tertunda|perlu)(\b|$)/.test(status)) return 'warning';
+    if (/^(selesai|lunas|berhasil|terverifikasi|terkirim)(\b|$)/.test(status)) return 'done';
+    if (/^(aktif|disetujui)(\b|$)/.test(status)) return 'success';
+    if (/^(belum|timeout|draft|kosong|tidak ada|belum dinilai)(\b|$)/.test(status)) return 'muted';
     return '';
   }
-  function decorateStatus(cell){
-    const value=plainCellText(cell);
-    if(!value || value==='-' || value.length>48) return;
-    const variant=statusVariant(value);
-    if(!variant) return;
-    const pill=document.createElement('span');pill.className='cdbt-status cdbt-status--'+variant;
-    const dot=document.createElement('i');dot.className='cdbt-status-dot';dot.setAttribute('aria-hidden','true');
-    const label=document.createElement('span');label.textContent=value;
-    pill.append(dot,label);cell.replaceChildren(pill);cell.dataset.cdbtDecorated='status';
+
+  function decorateName(cell) {
+    const value = plainCellText(cell);
+    if (!value || value === '-' || value.length > 100) return;
+
+    const [background, color] = palette[hash(value) % palette.length];
+    const wrapper = document.createElement('span');
+    wrapper.className = 'cdbt-name-cell';
+
+    const avatar = document.createElement('span');
+    avatar.className = 'cdbt-avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.textContent = initials(value);
+    avatar.style.background = background;
+    avatar.style.color = color;
+
+    const name = document.createElement('span');
+    name.className = 'cdbt-name-text';
+    name.textContent = value;
+
+    wrapper.append(avatar, name);
+    cell.replaceChildren(wrapper);
+    cell.dataset.cdbtDecorated = 'name';
   }
-  function decorateActions(cell){
-    if(!cell) return;
-    cell.querySelectorAll('button').forEach(button=>{
-      const label=(button.textContent||'').trim().toLowerCase();
-      if(/kunci|hapus|tolak|kick|nonaktif|reset|batal|delete/.test(label)) button.classList.add('cdbt-action--danger');
-      else if(/buka|aktifkan|simpan|setujui|pulihkan|unlock/.test(label)) button.classList.add('cdbt-action--success');
-      else if(/edit|detail|lihat|ubah|riwayat/.test(label)) button.classList.add('cdbt-action--neutral');
+
+  function decorateStatus(cell) {
+    const value = plainCellText(cell);
+    if (!value || value === '-' || value.length > 48) return;
+    const variant = statusVariant(value);
+    if (!variant) return;
+
+    const pill = document.createElement('span');
+    pill.className = 'cdbt-status cdbt-status--' + variant;
+
+    const dot = document.createElement('i');
+    dot.className = 'cdbt-status-dot';
+    dot.setAttribute('aria-hidden', 'true');
+
+    const label = document.createElement('span');
+    label.textContent = value;
+
+    pill.append(dot, label);
+    cell.replaceChildren(pill);
+    cell.dataset.cdbtDecorated = 'status';
+  }
+
+  function decorateActions(cell) {
+    cell.querySelectorAll('button').forEach(button => {
+      const label = (button.textContent || '').trim().toLocaleLowerCase('id-ID');
+      if (/kunci|hapus|tolak|kick|nonaktif|reset|batal|delete/.test(label)) {
+        button.classList.add('cdbt-action--danger');
+      } else if (/buka|aktifkan|simpan|setujui|pulihkan|unlock/.test(label)) {
+        button.classList.add('cdbt-action--success');
+      } else if (/edit|detail|lihat|ubah|riwayat/.test(label)) {
+        button.classList.add('cdbt-action--neutral');
+      }
     });
   }
-  function enhanceTable(table){
-    if(table.closest('.mtx,.ident,.print-area,.print-only,[data-no-table-style]') || table.classList.contains('dt')) return;
-    const header=table.tHead && table.tHead.rows.length ? table.tHead.rows[table.tHead.rows.length-1] : null;
-    if(!header) return;
-    const heads=Array.from(header.cells);
-    const findIndex=regex=>heads.findIndex(th=>regex.test((th.textContent||'').replace(/\s+/g,' ').trim().toLowerCase()));
-    const nameIndex=findIndex(/^nama\b(?!.*(?:sekolah|mapel|pelajaran))/);
-    const statusIndex=findIndex(/^status\b/);
-    const actionIndex=findIndex(/^(aksi|tindakan|action)\b/);
-    table.querySelectorAll('tbody tr').forEach(row=>{
-      const cells=Array.from(row.cells);
-      if(cells.length===1 && cells[0].colSpan>1) return;
-      if(nameIndex>=0 && cells[nameIndex]) decorateName(cells[nameIndex]);
-      if(statusIndex>=0 && cells[statusIndex]) decorateStatus(cells[statusIndex]);
-      if(actionIndex>=0 && cells[actionIndex]) decorateActions(cells[actionIndex]);
+
+  function enhanceTable(table) {
+    if (!table || table.closest('.mtx,.ident,.print-area,.print-only,[data-no-table-style]') || table.classList.contains('dt')) return;
+
+    const headerRows = table.tHead && table.tHead.rows;
+    if (!headerRows || !headerRows.length) return;
+
+    const headers = Array.from(headerRows[headerRows.length - 1].cells);
+    const findColumn = pattern => headers.findIndex(cell =>
+      pattern.test((cell.textContent || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('id-ID'))
+    );
+
+    const nameColumn = findColumn(/^nama\b(?!.*(?:sekolah|mapel|pelajaran))/);
+    const statusColumn = findColumn(/^status\b/);
+    const actionColumn = findColumn(/^(aksi|tindakan|action)\b/);
+
+    table.querySelectorAll('tbody tr').forEach(row => {
+      const cells = Array.from(row.cells);
+      if (cells.length === 1 && cells[0].colSpan > 1) return;
+      if (nameColumn >= 0) decorateName(cells[nameColumn]);
+      if (statusColumn >= 0) decorateStatus(cells[statusColumn]);
+      if (actionColumn >= 0 && cells[actionColumn]) decorateActions(cells[actionColumn]);
     });
   }
-  function refresh(){
-    document.querySelectorAll('body.admin-dashboard main table,body.teacher-dashboard main table,body.invigilator-dashboard main table,body.student-dashboard main table').forEach(enhanceTable);
+
+  function collectTables(node, tables) {
+    if (!node || node.nodeType !== 1) return;
+    if (node.matches('table')) tables.add(node);
+    const owner = node.closest('table');
+    if (owner) tables.add(owner);
+    node.querySelectorAll('table').forEach(table => tables.add(table));
   }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',refresh,{once:true});
-  else refresh();
-  if(window.MutationObserver){
-    let queued=false;
-    const observer=new MutationObserver(()=>{
-      if(queued) return;
-      queued=true;
-      requestAnimationFrame(()=>{queued=false;refresh();});
+
+  function init() {
+    const root = document.querySelector('main') || document.body;
+    if (!root) return;
+
+    root.querySelectorAll('table').forEach(enhanceTable);
+    if (!window.MutationObserver) return;
+
+    const observer = new MutationObserver(records => {
+      const changedTables = new Set();
+      records.forEach(record => {
+        collectTables(record.target.nodeType === 1 ? record.target : record.target.parentElement, changedTables);
+        record.addedNodes.forEach(node => collectTables(node, changedTables));
+      });
+      changedTables.forEach(enhanceTable);
     });
-    const start=()=>{if(document.body)observer.observe(document.body,{childList:true,subtree:true});};
-    if(document.body) start(); else document.addEventListener('DOMContentLoaded',start,{once:true});
+
+    observer.observe(root, { childList: true, characterData: true, subtree: true });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
   }
 })();
