@@ -116,11 +116,9 @@
     });
   }
 
-  function collectTables(node, tables) {
+  function collectInsertedTables(node, tables) {
     if (!node || node.nodeType !== 1) return;
     if (node.matches('table')) tables.add(node);
-    const owner = node.closest('table');
-    if (owner) tables.add(owner);
     node.querySelectorAll('table').forEach(table => tables.add(table));
   }
 
@@ -134,8 +132,10 @@
     const observer = new MutationObserver(records => {
       const changedTables = new Set();
       records.forEach(record => {
-        collectTables(record.target.nodeType === 1 ? record.target : record.target.parentElement, changedTables);
-        record.addedNodes.forEach(node => collectTables(node, changedTables));
+        const target = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+        const owner = target && target.closest ? target.closest('table') : null;
+        if (owner) changedTables.add(owner);
+        record.addedNodes.forEach(node => collectInsertedTables(node, changedTables));
       });
       changedTables.forEach(enhanceTable);
     });
