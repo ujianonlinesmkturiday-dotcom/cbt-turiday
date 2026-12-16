@@ -4333,7 +4333,7 @@ function kunciSiswa(nis) {
           '<td class="account-nis">' + aksEsc(nis) + '</td>' +
           '<td><span class="cdbt-name-cell"><span class="cdbt-avatar" style="background:' + tone[0] + ';color:' + tone[1] + '" aria-hidden="true">' + aksEsc(initials) + '</span><span class="account-name-stack"><strong>' + aksEsc(nama) + '</strong><small>' + (kelas ? aksEsc(kelas) : '—') + '</small></span></span></td>' +
           '<td>' + badge + '</td>' +
-          '<td class="account-actions"><button type="button" onclick="toggleStatusSiswa(\\'' + aksEsc(escAttr(nis)) + '\\', \\' + (aktif ? 'NON AKTIF' : 'AKTIF') + '\\')" class="' + (aktif ? 'cdbt-action--danger' : 'cdbt-action--success') + '">' + (aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button><button type="button" onclick="bukaEditAkunSiswa(\\'' + aksEsc(escAttr(nis)) + '\\', \\' + aksEsc(escAttr(nama)) + '\\', \\' + aksEsc(escAttr(d.password)) + '\\', \\' + aksEsc(escAttr(status)) + '\\')" class="cdbt-action--neutral">Edit</button></td>' +
+          '<td><div class="account-actions"><button type="button" onclick="toggleStatusSiswa(\\'' + aksEsc(escAttr(nis)) + '\\', \\' + (aktif ? 'NON AKTIF' : 'AKTIF') + '\\')" class="' + (aktif ? 'cdbt-action--danger' : 'cdbt-action--success') + '">' + (aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button><button type="button" onclick="bukaEditAkunSiswa(\\'' + aksEsc(escAttr(nis)) + '\\', \\' + aksEsc(escAttr(nama)) + '\\', \\' + aksEsc(escAttr(d.password)) + '\\', \\' + aksEsc(escAttr(status)) + '\\')" class="cdbt-action--neutral">Edit</button></div></td>' +
           '</tr>';
       });
       tbody.innerHTML = rows.join('');
@@ -6494,7 +6494,7 @@ function renderAkses() {
             '<td class="akses-date">' + aksEsc(r.berlaku || '—') + '</td>' +
             '<td class="akses-center akses-days">' + aksEsc(sisa) + '</td>' +
             '<td class="akses-notes">' + aksEsc(r.catatan || '—') + '</td>' +
-            '<td class="akses-right akses-actions">' +
+            '<td class="akses-right"><div class="akses-actions">' +
             '<button type="button" onclick="aksiAksesSatu(\\'' + aksEsc(escAttr(r.nis)) + '\\',\\'PERPANJANG\\')" class="akses-row-action" title="Tambah satu hari">+1 hari</button>' +
             '<button type="button" onclick="aksiAksesSatu(\\'' + aksEsc(escAttr(r.nis)) + '\\',\\'TANGGAL\\')" class="akses-row-action" title="Atur tanggal berlaku">Tanggal</button>' +
             '<button type="button" onclick="aksiAksesSatu(\\'' + aksEsc(escAttr(r.nis)) + '\\',\\'LUNAS\\')" class="akses-row-action akses-row-action-done" title="Tandai lunas">Lunas</button>' +
