@@ -2071,7 +2071,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
         </div>
         <div class="glass-card stat-card p-4 border-l-4 border-l-emerald-500">
           <p class="text-xs text-slate-500 font-bold uppercase mb-1">Status</p>
-          <h3 class="text-xl font-black text-emerald-600">🟢 Online</h3>
+          <h3 class="text-xl font-black text-emerald-600"> Online</h3>
         </div>
       </div>
 
@@ -2119,7 +2119,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
               
               <select id="filterKelasAdmin" onchange="handleFilterKelas()" 
                 class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none flex-1 min-w-[140px]">
-                <option value="SEMUA">🌍 Semua Kelas</option>
+                <option value="SEMUA"> Semua Kelas</option>
                 <option value="X RPL">X RPL</option> <option value="X TKR">X TKR</option> <option value="X TPM">X TPM</option>
                 <option value="XI RPL">XI RPL</option> <option value="XI TKR">XI TKR</option> <option value="XI TPM">XI TPM</option>
                 <option value="XII RPL">XII RPL</option> <option value="XII TKR">XII TKR</option> <option value="XII TPM">XII TPM</option>
@@ -2129,19 +2129,19 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
               <!-- ✅ BARU: Dropdown Ruangan -->
               <select id="filterRuangAdmin" onchange="handleFilterRuang()" 
                 class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none flex-1 min-w-[140px]">
-                <option value="SEMUA">🏫 Semua Ruangan</option>
+                <option value="SEMUA"> Semua Ruangan</option>
                 <option value="I (SATU)">I (SATU)</option>
                 <option value="II (DUA)">II (DUA)</option>
                 <option value="III (TIGA)">III (TIGA)</option>
-                <option value="REMOTE">🏠 REMOTE (Ujian di Rumah)</option>
+                <option value="REMOTE"> REMOTE (Ujian di Rumah)</option>
               </select>
                            
               <select id="filterStatusAdmin" onchange="handleFilterStatus()"
               class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none flex-1 min-w-[140px]">
-                <option value="SEMUA">📊 Semua Status</option>
-                <option value="TERKUNCI">🔒 Terkunci</option>
-                <option value="SEDANG">🔥 Sedang Mengerjakan</option>
-                <option value="SELESAI">✅ Selesai</option>
+                <option value="SEMUA"> Semua Status</option>
+                <option value="TERKUNCI"> Terkunci</option>
+                <option value="SEDANG"> Sedang Mengerjakan</option>
+                <option value="SELESAI"> Selesai</option>
                 <option value="TIMEOUT">⏰ Timeout</option>
                 <option value="BELUM">⏳ Belum Mulai</option>
               </select>
@@ -2365,7 +2365,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
         <!-- Form Buat Token Baru - COMPACT -->
         <div class="form-section">
           <div class="form-section-title">
-            <span>➕</span>
+            <span>+</span>
             <span>BUAT TOKEN BARU</span>
           </div>
           
@@ -2423,8 +2423,8 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
             <div class="form-group">
               <label class="text-xs font-bold text-slate-500 uppercase tracking-wide">Mode Ujian</label>
               <select id="tokenMode" required onchange="toggleJadwalRemote()" class="input-field">
-                <option value="NORMAL">🏫 NORMAL (Kunci Otomatis)</option>
-                <option value="REMOTE">🏠 REMOTE (Peringatan Saja)</option>
+                <option value="NORMAL"> NORMAL (Kunci Otomatis)</option>
+                <option value="REMOTE"> REMOTE (Peringatan Saja)</option>
               </select>
               <p class="text-[10px] text-slate-400 mt-1 leading-tight">REMOTE untuk PKL/Take-home: pelanggaran tercatat, siswa tidak dikunci.</p>
             </div>
@@ -2458,7 +2458,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
 
           <!-- TOMBOL -->
           <button type="submit" id="btnSimpanToken" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold py-3 rounded-xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
-            <span>💾</span> SIMPAN TOKEN
+            <span></span> SIMPAN TOKEN
           </button>
 
         </form>
@@ -2468,7 +2468,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
         <section class="token-list-column" aria-label="Daftar token terdaftar">
         <!-- Tabel Token Terdaftar -->
         <div class="card-header-compact" style="flex-wrap: wrap; gap: 10px;">
-            <div class="card-title"><span>📋</span><span>Daftar Token Terdaftar</span></div>
+            <div class="card-title"><span></span><span>Daftar Token Terdaftar</span></div>
             <div class="at-search" id="tokenSearchWrap" style="flex: 1; min-width: 200px; max-width: 340px;">
                 <span class="at-mag" aria-hidden="true">
                     <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
@@ -2520,7 +2520,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
       <div id="panel-token-riwayat" class="hidden">
         <div class="glass-card">
             <div class="p-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2">
-              <h2 class="text-lg font-bold text-slate-800">📋 Riwayat Penggunaan Token</h2>
+              <h2 class="text-lg font-bold text-slate-800"> Riwayat Penggunaan Token</h2>
               <div class="flex flex-wrap items-center gap-2">
                 <button onclick="bersihkanSalahKelas()" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-4 py-2 rounded-lg font-bold text-sm transition flex items-center gap-2" title="Hapus dampak ujian salah kelas/token lalu reset sesi siswa">
                 Batal ujian salah kelas
@@ -2757,7 +2757,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
 <div class="max-w-none mx-auto grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
   <div class="set-card overflow-hidden order-1 xl:order-1">
     <div class="px-5 py-4 border-b border-slate-200" style="background:linear-gradient(90deg,#0b4ea2,#1668c9)">
-      <h2 class="text-white font-bold text-lg">⚙️ Pengaturan Website &amp; Sekolah</h2>
+      <h2 class="text-white font-bold text-lg"> Pengaturan Website &amp; Sekolah</h2>
       <p class="text-blue-100 text-xs mt-1">Atur identitas yang tampil di website dan kop surat untuk dokumen PKL.</p>
     </div>
     <div class="p-5 space-y-5">
@@ -2784,7 +2784,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
           <label class="set-lbl">Logo Website (JPG/PNG)</label>
           <div class="set-drop" onclick="document.getElementById('setFileLogoWeb').click()">
             <img id="setPrevLogoWeb" alt="Pratinjau logo website" style="max-width:120px;max-height:110px;object-fit:contain;display:none">
-            <span id="setTxtLogoWeb" class="text-sm text-slate-500 font-semibold">📤 Klik untuk unggah logo website</span>
+            <span id="setTxtLogoWeb" class="text-sm text-slate-500 font-semibold"> Klik untuk unggah logo website</span>
           </div>
           <input id="setFileLogoWeb" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="hidden" onchange="setUploadSettingImage(this,'school_logo')">
           <button type="button" onclick="setHapusSettingImage('school_logo')" class="mt-2 text-xs font-bold text-red-600 hover:underline">Hapus logo website</button>
@@ -2793,7 +2793,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
           <label class="set-lbl">Kop Surat PKL (JPG/PNG)</label>
           <div class="set-drop" onclick="document.getElementById('setFileKopPkl').click()">
             <img id="setPrevKopPkl" alt="Pratinjau kop surat PKL" style="max-width:100%;max-height:110px;object-fit:contain;display:none">
-            <span id="setTxtKopPkl" class="text-sm text-slate-500 font-semibold">📤 Klik untuk unggah gambar kop surat PKL</span>
+            <span id="setTxtKopPkl" class="text-sm text-slate-500 font-semibold"> Klik untuk unggah gambar kop surat PKL</span>
           </div>
           <input id="setFileKopPkl" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="hidden" onchange="setUploadSettingImage(this,'pkl_kop')">
           <button type="button" onclick="setHapusSettingImage('pkl_kop')" class="mt-2 text-xs font-bold text-red-600 hover:underline">Hapus kop surat PKL</button>
@@ -2838,7 +2838,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
   <div class="glass-card p-6 mb-6">
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
       <div>
-        <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">🗄️ Kelola Arsip Periode</h2>
+        <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2"> Kelola Arsip Periode</h2>
         <p class="text-sm text-slate-500 mt-1">Arsipkan soal & nilai yang sudah selesai, agar dashboard guru tetap bersih</p>
       </div>
       <div class="flex items-center gap-2">
@@ -2854,7 +2854,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
     <!-- Panel Kiri: Arsipkan -->
     <div class="glass-card p-6">
       <h3 class="font-bold text-slate-700 mb-4 flex items-center gap-2">
-        <span class="w-8 h-8 bg-red-100 text-red-600 rounded-lg flex items-center justify-center">🔒</span>
+        <span class="w-8 h-8 bg-red-100 text-red-600 rounded-lg flex items-center justify-center"></span>
         Arsipkan Periode
       </h3>
       <div class="space-y-4">
@@ -2884,7 +2884,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
           </select>
         </div>
         <div class="bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-lg">
-          <p class="text-amber-800 text-sm font-bold mb-1">⚠️ Perhatian:</p>
+          <p class="text-amber-800 text-sm font-bold mb-1"> Perhatian:</p>
           <ul class="text-amber-700 text-xs space-y-1 list-disc list-inside">
             <li>Soal, nilai, dan koreksi akan dipindah ke arsip</li>
             <li>Guru tidak bisa edit/hapus data arsip</li>
@@ -2903,7 +2903,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
     <!-- Panel Kanan: Aktifkan Ulang -->
     <div class="glass-card p-6">
       <h3 class="font-bold text-slate-700 mb-4 flex items-center gap-2">
-        <span class="w-8 h-8 bg-emerald-100 text-emerald-600 rounded-lg flex items-center justify-center">🔓</span>
+        <span class="w-8 h-8 bg-emerald-100 text-emerald-600 rounded-lg flex items-center justify-center"></span>
         Aktifkan Ulang dari Arsip
       </h3>
       <div class="space-y-4">
@@ -2942,7 +2942,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
   <!-- Tabel Arsip -->
   <div class="glass-card mt-6">
     <div class="p-4 border-b border-slate-200 flex justify-between items-center">
-      <h3 class="font-bold text-slate-700">📋 Daftar Periode Arsip</h3>
+      <h3 class="font-bold text-slate-700"> Daftar Periode Arsip</h3>
       <button onclick="loadArsipAdmin()" class="text-sm px-4 py-2 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition flex items-center gap-2">Refresh</button>
     </div>
     <div class="overflow-x-auto">
@@ -3017,7 +3017,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
       <!-- Header Modal -->
       <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex justify-between items-center">
         <h3 class="font-bold text-slate-800 flex items-center gap-2">
-          <span class="bg-blue-100 text-blue-600 p-1.5 rounded-lg text-sm">✏️</span> Edit Token
+          <span class="bg-blue-100 text-blue-600 p-1.5 rounded-lg text-sm"></span> Edit Token
         </h3>
         <button onclick="closeEditModal()" class="text-slate-400 hover:text-red-500 transition text-xl">&times;</button>
       </div>
@@ -3068,8 +3068,8 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
           <div class="form-group">
             <label class="text-xs font-bold text-slate-500 uppercase">Mode</label>
             <select id="editMode" required onchange="toggleJadwalRemoteEdit()" class="input-field w-full">
-              <option value="NORMAL">🏫 NORMAL</option>
-              <option value="REMOTE">🏠 REMOTE</option>
+              <option value="NORMAL"> NORMAL</option>
+              <option value="REMOTE"> REMOTE</option>
             </select>
           </div>
         </div>
@@ -3103,7 +3103,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
       <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex gap-3 justify-end">
         <button onclick="closeEditModal()" class="px-4 py-2 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-200 transition">Batal</button>
         <button onclick="saveTokenChanges()" id="btnSaveTokenEdit" class="px-6 py-2 rounded-lg text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md transition flex items-center gap-2">
-          <span>💾</span> Simpan Perubahan
+          <span></span> Simpan Perubahan
         </button>
       </div>
 
@@ -3157,7 +3157,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
               <div class="border border-amber-200 rounded-lg overflow-hidden">
                   <button onclick="toggleAdminPelanggaran()"
                           class="w-full px-3 py-2 bg-amber-50 text-left text-xs font-bold text-amber-700 flex justify-between">
-                      <span>🔒 Riwayat Pelanggaran</span>
+                      <span> Riwayat Pelanggaran</span>
                       <span id="admPelIndicator">▼</span>
                   </button>
                   <div id="admPelBody" class="hidden px-3 py-2 max-h-40 overflow-y-auto text-xs">-</div>
@@ -3515,9 +3515,9 @@ function switchTab(tabId, btn) {
                     .map(s => String(s.ruang || '').trim())
                     .filter(r => r && r !== '-')))
                     .sort((a, b) => (a === 'REMOTE' ? 1 : 0) - (b === 'REMOTE' ? 1 : 0) || a.localeCompare(b));
-                  sel.innerHTML = '<option value="SEMUA">🏫 Semua Ruangan</option>' + rooms.map(r =>
+                  sel.innerHTML = '<option value="SEMUA"> Semua Ruangan</option>' + rooms.map(r =>
                     r.toUpperCase() === 'REMOTE'
-                      ? '<option value="REMOTE">🏠 REMOTE (Ujian di Rumah)</option>'
+                      ? '<option value="REMOTE"> REMOTE (Ujian di Rumah)</option>'
                       : '<option value="' + r + '">' + r + '</option>'
                   ).join('');
                   sel.value = Array.from(sel.options).some(o => o.value === current) ? current : 'SEMUA';
@@ -3531,7 +3531,7 @@ function switchTab(tabId, btn) {
                   if (!Array.from(sel.options).some(o => o.value === 'REMOTE')) {
                     const o = document.createElement('option');
                     o.value = 'REMOTE';
-                    o.textContent = '🏠 REMOTE (Ujian di Rumah)';
+                    o.textContent = ' REMOTE (Ujian di Rumah)';
                     sel.appendChild(o);
                   }
                 })();
@@ -3581,7 +3581,7 @@ function renderMonitoring(data) {
 
         // Badge khusus ruang REMOTE
         const ruangBadge = (String(ruang).toUpperCase() === 'REMOTE')
-            ? '<span class="px-2 py-1 rounded-lg text-[10px] font-bold" style="background:linear-gradient(135deg,#f3e8ff,#e9d5ff);color:#6b21a8;border:1px solid #d8b4fe;">🏠 REMOTE</span>'
+            ? '<span class="px-2 py-1 rounded-lg text-[10px] font-bold" style="background:linear-gradient(135deg,#f3e8ff,#e9d5ff);color:#6b21a8;border:1px solid #d8b4fe;"> REMOTE</span>'
             : (ruang || '-');
 
         // Kolom waktu: timer live untuk sesi berjalan, tanggal untuk lainnya
@@ -3601,15 +3601,15 @@ function renderMonitoring(data) {
         let btnStatus = '';
         const statusAman = String(statusUjian).toLowerCase().trim();
         if (isLocked || statusAman === 'terkunci') {
-            btnStatus = '<span class="status-badge status-locked">🔒 Terkunci</span>';
+            btnStatus = '<span class="status-badge status-locked"> Terkunci</span>';
         } else if (statusAman === 'selesai') {
-            btnStatus = '<span class="status-badge status-selesai">✅ Selesai</span>';
+            btnStatus = '<span class="status-badge status-selesai"> Selesai</span>';
         } else if (statusAman === 'timeout') {
             btnStatus = '<span class="status-badge status-locked">⏰ Timeout</span>';
         } else if (statusAman === 'sedang ujian' || statusAman === 'proses') {
-            btnStatus = '<span class="status-badge status-proses">🔥 Sedang Ujian</span>';
+            btnStatus = '<span class="status-badge status-proses"> Sedang Ujian</span>';
         } else if (statusAman === 'offline') {
-            btnStatus = '<span class="status-badge status-proses">📴 Offline (Sesi Berjalan)</span>';
+            btnStatus = '<span class="status-badge status-proses"> Offline (Sesi Berjalan)</span>';
         } else {
             btnStatus = '<span class="status-badge status-belum">⏳ Belum mengerjakan</span>';
         }
@@ -3889,7 +3889,7 @@ function showDetailAdmin(nis) {
     document.getElementById('admDetailKelas').innerText  = s.kelas || '-';
     document.getElementById('admDetailRuang').innerText  = s.ruang || '-';
     document.getElementById('admDetailMapel').innerText  = s.mapel || '-';
-    document.getElementById('admDetailStatus').innerText = s.isLocked ? '🔒 TERKUNCI' : String(s.status || 'BELUM');
+    document.getElementById('admDetailStatus').innerText = s.isLocked ? ' TERKUNCI' : String(s.status || 'BELUM');
 
     const aksi = document.getElementById('admDetailAksi');
     if (s.isLocked) {
@@ -3932,7 +3932,7 @@ function loadAdminDetailData(nis) {
             const pel = document.getElementById('admPelBody');
             if (pel) {
                 if (!r.pelanggaran || r.pelanggaran.length === 0) {
-                    pel.innerHTML = '<span class="text-emerald-600 font-bold">✅ Tidak ada pelanggaran</span>';
+                    pel.innerHTML = '<span class="text-emerald-600 font-bold"> Tidak ada pelanggaran</span>';
                 } else {
                     pel.innerHTML = r.pelanggaran.map(p =>
                         '<div class="border-l-2 border-red-400 pl-2 py-1 mb-1 bg-red-50 rounded-r">' +
@@ -4556,7 +4556,7 @@ function loadRiwayatToken() {
       let html = '';
       data.forEach(item => {
         const statusBadge = item.status === 'SELESAI'
-          ? '<span class="status-badge status-selesai">✅ Selesai</span>'
+          ? '<span class="status-badge status-selesai"> Selesai</span>'
           : '<span class="status-badge status-proses">⏳ Proses</span>';
         
         // Di dalam fungsi renderRiwayatToken():
@@ -4783,7 +4783,7 @@ function loadDaftarToken() {
   google.script.run.withSuccessHandler(function(data) {
     console.log('📥 Data token dari server:', data);
     if (!data || data.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:2rem;color:#94a3b8;">📭 Belum ada token dibuat</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:2rem;color:#94a3b8;"> Belum ada token dibuat</td></tr>';
       window.currentTokenData = [];
       return;
     }
@@ -4807,12 +4807,12 @@ function loadDaftarToken() {
           <td style="font-size:.8rem;color:#64748b;">${jadwalText}</td>
           <td><span class="status-badge-elegant ${statusClass}">${statusText}</span></td>
           <td>${item.mode === 'REMOTE'
-            ? '<span class="status-badge-elegant" style="background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e;border:1px solid #fcd34d;">🏠 Remote</span>'
-            : '<span class="status-badge-elegant" style="background:linear-gradient(135deg,#e0e7ff,#c7d2fe);color:#3730a3;border:1px solid #a5b4fc;">🏫 Normal</span>'}</td>
+            ? '<span class="status-badge-elegant" style="background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e;border:1px solid #fcd34d;"> Remote</span>'
+            : '<span class="status-badge-elegant" style="background:linear-gradient(135deg,#e0e7ff,#c7d2fe);color:#3730a3;border:1px solid #a5b4fc;"> Normal</span>'}</td>
           <td>
             <div class="action-buttons">
               <button onclick="openEditToken('${item.token}')" class="btn-action btn-edit" title="Edit">Edit</button>
-              <button onclick="toggleStatusToken('${item.token}', '${item.status}')" class="btn-action btn-toggle" title="${item.status === 'AKTIF' ? 'Nonaktifkan' : 'Aktifkan'}">${item.status === 'AKTIF' ? '🔴' : '🟢'}</button>
+              <button onclick="toggleStatusToken('${item.token}', '${item.status}')" class="btn-action btn-toggle" title="${item.status === 'AKTIF' ? 'Nonaktifkan' : 'Aktifkan'}">${item.status === 'AKTIF' ? 'Nonaktifkan' : 'Aktifkan'}</button>
               <button onclick="hapusTokenMaster('${item.token}')" class="btn-action btn-delete" title="Hapus"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button>
             </div>
           </td>
@@ -5012,10 +5012,10 @@ function simpanToken(event) {
     const el = document.getElementById('adminGreeting');
     if (el) {
     const jam = new Date().getHours();
-    let waktu = '🌙 Selamat Malam';
-    if (jam >= 4 && jam < 11) waktu = '☀️ Selamat Pagi';
-    else if (jam >= 11 && jam < 15) waktu = '🌤️ Selamat Siang';
-    else if (jam >= 15 && jam < 18) waktu = '🌇 Selamat Sore';
+    let waktu = ' Selamat Malam';
+    if (jam >= 4 && jam < 11) waktu = ' Selamat Pagi';
+    else if (jam >= 11 && jam < 15) waktu = ' Selamat Siang';
+    else if (jam >= 15 && jam < 18) waktu = ' Selamat Sore';
     el.innerHTML = `<b>Halo, ${namaLengkap}</b> | ${waktu}`;
     }
     }
@@ -5367,7 +5367,7 @@ function loadArsipAdmin() {
   google.script.run
     .withSuccessHandler(function(res) {
       if (!res || res.status !== 'success') {
-        tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-red-500">❌ ' + ((res && res.message) || 'Gagal memuat data') + '</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-red-500"> ' + ((res && res.message) || 'Gagal memuat data') + '</td></tr>';
         return;
       }
       // Dropdown Tahun Ajaran
@@ -5401,7 +5401,7 @@ function loadArsipAdmin() {
       data.forEach(function(item) {
         html += '<tr class="hover:bg-slate-50 transition">'
           + '<td class="px-4 py-3 font-bold text-slate-800"> ' + item.tahunAjaran + '</td>'
-          + '<td class="px-4 py-3"><span class="bg-purple-100 text-purple-700 px-2 py-1 rounded-full text-xs font-bold">📚 ' + item.mapel + '</span></td>'
+          + '<td class="px-4 py-3"><span class="bg-purple-100 text-purple-700 px-2 py-1 rounded-full text-xs font-bold"> ' + item.mapel + '</span></td>'
           + '<td class="px-4 py-3"><span class="bg-blue-100 text-blue-700 px-2 py-1 rounded-full text-xs font-bold">' + item.jenis + '</span></td>'
           + '<td class="px-4 py-3 font-bold text-slate-600">' + item.jumlahSoal + ' soal</td>'
           + '<td class="px-4 py-3 text-right">'
@@ -5411,7 +5411,7 @@ function loadArsipAdmin() {
       tbody.innerHTML = html;
     })
     .withFailureHandler(function(err) {
-      tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-red-500">❌ Error: ' + err.message + '</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-red-500"> Error: ' + err.message + '</td></tr>';
     })
     .getArsipAdminPage();
 }
@@ -5564,7 +5564,7 @@ function aktifkanUlangDariTabel(ta, jenis, mapel) {
         updateBadgeNonAktif(dataSiswaNonAktif.length);
       })
       .withFailureHandler(function(err) {
-        tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-red-500">❌ Error: ' + err.message + '</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-red-500"> Error: ' + err.message + '</td></tr>';
       })
       .getSiswaNonAktif();
   }
@@ -5578,7 +5578,7 @@ function aktifkanUlangDariTabel(ta, jenis, mapel) {
     document.getElementById('statNonAktifXI').innerText = data.filter(s => s.kelas && (s.kelas.startsWith('XI') || s.kelas.startsWith('XII'))).length;
     
     if (!data || data.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-emerald-600 font-bold">✅ Semua siswa AKTIF! Tidak ada siswa NON AKTIF.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-emerald-600 font-bold"> Semua siswa AKTIF! Tidak ada siswa NON AKTIF.</td></tr>';
       return;
     }
     
@@ -5949,7 +5949,7 @@ function swapContainer(el, newHtml) {
             const isLocked = s.isLocked || false;
             const statusUp = String(statusUjian).toUpperCase();
             const ruangBadge = (String(ruang).toUpperCase() === 'REMOTE')
-                ? '<span class="px-2 py-1 rounded-lg text-[10px] font-bold" style="background:linear-gradient(135deg,#f3e8ff,#e9d5ff);color:#6b21a8;border:1px solid #d8b4fe;">🏠 REMOTE</span>'
+                ? '<span class="px-2 py-1 rounded-lg text-[10px] font-bold" style="background:linear-gradient(135deg,#f3e8ff,#e9d5ff);color:#6b21a8;border:1px solid #d8b4fe;"> REMOTE</span>'
                 : highlightAdmin(ruang, q);
             let waktuCell;
             if ((statusUp === 'SEDANG UJIAN' || statusUp === 'PROSES') && s.waktuMulai) {
@@ -6116,11 +6116,11 @@ function renderTokenAdvanced() {
             ? '<span class="at-pill at-pill--sedang"><i class="at-dot"></i>AKTIF</span>'
             : '<span class="at-pill at-pill--terkunci"><i class="at-dot"></i>NONAKTIF</span>';
         const modePill = String(item.mode || 'NORMAL').toUpperCase() === 'REMOTE'
-            ? '<span class="px-2 py-1 rounded-lg text-[10px] font-bold" style="background:linear-gradient(135deg,#f3e8ff,#e9d5ff);color:#6b21a8;border:1px solid #d8b4fe;">🏠 REMOTE</span>'
+            ? '<span class="px-2 py-1 rounded-lg text-[10px] font-bold" style="background:linear-gradient(135deg,#f3e8ff,#e9d5ff);color:#6b21a8;border:1px solid #d8b4fe;"> REMOTE</span>'
             : '<span class="at-pill at-pill--belum"><i class="at-dot"></i>NORMAL</span>';
         const jadwal = (item.jamMulai && item.jamSelesai)
-            ? '<span class="at-num"> ' + tkHl(item.tanggal || '-', q) + ' · 🕐 ' + tkHl(item.jamMulai, q) + '–' + tkHl(item.jamSelesai, q) + '</span>'
-            : '<span class="at-num"> ' + tkHl(item.tanggal || '-', q) + ' 🗓️</span>';
+            ? '<span class="at-num"> ' + tkHl(item.tanggal || '-', q) + ' ·  ' + tkHl(item.jamMulai, q) + '–' + tkHl(item.jamSelesai, q) + '</span>'
+            : '<span class="at-num"> ' + tkHl(item.tanggal || '-', q) + ' </span>';
         html += '<tr class="tk-adv-row">' +
             '<td class="px-4 py-3 font-mono font-bold text-xs at-num">' + tkHl(item.token, q) + '</td>' +
             '<td class="px-4 py-3 font-bold text-blue-600">' + tkHl(item.mapel, q) + '</td>' +
@@ -6581,7 +6581,7 @@ function augmentAksesBadge() {
                 var s = document.createElement('span');
                 s.className = 'akses-habis-badge';
                 s.style.cssText = 'margin-left:6px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:999px;padding:1px 7px;font-size:9px;font-weight:800';
-                s.textContent = '⛔ AKSES HABIS';
+                s.textContent = ' AKSES HABIS';
                 cell.appendChild(s);
             }
         } else if (old) old.remove();
@@ -6810,28 +6810,6 @@ function loadStatusJadwalNotifAdmin() {
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
-<script type="module">
-import { animate, inView } from 'https://cdn.jsdelivr.net/npm/motion@12.23.24/+esm';
-const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(!reduceMotion){
-  if(window.gsap&&window.ScrollTrigger){
-    gsap.registerPlugin(ScrollTrigger);
-    const lenis=window.Lenis?new Lenis({duration:.82,smoothWheel:true,gestureOrientation:'vertical'}):null;
-    if(lenis){window.cbtLenis=lenis;lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);}
-    gsap.from('body>nav',{y:-12,opacity:0,duration:.48,ease:'power2.out'});
-    gsap.utils.toArray('body>main .glass-card,body>main .monitor-card,body>main .form-section,body>main .card-compact').forEach((el,i)=>{
-      gsap.from(el,{y:14,opacity:0,duration:.48,delay:Math.min(i*.025,.22),ease:'power2.out',scrollTrigger:{trigger:el,start:'top 94%',once:true}});
-    });
-  }
-  document.querySelectorAll('body>main .glass-card,body>main .monitor-card').forEach(el=>inView(el,()=>animate(el,{opacity:[.88,1],y:[5,0]},{duration:.32,easing:'ease-out'}),{once:true}));
-}
-</script>
-
-
-
-
-
 <style id="admin-modern-education-visible-v2">
 /* Strong, late-loaded visual layer to ensure the Admin redesign wins over utility CSS. */
 body.admin-dashboard { background:#f2f5fc!important; color:#172b4d!important; }
@@ -7038,7 +7016,7 @@ body.mobile-sidebar-open .mobile-main-sidebar{transform:translateX(0)}
  const header=document.querySelector("body.admin-dashboard > nav > div > div:first-child");
  if(!menu||!header) return;
  const trigger=document.createElement('button');
- trigger.type='button';trigger.className='mobile-menu-trigger';trigger.setAttribute('aria-label','Buka menu utama');trigger.setAttribute('aria-expanded','false');trigger.innerHTML='☰';
+ trigger.type='button';trigger.className='mobile-menu-trigger';trigger.setAttribute('aria-label','Buka menu utama');trigger.setAttribute('aria-expanded','false');trigger.innerHTML='';
  header.insertBefore(trigger,header.firstChild);
  const backdrop=document.createElement('div');backdrop.className='mobile-sidebar-backdrop';
  const drawer=document.createElement('aside');drawer.className='mobile-main-sidebar';drawer.setAttribute('aria-label',"Menu Admin");
@@ -7227,7 +7205,6 @@ body.admin-dashboard #tab-token #tokenPagination{padding:8px 12px!important}
 
 </style>
 
-<script src="https://cdn.jsdelivr.net/npm/motion@15.0.1/dist/motion.js"></script>
 <script id="susulan-remedial-admin-script">
 (function(){
 'use strict';let items=[],students=[],selectedAdminStudentNis=new Set();const $=id=>document.getElementById(id);
@@ -7237,8 +7214,7 @@ const cls=s=>s==='PROSES'?'status-proses':s==='SELESAI'?'status-selesai':s==='DI
 function animate(){
  const root=$('srAdminList'),cards=root?root.querySelectorAll('tbody tr'):[];
  if(window.gsap&&cards.length){if(window.ScrollTrigger)gsap.registerPlugin(ScrollTrigger);gsap.fromTo(cards,{y:12,opacity:0},{y:0,opacity:1,duration:.35,stagger:.04,ease:'power2.out',clearProps:'transform'});if(window.ScrollTrigger)ScrollTrigger.refresh();}
- if(window.Motion&&Motion.animate)document.querySelectorAll('#tab-susulan-remedial .sr-stats article').forEach((el,i)=>{try{Motion.animate(el,{opacity:[0,1],y:[8,0]},{duration:.32,delay:i*.04,ease:'easeOut'});}catch(e){}});
-}
+ }
 function stats(){const count=s=>items.filter(x=>x.status===s).length;$('srAdminTotal').textContent=items.length;$('srAdminScheduled').textContent=count('TERJADWAL');$('srAdminInProgress').textContent=count('PROSES');$('srAdminDone').textContent=count('SELESAI');}
 function render(){
  const root=$('srAdminList');if(!root)return;
@@ -7328,7 +7304,7 @@ window.addEventListener('DOMContentLoaded',loadSelectors);
 })();
 </script>
   <link rel="stylesheet" href="/assets/minimalist-navy-theme.css?v=3">
-  <script src="/assets/minimalist-motion.js?v=2"></script>
+  <script src="/assets/minimalist-motion.js?v=3"></script>
 
 <style id="admin-token-subtab-visibility-fix">
 #panel-token-aktif.hidden,#panel-token-aktif[hidden],
@@ -7360,7 +7336,7 @@ window.addEventListener('DOMContentLoaded',loadSelectors);
 </style>
   <script src="/assets/turiday-navigation-menu.js?v=4"></script>
   <script src="/assets/turiday-rotating-token.js?v=1"></script>
-  <link rel="stylesheet" href="/assets/cbt-unified-dashboard-tables.css?v=4">
-  <script src="/assets/cbt-unified-table-enhance.js?v=1"></script>
+  <link rel="stylesheet" href="/assets/cbt-unified-dashboard-tables.css?v=5">
+  <script src="/assets/cbt-unified-table-enhance.js?v=2"></script>
 </body>
 </html>
