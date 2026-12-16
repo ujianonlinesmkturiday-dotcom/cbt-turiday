@@ -1,0 +1,101 @@
+/* CBT Turiday — unified dashboard tables; visual reference: Admin > Monitoring */
+body.admin-dashboard .table-scroll,
+body.teacher-dashboard .table-scroll,
+body.invigilator-dashboard .table-scroll,
+body.student-dashboard .table-scroll,
+body.admin-dashboard .account-table-scroll,
+body.teacher-dashboard .account-table-scroll,
+body.invigilator-dashboard .account-table-scroll,
+body.student-dashboard .account-table-scroll {
+  max-width:100%;
+  overflow:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  border:1px solid #e5ebf4;
+  border-radius:14px;
+  background:#fff;
+  box-shadow:0 2px 8px rgba(31,55,90,.035);
+}
+body.admin-dashboard table:not(.dt):not(.ident):not(.mtx),
+body.teacher-dashboard table:not(.dt):not(.ident):not(.mtx),
+body.invigilator-dashboard table:not(.dt):not(.ident):not(.mtx),
+body.student-dashboard table:not(.dt):not(.ident):not(.mtx) {
+  width:100%;
+  min-width:640px;
+  border-collapse:separate!important;
+  border-spacing:0!important;
+  background:#fff;
+  color:#34445d;
+}
+body.admin-dashboard table:not(.dt):not(.ident):not(.mtx) thead th,
+body.teacher-dashboard table:not(.dt):not(.ident):not(.mtx) thead th,
+body.invigilator-dashboard table:not(.dt):not(.ident):not(.mtx) thead th,
+body.student-dashboard table:not(.dt):not(.ident):not(.mtx) thead th {
+  position:sticky;
+  top:0;
+  z-index:2;
+  padding:13px 15px!important;
+  background:#f4f7fb!important;
+  color:#65748b!important;
+  border:0!important;
+  border-bottom:1px solid #e5ebf4!important;
+  font-size:10px!important;
+  line-height:1.35;
+  font-weight:800!important;
+  letter-spacing:.075em;
+  text-transform:uppercase;
+  white-space:nowrap;
+  vertical-align:middle;
+}
+body.admin-dashboard table:not(.dt):not(.ident):not(.mtx) tbody td,
+body.teacher-dashboard table:not(.dt):not(.ident):not(.mtx) tbody td,
+body.invigilator-dashboard table:not(.dt):not(.ident):not(.mtx) tbody td,
+body.student-dashboard table:not(.dt):not(.ident):not(.mtx) tbody td {
+  padding:12px 15px!important;
+  color:#34445d;
+  border:0!important;
+  border-bottom:1px solid #edf1f7!important;
+  font-size:12px;
+  line-height:1.5;
+  vertical-align:middle;
+}
+body.admin-dashboard table:not(.dt):not(.ident):not(.mtx) tbody tr:nth-child(even),
+body.teacher-dashboard table:not(.dt):not(.ident):not(.mtx) tbody tr:nth-child(even),
+body.invigilator-dashboard table:not(.dt):not(.ident):not(.mtx) tbody tr:nth-child(even),
+body.student-dashboard table:not(.dt):not(.ident):not(.mtx) tbody tr:nth-child(even) {
+  background:#fafbfd;
+}
+body.admin-dashboard table:not(.dt):not(.ident):not(.mtx) tbody tr:hover,
+body.teacher-dashboard table:not(.dt):not(.ident):not(.mtx) tbody tr:hover,
+body.invigilator-dashboard table:not(.dt):not(.ident):not(.mtx) tbody tr:hover,
+body.student-dashboard table:not(.dt):not(.ident):not(.mtx) tbody tr:hover {
+  background:#f1f6fd;
+}
+body.admin-dashboard table:not(.dt):not(.ident):not(.mtx) tbody tr:last-child td,
+body.teacher-dashboard table:not(.dt):not(.ident):not(.mtx) tbody tr:last-child td,
+body.invigilator-dashboard table:not(.dt):not(.ident):not(.mtx) tbody tr:last-child td,
+body.student-dashboard table:not(.dt):not(.ident):not(.mtx) tbody tr:last-child td {
+  border-bottom:0!important;
+}
+@media(max-width:640px) {
+  body.admin-dashboard .table-scroll,
+  body.teacher-dashboard .table-scroll,
+  body.invigilator-dashboard .table-scroll,
+  body.student-dashboard .table-scroll,
+  body.admin-dashboard .account-table-scroll,
+  body.teacher-dashboard .account-table-scroll,
+  body.invigilator-dashboard .account-table-scroll,
+  body.student-dashboard .account-table-scroll { border-radius:11px; }
+  body.admin-dashboard table:not(.dt):not(.ident):not(.mtx),
+  body.teacher-dashboard table:not(.dt):not(.ident):not(.mtx),
+  body.invigilator-dashboard table:not(.dt):not(.ident):not(.mtx),
+  body.student-dashboard table:not(.dt):not(.ident):not(.mtx) { min-width:620px; }
+  body.admin-dashboard table:not(.dt):not(.ident):not(.mtx) thead th,
+  body.teacher-dashboard table:not(.dt):not(.ident):not(.mtx) thead th,
+  body.invigilator-dashboard table:not(.dt):not(.ident):not(.mtx) thead th,
+  body.student-dashboard table:not(.dt):not(.ident):not(.mtx) thead th { padding:11px 12px!important; }
+  body.admin-dashboard table:not(.dt):not(.ident):not(.mtx) tbody td,
+  body.teacher-dashboard table:not(.dt):not(.ident):not(.mtx) tbody td,
+  body.invigilator-dashboard table:not(.dt):not(.ident):not(.mtx) tbody td,
+  body.student-dashboard table:not(.dt):not(.ident):not(.mtx) tbody td { padding:10px 12px!important; }
+}
