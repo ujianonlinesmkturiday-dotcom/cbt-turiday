@@ -2224,7 +2224,7 @@ window.MathJax = {
         <p class="text-xs leading-relaxed">Persentase siswa yang menjawab BENAR soal tersebut.</p>
         <ul class="text-xs mt-2 space-y-1 list-disc list-inside">
           <li><b>0.00 – 0.30</b> = Sukar (hampir tidak ada yang benar)</li>
-          <li><b>0.31 – 0.70</b> = Sedang ✅ (ideal)</li>
+          <li><b>0.31 – 0.70</b> = Sedang  (ideal)</li>
           <li><b>0.71 – 1.00</b> = Mudah (hampir semua benar)</li>
         </ul>
       </div>
@@ -2234,9 +2234,9 @@ window.MathJax = {
         <p class="font-bold text-emerald-800 mb-1"> DP — Daya Pembeda</p>
         <p class="text-xs leading-relaxed">Selisih jumlah benar antara Kelompok Atas dan Kelompok Bawah. Menunjukkan soal mampu memisahkan siswa paham vs tidak.</p>
         <ul class="text-xs mt-2 space-y-1 list-disc list-inside">
-          <li><b>≥ 0.40</b> = Baik ✅ &nbsp;•&nbsp; <b>0.20 – 0.39</b> = Revisi ringan</li>
+          <li><b>≥ 0.40</b> = Baik  &nbsp;•&nbsp; <b>0.20 – 0.39</b> = Revisi ringan</li>
           <li><b>&lt; 0.20</b> = Jelek → Hapus buang</li>
-          <li><b>Negatif</b> = 🚨 rusak: siswa pandai malah salah (cek kunci jawaban!)</li>
+          <li><b>Negatif</b> =  rusak: siswa pandai malah salah (cek kunci jawaban!)</li>
         </ul>
       </div>
 
@@ -2245,7 +2245,7 @@ window.MathJax = {
         <p class="font-bold text-pink-800 mb-1"> r-pbis — Validitas Butir</p>
         <p class="text-xs leading-relaxed">Korelasi jawaban butir ini dengan skor total siswa (memakai SEMUA peserta, lebih akurat dari DP).</p>
         <ul class="text-xs mt-2 space-y-1 list-disc list-inside">
-          <li><b>≥ 0.30</b> = Valid ✅</li>
+          <li><b>≥ 0.30</b> = Valid </li>
           <li><b>0.20 – 0.29</b> = Revisi</li>
           <li><b>&lt; 0.20</b> = Tidak valid → buang</li>
         </ul>
@@ -2256,7 +2256,7 @@ window.MathJax = {
         <p class="font-bold text-amber-800 mb-1"> KR-20 — Reliabilitas Paket Ujian</p>
         <p class="text-xs leading-relaxed">Keajegan SATU PAKET ujian secara keseluruhan. Jika tinggi, hasil ujian konsisten dan dapat dipercaya.</p>
         <ul class="text-xs mt-2 space-y-1 list-disc list-inside">
-          <li><b>≥ 0.80</b> Sangat Tinggi • <b>0.60 – 0.79</b> Tinggi ✅</li>
+          <li><b>≥ 0.80</b> Sangat Tinggi • <b>0.60 – 0.79</b> Tinggi </li>
           <li><b>0.40 – 0.59</b> Sedang • <b>&lt; 0.40</b> Rendah</li>
         </ul>
       </div>
@@ -2265,10 +2265,10 @@ window.MathJax = {
       <div class="bg-rose-50 border-l-4 border-rose-400 p-4 rounded-r-xl">
         <p class="font-bold text-rose-800 mb-1"> Status Pengecoh (Opsi Salah)</p>
         <ul class="text-xs mt-1 space-y-1 list-disc list-inside">
-          <li>✅ <b>Berfungsi</b> — dipilih siswa, terutama kelompok bawah</li>
-          <li>⚠️ <b>Jarang</b> — dipilih &lt; 5% peserta</li>
-          <li>💀 <b>Mati</b> — tidak ada yang memilih → opsi perlu diganti</li>
-          <li>🔄 <b>Menjebak</b> — kelompok ATAS lebih banyak memilihnya → kunci/soal wajib dicek ulang!</li>
+          <li> <b>Berfungsi</b> — dipilih siswa, terutama kelompok bawah</li>
+          <li> <b>Jarang</b> — dipilih &lt; 5% peserta</li>
+          <li> <b>Mati</b> — tidak ada yang memilih → opsi perlu diganti</li>
+          <li> <b>Menjebak</b> — kelompok ATAS lebih banyak memilihnya → kunci/soal wajib dicek ulang!</li>
         </ul>
       </div>
 
@@ -2276,10 +2276,10 @@ window.MathJax = {
       <div class="bg-slate-100 border-l-4 border-slate-400 p-4 rounded-r-xl">
         <p class="font-bold text-slate-800 mb-1"> Rekomendasi Sistem per Butir</p>
         <ul class="text-xs mt-1 space-y-1 list-disc list-inside">
-          <li>✅ <b>DITERIMA</b> — layak dipakai lagi tahun depan</li>
+          <li> <b>DITERIMA</b> — layak dipakai lagi tahun depan</li>
           <li> <b>REVISI</b> — boleh dipakai setelah diperbaiki</li>
           <li>Hapus <b>DIBUANG</b> — rusak, jangan digunakan lagi</li>
-          <li>⚠️ <b>TIDAK DIANALISIS</b> — semua benar / semua salah / tanpa peserta</li>
+          <li> <b>TIDAK DIANALISIS</b> — semua benar / semua salah / tanpa peserta</li>
         </ul>
       </div>
 
@@ -5818,13 +5818,13 @@ function renderAnalisis(res) {
 
   const ss = h.statsScore;
   document.getElementById('anaStatsSkor').innerHTML = ss
-    ? `📐 Statistik skor PG: Rata-rata <b>${ss.mean}</b> • Median <b>${ss.median}</b> • SD <b>${ss.sd}</b> • Rentang <b>${ss.min}–${ss.max}</b> (dari ${h.jumlahSoalPG} soal)`
+    ? ` Statistik skor PG: Rata-rata <b>${ss.mean}</b> • Median <b>${ss.median}</b> • SD <b>${ss.sd}</b> • Rentang <b>${ss.min}–${ss.max}</b> (dari ${h.jumlahSoalPG} soal)`
     : '📐 Statistik skor: tidak tersedia';
 
   const jDiterima = h.jumlahDiterima !== undefined ? h.jumlahDiterima : (res.butir || []).filter(b => b.rekomendasi === 'DITERIMA').length;
   const jRevisi   = h.jumlahRevisi   !== undefined ? h.jumlahRevisi   : (res.butir || []).filter(b => b.rekomendasi === 'REVISI').length;
   document.getElementById('statBuangInfo').innerHTML =
-    `✅ Diterima: <b>${jDiterima}</b> •  Revisi: <b>${jRevisi}</b> • Hapus Buang: <b>${h.jumlahBuang}</b>`;
+    ` Diterima: <b>${jDiterima}</b> •  Revisi: <b>${jRevisi}</b> • Hapus Buang: <b>${h.jumlahBuang}</b>`;
 
   // Narasi otomatis
   const narasi = buatNarasiAnalisis(res);
