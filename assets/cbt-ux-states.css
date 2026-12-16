@@ -117,3 +117,20 @@
   #cbt-ux-progress::after,.cbt-ux-skeleton-block,.cbt-ux-spinner { animation:none !important; }
   #cbt-ux-offline,.cbt-ux-toast { transition:none !important; animation:none !important; }
 }
+
+.cbt-ux-loading-note {
+  position:fixed; z-index:100009; top:9px; right:14px;
+  padding:6px 10px; border:1px solid #dbe7fb; border-radius:999px;
+  color:#365a9e; background:rgba(255,255,255,.94);
+  box-shadow:0 3px 12px rgba(35,65,120,.08);
+  font:600 10px/1.2 Inter,system-ui,sans-serif;
+  opacity:0; transform:translateY(-5px); pointer-events:none;
+  transition:opacity .18s ease,transform .18s ease;
+}
+.cbt-ux-loading-note.is-visible { opacity:1; transform:translateY(0); }
+@media(max-width:600px) {
+  .cbt-ux-loading-note { top:7px; right:8px; font-size:9px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .cbt-ux-loading-note { transition:none !important; }
+}
