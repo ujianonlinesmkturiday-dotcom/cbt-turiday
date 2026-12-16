@@ -6475,7 +6475,7 @@ function renderAkses() {
     var count = document.getElementById('aksCount');
     if (count) count.textContent = nSem + ' sementara · ' + nHabis + ' habis';
     var all = document.getElementById('aksChkAll');
-    if (all) all.checked = rows.length > 0 && rows.every(function (r) { return document.querySelector('.aks-chk[value="' + CSS.escape(String(r.nis)) + '"]')?.checked; });
+    if (all) all.checked = false;
     if (!rows.length) {
         tb.innerHTML = '<tr><td colspan="9" class="akses-empty">Tidak ada data untuk filter ini.</td></tr>';
         return;
