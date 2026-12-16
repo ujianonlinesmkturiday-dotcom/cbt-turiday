@@ -773,7 +773,7 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
     <section id="jadwalPengawasBanner" class="monitor-card p-5 sm:p-6 mb-6 hidden" aria-labelledby="jadwalPengawasTitle">
       <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div class="flex items-start gap-3">
-          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-xl">📅</div>
+          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-xl"></div>
           <div>
             <p class="text-[10px] font-extrabold uppercase tracking-[.16em] text-blue-600">Agenda Pengawasan</p>
             <h3 id="jadwalPengawasTitle" class="mt-1 text-lg font-extrabold text-slate-800">Jadwal Tugas Pengawas</h3>
@@ -866,7 +866,7 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
                   </div>
                   <!-- UBAH DARI refreshMonitor() MENJADI applyFilters() -->
                   <select id="filterKelas" onchange="currentPage=1; applyFilters()" class="flex-1 bg-white border...">
-                      <option value="SEMUA">🌍 Semua Kelas</option>
+                      <option value="SEMUA"> Semua Kelas</option>
                       <option value="X RPL">X RPL</option> <option value="X TKR">X TKR</option> <option value="X TPM">X TPM</option>
                       <option value="XI RPL">XI RPL</option> <option value="XI TKR">XI TKR</option> <option value="XI TPM">XI TPM</option>
                       <option value="XII RPL">XII RPL</option> <option value="XII TKR">XII TKR</option> <option value="XII TPM">XII TPM</option>
@@ -882,7 +882,7 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
                   </div>
                   <!-- PERUBAHAN DI SINI: Hapus opsi manual, biarkan kosong dulu -->
                   <select id="filterRuang" onchange="applyFilters()" class="flex-1 bg-white border border-slate-300 text-slate-700 text-sm rounded-lg px-3 py-2.5 outline-none font-medium focus:ring-2 focus:ring-blue-500 w-full sm:w-auto">
-                      <option value="SEMUA">🏫 Memuat Ruangan...</option>
+                      <option value="SEMUA"> Memuat Ruangan...</option>
                   </select>
               </div>
 
@@ -920,7 +920,7 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
           <th class="px-4 py-3 whitespace-nowrap">NIS</th>
           <th class="px-4 py-3 whitespace-nowrap">Nama Siswa</th>
           <th class="px-4 py-3 whitespace-nowrap hide-mobile">Kelas</th>
-          <th class="px-4 py-3 whitespace-nowrap hide-mobile">Ruang</th> <!-- ✅ TAMBAH -->
+          <th class="px-4 py-3 whitespace-nowrap hide-mobile">Ruang</th> <!--  TAMBAH -->
           <th class="px-4 py-3 whitespace-nowrap">Status</th>
           <th class="px-4 py-3 whitespace-nowrap hide-mobile">Waktu</th>
           <th class="px-4 py-3 whitespace-nowrap text-right">Aksi</th>
@@ -946,7 +946,7 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
       <div class="bg-white rounded-xl shadow-2xl w-full max-w-md modal-enter">
         <!-- Header -->
         <div class="px-5 py-4 border-b border-slate-200 flex justify-between items-center">
-          <h3 class="text-base font-bold text-slate-800">📋 Detail Siswa</h3>
+          <h3 class="text-base font-bold text-slate-800"> Detail Siswa</h3>
           <button onclick="closeModalDetail()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
         </div>
         
@@ -980,7 +980,7 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
               <span class="text-xs font-bold text-blue-600 uppercase">Status</span>
               <div id="detailTimer" class="timer-badge text-xs">00:00:00</div>
             </div>
-            <div id="detailStatus" class="status-badge status-proses text-xs">🔥 Mengerjakan</div>
+            <div id="detailStatus" class="status-badge status-proses text-xs"> Mengerjakan</div>
             <p id="detailWaktuInfo" class="text-[10px] text-slate-500 font-medium mt-2 hidden"></p>
           </div>
           
@@ -1040,7 +1040,7 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
   <div id="modalNotifikasi" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-[100] backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md modal-enter">
       <div class="p-6 border-b border-slate-200 flex justify-between items-center">
-        <h3 class="text-lg font-bold text-slate-800">🔔 Notifikasi</h3>
+        <h3 class="text-lg font-bold text-slate-800"> Notifikasi</h3>
         <button onclick="closeModalNotif()" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
       </div>
       <div class="p-4 max-h-96 overflow-y-auto" id="notifList">
@@ -1082,10 +1082,10 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
       const greetingEl = document.getElementById('adminGreeting');
       if (greetingEl) {
         const jam = new Date().getHours();
-        let waktu = '🌙 Selamat Malam';
-        if (jam >= 4 && jam < 11) waktu = '☀️ Selamat Pagi';
-        else if (jam >= 11 && jam < 15) waktu = '🌤️ Selamat Siang';
-        else if (jam >= 15 && jam < 18) waktu = '🌇 Selamat Sore';
+        let waktu = ' Selamat Malam';
+        if (jam >= 4 && jam < 11) waktu = ' Selamat Pagi';
+        else if (jam >= 11 && jam < 15) waktu = ' Selamat Siang';
+        else if (jam >= 15 && jam < 18) waktu = ' Selamat Sore';
         const safeName = String(namaLengkap).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
         greetingEl.innerHTML = `<b>Halo, ${safeName}</b> | ${waktu}`;
       }
@@ -1349,7 +1349,7 @@ function renderTable(data) {
       '<td class="px-4 py-3 text-right" onclick="event.stopPropagation()">' + actionHtml + '</td></tr>';
 
     mobileHtml += '<article class="mobile-student-card ' + (isLocked ? 'is-locked' : '') + '" onclick="showDetailSiswa(\'' + nis + '\')">' +
-      '<div class="mobile-student-top"><div class="mobile-student-identity"><strong>' + nama + '</strong><span>NIS: ' + nis + '</span><span>🎓 ' + kelas + (ruang && ruang !== '-' ? ' · ' + ruang : '') + '</span></div>' +
+      '<div class="mobile-student-top"><div class="mobile-student-identity"><strong>' + nama + '</strong><span>NIS: ' + nis + '</span><span> ' + kelas + (ruang && ruang !== '-' ? ' · ' + ruang : '') + '</span></div>' +
       '<div class="mobile-student-status">' + badge + '</div></div>' +
       (mobileTimerHtml ? '<div class="mobile-student-timer">⏱ Sisa waktu ' + mobileTimerHtml + '</div>' : '') +
       '<div class="mobile-student-actions" onclick="event.stopPropagation()">' + actionHtml + '</div></article>';
@@ -1536,7 +1536,7 @@ function updateDetailWaktuInfo(riwayat, siswa) {
   const render = () => {
     const diff = Math.max(0, Date.now() - start);
     const h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
-    el.innerText = '🕐 Mulai ' + new Date(start).toLocaleTimeString('id-ID') +
+    el.innerText = ' Mulai ' + new Date(start).toLocaleTimeString('id-ID') +
       ' • Berjalan ' + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
     el.classList.remove('hidden');
   };
@@ -1567,17 +1567,17 @@ function showDetailSiswa(nis) {
   
   const btnKunci = document.getElementById('btnKunciModal');
   if (siswa.isLocked) {
-    statusEl.innerHTML = '🔒 Terkunci';
+    statusEl.innerHTML = ' Terkunci';
     statusEl.className = 'status-badge status-locked';
     btnBuka.classList.remove('hidden');
     btnKunci.classList.add('hidden');
   } else if (siswa.status === 'SELESAI') {
-    statusEl.innerHTML = '✅ Selesai';
+    statusEl.innerHTML = ' Selesai';
     statusEl.className = 'status-badge status-selesai';
     btnBuka.classList.add('hidden');
     btnKunci.classList.add('hidden');
   } else if ((siswa.status === 'SEDANG UJIAN' || siswa.status === 'PROSES') && siswa.waktuMulai) {
-    statusEl.innerHTML = '🔥 Mengerjakan';
+    statusEl.innerHTML = ' Mengerjakan';
     statusEl.className = 'status-badge status-proses';
     btnBuka.classList.add('hidden');
     btnKunci.classList.remove('hidden');
@@ -1679,16 +1679,16 @@ function showDetailSiswa(nis) {
       // --- C. UPDATE RIWAYAT PELANGGARAN ---
       const pelEl = document.getElementById('detailLockHistory');
       if (!riwayat.pelanggaran || riwayat.pelanggaran.length === 0) {
-        pelEl.innerHTML = '<span class="text-emerald-600 text-xs">✅ Tidak ada catatan pelanggaran</span>';
+        pelEl.innerHTML = '<span class="text-emerald-600 text-xs"> Tidak ada catatan pelanggaran</span>';
       } else {
         pelEl.innerHTML = `
       <div class="space-y-2">
         ${riwayat.pelanggaran.map((p, idx) => `
         <div class="text-xs border-l-2 border-red-500 pl-2 py-1 bg-red-50 rounded-r">
-        <p class="font-bold text-red-700">⚠️ Pelanggaran #${idx + 1} <span class="font-normal text-slate-500">• Oleh: ${p.sumber || 'Sistem'}</span></p>
-        <p class="text-slate-600">📅 ${p.tanggal} • ⏰ ${p.waktu}</p>
-        <p class="text-slate-600">📚 Mapel: ${p.mapel || '-'}</p>
-        <p class="text-red-600 font-semibold">🔒 ${p.alasan}</p>
+        <p class="font-bold text-red-700"> Pelanggaran #${idx + 1} <span class="font-normal text-slate-500">• Oleh: ${p.sumber || 'Sistem'}</span></p>
+        <p class="text-slate-600"> ${p.tanggal} • ⏰ ${p.waktu}</p>
+        <p class="text-slate-600"> Mapel: ${p.mapel || '-'}</p>
+        <p class="text-red-600 font-semibold"> ${p.alasan}</p>
         </div>
         `).join('')}
       </div>
@@ -1764,15 +1764,15 @@ function updateDetailStatus(siswa) {
   if (!statusEl || !btnBuka) return;
   
   if (siswa.isLocked) {
-    statusEl.innerHTML = '🔒 Terkunci';
+    statusEl.innerHTML = ' Terkunci';
     statusEl.className = 'status-badge status-locked';
     btnBuka.classList.remove('hidden');
   } else if (siswa.status === 'SELESAI') {
-    statusEl.innerHTML = '✅ Selesai';
+    statusEl.innerHTML = ' Selesai';
     statusEl.className = 'status-badge status-selesai';
     btnBuka.classList.add('hidden');
   } else if ((siswa.status === 'SEDANG UJIAN' || siswa.status === 'PROSES') && siswa.waktuMulai) {
-    statusEl.innerHTML = '🔥 Mengerjakan';
+    statusEl.innerHTML = ' Mengerjakan';
     statusEl.className = 'status-badge status-proses';
     btnBuka.classList.add('hidden');
   } else {
@@ -1836,16 +1836,16 @@ function updatePelanggaranUI(pelanggaran) {
   if (!pelEl) return;
   
   if (!pelanggaran || pelanggaran.length === 0) {
-    pelEl.innerHTML = '<span class="text-emerald-600 text-xs">✅ Tidak ada catatan pelanggaran</span>';
+    pelEl.innerHTML = '<span class="text-emerald-600 text-xs"> Tidak ada catatan pelanggaran</span>';
   } else {
     pelEl.innerHTML = `
       <div class="space-y-2">
         ${pelanggaran.map((p, idx) => `
           <div class="text-xs border-l-2 border-red-500 pl-2 py-1 bg-red-50 rounded-r">
-            <p class="font-bold text-red-700">⚠️ Pelanggaran #${idx + 1} <span class="font-normal text-slate-500">• Oleh: ${p.sumber || 'Sistem'}</span></p>
-            <p class="text-slate-600">📅 ${p.tanggal} • ⏰ ${p.waktu}</p>
-            <p class="text-slate-600">📚 Mapel: ${p.mapel || '-'}</p>
-            <p class="text-red-600 font-semibold">🔒 ${p.alasan}</p>
+            <p class="font-bold text-red-700"> Pelanggaran #${idx + 1} <span class="font-normal text-slate-500">• Oleh: ${p.sumber || 'Sistem'}</span></p>
+            <p class="text-slate-600"> ${p.tanggal} • ⏰ ${p.waktu}</p>
+            <p class="text-slate-600"> Mapel: ${p.mapel || '-'}</p>
+            <p class="text-red-600 font-semibold"> ${p.alasan}</p>
           </div>
         `).join('')}
       </div>
@@ -1872,7 +1872,7 @@ function updatePengerjaanUI(pengerjaan) {
             <div class="text-right">
               <p class="text-xs font-bold text-emerald-700">${p.status || 'Selesai'}</p>
               <p class="text-[10px] text-emerald-600">Nilai: ${p.nilai || 0}</p>
-              <p class="text-[10px] text-slate-500">🏁 ${p.waktuSelesai || '-'}</p>
+              <p class="text-[10px] text-slate-500"> ${p.waktuSelesai || '-'}</p>
             </div>
           </div>
         `).join('')}
@@ -2191,10 +2191,10 @@ function kunciSiswaPgw(nis) {
           const infoEl = document.getElementById('infoRuangPengawas');
           if (infoEl) {
             if (tugasHariIni.length > 0) {
-              infoEl.innerHTML = '📍 ' + hariIniStr + ' • Ruang: ' + tugasHariIni.map(j => j.ruang).join(', ');
+              infoEl.innerHTML = ' ' + hariIniStr + ' • Ruang: ' + tugasHariIni.map(j => j.ruang).join(', ');
               infoEl.className = 'text-xs text-emerald-600 font-bold mt-1';
             } else {
-              infoEl.innerHTML = '📍 Tidak ada jadwal tugas hari ini (' + hariIniStr + ')';
+              infoEl.innerHTML = ' Tidak ada jadwal tugas hari ini (' + hariIniStr + ')';
               infoEl.className = 'text-xs text-red-500 font-bold mt-1';
             }
           }
@@ -2241,10 +2241,10 @@ function kunciSiswaPgw(nis) {
     const el = document.getElementById('infoRuangPengawas');
     if (el) {
       if (ruangList && ruangList.length > 0) {
-        el.innerHTML = '📍 Ruang: ' + ruangList.join(', ');
+        el.innerHTML = ' Ruang: ' + ruangList.join(', ');
         el.className = 'text-xs text-emerald-600 font-bold mt-1';
       } else {
-        el.innerHTML = '📍 Tidak ada jadwal pengawas hari ini';
+        el.innerHTML = ' Tidak ada jadwal pengawas hari ini';
         el.className = 'text-xs text-red-500 font-bold mt-1';
       }
     }
@@ -2280,7 +2280,7 @@ function kunciSiswaPgw(nis) {
               console.log('✅ Dropdown ruangan berhasil dimuat:', ruangList);
           } else {
               console.warn('⚠️ Tidak ada ruangan untuk username:', username);
-              select.innerHTML = '<option value="SEMUA">🏫 Tidak ada jadwal</option>';
+              select.innerHTML = '<option value="SEMUA"> Tidak ada jadwal</option>';
           }
       }).getRuangPengawasHariIni(username);
   }
@@ -2454,36 +2454,11 @@ function kunciSiswaPgw(nis) {
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
-<script type="module">
-import { animate, inView } from 'https://cdn.jsdelivr.net/npm/motion@12.23.24/+esm';
-const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(!reduceMotion){
-  if(window.gsap&&window.ScrollTrigger){
-    gsap.registerPlugin(ScrollTrigger);
-    const lenis=window.Lenis?new Lenis({duration:.82,smoothWheel:true,gestureOrientation:'vertical'}):null;
-    if(lenis){window.cbtLenis=lenis;lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);}
-    gsap.from('body>nav',{y:-12,opacity:0,duration:.48,ease:'power2.out'});
-    gsap.utils.toArray('body>main .glass-card,body>main .monitor-card,body>main .form-section,body>main .card-compact').forEach((el,i)=>{
-      gsap.from(el,{y:14,opacity:0,duration:.48,delay:Math.min(i*.025,.22),ease:'power2.out',scrollTrigger:{trigger:el,start:'top 94%',once:true}});
-    });
-  }
-  document.querySelectorAll('body>main .glass-card,body>main .monitor-card').forEach(el=>inView(el,()=>animate(el,{opacity:[.88,1],y:[5,0]},{duration:.32,easing:'ease-out'}),{once:true}));
-}
-</script>
-
-
-
-
-
-
-
-
 <style id="cbt-final-ui-import">@import url("/assets/ui-refresh-legacy.css?v=1");</style>
   <link rel="stylesheet" href="/assets/minimalist-navy-theme.css?v=3">
-  <script src="/assets/minimalist-motion.js?v=2"></script>
+  <script src="/assets/minimalist-motion.js?v=3"></script>
   <script src="/assets/turiday-rotating-token.js?v=1"></script>
-  <link rel="stylesheet" href="/assets/cbt-unified-dashboard-tables.css?v=3">
-  <script src="/assets/cbt-unified-table-enhance.js?v=1"></script>
+  <link rel="stylesheet" href="/assets/cbt-unified-dashboard-tables.css?v=5">
+  <script src="/assets/cbt-unified-table-enhance.js?v=2"></script>
 </body>
 </html>

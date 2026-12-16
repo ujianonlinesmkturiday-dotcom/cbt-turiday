@@ -1185,7 +1185,7 @@ window.MathJax = {
 
                 <!-- Kunci Jawaban -->
                 <div class="mt-2 pt-2 border-t border-slate-200">
-                  <label class="block text-xs font-bold text-slate-600 mb-1">🎯 Kunci Jawaban</label>
+                  <label class="block text-xs font-bold text-slate-600 mb-1"> Kunci Jawaban</label>
                   <select id="kunci" class="w-full px-3 py-1.5 bg-white border border-emerald-300 rounded-lg text-sm font-bold text-emerald-700">
                     <option value="A">A</option>
                     <option value="B">B</option>
@@ -1286,7 +1286,7 @@ window.MathJax = {
         <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 mb-6">
         <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
           <h3 class="text-lg font-bold text-slate-700 flex items-center gap-2">
-            <span></span> Simulasi Tampilan Soal Siswa
+            Simulasi Tampilan Soal Siswa
           </h3>
           <button onclick="refreshPreviewPanel()" id="btnRefreshPreview" title="Muat ulang daftar mapel & data preview"
             class="flex items-center gap-1.5 px-4 py-2 bg-white border border-slate-300 text-slate-600 hover:bg-slate-100 hover:text-blue-600 rounded-lg font-bold text-sm transition active:scale-95">
@@ -1359,11 +1359,11 @@ window.MathJax = {
         <div class="flex items-center gap-2">
         <button onclick="mulaiKoreksiOtomatis()"
         class="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 transition flex items-center gap-2 text-sm font-bold">
-        <span>🚀</span> Koreksi Otomatis
+        Koreksi Otomatis
         </button>
         <button onclick="loadKoreksi()" id="btnRefreshKoreksi"
         class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition flex items-center gap-2 text-sm font-bold">
-        <span>🔄</span> Refresh
+        Refresh
         </button>
         </div>
       </div>
@@ -1393,9 +1393,9 @@ window.MathJax = {
         <select id="filterStatusKoreksi" onchange="renderKoreksiList()"
                 class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
           <option value="SEMUA">Semua Status</option>
-          <option value="BELUM">🔴 Belum Dinilai</option>
+          <option value="BELUM"> Belum Dinilai</option>
           <option value="PROSES">⏳ Sebagian</option>
-          <option value="SELESAI">✅ Selesai</option>
+          <option value="SELESAI"> Selesai</option>
         </select>
         <input type="text" id="searchKoreksi" onkeyup="renderKoreksiList()" 
                placeholder="Cari nama / NIS..."
@@ -1420,9 +1420,9 @@ window.MathJax = {
 
       <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
         <div class="flex justify-between items-center mb-6">
-          <h2 class="text-xl sm:text-2xl font-bold">📊 Rekap Nilai</h2>
+          <h2 class="text-xl sm:text-2xl font-bold"> Rekap Nilai</h2>
           <button onclick="exportToExcel()" class="bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700 transition flex items-center gap-2">
-            <span>📥</span> Export Excel
+            Export Excel
           </button>
         </div>
         
@@ -1524,7 +1524,7 @@ window.MathJax = {
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
       <div class="flex items-center gap-2.5">
         <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-          <span class="w-9 h-9 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center text-white text-sm">📈</span>
+          
           Analisis Butir Soal (TK, DP, r-pbis & KR-20)
         </h2>
         <button onclick="bukaModalPanduanAnalisis()" class="btn-info-glossary"
@@ -1642,19 +1642,19 @@ window.MathJax = {
     <!-- 4 Chart -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-        <h4 class="font-bold text-slate-700 text-sm mb-3">🎯 Distribusi Tingkat Kesukaran (TK)</h4>
+        <h4 class="font-bold text-slate-700 text-sm mb-3"> Distribusi Tingkat Kesukaran (TK)</h4>
         <canvas id="chartTK" height="170"></canvas>
       </div>
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-        <h4 class="font-bold text-slate-700 text-sm mb-3">⚖️ Kualitas Daya Pembeda (DP)</h4>
+        <h4 class="font-bold text-slate-700 text-sm mb-3"> Kualitas Daya Pembeda (DP)</h4>
         <canvas id="chartDP" height="170"></canvas>
       </div>
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-        <h4 class="font-bold text-slate-700 text-sm mb-3">📊 Distribusi Skor Peserta</h4>
+        <h4 class="font-bold text-slate-700 text-sm mb-3"> Distribusi Skor Peserta</h4>
         <canvas id="chartSkor" height="170"></canvas>
       </div>
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-        <h4 class="font-bold text-slate-700 text-sm mb-3">📈 Profil Kelompok Atas vs Bawah (% benar per soal)</h4>
+        <h4 class="font-bold text-slate-700 text-sm mb-3"> Profil Kelompok Atas vs Bawah (% benar per soal)</h4>
         <canvas id="chartProfil" height="170"></canvas>
       </div>
     </div>
@@ -1667,7 +1667,7 @@ window.MathJax = {
           <select id="anaFilterKategori" onchange="renderTabelButir()"
                   class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-bold focus:ring-2 focus:ring-indigo-500 outline-none">
             <option value="SEMUA">Semua Status</option>
-            <option value="DITERIMA">✅ Diterima</option>
+            <option value="DITERIMA"> Diterima</option>
             <option value="REVISI"> Hanya Revisi</option>
             <option value="BUANG">Hapus Hanya Buang</option>
             <option value="MUDAH">Mudah</option>
@@ -1707,7 +1707,7 @@ window.MathJax = {
     <!-- Tabel esai -->
     <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="p-4 border-b border-slate-200 bg-slate-50">
-        <h4 class="font-bold text-slate-700 text-sm">✍️ Statistik Soal Esai (Terpisah dari TK/DP)</h4>
+        <h4 class="font-bold text-slate-700 text-sm"> Statistik Soal Esai (Terpisah dari TK/DP)</h4>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left text-sm">
@@ -1732,7 +1732,7 @@ window.MathJax = {
 
   <!-- ===== EMPTY STATE ===== -->
   <div id="analisisEmpty" class="bg-white rounded-xl shadow-sm border border-slate-200 p-10 text-center">
-    <p class="text-4xl mb-3">📈</p>
+    <p class="text-4xl mb-3"></p>
     <p class="text-slate-600 font-bold">Pilih filter lalu klik "Analisis"</p>
     <p class="text-xs text-slate-400 mt-1">TK, DP, r-pbis, KR-20 & analisis pengecoh dihitung otomatis dari jawaban siswa</p>
   </div>
@@ -1871,10 +1871,10 @@ window.MathJax = {
                 <div class="flex flex-wrap items-center gap-3">
                     <label class="text-sm font-bold text-slate-700">Filter Penguji:</label>
                     <select id="pklFilterPenguji" onchange="renderPklPerPenguji()" class="px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-medium outline-none focus:ring-2 focus:ring-emerald-500">
-                        <option value="SEMUA">👥 Semua Penguji</option>
-                        <option value="Penguji 1">🥇 Penguji 1</option>
-                        <option value="Penguji 2">🥈 Penguji 2</option>
-                        <option value="Penguji 3">🥉 Penguji 3</option>
+                        <option value="SEMUA"> Semua Penguji</option>
+                        <option value="Penguji 1"> Penguji 1</option>
+                        <option value="Penguji 2"> Penguji 2</option>
+                        <option value="Penguji 3"> Penguji 3</option>
                     </select>
                     <button type="button" onclick="loadRekapPkl()" class="ml-auto bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">Refresh</button>
                 </div>
@@ -1910,7 +1910,7 @@ window.MathJax = {
         <div id="pklSubRekapView" class="hidden">
             <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-4">
                 <div class="flex flex-wrap items-center gap-3">
-                    <h3 class="text-lg font-bold text-slate-800">📊 Rekap Nilai Akhir PKL</h3>
+                    <h3 class="text-lg font-bold text-slate-800"> Rekap Nilai Akhir PKL</h3>
                     <p class="text-sm text-slate-500 ml-2">Rata-rata dari semua penguji per siswa</p>
                     <button type="button" onclick="loadRekapPkl()" class="ml-auto bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">Refresh</button>
                 </div>
@@ -1953,7 +1953,7 @@ window.MathJax = {
             <div>
               <h3 class="font-bold text-slate-700 flex items-center gap-2">
                 🗄️ Arsip Soal & Nilai
-                <span class="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-full font-bold">🔒 Read-Only</span>
+                <span class="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-full font-bold"> Read-Only</span>
               </h3>
               <p class="text-xs text-slate-500 mt-1">Data periode yang sudah diarsipkan oleh admin</p>
             </div>
@@ -2015,7 +2015,7 @@ window.MathJax = {
   <div id="modalEditProfil" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-[100] backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6">
       <div class="flex justify-between items-center mb-6">
-        <h3 class="text-lg font-bold text-slate-800">⚙️ Edit Profil</h3>
+        <h3 class="text-lg font-bold text-slate-800"> Edit Profil</h3>
         <button onclick="tutupModalEditProfil()" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
       </div>
       
@@ -2220,32 +2220,32 @@ window.MathJax = {
 
       <!-- TK -->
       <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-xl">
-        <p class="font-bold text-blue-800 mb-1">🎯 TK — Tingkat Kesukaran</p>
+        <p class="font-bold text-blue-800 mb-1"> TK — Tingkat Kesukaran</p>
         <p class="text-xs leading-relaxed">Persentase siswa yang menjawab BENAR soal tersebut.</p>
         <ul class="text-xs mt-2 space-y-1 list-disc list-inside">
           <li><b>0.00 – 0.30</b> = Sukar (hampir tidak ada yang benar)</li>
-          <li><b>0.31 – 0.70</b> = Sedang ✅ (ideal)</li>
+          <li><b>0.31 – 0.70</b> = Sedang  (ideal)</li>
           <li><b>0.71 – 1.00</b> = Mudah (hampir semua benar)</li>
         </ul>
       </div>
 
       <!-- DP -->
       <div class="bg-emerald-50 border-l-4 border-emerald-400 p-4 rounded-r-xl">
-        <p class="font-bold text-emerald-800 mb-1">⚖️ DP — Daya Pembeda</p>
+        <p class="font-bold text-emerald-800 mb-1"> DP — Daya Pembeda</p>
         <p class="text-xs leading-relaxed">Selisih jumlah benar antara Kelompok Atas dan Kelompok Bawah. Menunjukkan soal mampu memisahkan siswa paham vs tidak.</p>
         <ul class="text-xs mt-2 space-y-1 list-disc list-inside">
-          <li><b>≥ 0.40</b> = Baik ✅ &nbsp;•&nbsp; <b>0.20 – 0.39</b> = Revisi ringan</li>
+          <li><b>≥ 0.40</b> = Baik  &nbsp;•&nbsp; <b>0.20 – 0.39</b> = Revisi ringan</li>
           <li><b>&lt; 0.20</b> = Jelek → Hapus buang</li>
-          <li><b>Negatif</b> = 🚨 rusak: siswa pandai malah salah (cek kunci jawaban!)</li>
+          <li><b>Negatif</b> =  rusak: siswa pandai malah salah (cek kunci jawaban!)</li>
         </ul>
       </div>
 
       <!-- r-pbis -->
       <div class="bg-pink-50 border-l-4 border-pink-400 p-4 rounded-r-xl">
-        <p class="font-bold text-pink-800 mb-1">📊 r-pbis — Validitas Butir</p>
+        <p class="font-bold text-pink-800 mb-1"> r-pbis — Validitas Butir</p>
         <p class="text-xs leading-relaxed">Korelasi jawaban butir ini dengan skor total siswa (memakai SEMUA peserta, lebih akurat dari DP).</p>
         <ul class="text-xs mt-2 space-y-1 list-disc list-inside">
-          <li><b>≥ 0.30</b> = Valid ✅</li>
+          <li><b>≥ 0.30</b> = Valid </li>
           <li><b>0.20 – 0.29</b> = Revisi</li>
           <li><b>&lt; 0.20</b> = Tidak valid → buang</li>
         </ul>
@@ -2253,33 +2253,33 @@ window.MathJax = {
 
       <!-- KR-20 -->
       <div class="bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-xl">
-        <p class="font-bold text-amber-800 mb-1">🛡️ KR-20 — Reliabilitas Paket Ujian</p>
+        <p class="font-bold text-amber-800 mb-1"> KR-20 — Reliabilitas Paket Ujian</p>
         <p class="text-xs leading-relaxed">Keajegan SATU PAKET ujian secara keseluruhan. Jika tinggi, hasil ujian konsisten dan dapat dipercaya.</p>
         <ul class="text-xs mt-2 space-y-1 list-disc list-inside">
-          <li><b>≥ 0.80</b> Sangat Tinggi • <b>0.60 – 0.79</b> Tinggi ✅</li>
+          <li><b>≥ 0.80</b> Sangat Tinggi • <b>0.60 – 0.79</b> Tinggi </li>
           <li><b>0.40 – 0.59</b> Sedang • <b>&lt; 0.40</b> Rendah</li>
         </ul>
       </div>
 
       <!-- Pengecoh -->
       <div class="bg-rose-50 border-l-4 border-rose-400 p-4 rounded-r-xl">
-        <p class="font-bold text-rose-800 mb-1">🕵️ Status Pengecoh (Opsi Salah)</p>
+        <p class="font-bold text-rose-800 mb-1"> Status Pengecoh (Opsi Salah)</p>
         <ul class="text-xs mt-1 space-y-1 list-disc list-inside">
-          <li>✅ <b>Berfungsi</b> — dipilih siswa, terutama kelompok bawah</li>
-          <li>⚠️ <b>Jarang</b> — dipilih &lt; 5% peserta</li>
-          <li>💀 <b>Mati</b> — tidak ada yang memilih → opsi perlu diganti</li>
-          <li>🔄 <b>Menjebak</b> — kelompok ATAS lebih banyak memilihnya → kunci/soal wajib dicek ulang!</li>
+          <li> <b>Berfungsi</b> — dipilih siswa, terutama kelompok bawah</li>
+          <li> <b>Jarang</b> — dipilih &lt; 5% peserta</li>
+          <li> <b>Mati</b> — tidak ada yang memilih → opsi perlu diganti</li>
+          <li> <b>Menjebak</b> — kelompok ATAS lebih banyak memilihnya → kunci/soal wajib dicek ulang!</li>
         </ul>
       </div>
 
       <!-- Rekomendasi -->
       <div class="bg-slate-100 border-l-4 border-slate-400 p-4 rounded-r-xl">
-        <p class="font-bold text-slate-800 mb-1">📌 Rekomendasi Sistem per Butir</p>
+        <p class="font-bold text-slate-800 mb-1"> Rekomendasi Sistem per Butir</p>
         <ul class="text-xs mt-1 space-y-1 list-disc list-inside">
-          <li>✅ <b>DITERIMA</b> — layak dipakai lagi tahun depan</li>
+          <li> <b>DITERIMA</b> — layak dipakai lagi tahun depan</li>
           <li> <b>REVISI</b> — boleh dipakai setelah diperbaiki</li>
           <li>Hapus <b>DIBUANG</b> — rusak, jangan digunakan lagi</li>
-          <li>⚠️ <b>TIDAK DIANALISIS</b> — semua benar / semua salah / tanpa peserta</li>
+          <li> <b>TIDAK DIANALISIS</b> — semua benar / semua salah / tanpa peserta</li>
         </ul>
       </div>
 
@@ -2298,7 +2298,7 @@ window.MathJax = {
 <div id="modalDetailButir" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-[100] backdrop-blur-sm p-4">
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
     <div class="p-5 border-b border-slate-200 flex justify-between items-center bg-slate-50 rounded-t-2xl">
-      <h3 class="text-lg font-bold text-slate-800">🔍 Detail Butir Soal</h3>
+      <h3 class="text-lg font-bold text-slate-800"> Detail Butir Soal</h3>
       <button onclick="tutupModalDetailButir()"
               class="text-slate-400 hover:text-red-500 text-2xl leading-none w-9 h-9 flex items-center justify-center rounded-full hover:bg-red-50 transition">&times;</button>
     </div>
@@ -2347,24 +2347,24 @@ window.MathJax = {
         <p class="text-xs font-bold text-blue-600 uppercase mb-1" id="modalSoalLabel">Soal Esai #1</p>
         <p class="text-sm sm:text-base text-slate-800 font-medium leading-relaxed" id="modalSoalText">...</p>
         <div id="modalSoalGambar" class="hidden mt-3 bg-white p-2 rounded-xl border border-blue-200">
-          <p class="text-[10px] font-bold text-slate-500 uppercase mb-1">🖼️ Gambar Soal</p>
+          <p class="text-[10px] font-bold text-slate-500 uppercase mb-1"> Gambar Soal</p>
           <img id="modalSoalGambarImg" src="" class="max-h-48 object-contain rounded-lg">
         </div>
       </div>
       
       <!-- Jawaban Siswa -->
       <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-        <p class="text-xs font-bold text-slate-500 uppercase mb-2">✍️ Jawaban Siswa</p>
+        <p class="text-xs font-bold text-slate-500 uppercase mb-2"> Jawaban Siswa</p>
         <div id="modalJawabanSiswa" class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap min-h-[60px]">-</div>
         <div id="modalFileSiswa" class="hidden mt-3">
-          <p class="text-[10px] font-bold text-slate-500 uppercase mb-1">📎 File Upload</p>
+          <p class="text-[10px] font-bold text-slate-500 uppercase mb-1"> File Upload</p>
           <img id="modalFileImg" src="" class="max-h-64 object-contain rounded-lg border border-slate-200 cursor-zoom-in" onclick="openImageZoom(this.src)">
         </div>
       </div>
       
       <!-- Input Nilai -->
       <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200">
-        <p class="text-xs font-bold text-emerald-600 uppercase mb-2">💯 Beri Nilai (0-100)</p>
+        <p class="text-xs font-bold text-emerald-600 uppercase mb-2"> Beri Nilai (0-100)</p>
         <div class="flex items-center gap-2">
           <input type="number" id="inputNilaiModal" min="0" max="100" step="1" 
                  class="flex-1 px-4 py-2.5 border-2 border-emerald-300 rounded-lg text-lg font-bold text-center outline-none focus:border-emerald-500"
@@ -3328,12 +3328,12 @@ function sheetToTextRows(ws) {
         Swal.close();
         
         const errInfo = (baca.errors && baca.errors.length)
-        ? '<p class="mt-2 text-xs text-red-600" style="text-align:left">⚠️ ' + baca.errors.length +
+        ? '<p class="mt-2 text-xs text-red-600" style="text-align:left"> ' + baca.errors.length +
           ' sel terdeteksi sebagai formula/error Excel (biasanya teks yang diawali tanda =). Isi sel tersebut TIDAK dapat dipulihkan dari file ini — tulis ulang memakai template baru (format Text) atau awali dengan tanda petik satu ( \').<br>' +
           baca.errors.slice(0, 5).join('<br>') + '</p>'
         : '';
         const recInfo = (window.RECOVERED_CELLS && window.RECOVERED_CELLS.length)
-            ? '<p class="mt-2 text-xs text-amber-600" style="text-align:left">♻️ <b>' + window.RECOVERED_CELLS.length +
+            ? '<p class="mt-2 text-xs text-amber-600" style="text-align:left"> <b>' + window.RECOVERED_CELLS.length +
               ' sel</b> tadinya error formula Excel, tapi isinya <b>berhasil dipulihkan otomatis</b> menjadi teks ' +
               '(biasanya persamaan kimia/matematika). Lokasi: ' +
               window.RECOVERED_CELLS.slice(0, 8).join(', ') +
@@ -3412,7 +3412,7 @@ function renderBankSoal(data) {
   window.bankGroups = [];
 
   if (!data || data.length === 0) {
-    container.innerHTML = '<div class="p-8 text-center text-slate-400">📭 Belum ada soal yang diinput</div>';
+    container.innerHTML = '<div class="p-8 text-center text-slate-400"> Belum ada soal yang diinput</div>';
     if (countLabel) countLabel.textContent = '(0 soal)';
     return;
   }
@@ -3907,9 +3907,9 @@ function koreksiChip(n, jenis) {
 
 // ====== helper: badge status siswa ======
 function koreksiBadge(st) {
-  if (st.selesai) return '<span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full text-[10px] font-bold">✅ Selesai</span>';
+  if (st.selesai) return '<span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full text-[10px] font-bold"> Selesai</span>';
   if (st.dinilai > 0) return '<span class="bg-amber-100 text-amber-700 px-2 py-1 rounded-full text-[10px] font-bold">⏳ ' + st.dinilai + '/' + st.total + '</span>';
-  return '<span class="bg-red-100 text-red-600 px-2 py-1 rounded-full text-[10px] font-bold">🔴 Belum</span>';
+  return '<span class="bg-red-100 text-red-600 px-2 py-1 rounded-full text-[10px] font-bold"> Belum</span>';
 }
 
 // ====== RENDER DAFTAR KOREKSI (UX v2: KARTU GRUP DATAR) ======
@@ -3943,7 +3943,7 @@ function renderKoreksiList() {
   setTxt('statSelesaiKoreksi', selesaiAll);
 
   if (pass.length === 0) {
-    body.innerHTML = '<p class="text-center text-slate-400 py-10">📭 Tidak ada data untuk ditampilkan</p>';
+    body.innerHTML = '<p class="text-center text-slate-400 py-10"> Tidak ada data untuk ditampilkan</p>';
     koreksiFiltered = [];
     koreksiTreeOrder = [];
     return;
@@ -4435,7 +4435,7 @@ function openClassModal(kelasName, mapelName, jenisFilter, tahunFilter) {
   const classData = globalRekapData.filter(item => item.kelas === kelasName && item.mapel === mapelName && (!jenisFilter || item.jenisUjian === jenisFilter) && (!tahunFilter || item.tahunAjaran === tahunFilter));
   classData.sort((a, b) => a.nama.localeCompare(b.nama));
   
-  document.getElementById('modalKelasTitle').innerHTML = `📂 Detail Nilai - ${mapelName} | Kelas ${kelasName} | ${jenisFilter || "Semua Jenis"} | ${tahunFilter || "Semua Tahun"}`;
+  document.getElementById('modalKelasTitle').innerHTML = ` Detail Nilai - ${mapelName} | Kelas ${kelasName} | ${jenisFilter || "Semua Jenis"} | ${tahunFilter || "Semua Tahun"}`;
   
   const tbody = document.getElementById('modalKelasBody');
   let html = '';
@@ -4857,7 +4857,7 @@ function initPreviewFilters() {
       if (soal.gambarSoal && soal.gambarSoal.trim() !== '') {
         html += `<div class="mb-6 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 flex justify-center p-2" id="containerGambarSoal">
           <img src="${soal.gambarSoal}" class="max-h-64 object-contain rounded-lg"
-          onerror="document.getElementById('containerGambarSoal').innerHTML='<p class=\'text-xs text-red-400 p-2\'>⚠️ Gambar gagal dimuat.</p>'">
+          onerror="document.getElementById('containerGambarSoal').innerHTML='<p class=\'text-xs text-red-400 p-2\'> Gambar gagal dimuat.</p>'">
         </div>`;
       }
       
@@ -4889,17 +4889,17 @@ function initPreviewFilters() {
               if (optGambar && optGambar.trim() !== '') {
                 html += `<div class="ml-10 mt-1 mb-2 rounded-lg overflow-hidden border border-slate-200 flex w-fit bg-slate-50 p-1">
                   <img src="${optGambar}" class="max-h-[120px] object-contain" loading="lazy"
-                  onerror="this.outerHTML='<span class=\'text-xs text-red-400\'>⚠️ Gambar error</span>'">
+                  onerror="this.outerHTML='<span class=\'text-xs text-red-400\'> Gambar error</span>'">
                 </div>`;
               }
             }
           });
           
           if (!adaOpsi) {
-            html += '<div class="p-4 text-center text-red-500 text-sm bg-red-50 rounded-lg">⚠️ Opsi jawaban kosong.</div>';
+            html += '<div class="p-4 text-center text-red-500 text-sm bg-red-50 rounded-lg"> Opsi jawaban kosong.</div>';
           }
         } else {
-          html += '<div class="p-4 text-center text-red-500 text-sm bg-red-50 rounded-lg">⚠️ Format opsi error</div>';
+          html += '<div class="p-4 text-center text-red-500 text-sm bg-red-50 rounded-lg"> Format opsi error</div>';
         }
       } else {
         html += `<div class="w-full h-32 bg-slate-50 border-2 border-dashed border-slate-300 rounded-lg flex items-center justify-center text-slate-400">Area Jawaban Esai Siswa</div>`;
@@ -4998,7 +4998,7 @@ function initPreviewFilters() {
 
     const pembuat = sessionStorage.getItem('cbt_username') || sessionStorage.getItem('cbt_nis') || '';
     if (!pembuat) {
-      container.innerHTML = '<div class="p-8 text-center text-red-500">⚠️ User tidak terdeteksi</div>';
+      container.innerHTML = '<div class="p-8 text-center text-red-500"> User tidak terdeteksi</div>';
       if (countLabel) countLabel.textContent = '(0 soal)';
       finishRefreshBtn(btnRefresh);
       return;
@@ -5013,7 +5013,7 @@ function initPreviewFilters() {
       })
       .withFailureHandler(function (err) {
         console.error('❌ Error:', err);
-        container.innerHTML = '<div class="p-8 text-center text-red-500">❌ Error: ' + err.message + '</div>';
+        container.innerHTML = '<div class="p-8 text-center text-red-500"> Error: ' + err.message + '</div>';
         if (countLabel) countLabel.textContent = '(0 soal)';
         finishRefreshBtn(btnRefresh);
       })
@@ -5310,7 +5310,7 @@ function loadArsipGuru() {
     arsipSoalDataGlobal = data || []; // ✅ SIMPAN KE GLOBAL
     const container = document.getElementById('arsipSoalContainer');
     if (!arsipSoalDataGlobal || arsipSoalDataGlobal.length === 0) {
-      container.innerHTML = '<div class="p-8 text-center text-slate-400">📭 Tidak ada soal arsip untuk filter ini</div>';
+      container.innerHTML = '<div class="p-8 text-center text-slate-400"> Tidak ada soal arsip untuk filter ini</div>';
       return;
     }
     const groups = {};
@@ -5326,9 +5326,9 @@ function loadArsipGuru() {
       const soalList = groups[gKey];
       html += '<div class="border-b border-slate-200">';
       html += '<div class="flex items-center justify-between p-4 bg-slate-50 hover:bg-slate-100 cursor-pointer transition" onclick="toggleArsipGroup(' + gi + ')">';
-      html += '<div class="flex items-center gap-3"><span class="text-lg">📚</span><div>';
+      html += '<div class="flex items-center gap-3"><div>';
       html += '<p class="font-bold text-slate-800 text-sm">' + gKey + '</p>';
-      html += '<p class="text-xs text-slate-500">' + soalList.length + ' soal | 🔒 Read-Only</p>';
+      html += '<p class="text-xs text-slate-500">' + soalList.length + ' soal |  Read-Only</p>';
       html += '</div></div>';
       html += '<svg id="arsip-chevron-' + gi + '" class="w-5 h-5 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>';
       html += '</div>';
@@ -5369,7 +5369,7 @@ function loadArsipGuru() {
   google.script.run.withSuccessHandler(function(data) {
     const container = document.getElementById('arsipKoreksiContainer');
     if (!data || data.length === 0) {
-      container.innerHTML = '<div class="p-8 text-center text-slate-400">📭 Tidak ada koreksi arsip untuk filter ini</div>';
+      container.innerHTML = '<div class="p-8 text-center text-slate-400"> Tidak ada koreksi arsip untuk filter ini</div>';
       return;
     }
     const groups = {};
@@ -5396,7 +5396,7 @@ function loadArsipGuru() {
       html += '<div class="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">';
       html += '<div class="bg-slate-50 hover:bg-slate-100 cursor-pointer transition p-4 flex justify-between items-center gap-3" onclick="toggleArsipKoreksi(\'arkor-' + gi + '\')">';
       html += '<div class="flex items-center gap-3 min-w-0">';
-      html += '<div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center text-lg flex-shrink-0">📁</div>';
+      html += '<div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center text-lg flex-shrink-0"></div>';
       html += '<div class="min-w-0">';
       html += '<p class="font-bold text-slate-800 text-sm truncate">' + g.nama + ' <span class="text-slate-400 font-normal">(' + g.kelas + ')</span></p>';
       html += '<div class="flex flex-wrap gap-1.5 mt-1">';
@@ -5427,7 +5427,7 @@ function loadArsipGuru() {
         }
         html += '</div></div>';
       });
-      html += '<div class="px-6 sm:pl-10 py-2 bg-slate-50 text-[10px] text-slate-400">🔒 Arsip - Read Only</div>';
+      html += '<div class="px-6 sm:pl-10 py-2 bg-slate-50 text-[10px] text-slate-400"> Arsip - Read Only</div>';
       html += '</div></div>';
       gi++;
     });
@@ -5470,7 +5470,7 @@ function toggleArsipGroup(gi) {
     const container = document.getElementById('arsipNilaiContainer');
     if (!container) return;
     if (!data || data.length === 0) {
-      container.innerHTML = '<div class="p-8 text-center text-slate-400">📭 Tidak ada nilai arsip untuk filter ini</div>';
+      container.innerHTML = '<div class="p-8 text-center text-slate-400"> Tidak ada nilai arsip untuk filter ini</div>';
       return;
     }
 
@@ -5499,7 +5499,7 @@ function toggleArsipGroup(gi) {
       // ===== HEADER FOLDER LEVEL 1 =====
       html += '<div class="bg-gradient-to-r from-indigo-50 to-blue-50 hover:from-indigo-100 hover:to-blue-100 cursor-pointer transition p-4 flex justify-between items-center gap-3" onclick="toggleArsipNilaiFold(\'arnil-' + gi + '\')">';
       html += '  <div class="flex items-center gap-3 min-w-0">';
-      html += '    <div class="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center text-lg flex-shrink-0">📁</div>';
+      html += '    <div class="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center text-lg flex-shrink-0"></div>';
       html += '    <div class="min-w-0">';
       html += '      <p class="font-bold text-slate-800 text-sm truncate">' + mapelLbl + ' &bull; ' + (jenisLbl === 'UMUM' ? 'Semua Jenis' : jenisLbl) + ' &bull; ' + taLbl + '</p>';
       html += '      <p class="text-xs text-slate-500">' + Object.keys(kelasGrp).length + ' kelas &bull; ' + allRows.length + ' siswa</p>';
@@ -5522,7 +5522,7 @@ function toggleArsipGroup(gi) {
         html += '<div>';
         html += '<div class="bg-slate-50 hover:bg-slate-100 cursor-pointer transition px-4 py-3 flex justify-between items-center gap-3" onclick="toggleArsipNilaiFold(\'arnil-' + gi + '-' + ki + '\')">';
         html += '  <div class="flex items-center gap-2 min-w-0">';
-        html += '    <span class="text-base">🏫</span>';
+        html += '    ';
         html += '    <span class="font-bold text-slate-700 text-sm truncate">Kelas ' + kelasLbl + '</span>';
         html += '    <span class="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-bold flex-shrink-0">' + rows.length + ' siswa</span>';
         html += '  </div>';
@@ -5636,15 +5636,15 @@ function bukaPreviewArsipSoal(index) {
   // Gambar Soal Utama
   if (soal.gambarSoal && String(soal.gambarSoal).trim() !== '') {
     html += '<div class="bg-slate-50 p-3 rounded-xl border border-slate-200">';
-    html += '<p class="text-xs font-bold text-slate-500 uppercase mb-2">🖼️ Gambar Soal</p>';
-    html += `<img src="${soal.gambarSoal}" class="max-h-64 mx-auto rounded-lg border border-slate-300" onerror="this.outerHTML='<p class=\'text-xs text-red-400 text-center\'>⚠️ Gambar gagal dimuat</p>'">`;
+    html += '<p class="text-xs font-bold text-slate-500 uppercase mb-2"> Gambar Soal</p>';
+    html += `<img src="${soal.gambarSoal}" class="max-h-64 mx-auto rounded-lg border border-slate-300" onerror="this.outerHTML='<p class=\'text-xs text-red-400 text-center\'> Gambar gagal dimuat</p>'">`;
     html += '</div>';
   }
 
   // Opsi Jawaban (hanya untuk PG)
   if (soal.tipe === 'pg' && soal.opsi && Array.isArray(soal.opsi)) {
     html += '<div class="space-y-2">';
-    html += '<p class="text-xs font-bold text-slate-500 uppercase">📋 Opsi Jawaban</p>';
+    html += '<p class="text-xs font-bold text-slate-500 uppercase"> Opsi Jawaban</p>';
     const labels = ['A', 'B', 'C', 'D', 'E'];
     soal.opsi.forEach((opt, idx) => {
       const teks = typeof opt === 'object' ? (opt.teks || '') : (opt || '');
@@ -5658,13 +5658,13 @@ function bukaPreviewArsipSoal(index) {
         html += `<div class="w-8 h-8 flex-shrink-0 flex items-center justify-center ${labelColor} font-bold rounded-md text-sm">${labels[idx]}</div>`;
         html += `<div class="flex-1 text-sm text-slate-700 pt-1">${formatSoalText(teks)}</div>`;
         if (isKunci) {
-          html += '<span class="text-xs bg-emerald-500 text-white px-2 py-1 rounded-full font-bold flex-shrink-0">✅ Kunci</span>';
+          html += '<span class="text-xs bg-emerald-500 text-white px-2 py-1 rounded-full font-bold flex-shrink-0"> Kunci</span>';
         }
         html += '</div>';
         // Gambar opsi
         if (gambar && gambar.trim() !== '') {
           html += `<div class="ml-11 mb-2 rounded-lg overflow-hidden border border-slate-200 bg-slate-50 p-1 w-fit">`;
-          html += `<img src="${gambar}" class="max-h-24 object-contain" loading="lazy" onerror="this.outerHTML='<span class=\'text-xs text-red-400\'>⚠️ Gambar error</span>'">`;
+          html += `<img src="${gambar}" class="max-h-24 object-contain" loading="lazy" onerror="this.outerHTML='<span class=\'text-xs text-red-400\'> Gambar error</span>'">`;
           html += '</div>';
         }
       }
@@ -5797,10 +5797,10 @@ function renderAnalisis(res) {
   if (h.jumlahPeserta === 0) warnEl.classList.add('hidden');
   else if (h.jumlahPeserta < 10) {
     warnEl.classList.remove('hidden');
-    warnEl.innerHTML = '⚠️ Jumlah peserta < 10 — hasil TK & DP <b>tidak valid</b> secara statistik.';
+    warnEl.innerHTML = ' Jumlah peserta < 10 — hasil TK & DP <b>tidak valid</b> secara statistik.';
   } else if (h.jumlahPeserta < 20) {
     warnEl.classList.remove('hidden');
-    warnEl.innerHTML = '⚠️ Jumlah peserta < 20 — indeks KR-20 & r-pbis bersifat <b>indikatif</b> (belum stabil).';
+    warnEl.innerHTML = ' Jumlah peserta < 20 — indeks KR-20 & r-pbis bersifat <b>indikatif</b> (belum stabil).';
   } else warnEl.classList.add('hidden');
 
   // Header
@@ -5818,13 +5818,13 @@ function renderAnalisis(res) {
 
   const ss = h.statsScore;
   document.getElementById('anaStatsSkor').innerHTML = ss
-    ? `📐 Statistik skor PG: Rata-rata <b>${ss.mean}</b> • Median <b>${ss.median}</b> • SD <b>${ss.sd}</b> • Rentang <b>${ss.min}–${ss.max}</b> (dari ${h.jumlahSoalPG} soal)`
+    ? ` Statistik skor PG: Rata-rata <b>${ss.mean}</b> • Median <b>${ss.median}</b> • SD <b>${ss.sd}</b> • Rentang <b>${ss.min}–${ss.max}</b> (dari ${h.jumlahSoalPG} soal)`
     : '📐 Statistik skor: tidak tersedia';
 
   const jDiterima = h.jumlahDiterima !== undefined ? h.jumlahDiterima : (res.butir || []).filter(b => b.rekomendasi === 'DITERIMA').length;
   const jRevisi   = h.jumlahRevisi   !== undefined ? h.jumlahRevisi   : (res.butir || []).filter(b => b.rekomendasi === 'REVISI').length;
   document.getElementById('statBuangInfo').innerHTML =
-    `✅ Diterima: <b>${jDiterima}</b> •  Revisi: <b>${jRevisi}</b> • Hapus Buang: <b>${h.jumlahBuang}</b>`;
+    ` Diterima: <b>${jDiterima}</b> •  Revisi: <b>${jRevisi}</b> • Hapus Buang: <b>${h.jumlahBuang}</b>`;
 
   // Narasi otomatis
   const narasi = buatNarasiAnalisis(res);
@@ -6063,10 +6063,10 @@ function lihatDetailButir(index) {
       </div>
       ${(b.alasan || []).length > 0
         ? `<div class="bg-red-50 border-l-4 border-red-400 p-3 rounded-r-lg text-sm text-red-700">
-             <p class="font-bold mb-1">⚠️ Catatan analisis:</p>
+             <p class="font-bold mb-1"> Catatan analisis:</p>
              <ul class="list-disc list-inside text-xs space-y-0.5">${b.alasan.map(a => `<li>${a}</li>`).join('')}</ul>
            </div>`
-        : `<div class="bg-emerald-50 border-l-4 border-emerald-400 p-3 rounded-r-lg text-sm text-emerald-700 font-bold">✅ Butir layak dipakai tanpa catatan</div>`}
+        : `<div class="bg-emerald-50 border-l-4 border-emerald-400 p-3 rounded-r-lg text-sm text-emerald-700 font-bold"> Butir layak dipakai tanpa catatan</div>`}
       <div>
         <p class="text-xs font-bold text-slate-500 uppercase mb-2">Analisis Pengecoh (Kelompok Atas vs Bawah)</p>
         <div class="overflow-x-auto border border-slate-200 rounded-lg">
@@ -6145,7 +6145,7 @@ function bukaModalRiwayatAnalisis() {
     .withSuccessHandler(list => {
       window._riwayatAnalisisCache = list || [];
       if (!list || list.length === 0) {
-        body.innerHTML = '<p class="p-8 text-center text-slate-400">📭 Belum ada riwayat analisis</p>';
+        body.innerHTML = '<p class="p-8 text-center text-slate-400"> Belum ada riwayat analisis</p>';
         return;
       }
       body.innerHTML = list.map(r => `
@@ -6567,9 +6567,9 @@ function openImageZoomGuru(imageSrc) {
            style="transform: scale(1);"
            onclick="event.stopPropagation(); zoomImageGuru(0.25)">
       <div class="absolute -bottom-14 left-1/2 transform -translate-x-1/2 flex gap-2 bg-black/60 px-4 py-2 rounded-full backdrop-blur-sm">
-        <button onclick="zoomImageGuru(-0.25)" class="text-white text-2xl font-bold hover:bg-white/20 rounded-full w-10 h-10 flex items-center justify-center transition" title="Perkecil">➖</button>
+        <button onclick="zoomImageGuru(-0.25)" class="text-white text-2xl font-bold hover:bg-white/20 rounded-full w-10 h-10 flex items-center justify-center transition" title="Perkecil">−</button>
         <button onclick="resetImageZoomGuru()" class="text-white text-sm font-bold hover:bg-white/20 rounded-full px-3 transition" title="Ukuran asli">100%</button>
-        <button onclick="zoomImageZoomGuruPlus()" class="text-white text-2xl font-bold hover:bg-white/20 rounded-full w-10 h-10 flex items-center justify-center transition" title="Perbesar">➕</button>
+        <button onclick="zoomImageZoomGuruPlus()" class="text-white text-2xl font-bold hover:bg-white/20 rounded-full w-10 h-10 flex items-center justify-center transition" title="Perbesar">+</button>
         <button onclick="document.getElementById('imageZoomModalGuru').remove()" class="text-white text-xl font-bold hover:bg-red-500/60 rounded-full w-10 h-10 flex items-center justify-center ml-2 transition" title="Tutup (Esc)">✕</button>
       </div>
     </div>
@@ -6777,7 +6777,7 @@ function renderPklPerPenguji() {
     var tbody = document.getElementById('pklPerPengujiBody');
     if (!tbody) return;
     if (!pklDataCache || !pklDataCache.perPenguji || !pklDataCache.perPenguji.length) {
-        tbody.innerHTML = '<tr><td colspan="12" class="p-8 text-center text-slate-400">📭 Belum ada data penilaian</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="12" class="p-8 text-center text-slate-400"> Belum ada data penilaian</td></tr>';
         return;
     }
     var f = document.getElementById('pklFilterPenguji');
@@ -6814,7 +6814,7 @@ function renderPklRekap() {
     var tbody = document.getElementById('pklRekapBody');
     if (!tbody) return;
     if (!pklDataCache || !pklDataCache.rekap || !pklDataCache.rekap.length) {
-        tbody.innerHTML = '<tr><td colspan="12" class="p-8 text-center text-slate-400">📭 Belum ada data rekap</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="12" class="p-8 text-center text-slate-400"> Belum ada data rekap</td></tr>';
         return;
     }
     var html = '';
@@ -7292,7 +7292,7 @@ function resetFormPkl() {
                 var nis = (tr.cells[1].textContent || '').trim();
                 var td = document.createElement('td'); td.className = 'px-3 py-2 text-center';
                 var b = document.createElement('button');
-                b.type = 'button'; b.title = 'Cetak lembar nilai siswa ini'; b.textContent = '🖨️';
+                b.type = 'button'; b.title = 'Cetak lembar nilai siswa ini'; b.textContent = '';
                 b.className = 'bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg text-xs font-bold transition';
                 b.onclick = function (ev) { ev.stopPropagation(); window.cetakPklSiswa(nis); };
                 td.appendChild(b); tr.appendChild(td);
@@ -7319,7 +7319,7 @@ function resetFormPkl() {
                         var b = document.createElement('button');
                         b.type = 'button'; b.id = 'pklSwalCetak';
                         b.className = 'swal2-confirm swal2-styled'; b.style.background = '#0f172a';
-                        b.textContent = '🖨️ Cetak Lembar Nilai';
+                        b.textContent = ' Cetak Lembar Nilai';
                         b.onclick = function () { Swal.close(); window.cetakPklSiswa(nis); };
                         a.appendChild(b);
                     }
@@ -7591,8 +7591,7 @@ body.teacher-dashboard .tab-btn.active{background:#2866c7!important;color:#fff!i
 
 </style>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script><script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script><script src="https://cdn.jsdelivr.net/npm/motion@15.0.1/dist/motion.js"></script>
-<style id="teacher-remedial-admin-layout">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script><style id="teacher-remedial-admin-layout">
 #remedialGuruPanel .sr-guru-admin-grid{display:grid;grid-template-columns:minmax(320px,.88fr) minmax(0,1.12fr);gap:18px;align-items:start}
 #remedialGuruPanel .sr-guru-admin-grid>.sr-panel{min-width:0}
 #remedialGuruPanel .sr-guru-admin-grid .sr-create-grid{grid-template-columns:minmax(0,1fr);gap:13px}
@@ -7819,9 +7818,6 @@ function update(id){
   }).withFailureHandler(error=>Swal.fire('Gagal',error&&error.message||'Koneksi bermasalah.','error')).updateSusulanRemedial(id,result.value);
  });
 }
-window.addEventListener('DOMContentLoaded',()=>{
- if(window.Lenis&&!window.__turidayTeacherLenis)window.__turidayTeacherLenis=new Lenis({autoRaf:true,smoothWheel:true,duration:1.05});
-});
 ['srGuruSearch','srGuruFilterStatus'].forEach(id=>$(id).addEventListener(id==='srGuruSearch'?'input':'change',render));
 })();
 </script>
@@ -7894,7 +7890,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     </div>
   </div>
 </div>
-<div id="cbtNotifModal" class="fixed inset-0 z-[120] hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" onclick="if(event.target===this)closeCbtNotifications()"><section class="w-full max-w-md max-h-[80vh] overflow-hidden rounded-2xl bg-white shadow-2xl"><div class="flex items-center justify-between border-b border-slate-200 p-4"><div><h3 class="font-bold text-slate-800">🔔 Notifikasi Guru</h3><p class="text-xs text-slate-500">Informasi dan pengumuman sistem</p></div><button type="button" onclick="closeCbtNotifications()" class="text-2xl text-slate-400">&times;</button></div><div id="cbtNotifList" class="max-h-[60vh] space-y-2 overflow-y-auto p-4"><p class="py-8 text-center text-sm text-slate-400">Memuat notifikasi...</p></div></section></div>
+<div id="cbtNotifModal" class="fixed inset-0 z-[120] hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4" onclick="if(event.target===this)closeCbtNotifications()"><section class="w-full max-w-md max-h-[80vh] overflow-hidden rounded-2xl bg-white shadow-2xl"><div class="flex items-center justify-between border-b border-slate-200 p-4"><div><h3 class="font-bold text-slate-800"> Notifikasi Guru</h3><p class="text-xs text-slate-500">Informasi dan pengumuman sistem</p></div><button type="button" onclick="closeCbtNotifications()" class="text-2xl text-slate-400">&times;</button></div><div id="cbtNotifList" class="max-h-[60vh] space-y-2 overflow-y-auto p-4"><p class="py-8 text-center text-sm text-slate-400">Memuat notifikasi...</p></div></section></div>
 <script>
 (function(){
  let cbtNotifItems=[];
@@ -7962,7 +7958,7 @@ body.mobile-sidebar-open .mobile-main-sidebar{transform:translateX(0)}
  const header=document.querySelector("body.teacher-dashboard > nav > div:first-child > div:first-child");
  if(!menu||!header) return;
  const trigger=document.createElement('button');
- trigger.type='button';trigger.className='mobile-menu-trigger';trigger.setAttribute('aria-label','Buka menu utama');trigger.setAttribute('aria-expanded','false');trigger.innerHTML='☰';
+ trigger.type='button';trigger.className='mobile-menu-trigger';trigger.setAttribute('aria-label','Buka menu utama');trigger.setAttribute('aria-expanded','false');trigger.innerHTML='';
  header.insertBefore(trigger,header.firstChild);
  const backdrop=document.createElement('div');backdrop.className='mobile-sidebar-backdrop';
  const drawer=document.createElement('aside');drawer.className='mobile-main-sidebar';drawer.setAttribute('aria-label',"Menu Guru");
@@ -8043,8 +8039,8 @@ body.teacher-dashboard #teacherImportExcelDescription{
       }
     }
   </style>
-  <script src="/assets/minimalist-motion.js?v=2"></script>
-  <link rel="stylesheet" href="/assets/cbt-unified-dashboard-tables.css?v=3">
-  <script src="/assets/cbt-unified-table-enhance.js?v=1"></script>
+  <script src="/assets/minimalist-motion.js?v=3"></script>
+  <link rel="stylesheet" href="/assets/cbt-unified-dashboard-tables.css?v=5">
+  <script src="/assets/cbt-unified-table-enhance.js?v=2"></script>
 </body>
 </html>
