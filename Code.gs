@@ -4331,6 +4331,114 @@ function submitNilaiPkl(form) {
 }
 
 /**
+ * Perbarui skor pada baris riwayat PKL yang dimiliki penguji aktif.
+ * Kunci pencarian memakai timestamp, NIS, dan peran; identitas penguji berasal dari sesi server.
+ */
+function updateNilaiPkl(form) {
+  const batasNilai = { sistematika: 20, isi: 25, pemahaman: 20, presentasi: 15, tanya_jawab: 20 };
+  const nilaiForm = form && form.nilai ? form.nilai : {};
+  const timestampMs = Number(form && form.timestamp_ms);
+  const nis = String(form && form.nis || '').trim();
+  const peran = String(form && form.peran_penguji || '').trim();
+  const username = String(form && form.username_penguji || '').trim();
+  const namaPenguji = String(form && form.nama_penguji || '').trim();
+
+  if (!Number.isSafeInteger(timestampMs) || timestampMs <= 0 || !nis || !peran || !username || !namaPenguji) {
+    return { status: 'error', message: 'Identitas riwayat tidak lengkap. Muat ulang riwayat lalu coba lagi.' };
+  }
+
+  const skor = {};
+  let total = 0;
+  const aspek = Object.keys(batasNilai);
+  for (let i = 0; i < aspek.length; i++) {
+    const key = aspek[i];
+    const value = Number(nilaiForm[key] == null || nilaiForm[key] === '' ? 0 : nilaiForm[key]);
+    if (!Number.isInteger(value) || value < 0 || value > batasNilai[key]) {
+      return { status: 'error', message: 'Skor ' + key.replace('_', ' ') + ' harus 0 sampai ' + batasNilai[key] + '.' };
+    }
+    skor[key] = value;
+    total += value;
+  }
+
+  let predikat = 'D';
+  if (total >= 86) predikat = 'A (Sangat Baik)';
+  else if (total >= 76) predikat = 'B (Baik)';
+  else if (total >= 66) predikat = 'C (Cukup)';
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) {
+    return { status: 'error', message: 'Riwayat sedang diperbarui. Silakan coba lagi.' };
+  }
+
+  try {
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const sheet = ss.getSheetByName('Nilai_PKL');
+    if (!sheet || sheet.getLastRow() < 2) {
+      return { status: 'error', message: 'Riwayat penilaian tidak ditemukan.' };
+    }
+
+    const guruSheet = ss.getSheetByName('Akun_Guru');
+    const guruRows = guruSheet ? guruSheet.getDataRange().getValues() : [];
+    let legacyOwnerUnique = false;
+    let legacyOwnerMatches = 0;
+    for (let i = 1; i < guruRows.length; i++) {
+      if (String(guruRows[i][2] || '').trim() !== namaPenguji) continue;
+      legacyOwnerMatches++;
+      if (String(guruRows[i][0] || '').trim() === username) legacyOwnerUnique = true;
+    }
+    legacyOwnerUnique = legacyOwnerUnique && legacyOwnerMatches === 1;
+
+    const rows = sheet.getDataRange().getValues();
+    const matches = [];
+    for (let i = 1; i < rows.length; i++) {
+      const row = rows[i];
+      const rowTimestamp = row[0] ? new Date(row[0]).getTime() : 0;
+      if (rowTimestamp !== timestampMs ||
+          String(row[1] || '').trim() !== nis ||
+          String(row[8] || '').trim() !== peran) continue;
+
+      const storedUsername = String(row[17] || '').trim();
+      const storedName = String(row[9] || '').trim();
+      const ownerMatches = storedUsername
+        ? storedUsername === username
+        : legacyOwnerUnique && storedName === namaPenguji;
+      if (ownerMatches) matches.push(i + 1);
+    }
+
+    if (matches.length !== 1) {
+      return {
+        status: 'error',
+        message: matches.length
+          ? 'Riwayat tidak dapat dipastikan secara unik. Tidak ada perubahan yang disimpan.'
+          : 'Riwayat ini bukan milik akun penguji Anda atau sudah tidak tersedia.'
+      };
+    }
+
+    sheet.getRange(matches[0], 11, 1, 7).setValues([[
+      skor.sistematika,
+      skor.isi,
+      skor.pemahaman,
+      skor.presentasi,
+      skor.tanya_jawab,
+      total,
+      predikat
+    ]]);
+
+    return {
+      status: 'success',
+      message: 'Nilai PKL berhasil diperbarui. Riwayat lama telah diperbarui, bukan ditambahkan sebagai baris baru.',
+      total: total,
+      predikat: predikat
+    };
+  } catch (e) {
+    console.error('Error updateNilaiPkl:', e);
+    return { status: 'error', message: 'Gagal memperbarui nilai PKL. Silakan coba lagi.' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
  * Validasi cakupan bank soal guru terhadap Akses_Guru.
  * Kolom Akses_Guru: A=username, B=mapel, C=kelas, D=jurusan.
  * Semua target jurusan harus diizinkan; tidak cukup hanya salah satunya.
@@ -7953,6 +8061,7 @@ function getRekapNilaiPkl(usernameGuru) {
                 tempat: String(d[i][5] || '').trim(),
                 waktu: String(d[i][6] || '').trim(),
                 tanggal: d[i][7] ? new Date(d[i][7]).toLocaleDateString('id-ID') : '-',
+                tanggalISO: d[i][7] ? Utilities.formatDate(new Date(d[i][7]), Session.getScriptTimeZone(), 'yyyy-MM-dd') : '',
                 peran: String(d[i][8] || '').trim(),
                 penguji: String(d[i][9] || '').trim(),
                 usernamePenguji: String(d[i][17] || '').trim(),
@@ -8877,7 +8986,7 @@ function _vercelRpcAllowlist_() {
       'getRekapNilaiPkl','getRiwayatAnalisis','getSiswaKelas12','getSoalById',
       'getBankSoal','hapusRiwayatAnalisis','hapusSoalBulk','hapusSoalById',
       'simpanRiwayatAnalisis','simpanSoalDariExcel','simpanSoalDenganGambarBase64',
-      'submitNilaiPkl','updateAkun','updateNilaiEsai','updateSoalDenganGambar','getNotifikasiSaya','tandaiNotifikasiDibaca',
+      'submitNilaiPkl','updateNilaiPkl','updateAkun','updateNilaiEsai','updateSoalDenganGambar','getNotifikasiSaya','tandaiNotifikasiDibaca',
       'getDataSusulanRemedial','getSiswaRemedialGuru','simpanSusulanRemedial',
       'updateSusulanRemedial'
     ],
@@ -9116,7 +9225,7 @@ function doPost(e) {
     if (role === 'guru' && functionName === 'simpanSoalDenganGambarBase64' && args[0] && typeof args[0] === 'object') {
       args[0].pembuat = username;
     }
-    if (role === 'guru' && ['getSiswaKelas12', 'submitNilaiPkl', 'getRekapNilaiPkl'].indexOf(functionName) !== -1 && !checkIsPengujiPkl(username)) {
+    if (role === 'guru' && ['getSiswaKelas12', 'submitNilaiPkl', 'updateNilaiPkl', 'getRekapNilaiPkl'].indexOf(functionName) !== -1 && !checkIsPengujiPkl(username)) {
       return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Akun ini tidak terdaftar sebagai penguji PKL.' });
     }
     if (role === 'guru' && functionName === 'getSiswaKelas12') args[0] = String(args[0] || '');
@@ -9141,6 +9250,10 @@ function doPost(e) {
       }
       form.username_penguji = username;
       form.nama_penguji = _getCbtDisplayName_(username, 'Akun_Guru');
+    }
+    if (role === 'guru' && functionName === 'updateNilaiPkl' && args[0] && typeof args[0] === 'object') {
+      args[0].username_penguji = username;
+      args[0].nama_penguji = _getCbtDisplayName_(username, 'Akun_Guru');
     }
 
     if(functionName==='getDataSusulanRemedial')args.splice(0,args.length,role,username);
