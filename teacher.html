@@ -1862,6 +1862,7 @@ window.MathJax = {
                     </div>
                 </div>
                 <button type="button" onclick="submitNilaiPkl()" id="btnSubmitPkl" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold py-4 rounded-xl shadow-lg">SUBMIT NILAI PENILAIAN</button>
+                <button type="button" id="btnCancelEditPkl" onclick="resetFormPkl()" class="hidden w-full mt-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-3 rounded-xl">Batal Edit</button>
             </div>
         </div>
 
@@ -1896,10 +1897,11 @@ window.MathJax = {
                                 <th scope="col" class="px-3 py-2 text-center text-xs font-bold uppercase text-slate-500">TJ</th>
                                 <th scope="col" class="px-3 py-2 text-center text-xs font-bold uppercase text-slate-500">Total</th>
                                 <th scope="col" class="px-3 py-2 text-center text-xs font-bold uppercase text-slate-500">Predikat</th>
+                                <th scope="col" class="px-3 py-2 text-center text-xs font-bold uppercase text-slate-500">Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="pklPerPengujiBody" class="divide-y divide-slate-100">
-                            <tr><td colspan="12" class="p-8 text-center text-slate-400">Klik Refresh untuk memuat data</td></tr>
+                            <tr><td colspan="14" class="p-8 text-center text-slate-400">Klik Refresh untuk memuat data</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -2421,7 +2423,8 @@ window.MathJax = {
     let gambarOpsiBase64 = { A: null, B: null, C: null, D: null, E: null };
     let globalRekapData = [];
     let aksesGuruDataGlobal = []; // <--- TAMBAHKAN INI
-    let pklDataCache = null;   // ✅ cache data rekap PKL
+    let pklDataCache = null;
+    let pklEditTarget = null;
 
 function switchTab(tabId, btn) {
   const target = document.getElementById(tabId);
@@ -4556,7 +4559,59 @@ function closeModalDetailKelas() {
         else { predikatEl.textContent='D'; predikatEl.className='text-xl font-black text-red-600'; }
       }
     };
+    window.editNilaiPkl = function(timestampMs, nis, peran) {
+      if (!pklDataCache || !Array.isArray(pklDataCache.perPenguji)) return;
+      const matches = pklDataCache.perPenguji.filter(function (row) {
+        return Number(row.ms) === Number(timestampMs) &&
+          String(row.nis || '').trim() === String(nis || '').trim() &&
+          String(row.peran || '').trim() === String(peran || '').trim();
+      });
+      if (matches.length !== 1) {
+        Swal.fire('Riwayat tidak tersedia', 'Muat ulang riwayat penilaian lalu pilih data yang ingin diedit.', 'warning');
+        return;
+      }
+
+      const row = matches[0];
+      const program = document.getElementById('pklProgram');
+      const role = document.getElementById('pklPeran');
+      if (!program || !role) return;
+      switchPklSub('input');
+      program.value = row.jurusan || '';
+      role.value = row.peran || '';
+      window.loadSiswaPkl(function (list) {
+        if (!list) return;
+        const select = document.getElementById('pklNamaSiswa');
+        if (!select || !list.some(function (s) { return String(s.nis) === String(row.nis); })) {
+          Swal.fire('Siswa tidak tersedia', 'Siswa pada riwayat ini tidak ditemukan dalam daftar PKL saat ini.', 'warning');
+          return;
+        }
+        select.value = row.nis;
+        pklOnSiswaChange();
+        document.getElementById('pklTanggal').value = row.tanggalISO || '';
+        const values = {
+          sistematika: row.sistematika,
+          isi: row.isi,
+          pemahaman: row.pemahaman,
+          presentasi: row.presentasi,
+          tanya_jawab: row.tanyaJawab
+        };
+        document.querySelectorAll('.pkl-nilai-input').forEach(function (input) {
+          input.value = values[input.getAttribute('data-aspek')] == null ? 0 : values[input.getAttribute('data-aspek')];
+        });
+        pklEditTarget = { timestampMs: Number(row.ms), nis: String(row.nis), peran: String(row.peran) };
+        hitungTotalPkl();
+        const submit = document.getElementById('btnSubmitPkl');
+        if (submit) submit.textContent = 'SIMPAN PERUBAHAN NILAI';
+        const cancel = document.getElementById('btnCancelEditPkl');
+        if (cancel) cancel.classList.remove('hidden');
+        const form = document.getElementById('pklSubInputView');
+        if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    };
+
     window.submitNilaiPkl = function() {
+    const isEditing = !!pklEditTarget;
+    const editTarget = pklEditTarget;
     const pilihSiswa = document.getElementById('pklNamaSiswa');
     const idx = pilihSiswa?.selectedOptions?.[0]?.getAttribute('data-idx');
     const siswaDipilih = idx !== null && idx !== undefined ? pklSiswaCache[parseInt(idx, 10)] : null;
@@ -4575,27 +4630,34 @@ function closeModalDetailKelas() {
       total_skor: parseInt(document.getElementById('pklTotalSkor')?.textContent) || 0,
       predikat: document.getElementById('pklPredikat')?.textContent
     };
+    if (isEditing && editTarget) data.timestamp_ms = editTarget.timestampMs;
     document.querySelectorAll('.pkl-nilai-input').forEach(inp => {
       data.nilai[inp.getAttribute('data-aspek')] = parseInt(inp.value) || 0;
     });
     if (!data.nis || !data.peran_penguji) return Swal.fire('Error', 'Lengkapi data dulu', 'warning');
 
-    Swal.fire({ title: 'Submit?', icon: 'question', showCancelButton: true, confirmButtonText: 'Ya' }).then(r => {
+    Swal.fire({ title: isEditing ? 'Simpan perubahan nilai?' : 'Submit?', icon: 'question', showCancelButton: true, confirmButtonText: 'Ya' }).then(r => {
       if (!r.isConfirmed) return;
       const btnPkl = document.getElementById('btnSubmitPkl');
       setLoadingSwap(btnPkl, '⏳ Mengirim Nilai...');
       btnPkl.disabled = true;
       Swal.fire({ title: 'Menyimpan...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
-      google.script.run
+      const runner = google.script.run
         .withSuccessHandler(res => {
           Swal.close();
           setIdleSwap(btnPkl);
           btnPkl.disabled = false;
           if (res && res.status === 'success') {
             resetFormPkl();
-            pklDataCache = null;               // paksa muat ulang data riwayat
-            Swal.fire({ icon: 'success', title: 'Berhasil', text: res.message || 'Tersimpan', timer: 1800, showConfirmButton: false });
+            pklDataCache = null;
+            Swal.fire({
+              icon: 'success',
+              title: isEditing ? 'Nilai diperbarui' : 'Berhasil',
+              text: res.message || (isEditing ? 'Perubahan tersimpan.' : 'Tersimpan.'),
+              timer: 1600,
+              showConfirmButton: false
+            }).then(() => loadRekapPkl());
           } else {
             Swal.fire('Gagal', (res && res.message) || 'Terjadi kesalahan', 'error');
           }
@@ -4605,8 +4667,9 @@ function closeModalDetailKelas() {
           setIdleSwap(btnPkl);
           btnPkl.disabled = false;
           Swal.fire('Error', err.message, 'error');
-        })
-        .submitNilaiPkl(data);
+        });
+      if (isEditing) runner.updateNilaiPkl(data);
+      else runner.submitNilaiPkl(data);
     });
   };
 
@@ -6777,7 +6840,7 @@ function renderPklPerPenguji() {
     var tbody = document.getElementById('pklPerPengujiBody');
     if (!tbody) return;
     if (!pklDataCache || !pklDataCache.perPenguji || !pklDataCache.perPenguji.length) {
-        tbody.innerHTML = '<tr><td colspan="12" class="p-8 text-center text-slate-400"> Belum ada data penilaian</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="14" class="p-8 text-center text-slate-400">Belum ada data penilaian</td></tr>';
         return;
     }
     var f = document.getElementById('pklFilterPenguji');
@@ -6786,7 +6849,7 @@ function renderPklPerPenguji() {
         ? pklDataCache.perPenguji
         : pklDataCache.perPenguji.filter(function (r) { return r.peran === filter; });
     if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="12" class="p-8 text-center text-slate-400">Tidak ada data untuk filter ini</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="14" class="p-8 text-center text-slate-400">Tidak ada data untuk filter ini</td></tr>';
         return;
     }
     var html = '';
@@ -6805,9 +6868,20 @@ function renderPklPerPenguji() {
             '<td class="px-3 py-2 text-center text-xs font-bold">' + r.tanyaJawab + '</td>' +
             '<td class="px-3 py-2 text-center text-sm font-black text-emerald-700">' + r.total + '</td>' +
             '<td class="px-3 py-2 text-center">' + predikatBadge(r.predikat) + '</td>' +
+            '<td class="px-3 py-2 text-center"><button type="button" data-pkl-edit="1" data-ms="' + r.ms + '" data-nis="' + encodeURIComponent(r.nis) + '" data-role="' + encodeURIComponent(r.peran) + '" class="px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 text-xs font-bold hover:bg-blue-100 transition">Edit</button></td>' +
             '</tr>';
     }
     tbody.innerHTML = html;
+    Array.prototype.forEach.call(tbody.querySelectorAll('[data-pkl-edit]'), function (button) {
+        button.addEventListener('click', function (event) {
+            event.stopPropagation();
+            window.editNilaiPkl(
+                Number(button.getAttribute('data-ms')),
+                decodeURIComponent(button.getAttribute('data-nis') || ''),
+                decodeURIComponent(button.getAttribute('data-role') || '')
+            );
+        });
+    });
 }
 
 function renderPklRekap() {
@@ -6898,10 +6972,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
 // Muat siswa kelas 12 + cache
 var pklSiswaCache = [];
-window.loadSiswaPkl = function () {
+window.loadSiswaPkl = function (afterLoad) {
     var program = document.getElementById('pklProgram') ? document.getElementById('pklProgram').value : '';
     var select = document.getElementById('pklNamaSiswa');
-    if (!program || !select) return;
+    if (!program || !select) {
+        if (typeof afterLoad === 'function') afterLoad([]);
+        return;
+    }
     Swal.fire({ title: 'Memuat siswa...', allowOutsideClick: false, didOpen: function () { Swal.showLoading(); } });
     google.script.run
         .withSuccessHandler(function (list) {
@@ -6917,8 +6994,13 @@ window.loadSiswaPkl = function () {
                 select.appendChild(opt);
             }
             pklOnSiswaChange();
+            if (typeof afterLoad === 'function') afterLoad(pklSiswaCache);
         })
-        .withFailureHandler(function (e) { Swal.close(); Swal.fire('Error', e.message, 'error'); })
+        .withFailureHandler(function (e) {
+            Swal.close();
+            if (typeof afterLoad === 'function') afterLoad(null);
+            Swal.fire('Error', e.message, 'error');
+        })
         .getSiswaKelas12(program);
 };
 
@@ -6959,16 +7041,19 @@ function hitungTotalPkl() {
 }
 
 function resetFormPkl() {
-  // kosongkan semua nilai aspek
   document.querySelectorAll('.pkl-nilai-input').forEach(i => i.value = '');
+  pklEditTarget = null;
   hitungTotalPkl();
-  // kosongkan pilihan siswa (peran penguji & nama penguji dibiarkan)
   const sel = document.getElementById('pklNamaSiswa');
   if (sel) sel.value = '';
   ['pklNis', 'pklKelas', 'pklTempat', 'pklWaktu', 'pklTanggal'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
+  const submit = document.getElementById('btnSubmitPkl');
+  if (submit) submit.textContent = 'SUBMIT NILAI PENILAIAN';
+  const cancel = document.getElementById('btnCancelEditPkl');
+  if (cancel) cancel.classList.add('hidden');
 }
 // =========================================================
 // 🖨️ CETAK NILAI PKL v2 — kop resmi + kepala sekolah & penguji
