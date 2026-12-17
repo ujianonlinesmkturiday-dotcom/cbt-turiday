@@ -7409,8 +7409,8 @@ function resetFormPkl() {
     };
 
     function pasangTombol() {
-        [['pklSubRekapView', 'pklBtnCetakSemua', '🖨️ Cetak Keseluruhan', function () { window.cetakPklSemua(); }],
-         ['pklSubPerPengujiView', 'pklBtnCetakPenguji', '🖨️ Cetak Daftar Penguji', function () { window.cetakPklPerPenguji(); }]]
+        [['pklSubRekapView', 'pklBtnCetakSemua', 'Cetak Keseluruhan', function () { window.cetakPklSemua(); }],
+         ['pklSubPerPengujiView', 'pklBtnCetakPenguji', 'Cetak Daftar Penguji', function () { window.cetakPklPerPenguji(); }]]
         .forEach(function (c) {
             var v = document.getElementById(c[0]);
             if (!v || document.getElementById(c[1])) return;
@@ -7419,8 +7419,9 @@ function resetFormPkl() {
             var rf = bar.querySelector('button[onclick*="loadRekapPkl"]');
             var b = document.createElement('button');
             b.type = 'button'; b.id = c[1];
-            b.className = 'bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-bold transition';
-            b.textContent = c[2]; b.onclick = c[3];
+            b.className = 'inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-bold transition focus:outline-none focus:ring-2 focus:ring-slate-400';
+            b.innerHTML = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M18 14H6"/><path d="M18 11h.01"/></svg><span>' + c[2] + '</span>';
+            b.onclick = c[3];
             if (rf) { rf.classList.remove('ml-auto'); b.classList.add('ml-auto'); bar.insertBefore(b, rf); }
             else { b.classList.add('ml-auto'); bar.appendChild(b); }
         });
@@ -7450,8 +7451,9 @@ function resetFormPkl() {
                 var nis = (tr.cells[1].textContent || '').trim();
                 var td = document.createElement('td'); td.className = 'px-3 py-2 text-center';
                 var b = document.createElement('button');
-                b.type = 'button'; b.title = 'Cetak lembar nilai siswa ini'; b.textContent = '';
-                b.className = 'bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg text-xs font-bold transition';
+                b.type = 'button'; b.title = 'Cetak lembar nilai siswa ini'; b.innerHTML = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M18 14H6"/><path d="M18 11h.01"/></svg><span class="sr-only">Cetak</span>';
+                b.setAttribute('aria-label', 'Cetak lembar nilai siswa ini');
+                b.className = 'inline-flex items-center justify-center min-w-[36px] min-h-[34px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg text-xs font-bold transition focus:outline-none focus:ring-2 focus:ring-blue-400';
                 b.onclick = function (ev) { ev.stopPropagation(); window.cetakPklSiswa(nis); };
                 td.appendChild(b); tr.appendChild(td);
             });
@@ -7476,8 +7478,8 @@ function resetFormPkl() {
                         a.style.display = 'flex';
                         var b = document.createElement('button');
                         b.type = 'button'; b.id = 'pklSwalCetak';
-                        b.className = 'swal2-confirm swal2-styled'; b.style.background = '#0f172a';
-                        b.textContent = ' Cetak Lembar Nilai';
+                        b.className = 'swal2-confirm swal2-styled inline-flex items-center gap-2'; b.style.background = '#0f172a';
+                        b.innerHTML = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M18 14H6"/><path d="M18 11h.01"/></svg><span>Cetak Lembar Nilai</span>';
                         b.onclick = function () { Swal.close(); window.cetakPklSiswa(nis); };
                         a.appendChild(b);
                     }
