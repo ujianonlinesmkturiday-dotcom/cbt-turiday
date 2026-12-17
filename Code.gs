@@ -4334,8 +4334,8 @@ function submitNilaiPkl(form) {
  * Perbarui skor pada baris riwayat PKL yang dimiliki penguji aktif.
  * Kunci pencarian memakai timestamp, NIS, dan peran; identitas penguji berasal dari sesi server.
  */
-function _findOwnedNilaiPklRow_(sheet, key) {
-  const guruSheet = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName('Akun_Guru');
+function _findOwnedNilaiPklRow_(ss, sheet, key) {
+  const guruSheet = ss.getSheetByName('Akun_Guru');
   const guruRows = guruSheet ? guruSheet.getDataRange().getValues() : [];
   let legacyOwnerUnique = false;
   let legacyOwnerMatches = 0;
@@ -4408,7 +4408,7 @@ function updateNilaiPkl(form) {
       return { status: 'error', message: 'Riwayat penilaian tidak ditemukan.' };
     }
 
-    const rowNumber = _findOwnedNilaiPklRow_(sheet, {
+    const rowNumber = _findOwnedNilaiPklRow_(ss, sheet, {
       timestampMs: timestampMs,
       nis: nis,
       peran: peran,
