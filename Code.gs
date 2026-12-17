@@ -8081,6 +8081,14 @@ function hitungPaketSoalReal(ss, nis, mapel, ta) {
 // Peran kembar / nama kosong tidak lagi menghilangkan penguji.
 // =========================================================
 function getRekapNilaiPkl(usernameGuru) {
+    return _getRekapNilaiPkl_(usernameGuru, false);
+}
+
+function getRekapNilaiPklAdmin() {
+    return _getRekapNilaiPkl_('', true);
+}
+
+function _getRekapNilaiPkl_(usernameGuru, includeAll) {
     try {
         const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
         const sh = ss.getSheetByName('Nilai_PKL');
@@ -8088,7 +8096,7 @@ function getRekapNilaiPkl(usernameGuru) {
 
         const d = sh.getDataRange().getValues();
         const guruAktif = String(usernameGuru || '').trim();
-        if (!guruAktif) return { perPenguji: [], rekap: [] };
+        if (!includeAll && !guruAktif) return { perPenguji: [], rekap: [] };
         const akunGuru = ss.getSheetByName('Akun_Guru');
         const dataAkunGuru = akunGuru ? akunGuru.getDataRange().getValues() : [];
         let namaGuruAktif = guruAktif;
@@ -8127,7 +8135,7 @@ function getRekapNilaiPkl(usernameGuru) {
                 predikat: String(d[i][16] || '').trim()
             };
             // Pemisahan hasil PKL: data baru pakai username internal, data lama dicocokkan dengan nama akun.
-            if (row.usernamePenguji ? row.usernamePenguji !== guruAktif : (row.penguji !== namaGuruAktif && row.penguji !== guruAktif)) continue;
+            if (!includeAll && (row.usernamePenguji ? row.usernamePenguji !== guruAktif : (row.penguji !== namaGuruAktif && row.penguji !== guruAktif))) continue;
             perPenguji.push(row);
             if (!row.nis) continue;
 
@@ -8214,6 +8222,7 @@ function getRekapNilaiPkl(usernameGuru) {
         return { perPenguji: [], rekap: [] };
     }
 }
+
 // Tebak mapel dari JSON jawaban bila kolom E kosong (dipakai getListKoreksi)
 let _ID_MAPEL_CACHE = null;
 function idToMapelCache() {
@@ -9019,7 +9028,7 @@ function _vercelRpcAllowlist_() {
     admin: [
       'authorizeExamRealtimeAdmin','aktifkanUlangArsip','arsipkanPeriode','auditPemisahanArsipJenisUjian','aturAksesSiswa','bersihkanUjianSalahKelas',
       'bukaKunciServer','bukaKunciSemuaSiswaAdmin','enableTokenUlang','getAkunData','getAkunSiswa','getArsipAdminPage',
-      'getDaftarTahunAjaran','getArsipSoal','getArsipKoreksi','getRekapArsipNilai',
+      'getDaftarTahunAjaran','getArsipSoal','getArsipKoreksi','getRekapArsipNilai','getRekapNilaiPklAdmin',
       'getDaftarToken','getKodeMasukBergilir','getDataMonitoring','getIdentitasSekolah','getListAksesSementara',
       'getMapelList','getMasterMapel','getOverviewRealtime','getRiwayatPenggunaanToken',
       'getRiwayatSiswa','getSiswaNonAktif','getStatusPengawasRealtime','getStatusUploadPerGuru',
