@@ -4469,7 +4469,7 @@ function hapusNilaiPkl(form) {
       return { status: 'error', message: 'Riwayat penilaian tidak ditemukan.' };
     }
 
-    const rowNumber = _findOwnedNilaiPklRow_(sheet, {
+    const rowNumber = _findOwnedNilaiPklRow_(ss, sheet, {
       timestampMs: timestampMs,
       nis: nis,
       peran: peran,
