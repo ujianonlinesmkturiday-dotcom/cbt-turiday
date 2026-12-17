@@ -4562,6 +4562,52 @@ function closeModalDetailKelas() {
         else { predikatEl.textContent='D'; predikatEl.className='text-xl font-black text-red-600'; }
       }
     };
+    window.hapusRiwayatNilaiPkl = function(timestampMs, nis, peran) {
+      Swal.fire({
+        title: 'Hapus riwayat nilai?',
+        text: 'Nilai PKL untuk NIS ' + nis + ' pada ' + peran + ' akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Hapus permanen',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#dc2626'
+      }).then(function (result) {
+        if (!result.isConfirmed) return;
+        Swal.fire({ title: 'Menghapus riwayat...', allowOutsideClick: false, didOpen: function () { Swal.showLoading(); } });
+        google.script.run
+          .withSuccessHandler(function (res) {
+            Swal.close();
+            if (!res || res.status !== 'success') {
+              Swal.fire('Gagal menghapus', (res && res.message) || 'Riwayat tidak dapat dihapus.', 'error');
+              return;
+            }
+            if (pklEditTarget &&
+                Number(pklEditTarget.timestampMs) === Number(timestampMs) &&
+                String(pklEditTarget.nis) === String(nis) &&
+                String(pklEditTarget.peran) === String(peran)) {
+              resetFormPkl();
+            }
+            pklDataCache = null;
+            Swal.fire({
+              icon: 'success',
+              title: 'Riwayat dihapus',
+              text: res.message || 'Riwayat penilaian berhasil dihapus.',
+              timer: 1500,
+              showConfirmButton: false
+            }).then(function () { loadRekapPkl(); });
+          })
+          .withFailureHandler(function (err) {
+            Swal.close();
+            Swal.fire('Gagal menghapus', err && err.message ? err.message : 'Terjadi kesalahan pada server.', 'error');
+          })
+          .hapusNilaiPkl({
+            timestamp_ms: timestampMs,
+            nis: nis,
+            peran_penguji: peran
+          });
+      });
+    };
+
     window.editNilaiPkl = function(timestampMs, nis, peran) {
       if (!pklDataCache || !Array.isArray(pklDataCache.perPenguji)) return;
       const matches = pklDataCache.perPenguji.filter(function (row) {
@@ -6876,7 +6922,10 @@ function renderPklPerPenguji() {
             '<td class="px-3 py-2 text-center text-xs font-bold">' + r.tanyaJawab + '</td>' +
             '<td class="px-3 py-2 text-center text-sm font-black text-emerald-700">' + r.total + '</td>' +
             '<td class="px-3 py-2 text-center">' + predikatBadge(r.predikat) + '</td>' +
-            '<td class="px-3 py-2 text-center"><button type="button" data-pkl-edit="1" data-ms="' + r.ms + '" data-nis="' + encodeURIComponent(r.nis) + '" data-role="' + encodeURIComponent(r.peran) + '" class="px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 text-xs font-bold hover:bg-blue-100 transition">Edit</button></td>' +
+            '<td class="px-3 py-2 text-center"><div class="flex items-center justify-center gap-1.5">' +
+            '<button type="button" data-pkl-edit="1" data-ms="' + r.ms + '" data-nis="' + encodeURIComponent(r.nis) + '" data-role="' + encodeURIComponent(r.peran) + '" class="px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 text-xs font-bold hover:bg-blue-100 transition">Edit</button>' +
+            '<button type="button" data-pkl-delete="1" data-ms="' + r.ms + '" data-nis="' + encodeURIComponent(r.nis) + '" data-role="' + encodeURIComponent(r.peran) + '" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100 transition">Hapus</button>' +
+            '</div></td>' +
             '</tr>';
     }
     tbody.innerHTML = html;
@@ -6884,6 +6933,16 @@ function renderPklPerPenguji() {
         button.addEventListener('click', function (event) {
             event.stopPropagation();
             window.editNilaiPkl(
+                Number(button.getAttribute('data-ms')),
+                decodeURIComponent(button.getAttribute('data-nis') || ''),
+                decodeURIComponent(button.getAttribute('data-role') || '')
+            );
+        });
+    });
+    Array.prototype.forEach.call(tbody.querySelectorAll('[data-pkl-delete]'), function (button) {
+        button.addEventListener('click', function (event) {
+            event.stopPropagation();
+            window.hapusRiwayatNilaiPkl(
                 Number(button.getAttribute('data-ms')),
                 decodeURIComponent(button.getAttribute('data-nis') || ''),
                 decodeURIComponent(button.getAttribute('data-role') || '')
