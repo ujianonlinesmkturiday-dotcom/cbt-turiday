@@ -2040,6 +2040,7 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
       <!-- Tab Navigation -->
       <div class="flex gap-1 overflow-x-auto scrollbar-hide border-t border-slate-200 pt-3 pb-3">
         <button onclick="switchTab('overview', this)" class="tab-btn active px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Overview</button>
+        <button onclick="switchTab('pkl', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Nilai PKL</button>
         <button onclick="switchTab('monitoring', this)" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Monitoring</button>
 <button onclick="switchTab('notifikasi', this); loadPusatNotifikasiAdmin()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Notifikasi</button><button onclick="switchTab('health', this); loadHealthAdmin()" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Kesehatan</button>
         <button onclick="switchTab('akun', this); loadAkun('guru')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap">Akun</button>
@@ -2051,6 +2052,69 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
   </nav>
   
   <main class="max-w-7xl mx-auto p-4 sm:p-6">
+
+
+<!-- TAB: REKAP NILAI PKL -->
+<div id="tab-pkl" class="tab-content">
+  <section class="mb-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div>
+        <p class="text-[10px] font-extrabold tracking-[.18em] text-blue-700">PENGELOLAAN PKL</p>
+        <h2 class="text-xl font-bold text-slate-800 mt-1">Rekap Nilai PKL</h2>
+        <p class="text-sm text-slate-500 mt-1">Pantau hasil seluruh siswa dan seluruh penguji dalam satu rekap.</p>
+      </div>
+      <button type="button" onclick="loadAdminRekapNilaiPkl(true)" class="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-400">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
+        Perbarui data
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+      <article class="glass-card p-4 border-l-4 border-l-blue-600">
+        <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Siswa dinilai</p>
+        <p id="adminPklStatSiswa" class="mt-1 text-2xl font-black text-slate-800 tabular-nums">–</p>
+      </article>
+      <article class="glass-card p-4 border-l-4 border-l-emerald-600">
+        <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Penguji tercatat</p>
+        <p id="adminPklStatPenguji" class="mt-1 text-2xl font-black text-slate-800 tabular-nums">–</p>
+      </article>
+      <article class="glass-card p-4 border-l-4 border-l-slate-500">
+        <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Rata-rata nilai akhir</p>
+        <p id="adminPklStatRata" class="mt-1 text-2xl font-black text-slate-800 tabular-nums">–</p>
+      </article>
+    </div>
+
+    <div class="glass-card overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
+        <div class="inline-flex rounded-lg bg-slate-100 p-1" role="group" aria-label="Tampilan rekap PKL">
+          <button type="button" id="adminPklViewRekap" onclick="setAdminPklView('rekap')" class="rounded-md bg-white px-3 py-2 text-sm font-bold text-blue-700 shadow-sm">Rekap siswa</button>
+          <button type="button" id="adminPklViewPenguji" onclick="setAdminPklView('penguji')" class="rounded-md px-3 py-2 text-sm font-semibold text-slate-600">Semua penguji</button>
+        </div>
+        <p id="adminPklCount" class="text-xs text-slate-500" aria-live="polite">Menyiapkan data...</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-[minmax(220px,1fr)_150px_170px] gap-2 p-4 bg-slate-50 border-b border-slate-200">
+        <label class="sr-only" for="adminPklSearch">Cari siswa atau penguji</label>
+        <input id="adminPklSearch" type="search" oninput="renderAdminPkl()" placeholder="Cari nama, NIS, kelas, atau penguji..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
+        <label class="sr-only" for="adminPklFilterKelas">Filter kelas</label>
+        <select id="adminPklFilterKelas" onchange="renderAdminPkl()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"><option value="">Semua kelas</option></select>
+        <label class="sr-only" for="adminPklFilterJurusan">Filter jurusan</label>
+        <select id="adminPklFilterJurusan" onchange="renderAdminPkl()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"><option value="">Semua jurusan</option></select>
+      </div>
+
+      <div id="adminPklStatus" class="px-4 py-3 text-sm text-slate-500" role="status">Memuat rekap nilai PKL...</div>
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[980px] text-left text-sm">
+          <thead id="adminPklTableHead" class="bg-slate-50 text-xs font-bold uppercase tracking-wide text-slate-500"></thead>
+          <tbody id="adminPklTableBody" class="divide-y divide-slate-100">
+            <tr><td class="p-8 text-center text-slate-400">Memuat data...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="mt-3 text-xs text-slate-400">Rekap menampilkan siswa yang sudah memiliki catatan penilaian PKL. Nilai akhir merupakan rata-rata dari penguji yang tercatat untuk siswa tersebut.</p>
+  </section>
+</div>
 
 <!-- TAB 2: MONITORING -->
     <div id="tab-monitoring" class="tab-content">
@@ -3442,6 +3506,7 @@ function switchTab(tabId, btn) {
 
   if (tabId === 'overview') loadOverviewData();
   else if (tabId === 'monitoring') startMonitoringAutoRefresh();
+  else if (tabId === 'pkl') loadAdminRekapNilaiPkl();
   else if (tabId === 'akun') loadAkun('guru');
   else if (tabId === 'token') { loadDaftarToken(); loadRiwayatToken(); }
   else if (tabId === 'arsip') loadArsipAdmin();
@@ -6802,6 +6867,209 @@ function aktifkanJadwalNotifAdmin() {
 }
 function loadStatusJadwalNotifAdmin() {
   google.script.run.withSuccessHandler(function(res){const el=document.getElementById('jadwalNotifStatus');if(!el)return;if(!res||res.status!=='success'){el.textContent='Status pengingat belum dapat dibaca.';return;}el.textContent=(res.active?'Aktif':'Belum aktif')+' • '+(res.totalSent||0)+' pengingat sudah dikirim.';}).getStatusNotifikasiJadwal();
+}
+
+
+/* ADMIN — REKAP NILAI PKL */
+let adminPklData = null;
+let adminPklView = 'rekap';
+
+function adminPklEsc(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+  });
+}
+function adminPklNum(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : 0;
+}
+function adminPklPredikat(value) {
+  const p = String(value || '').toUpperCase();
+  if (p.startsWith('A')) return 'bg-emerald-100 text-emerald-700';
+  if (p.startsWith('B')) return 'bg-blue-100 text-blue-700';
+  if (p.startsWith('C')) return 'bg-amber-100 text-amber-700';
+  return 'bg-red-100 text-red-700';
+}
+function adminPklDistinctExaminer(rows) {
+  const seen = new Set();
+  (rows || []).forEach(function (row) {
+    const key = String(row.usernamePenguji || '').trim().toLowerCase() ||
+      String(row.penguji || '').trim().toLowerCase();
+    if (key) seen.add(key);
+  });
+  return seen.size;
+}
+function loadAdminRekapNilaiPkl(force) {
+  const status = document.getElementById('adminPklStatus');
+  if (!status) return;
+  if (!force && adminPklData) {
+    renderAdminPkl();
+    return;
+  }
+  status.className = 'px-4 py-3 text-sm text-blue-700 bg-blue-50';
+  status.textContent = 'Memuat seluruh nilai siswa dan penguji...';
+  const body = document.getElementById('adminPklTableBody');
+  if (body) body.innerHTML = '<tr><td class="p-8 text-center text-slate-400" colspan="13">Memuat data...</td></tr>';
+  google.script.run
+    .withSuccessHandler(function (res) {
+      if (!res || !Array.isArray(res.rekap) || !Array.isArray(res.perPenguji)) {
+        adminPklData = null;
+        status.className = 'px-4 py-3 text-sm text-amber-800 bg-amber-50';
+        status.textContent = 'Format data nilai PKL belum sesuai. Periksa versi Apps Script yang aktif.';
+        return;
+      }
+      adminPklData = res;
+      adminPklPopulateFilters();
+      renderAdminPkl();
+    })
+    .withFailureHandler(function (err) {
+      status.className = 'px-4 py-3 text-sm text-red-700 bg-red-50';
+      status.textContent = (err && err.message) ? err.message : 'Nilai PKL belum dapat dimuat. Periksa koneksi lalu coba perbarui data.';
+      if (body) body.innerHTML = '<tr><td class="p-8 text-center text-slate-400" colspan="13">Data belum tersedia.</td></tr>';
+    })
+    .getRekapNilaiPklAdmin();
+}
+function adminPklPopulateFilters() {
+  if (!adminPklData) return;
+  const rows = adminPklData.rekap || [];
+  const kelas = Array.from(new Set(rows.map(r => String(r.kelas || '').trim()).filter(Boolean))).sort();
+  const jurusan = Array.from(new Set(rows.map(r => String(r.jurusan || '').trim()).filter(Boolean))).sort();
+  const fill = function (id, values, title) {
+    const select = document.getElementById(id);
+    if (!select) return;
+    const old = select.value;
+    select.innerHTML = '<option value="">' + title + '</option>' +
+      values.map(v => '<option value="' + adminPklEsc(v) + '">' + adminPklEsc(v) + '</option>').join('');
+    if (values.indexOf(old) !== -1) select.value = old;
+  };
+  fill('adminPklFilterKelas', kelas, 'Semua kelas');
+  fill('adminPklFilterJurusan', jurusan, 'Semua jurusan');
+}
+function setAdminPklView(view) {
+  adminPklView = view === 'penguji' ? 'penguji' : 'rekap';
+  const rekapBtn = document.getElementById('adminPklViewRekap');
+  const pengujiBtn = document.getElementById('adminPklViewPenguji');
+  if (rekapBtn) rekapBtn.className = adminPklView === 'rekap'
+    ? 'rounded-md bg-white px-3 py-2 text-sm font-bold text-blue-700 shadow-sm'
+    : 'rounded-md px-3 py-2 text-sm font-semibold text-slate-600 hover:text-slate-900';
+  if (pengujiBtn) pengujiBtn.className = adminPklView === 'penguji'
+    ? 'rounded-md bg-white px-3 py-2 text-sm font-bold text-blue-700 shadow-sm'
+    : 'rounded-md px-3 py-2 text-sm font-semibold text-slate-600 hover:text-slate-900';
+  renderAdminPkl();
+}
+function adminPklFilteredRows() {
+  if (!adminPklData) return [];
+  const search = document.getElementById('adminPklSearch');
+  const kelasEl = document.getElementById('adminPklFilterKelas');
+  const jurusanEl = document.getElementById('adminPklFilterJurusan');
+  const q = String(search ? search.value : '').trim().toLowerCase();
+  const kelas = String(kelasEl ? kelasEl.value : '');
+  const jurusan = String(jurusanEl ? jurusanEl.value : '');
+  const source = adminPklView === 'rekap' ? adminPklData.rekap : adminPklData.perPenguji;
+  return source.filter(function (row) {
+    if (kelas && String(row.kelas || '') !== kelas) return false;
+    if (jurusan && String(row.jurusan || '') !== jurusan) return false;
+    if (!q) return true;
+    const haystack = adminPklView === 'rekap'
+      ? [row.nis,row.nama,row.kelas,row.jurusan,row.tempat,row.predikat,JSON.stringify(row.detailPenguji || {})].join(' ')
+      : [row.nis,row.nama,row.kelas,row.jurusan,row.penguji,row.usernamePenguji,row.peran,row.timestamp,row.predikat].join(' ');
+    return haystack.toLowerCase().includes(q);
+  });
+}
+function renderAdminPkl() {
+  if (!adminPklData) return;
+  const rekap = adminPklData.rekap || [];
+  const penguji = adminPklData.perPenguji || [];
+  const statSiswa = document.getElementById('adminPklStatSiswa');
+  const statPenguji = document.getElementById('adminPklStatPenguji');
+  const statRata = document.getElementById('adminPklStatRata');
+  if (statSiswa) statSiswa.textContent = rekap.length.toLocaleString('id-ID');
+  if (statPenguji) statPenguji.textContent = adminPklDistinctExaminer(penguji).toLocaleString('id-ID');
+  if (statRata) statRata.textContent = rekap.length
+    ? (rekap.reduce((sum, row) => sum + adminPklNum(row.total), 0) / rekap.length).toLocaleString('id-ID', { maximumFractionDigits: 1 })
+    : '–';
+
+  const head = document.getElementById('adminPklTableHead');
+  const body = document.getElementById('adminPklTableBody');
+  const status = document.getElementById('adminPklStatus');
+  const count = document.getElementById('adminPklCount');
+  if (!head || !body || !status || !count) return;
+
+  const rows = adminPklFilteredRows();
+  count.textContent = 'Menampilkan ' + rows.length.toLocaleString('id-ID') + ' dari ' +
+    (adminPklView === 'rekap' ? rekap.length : penguji.length).toLocaleString('id-ID') +
+    (adminPklView === 'rekap' ? ' siswa' : ' catatan penguji');
+  status.className = 'px-4 py-3 text-sm text-slate-500';
+  status.textContent = adminPklView === 'rekap'
+    ? 'Rekap rata-rata nilai dari seluruh penguji untuk setiap siswa.'
+    : 'Seluruh catatan nilai per penguji, termasuk riwayat penilaiannya.';
+  if (!rows.length) {
+    head.innerHTML = '';
+    body.innerHTML = '<tr><td class="p-8 text-center text-slate-400" colspan="13">' +
+      (rekap.length || penguji.length ? 'Tidak ada data yang cocok dengan filter.' : 'Belum ada nilai PKL tersimpan.') +
+      '</td></tr>';
+    return;
+  }
+
+  if (adminPklView === 'rekap') {
+    head.innerHTML = '<tr><th class="px-3 py-3">No</th><th class="px-3 py-3">Siswa</th><th class="px-3 py-3">Kelas / Jurusan</th><th class="px-3 py-3 text-center">Penguji</th><th class="px-3 py-3 text-center">Sist.</th><th class="px-3 py-3 text-center">Isi</th><th class="px-3 py-3 text-center">Paham</th><th class="px-3 py-3 text-center">Pres.</th><th class="px-3 py-3 text-center">Tanya</th><th class="px-3 py-3 text-center">Total</th><th class="px-3 py-3">Predikat</th><th class="px-3 py-3 text-center">Detail</th></tr>';
+    body.innerHTML = rows.map(function (row, index) {
+      const nis = String(row.nis || '');
+      return '<tr class="hover:bg-blue-50/50">' +
+        '<td class="px-3 py-3 text-slate-400">' + (index + 1) + '</td>' +
+        '<td class="px-3 py-3"><strong class="block text-slate-800">' + adminPklEsc(row.nama || '-') + '</strong><span class="text-xs text-slate-500">' + adminPklEsc(nis) + '</span></td>' +
+        '<td class="px-3 py-3"><span class="block text-slate-700">' + adminPklEsc(row.kelas || '-') + '</span><span class="text-xs text-slate-500">' + adminPklEsc(row.jurusan || '-') + '</span></td>' +
+        '<td class="px-3 py-3 text-center tabular-nums">' + adminPklNum(row.jumlahPenguji) + '</td>' +
+        '<td class="px-3 py-3 text-center tabular-nums">' + adminPklNum(row.sistematika) + '</td>' +
+        '<td class="px-3 py-3 text-center tabular-nums">' + adminPklNum(row.isi) + '</td>' +
+        '<td class="px-3 py-3 text-center tabular-nums">' + adminPklNum(row.pemahaman) + '</td>' +
+        '<td class="px-3 py-3 text-center tabular-nums">' + adminPklNum(row.presentasi) + '</td>' +
+        '<td class="px-3 py-3 text-center tabular-nums">' + adminPklNum(row.tanyaJawab) + '</td>' +
+        '<td class="px-3 py-3 text-center font-black text-slate-800 tabular-nums">' + adminPklNum(row.total) + '</td>' +
+        '<td class="px-3 py-3"><span class="rounded-full px-2.5 py-1 text-xs font-bold ' + adminPklPredikat(row.predikat) + '">' + adminPklEsc(row.predikat || '-') + '</span></td>' +
+        '<td class="px-3 py-3 text-center"><button type="button" data-nis="' + adminPklEsc(nis) + '" onclick="showAdminPklDetail(this.dataset.nis)" class="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-100">Lihat</button></td>' +
+      '</tr>';
+    }).join('');
+  } else {
+    head.innerHTML = '<tr><th class="px-3 py-3">No</th><th class="px-3 py-3">Tanggal</th><th class="px-3 py-3">Siswa</th><th class="px-3 py-3">Kelas / Jurusan</th><th class="px-3 py-3">Penguji</th><th class="px-3 py-3">Peran</th><th class="px-3 py-3 text-center">Sist.</th><th class="px-3 py-3 text-center">Isi</th><th class="px-3 py-3 text-center">Paham</th><th class="px-3 py-3 text-center">Pres.</th><th class="px-3 py-3 text-center">Tanya</th><th class="px-3 py-3 text-center">Total</th><th class="px-3 py-3">Predikat</th></tr>';
+    body.innerHTML = rows.map(function (row, index) {
+      return '<tr class="hover:bg-blue-50/50">' +
+        '<td class="px-3 py-3 text-slate-400">' + (index + 1) + '</td>' +
+        '<td class="px-3 py-3 whitespace-nowrap text-xs text-slate-500">' + adminPklEsc(row.timestamp || '-') + '</td>' +
+        '<td class="px-3 py-3"><strong class="block text-slate-800">' + adminPklEsc(row.nama || '-') + '</strong><span class="text-xs text-slate-500">' + adminPklEsc(row.nis || '-') + '</span></td>' +
+        '<td class="px-3 py-3"><span class="block text-slate-700">' + adminPklEsc(row.kelas || '-') + '</span><span class="text-xs text-slate-500">' + adminPklEsc(row.jurusan || '-') + '</span></td>' +
+        '<td class="px-3 py-3 text-slate-700">' + adminPklEsc(row.penguji || '-') + '</td>' +
+        '<td class="px-3 py-3 text-slate-600">' + adminPklEsc(row.peran || '-') + '</td>' +
+        '<td class="px-3 py-3 text-center">' + adminPklNum(row.sistematika) + '</td>' +
+        '<td class="px-3 py-3 text-center">' + adminPklNum(row.isi) + '</td>' +
+        '<td class="px-3 py-3 text-center">' + adminPklNum(row.pemahaman) + '</td>' +
+        '<td class="px-3 py-3 text-center">' + adminPklNum(row.presentasi) + '</td>' +
+        '<td class="px-3 py-3 text-center">' + adminPklNum(row.tanyaJawab) + '</td>' +
+        '<td class="px-3 py-3 text-center font-black text-slate-800">' + adminPklNum(row.total) + '</td>' +
+        '<td class="px-3 py-3"><span class="rounded-full px-2.5 py-1 text-xs font-bold ' + adminPklPredikat(row.predikat) + '">' + adminPklEsc(row.predikat || '-') + '</span></td>' +
+      '</tr>';
+    }).join('');
+  }
+}
+function showAdminPklDetail(nis) {
+  const row = (adminPklData && adminPklData.rekap || []).find(item => String(item.nis || '') === String(nis || ''));
+  if (!row) return;
+  const details = Object.keys(row.detailPenguji || {}).map(function (role) {
+    return { role: role, examiner: row.detailPenguji[role] || {} };
+  });
+  const table = details.length
+    ? '<div class="overflow-x-auto"><table class="w-full min-w-[680px] text-left text-xs"><thead><tr class="bg-slate-100"><th class="p-2">Penguji</th><th class="p-2">Peran</th><th class="p-2 text-center">Sist.</th><th class="p-2 text-center">Isi</th><th class="p-2 text-center">Paham</th><th class="p-2 text-center">Pres.</th><th class="p-2 text-center">Tanya</th><th class="p-2 text-center">Total</th><th class="p-2">Predikat</th></tr></thead><tbody>' +
+      details.map(function (d) {
+        return '<tr class="border-b"><td class="p-2">' + adminPklEsc(d.examiner.nama || '-') + '</td><td class="p-2">' + adminPklEsc(d.role) + '</td><td class="p-2 text-center">' + adminPklNum(d.examiner.sistematika) + '</td><td class="p-2 text-center">' + adminPklNum(d.examiner.isi) + '</td><td class="p-2 text-center">' + adminPklNum(d.examiner.pemahaman) + '</td><td class="p-2 text-center">' + adminPklNum(d.examiner.presentasi) + '</td><td class="p-2 text-center">' + adminPklNum(d.examiner.tanyaJawab) + '</td><td class="p-2 text-center font-bold">' + adminPklNum(d.examiner.total) + '</td><td class="p-2">' + adminPklEsc(d.examiner.predikat || '-') + '</td></tr>';
+      }).join('') +
+      '</tbody></table></div>'
+    : '<p class="text-sm text-slate-500">Belum ada rincian penguji.</p>';
+  Swal.fire({
+    title: 'Rincian Nilai PKL',
+    html: '<div class="text-left"><div class="mb-3 rounded-lg bg-slate-50 p-3 text-sm"><strong>' + adminPklEsc(row.nama || '-') + '</strong><p class="text-xs text-slate-500">NIS ' + adminPklEsc(row.nis) + ' · ' + adminPklEsc(row.kelas || '-') + ' ' + adminPklEsc(row.jurusan || '') + '</p><p class="mt-1 text-xs text-slate-600">Rata-rata akhir: <strong>' + adminPklNum(row.total) + '</strong> · ' + adminPklEsc(row.predikat || '-') + '</p></div>' + table + '</div>',
+    width: 'min(96vw, 1040px)',
+    confirmButtonText: 'Tutup'
+  });
 }
 
 </script>
