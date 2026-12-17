@@ -4262,6 +4262,16 @@ function getSiswaKelas12(program) {
  */
 function submitNilaiPkl(form) {
   try {
+    const batasNilai = { sistematika: 20, isi: 25, pemahaman: 20, presentasi: 15, tanya_jawab: 20 };
+    const nilaiForm = form && form.nilai ? form.nilai : {};
+    const aspekNilai = Object.keys(batasNilai);
+    for (let i = 0; i < aspekNilai.length; i++) {
+      const aspek = aspekNilai[i];
+      const skor = Number(nilaiForm[aspek] || 0);
+      if (!Number.isFinite(skor) || skor < 0 || skor > batasNilai[aspek]) {
+        return { status: 'error', message: 'Skor ' + aspek.replace('_', ' ') + ' maksimal ' + batasNilai[aspek] + '.' };
+      }
+    }
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     let sheet = ss.getSheetByName('Nilai_PKL');
     
@@ -9120,10 +9130,14 @@ function doPost(e) {
       });
       if (!siswaValid) return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Siswa PKL tidak sesuai dengan daftar siswa yang sah.' });
       const nilai = form.nilai || {};
-      const nilaiAngka = ['sistematika', 'isi', 'pemahaman', 'presentasi', 'tanya_jawab'];
+      const batasNilai = { sistematika: 20, isi: 25, pemahaman: 20, presentasi: 15, tanya_jawab: 20 };
+      const nilaiAngka = Object.keys(batasNilai);
       for (let i = 0; i < nilaiAngka.length; i++) {
-        const n = Number(nilai[nilaiAngka[i]]);
-        if (!Number.isFinite(n) || n < 0 || n > 25) return _jsonApiResponse_({ ok: false, code: 'BAD_REQUEST', message: 'Rentang nilai PKL tidak valid.' });
+        const aspek = nilaiAngka[i];
+        const n = Number(nilai[aspek] || 0);
+        if (!Number.isFinite(n) || n < 0 || n > batasNilai[aspek]) {
+          return _jsonApiResponse_({ ok: false, code: 'BAD_REQUEST', message: 'Skor ' + aspek.replace('_', ' ') + ' maksimal ' + batasNilai[aspek] + '.' });
+        }
       }
       form.username_penguji = username;
       form.nama_penguji = _getCbtDisplayName_(username, 'Akun_Guru');
