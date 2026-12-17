@@ -1823,13 +1823,13 @@ window.MathJax = {
                     </div>
                 </div>
                 <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
-                    <h3 class="text-sm font-bold text-slate-700 mb-3">C. Aspek Penilaian (maks 25 per aspek)</h3>
+                    <h3 class="text-sm font-bold text-slate-700 mb-3">C. Aspek Penilaian (maksimum total 100 poin)</h3>
                     <div class="space-y-3">
                         <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-lg border">
                             <div class="w-8 h-8 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center font-bold text-sm">1</div>
                             <div class="flex-1"><p class="text-sm font-bold">Sistematika Laporan</p><p class="text-xs text-slate-500">Kelengkapan & urutan isi laporan</p></div>
-                            <div class="text-right"><p class="text-[10px] font-semibold text-slate-500">Maks: 25</p>
-                                <input type="number" min="0" max="25" class="pkl-nilai-input w-20 px-2 py-1.5 border rounded-lg text-center text-sm" data-max="25" data-aspek="sistematika" oninput="hitungTotalPkl()"></div>
+                            <div class="text-right"><p class="text-[10px] font-semibold text-slate-500">Maks: 20</p>
+                                <input type="number" min="0" max="20" class="pkl-nilai-input w-20 px-2 py-1.5 border rounded-lg text-center text-sm" data-max="20" data-aspek="sistematika" oninput="hitungTotalPkl()"></div>
                         </div>
                         <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-lg border">
                             <div class="w-8 h-8 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center font-bold text-sm">2</div>
@@ -1840,20 +1840,20 @@ window.MathJax = {
                         <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-lg border">
                             <div class="w-8 h-8 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center font-bold text-sm">3</div>
                             <div class="flex-1"><p class="text-sm font-bold">Pemahaman Materi</p><p class="text-xs text-slate-500">Penguasaan materi saat sidang</p></div>
-                            <div class="text-right"><p class="text-[10px] font-semibold text-slate-500">Maks: 25</p>
-                                <input type="number" min="0" max="25" class="pkl-nilai-input w-20 px-2 py-1.5 border rounded-lg text-center text-sm" data-max="25" data-aspek="pemahaman" oninput="hitungTotalPkl()"></div>
+                            <div class="text-right"><p class="text-[10px] font-semibold text-slate-500">Maks: 20</p>
+                                <input type="number" min="0" max="20" class="pkl-nilai-input w-20 px-2 py-1.5 border rounded-lg text-center text-sm" data-max="20" data-aspek="pemahaman" oninput="hitungTotalPkl()"></div>
                         </div>
                         <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-lg border">
                             <div class="w-8 h-8 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center font-bold text-sm">4</div>
                             <div class="flex-1"><p class="text-sm font-bold">Kemampuan Presentasi</p><p class="text-xs text-slate-500">Penyampaian saat sidang</p></div>
-                            <div class="text-right"><p class="text-[10px] font-semibold text-slate-500">Maks: 25</p>
-                                <input type="number" min="0" max="25" class="pkl-nilai-input w-20 px-2 py-1.5 border rounded-lg text-center text-sm" data-max="25" data-aspek="presentasi" oninput="hitungTotalPkl()"></div>
+                            <div class="text-right"><p class="text-[10px] font-semibold text-slate-500">Maks: 15</p>
+                                <input type="number" min="0" max="15" class="pkl-nilai-input w-20 px-2 py-1.5 border rounded-lg text-center text-sm" data-max="15" data-aspek="presentasi" oninput="hitungTotalPkl()"></div>
                         </div>
                         <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-lg border">
                             <div class="w-8 h-8 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center font-bold text-sm">5</div>
                             <div class="flex-1"><p class="text-sm font-bold">Tanya Jawab</p><p class="text-xs text-slate-500">Respons terhadap pertanyaan penguji</p></div>
-                            <div class="text-right"><p class="text-[10px] font-semibold text-slate-500">Maks: 25</p>
-                                <input type="number" min="0" max="25" class="pkl-nilai-input w-20 px-2 py-1.5 border rounded-lg text-center text-sm" data-max="25" data-aspek="tanya_jawab" oninput="hitungTotalPkl()"></div>
+                            <div class="text-right"><p class="text-[10px] font-semibold text-slate-500">Maks: 20</p>
+                                <input type="number" min="0" max="20" class="pkl-nilai-input w-20 px-2 py-1.5 border rounded-lg text-center text-sm" data-max="20" data-aspek="tanya_jawab" oninput="hitungTotalPkl()"></div>
                         </div>
                     </div>
                     <div class="mt-4 p-4 bg-emerald-50 rounded-xl border border-emerald-200 flex items-center justify-between">
@@ -6993,7 +6993,7 @@ function resetFormPkl() {
     function ta() { var d = new Date(), y = d.getFullYear(); return d.getMonth() >= 6 ? y + '/' + (y + 1) : (y - 1) + '/' + y; }
     function tglPanjang() { return new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); }
     function maks() {
-        var m = { sistematika: 25, isi: 25, pemahaman: 20, presentasi: 25, tanyaJawab: 25 };
+        var m = { sistematika: 20, isi: 25, pemahaman: 20, presentasi: 15, tanyaJawab: 20 };
         var ins = document.querySelectorAll('.pkl-nilai-input');
         for (var i = 0; i < ins.length; i++) {
             var a = ins[i].getAttribute('data-aspek'), mx = parseInt(ins[i].getAttribute('data-max'), 10);
