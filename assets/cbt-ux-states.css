@@ -151,3 +151,43 @@
 #cbt-ux-offline .cbt-ux-offline-icon svg { width:17px;height:17px; }
 .cbt-ux-toast-icon svg { width:16px;height:16px; }
 .cbt-ux-empty-icon svg { width:22px;height:22px; }
+
+/* Make the SVG glyph itself the visual focus; remove the filled blue tile. */
+.cbt-ux-toast-icon {
+  background: transparent !important;
+  color: #2458d9 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+.cbt-ux-toast[data-kind="success"] .cbt-ux-toast-icon {
+  background: transparent !important;
+  color: #128052 !important;
+}
+.cbt-ux-toast[data-kind="error"] .cbt-ux-toast-icon {
+  background: transparent !important;
+  color: #bd3344 !important;
+}
+.cbt-ux-empty-icon {
+  background: transparent !important;
+  color: #2458d9 !important;
+  border-radius: 0 !important;
+}
+.cbt-ux-toast-icon svg,
+.cbt-ux-empty-icon svg {
+  width: 20px !important;
+  height: 20px !important;
+  stroke: currentColor !important;
+  stroke-width: 2 !important;
+  fill: none !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+#cbt-ux-offline .cbt-ux-offline-icon {
+  background: #fff0cc !important;
+  color: #75430b !important;
+}
+#cbt-ux-offline .cbt-ux-offline-icon svg {
+  stroke: currentColor !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
