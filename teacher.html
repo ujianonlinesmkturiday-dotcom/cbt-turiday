@@ -7372,7 +7372,10 @@ function resetFormPkl() {
             Array.prototype.forEach.call(tb.rows, function (tr) {
                 if (tr.getAttribute('data-pkl-cetak')) return;
                 tr.setAttribute('data-pkl-cetak', '1');
-                if (tr.cells.length === 1 && tr.cells[0].colSpan > 1) { tr.cells[0].colSpan = 13; return; }
+                if (tr.cells.length === 1 && tr.cells[0].colSpan > 1) {
+                    tr.cells[0].colSpan = id === 'pklPerPengujiBody' ? 14 : 13;
+                    return;
+                }
                 if (tr.cells.length < 12) return;
                 var nis = (tr.cells[1].textContent || '').trim();
                 var td = document.createElement('td'); td.className = 'px-3 py-2 text-center';
