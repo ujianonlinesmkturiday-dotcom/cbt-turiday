@@ -2037,3 +2037,28 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) {
   animation: studentCodeSpin .7s linear infinite;
 }
 .student-exam-verify-button[hidden] { display: none !important; }
+
+
+/* Subject artwork: crisp line SVG without the empty blue placeholder tile. */
+.cbt-student-subject-icon {
+  width: 34px !important;
+  height: 34px !important;
+  flex: 0 0 34px !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #3478f6 !important;
+  font-size: 0 !important;
+}
+.cbt-student-subject-icon svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+  overflow: visible;
+}
+.cbt-student-subject-icon svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
