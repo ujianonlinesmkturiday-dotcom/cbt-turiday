@@ -11,6 +11,18 @@
   let progressDelay = null;
   let progressHide = null;
 
+  const ICONS = {
+    offline: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8.5a15.5 15.5 0 0 1 18 0M6.5 12a10 10 0 0 1 8.2-2.2M10 15.5a4.5 4.5 0 0 1 3.1-.8M3 3l18 18" /></svg>',
+    success: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.2 4.2L19 7" /></svg>',
+    error: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5 21 20H3L12 3.5Z"/><path d="M12 9v4.5M12 16.5h.01"/></svg>',
+    info: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg>',
+    empty: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7.5h16v12H4zM3 4.5h18M8 11.5h8M8 15.5h5"/></svg>'
+  };
+
+  function setIcon(node, kind) {
+    if (node && ICONS[kind]) node.innerHTML = ICONS[kind];
+  }
+
   function create(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -39,7 +51,8 @@
       banner.id = 'cbt-ux-offline';
       banner.setAttribute('role', 'status');
       banner.setAttribute('aria-live', 'polite');
-      const icon = create('span', 'cbt-ux-offline-icon', '⌁');
+      const icon = create('span', 'cbt-ux-offline-icon');
+      setIcon(icon, 'offline');
       const copy = create('div');
       const title = create('strong', '', 'Koneksi internet terputus');
       const message = create('p', '', 'Data yang sudah tampil tetap dapat dibaca. Perubahan belum dapat disimpan sampai koneksi kembali.');
@@ -116,7 +129,8 @@
     const item = create('div', 'cbt-ux-toast');
     item.dataset.kind = kind;
     item.setAttribute('role', kind === 'error' ? 'alert' : 'status');
-    const icon = create('span', 'cbt-ux-toast-icon', kind === 'success' ? '✓' : kind === 'error' ? '!' : 'i');
+    const icon = create('span', 'cbt-ux-toast-icon');
+    setIcon(icon, kind === 'success' ? 'success' : kind === 'error' ? 'error' : 'info');
     const copy = create('div', 'cbt-ux-toast-copy');
     copy.append(create('strong', '', title), create('p', '', message));
     item.append(icon, copy);
@@ -177,7 +191,9 @@
     const opts = options || {};
     const panel = create('section', 'cbt-ux-empty');
     panel.setAttribute('role', 'status');
-    panel.appendChild(create('div', 'cbt-ux-empty-icon', opts.icon || '▧'));
+    const emptyIcon = create('div', 'cbt-ux-empty-icon');
+    setIcon(emptyIcon, 'empty');
+    panel.appendChild(emptyIcon);
     panel.appendChild(create('strong', '', opts.title || 'Belum ada data'));
     panel.appendChild(create('p', '', opts.description || 'Data akan ditampilkan di sini setelah tersedia.'));
     if (opts.actionLabel && typeof opts.onAction === 'function') {

@@ -134,3 +134,20 @@
 @media(prefers-reduced-motion:reduce) {
   .cbt-ux-loading-note { transition:none !important; }
 }
+
+/* State icons are authored SVG strokes, not font glyphs or emoji. */
+#cbt-ux-offline .cbt-ux-offline-icon svg,
+.cbt-ux-toast-icon svg,
+.cbt-ux-empty-icon svg {
+  display:block;
+  width:18px;
+  height:18px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+#cbt-ux-offline .cbt-ux-offline-icon svg { width:17px;height:17px; }
+.cbt-ux-toast-icon svg { width:16px;height:16px; }
+.cbt-ux-empty-icon svg { width:22px;height:22px; }
