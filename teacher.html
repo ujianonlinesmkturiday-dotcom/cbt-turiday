@@ -1829,31 +1829,31 @@ window.MathJax = {
                             <div class="w-8 h-8 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center font-bold text-sm">1</div>
                             <div class="flex-1"><p class="text-sm font-bold">Sistematika Laporan</p><p class="text-xs text-slate-500">Kelengkapan & urutan isi laporan</p></div>
                             <div class="text-right"><p class="text-[10px] font-semibold text-slate-500">Maks: 20</p>
-                                <input type="number" min="0" max="20" class="pkl-nilai-input w-20 px-2 py-1.5 border rounded-lg text-center text-sm" data-max="20" data-aspek="sistematika" oninput="hitungTotalPkl()"></div>
+                                <input type="number" min="0" max="20" class="pkl-nilai-input w-20 px-2 py-1.5 border rounded-lg text-center text-sm" data-max="20" data-aspek="sistematika" oninput="hitungTotalPkl(this)"></div>
                         </div>
                         <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-lg border">
                             <div class="w-8 h-8 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center font-bold text-sm">2</div>
                             <div class="flex-1"><p class="text-sm font-bold">Isi Laporan PKL</p><p class="text-xs text-slate-500">Kesesuaian isi dan proses</p></div>
                             <div class="text-right"><p class="text-[10px] font-semibold text-slate-500">Maks: 25</p>
-                                <input type="number" min="0" max="25" class="pkl-nilai-input w-20 px-2 py-1.5 border rounded-lg text-center text-sm" data-max="25" data-aspek="isi" oninput="hitungTotalPkl()"></div>
+                                <input type="number" min="0" max="25" class="pkl-nilai-input w-20 px-2 py-1.5 border rounded-lg text-center text-sm" data-max="25" data-aspek="isi" oninput="hitungTotalPkl(this)"></div>
                         </div>
                         <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-lg border">
                             <div class="w-8 h-8 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center font-bold text-sm">3</div>
                             <div class="flex-1"><p class="text-sm font-bold">Pemahaman Materi</p><p class="text-xs text-slate-500">Penguasaan materi saat sidang</p></div>
                             <div class="text-right"><p class="text-[10px] font-semibold text-slate-500">Maks: 20</p>
-                                <input type="number" min="0" max="20" class="pkl-nilai-input w-20 px-2 py-1.5 border rounded-lg text-center text-sm" data-max="20" data-aspek="pemahaman" oninput="hitungTotalPkl()"></div>
+                                <input type="number" min="0" max="20" class="pkl-nilai-input w-20 px-2 py-1.5 border rounded-lg text-center text-sm" data-max="20" data-aspek="pemahaman" oninput="hitungTotalPkl(this)"></div>
                         </div>
                         <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-lg border">
                             <div class="w-8 h-8 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center font-bold text-sm">4</div>
                             <div class="flex-1"><p class="text-sm font-bold">Kemampuan Presentasi</p><p class="text-xs text-slate-500">Penyampaian saat sidang</p></div>
                             <div class="text-right"><p class="text-[10px] font-semibold text-slate-500">Maks: 15</p>
-                                <input type="number" min="0" max="15" class="pkl-nilai-input w-20 px-2 py-1.5 border rounded-lg text-center text-sm" data-max="15" data-aspek="presentasi" oninput="hitungTotalPkl()"></div>
+                                <input type="number" min="0" max="15" class="pkl-nilai-input w-20 px-2 py-1.5 border rounded-lg text-center text-sm" data-max="15" data-aspek="presentasi" oninput="hitungTotalPkl(this)"></div>
                         </div>
                         <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-lg border">
                             <div class="w-8 h-8 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center font-bold text-sm">5</div>
                             <div class="flex-1"><p class="text-sm font-bold">Tanya Jawab</p><p class="text-xs text-slate-500">Respons terhadap pertanyaan penguji</p></div>
                             <div class="text-right"><p class="text-[10px] font-semibold text-slate-500">Maks: 20</p>
-                                <input type="number" min="0" max="20" class="pkl-nilai-input w-20 px-2 py-1.5 border rounded-lg text-center text-sm" data-max="20" data-aspek="tanya_jawab" oninput="hitungTotalPkl()"></div>
+                                <input type="number" min="0" max="20" class="pkl-nilai-input w-20 px-2 py-1.5 border rounded-lg text-center text-sm" data-max="20" data-aspek="tanya_jawab" oninput="hitungTotalPkl(this)"></div>
                         </div>
                     </div>
                     <div class="mt-4 p-4 bg-emerald-50 rounded-xl border border-emerald-200 flex items-center justify-between">
@@ -4540,13 +4540,16 @@ function closeModalDetailKelas() {
       document.getElementById('pklTempat').value = opt.getAttribute('data-tempat')||'-';
       document.getElementById('pklWaktu').value = opt.getAttribute('data-waktu')||'-';
     };
-    window.hitungTotalPkl = function() {
+    window.hitungTotalPkl = function(changedInput) {
       let total = 0;
+      const editing = !!pklEditTarget;
       document.querySelectorAll('.pkl-nilai-input').forEach(input => {
         let val = parseInt(input.value)||0;
         const max = parseInt(input.getAttribute('data-max'))||100;
-        if (val>max) { input.value=max; val=max; }
-        if (val<0) { input.value=0; val=0; }
+        if (!editing || input === changedInput) {
+          if (val>max) { input.value=max; val=max; }
+          if (val<0) { input.value=0; val=0; }
+        }
         total += val;
       });
       const totalEl = document.getElementById('pklTotalSkor');
@@ -4600,6 +4603,11 @@ function closeModalDetailKelas() {
         });
         pklEditTarget = { timestampMs: Number(row.ms), nis: String(row.nis), peran: String(row.peran) };
         hitungTotalPkl();
+        const batas = { sistematika: 20, isi: 25, pemahaman: 20, presentasi: 15, tanya_jawab: 20 };
+        const melebihi = Object.keys(batas).filter(function (key) { return Number(values[key] || 0) > batas[key]; });
+        if (melebihi.length) {
+          Swal.fire('Nilai lama perlu disesuaikan', 'Aspek ' + melebihi.map(function (key) { return key.replace('_', ' '); }).join(', ') + ' melebihi batas rubrik baru. Sesuaikan sebelum menyimpan.', 'warning');
+        }
         const submit = document.getElementById('btnSubmitPkl');
         if (submit) submit.textContent = 'SIMPAN PERUBAHAN NILAI';
         const cancel = document.getElementById('btnCancelEditPkl');
@@ -7016,14 +7024,17 @@ function pklOnSiswaChange() {
     set('pklWaktu', s ? s.waktu_pkl : '');
 }
 
-function hitungTotalPkl() {
+function hitungTotalPkl(changedInput) {
     var total = 0;
+    var editing = !!pklEditTarget;
     var inputs = document.querySelectorAll('.pkl-nilai-input');
     for (var i = 0; i < inputs.length; i++) {
         var max = parseInt(inputs[i].getAttribute('data-max'), 10) || 25;
         var v = parseInt(inputs[i].value, 10) || 0;
-        if (v < 0) v = 0;
-        if (v > max) v = max;
+        if (!editing || inputs[i] === changedInput) {
+            if (v < 0) v = 0;
+            if (v > max) v = max;
+        }
         inputs[i].value = v;
         total += v;
     }
