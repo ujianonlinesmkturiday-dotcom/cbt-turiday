@@ -17,18 +17,44 @@
     if (node) node.textContent = value;
   }
 
-  function subjectIcon(subject) {
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const SUBJECT_ICON_PATHS = {
+    calculator: 'M7 3.75h10A1.75 1.75 0 0 1 18.75 5.5v13A1.75 1.75 0 0 1 17 20.25H7A1.75 1.75 0 0 1 5.25 18.5v-13A1.75 1.75 0 0 1 7 3.75Z M8 7.25h8 M8.25 11h.01 M12 11h.01 M15.75 11h.01 M8.25 15h.01 M12 15h.01 M15.75 15h.01',
+    globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z M3 12h18 M12 3c2.35 2.55 3.55 5.55 3.55 9S14.35 18.45 12 21 M12 3c-2.35 2.55-3.55 5.55-3.55 9S9.65 18.45 12 21',
+    book: 'M12 6.2c-2.4-1.55-5.2-1.8-8.5-1.2v13.2c3.3-.6 6.1-.35 8.5 1.2m0-13.2c2.4-1.55 5.2-1.8 8.5-1.2v13.2c-3.3-.6-6.1-.35-8.5 1.2m0-13.2v13.2',
+    history: 'M3.5 9.25 12 4l8.5 5.25H3.5Zm2 0v8.1m4.3-8.1v8.1m4.4-8.1v8.1m4.3-8.1v8.1M3 19h18M2 21.5h20',
+    tools: 'M14.8 6.2a4 4 0 0 0-5.3 5.3L4.2 16.8a1.7 1.7 0 0 0 2.4 2.4l5.3-5.3a4 4 0 0 0 5.3-5.3l-2.1 2.1-2.8-2.8 2.5-1.7Z',
+    sports: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Z M12 7l3.1 2.2-1.2 3.6h-3.8L8.9 9.2 12 7Zm0-3.5v3.5m3.1 2.2 3.2-1.2m-4.4 4.8 1.9 3m-6.8-6.6-3.3-1.2m4.5 4.8-1.9 3',
+    scales: 'M12 4v16M8 20h8M6 7h12M6 7l-2.5 6h5L6 7Zm12 0-2.5 6h5L18 7Z',
+    laptop: 'M5 5.25h14A1.75 1.75 0 0 1 20.75 7v9H3.25V7A1.75 1.75 0 0 1 5 5.25ZM2 19h20l-1 1.25H3L2 19Z',
+    flask: 'M9 3.75h6M10 3.75v5L5 17.5a2 2 0 0 0 1.75 2.75h10.5A2 2 0 0 0 19 17.5L14 8.75v-5M7.5 15h9'
+  };
+
+  function subjectIconKey(subject) {
     const value = String(subject || '').toLowerCase();
-    if (value.includes('matematika')) return '📐';
-    if (value.includes('bahasa inggris')) return '🌐';
-    if (value.includes('bahasa')) return '📝';
-    if (value.includes('sejarah')) return '🏛️';
-    if (value.includes('produktif') || value.includes('kejuruan') || value.includes('teknik')) return '🛠️';
-    if (value.includes('agama')) return '📖';
-    if (value.includes('olahraga') || value.includes('pjok')) return '⚽';
-    if (value.includes('pkn') || value.includes('pancasila')) return '⚖️';
-    if (value.includes('informatika') || value.includes('komputer')) return '💻';
-    return '📚';
+    if (value.includes('matematika')) return 'calculator';
+    if (value.includes('bahasa inggris') || value.includes('geografi')) return 'globe';
+    if (value.includes('sejarah')) return 'history';
+    if (value.includes('produktif') || value.includes('kejuruan') || value.includes('teknik')) return 'tools';
+    if (value.includes('olahraga') || value.includes('pjok')) return 'sports';
+    if (value.includes('pkn') || value.includes('pancasila')) return 'scales';
+    if (value.includes('informatika') || value.includes('komputer')) return 'laptop';
+    if (value.includes('fisika') || value.includes('kimia') || value.includes('biologi')) return 'flask';
+    return 'book';
+  }
+
+  function makeSubjectIcon(subject) {
+    const wrapper = makeNode('span', 'cbt-student-subject-icon');
+    wrapper.setAttribute('aria-hidden', 'true');
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('focusable', 'false');
+    svg.setAttribute('class', 'cbt-student-subject-svg');
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', SUBJECT_ICON_PATHS[subjectIconKey(subject)]);
+    svg.appendChild(path);
+    wrapper.appendChild(svg);
+    return wrapper;
   }
 
   function makeNode(tag, className, value) {
@@ -103,7 +129,7 @@
     const card = makeNode('article', 'cbt-student-schedule-card');
     const top = makeNode('div', 'cbt-student-schedule-card-top');
     const subject = makeNode('div', 'cbt-student-subject');
-    const icon = makeNode('span', 'cbt-student-subject-icon', subjectIcon(item.mapel));
+    const icon = makeSubjectIcon(item.mapel);
     const copy = makeNode('div', 'cbt-student-subject-copy');
     const title = makeNode('h3', '', text(item.mapel, 'Ujian'));
     const meta = makeNode('p', '', [item.kelas, item.jurusan, item.jenis].filter(Boolean).join(' • ') || 'Mata pelajaran');
