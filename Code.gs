@@ -8127,6 +8127,10 @@ function getRekapNilaiPklAdmin() {
     return _getRekapNilaiPkl_('', true);
 }
 
+function getRekapNilaiPklKeseluruhan() {
+    return _getRekapNilaiPkl_('', true);
+}
+
 function _getRekapNilaiPkl_(usernameGuru, includeAll) {
     try {
         const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
@@ -9084,7 +9088,7 @@ function _vercelRpcAllowlist_() {
       'checkIsPengujiPkl','getAnalisisButirSoal','getArsipKoreksi','getArsipSoal',
       'getDaftarTahunAjaran','getDiaksesGuru','getIdentitasSekolah','getListKoreksi',
       'getMapelAksesGuru','getMasterMapel','getRekapArsipNilai','getRekapNilai',
-      'getRekapNilaiPkl','getRiwayatAnalisis','getSiswaKelas12','getSoalById',
+      'getRekapNilaiPkl','getRekapNilaiPklKeseluruhan','getRiwayatAnalisis','getSiswaKelas12','getSoalById',
       'getBankSoal','hapusRiwayatAnalisis','hapusSoalBulk','hapusSoalById',
       'simpanRiwayatAnalisis','simpanSoalDariExcel','simpanSoalDenganGambarBase64',
       'submitNilaiPkl','updateNilaiPkl','hapusNilaiPkl','updateAkun','updateNilaiEsai','updateSoalDenganGambar','getNotifikasiSaya','tandaiNotifikasiDibaca',
@@ -9289,6 +9293,7 @@ function doPost(e) {
         args[2] = username;
       }
       if (functionName === 'checkIsPengujiPkl') args[0] = username;
+      if (functionName === 'getRekapNilaiPklKeseluruhan') args.splice(0, args.length);
       const ownerArg0 = ['getMapelAksesGuru','getListKoreksi','getRekapNilai','getArsipSoal','getRekapArsipNilai','getArsipKoreksi','getAnalisisButirSoal','getRiwayatAnalisis','getBankSoal','getRekapNilaiPkl','simpanRiwayatAnalisis'];
       if (ownerArg0.indexOf(functionName) !== -1 && String(args[0] || '').trim() !== username) {
         return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Permintaan guru tidak sesuai dengan akun login.' });
@@ -9326,7 +9331,7 @@ function doPost(e) {
     if (role === 'guru' && functionName === 'simpanSoalDenganGambarBase64' && args[0] && typeof args[0] === 'object') {
       args[0].pembuat = username;
     }
-    if (role === 'guru' && ['getSiswaKelas12', 'submitNilaiPkl', 'updateNilaiPkl', 'hapusNilaiPkl', 'getRekapNilaiPkl'].indexOf(functionName) !== -1 && !checkIsPengujiPkl(username)) {
+    if (role === 'guru' && ['getSiswaKelas12', 'submitNilaiPkl', 'updateNilaiPkl', 'hapusNilaiPkl', 'getRekapNilaiPkl', 'getRekapNilaiPklKeseluruhan'].indexOf(functionName) !== -1 && !checkIsPengujiPkl(username)) {
       return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Akun ini tidak terdaftar sebagai penguji PKL.' });
     }
     if (role === 'guru' && functionName === 'getSiswaKelas12') args[0] = String(args[0] || '');
