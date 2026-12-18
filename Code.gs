@@ -4261,21 +4261,67 @@ function getSiswaKelas12(program) {
  * Submit Nilai - Simpan ke Sheet NILAI_PKL (Terpisah)
  */
 function submitNilaiPkl(form) {
-  try {
-    const batasNilai = { sistematika: 20, isi: 25, pemahaman: 20, presentasi: 15, tanya_jawab: 20 };
-    const nilaiForm = form && form.nilai ? form.nilai : {};
-    const aspekNilai = Object.keys(batasNilai);
-    for (let i = 0; i < aspekNilai.length; i++) {
-      const aspek = aspekNilai[i];
-      const skor = Number(nilaiForm[aspek] || 0);
-      if (!Number.isFinite(skor) || skor < 0 || skor > batasNilai[aspek]) {
-        return { status: 'error', message: 'Skor ' + aspek.replace('_', ' ') + ' maksimal ' + batasNilai[aspek] + '.' };
-      }
+  const batasNilai = { sistematika: 20, isi: 25, pemahaman: 20, presentasi: 15, tanya_jawab: 20 };
+  if (!form || typeof form !== 'object') {
+    return { status: 'error', message: 'Data penilaian tidak valid.' };
+  }
+
+  const nis = String(form.nis || '').trim();
+  const program = String(form.program || '').trim();
+  const tanggal = String(form.tanggal || '').trim();
+  const peran = String(form.peran_penguji || '').trim();
+  const username = String(form.username_penguji || '').trim();
+  const namaPenguji = String(form.nama_penguji || '').trim();
+  if (!nis || !program || !tanggal || !peran || !username || !namaPenguji) {
+    return { status: 'error', message: 'Lengkapi identitas siswa, penguji, peran, dan tanggal sidang.' };
+  }
+  if (['Penguji 1', 'Penguji 2', 'Penguji 3'].indexOf(peran) === -1) {
+    return { status: 'error', message: 'Peran penguji tidak valid.' };
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal) || isNaN(new Date(tanggal + 'T00:00:00').getTime())) {
+    return { status: 'error', message: 'Tanggal sidang tidak valid.' };
+  }
+  if (!checkIsPengujiPkl(username)) {
+    return { status: 'error', message: 'Akun ini tidak terdaftar sebagai penguji PKL aktif.' };
+  }
+
+  const siswaList = getSiswaKelas12(program);
+  const siswa = siswaList.find(function (item) { return String(item.nis || '').trim() === nis; });
+  if (!siswa) {
+    return { status: 'error', message: 'Siswa tidak ditemukan pada daftar peserta PKL program yang dipilih.' };
+  }
+
+  const nilaiForm = form.nilai && typeof form.nilai === 'object' ? form.nilai : {};
+  const skor = {};
+  let total = 0;
+  const aspek = Object.keys(batasNilai);
+  for (let i = 0; i < aspek.length; i++) {
+    const key = aspek[i];
+    const raw = nilaiForm[key];
+    if (raw == null || String(raw).trim() === '') {
+      return { status: 'error', message: 'Semua aspek penilaian wajib diisi. Nilai 0 tetap diperbolehkan.' };
     }
+    const value = Number(raw);
+    if (!Number.isInteger(value) || value < 0 || value > batasNilai[key]) {
+      return { status: 'error', message: 'Skor ' + key.replace('_', ' ') + ' harus berupa bilangan bulat 0 sampai ' + batasNilai[key] + '.' };
+    }
+    skor[key] = value;
+    total += value;
+  }
+
+  let predikat = 'D';
+  if (total >= 86) predikat = 'A (Sangat Baik)';
+  else if (total >= 76) predikat = 'B (Baik)';
+  else if (total >= 66) predikat = 'C (Cukup)';
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) {
+    return { status: 'error', message: 'Penyimpanan nilai sedang sibuk. Silakan coba lagi.' };
+  }
+
+  try {
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
     let sheet = ss.getSheetByName('Nilai_PKL');
-    
-    // Buat sheet jika belum ada
     if (!sheet) {
       sheet = ss.insertSheet('Nilai_PKL');
       sheet.appendRow([
@@ -4283,50 +4329,44 @@ function submitNilaiPkl(form) {
         'Tempat PKL', 'Waktu PKL', 'Tanggal Sidang',
         'Peran Penguji', 'Nama Penguji',
         'Sistematika', 'Isi Laporan', 'Pemahaman', 'Presentasi', 'Tanya Jawab',
-        'Total Skor', 'Predikat'
+        'Total Skor', 'Predikat', 'Username_Penguji'
       ]);
+    } else if (sheet.getLastColumn() < 18) {
+      sheet.getRange(1, 18).setValue('Username_Penguji');
     }
-    
-    // Hitung total
-    const s1 = parseInt(form.nilai.sistematika) || 0;
-    const s2 = parseInt(form.nilai.isi) || 0;
-    const s3 = parseInt(form.nilai.pemahaman) || 0;
-    const s4 = parseInt(form.nilai.presentasi) || 0;
-    const s5 = parseInt(form.nilai.tanya_jawab) || 0;
-    const total = s1 + s2 + s3 + s4 + s5;
-    
-    // Predikat
-    let predikat = 'D';
-    if (total >= 86) predikat = 'A (Sangat Baik)';
-    else if (total >= 76) predikat = 'B (Baik)';
-    else if (total >= 66) predikat = 'C (Cukup)';
-    
-    // Simpan sebagai BARIS BARU di sheet Nilai_PKL; kolom R menyimpan username penguji.
-    if (sheet.getLastColumn() < 18) sheet.getRange(1, 18).setValue('Username_Penguji');
+
     sheet.appendRow([
-      new Date(),           // Timestamp
-      form.nis,             // NIS
-      form.nama_siswa,      // Nama
-      form.program,         // Jurusan
-      form.kelas,           // Kelas
-      form.tempat_pkl,      // Tempat PKL
-      form.waktu_pkl,       // Waktu PKL
-      form.tanggal,         // Tanggal
-      form.peran_penguji,   // Peran (Penguji 1/2/3)
-      form.nama_penguji,    // Nama Penguji (nama tampilan akun)
-      s1, s2, s3, s4, s5,  // Detail nilai
-      total,                // Total
-      predikat,             // Predikat
-      String(form.username_penguji || '') // Username penguji untuk pemisahan data
+      new Date(),
+      siswa.nis,
+      siswa.nama,
+      siswa.jurusan,
+      siswa.kelas,
+      siswa.tempat_pkl,
+      siswa.waktu_pkl,
+      tanggal,
+      peran,
+      namaPenguji,
+      skor.sistematika,
+      skor.isi,
+      skor.pemahaman,
+      skor.presentasi,
+      skor.tanya_jawab,
+      total,
+      predikat,
+      username
     ]);
-    
-    return { 
-      status: 'success', 
-      message: `Nilai dari ${form.peran_penguji} berhasil disimpan!` 
+
+    return {
+      status: 'success',
+      message: 'Nilai ' + peran + ' untuk ' + siswa.nama + ' berhasil disimpan.',
+      total: total,
+      predikat: predikat
     };
-    
   } catch (e) {
-    return { status: 'error', message: e.message };
+    console.error('Error submitNilaiPkl:', e);
+    return { status: 'error', message: 'Gagal menyimpan nilai PKL. Silakan coba lagi.' };
+  } finally {
+    lock.releaseLock();
   }
 }
 
