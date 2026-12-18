@@ -4357,7 +4357,7 @@ function submitNilaiPkl(form) {
 
     return {
       status: 'success',
-      message: 'Nilai ' + peran + ' untuk ' + siswa.nama + ' berhasil disimpan.',
+      message: 'Nilai ' + peran + ' untuk ' + namaSiswa + ' berhasil disimpan.',
       total: total,
       predikat: predikat
     };
