@@ -3,7 +3,7 @@ const ALLOWED_FUNCTIONS = new Set([
   'submitUjian', 'updateStudentActivity', 'uploadJawabanGambar',
   'checkIsPengujiPkl', 'getAnalisisButirSoal', 'getArsipKoreksi', 'getArsipSoal', 'getDaftarTahunAjaran',
   'getDiaksesGuru', 'getIdentitasSekolah', 'getListKoreksi', 'getMapelAksesGuru', 'getMasterMapel',
-  'getRekapArsipNilai', 'getRekapNilai', 'getRekapNilaiPkl', 'getRekapNilaiPklAdmin', 'getRiwayatAnalisis', 'getSiswaKelas12',
+  'getRekapArsipNilai', 'getRekapNilai', 'getRekapNilaiPkl', 'getRekapNilaiPklAdmin', 'getRekapNilaiPklKeseluruhan', 'getRiwayatAnalisis', 'getSiswaKelas12',
   'getSoalById', 'getBankSoal', 'hapusRiwayatAnalisis', 'hapusSoalBulk', 'hapusSoalById',
   'simpanRiwayatAnalisis', 'simpanSoalDariExcel', 'simpanSoalDenganGambarBase64', 'submitNilaiPkl', 'updateNilaiPkl', 'hapusNilaiPkl',
   'updateAkun', 'updateNilaiEsai', 'updateSoalDenganGambar',

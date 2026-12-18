@@ -1918,7 +1918,7 @@ window.MathJax = {
                 <div class="flex flex-wrap items-center gap-3">
                     <h3 class="text-lg font-bold text-slate-800"> Rekap Nilai Akhir PKL</h3>
                     <p class="text-sm text-slate-500 ml-2">Rata-rata dari semua penguji per siswa</p>
-                    <button type="button" onclick="loadRekapPkl()" class="ml-auto bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">Refresh</button>
+                    <button type="button" onclick="loadRekapPklKeseluruhan(true)" class="ml-auto bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">Refresh</button>
                 </div>
             </div>
             <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
@@ -1931,6 +1931,7 @@ window.MathJax = {
                                 <th scope="col" class="px-3 py-2 text-left text-xs font-bold uppercase text-slate-500">Nama</th>
                                 <th scope="col" class="px-3 py-2 text-left text-xs font-bold uppercase text-slate-500">Kelas</th>
                                 <th scope="col" class="px-3 py-2 text-center text-xs font-bold uppercase text-slate-500">Jml Penguji</th>
+                                <th scope="col" class="px-3 py-2 text-left text-xs font-bold uppercase text-slate-500">Nama Penguji</th>
                                 <th scope="col" class="px-3 py-2 text-center text-xs font-bold uppercase text-slate-500">Sist.</th>
                                 <th scope="col" class="px-3 py-2 text-center text-xs font-bold uppercase text-slate-500">Isi</th>
                                 <th scope="col" class="px-3 py-2 text-center text-xs font-bold uppercase text-slate-500">Paham</th>
@@ -1941,7 +1942,7 @@ window.MathJax = {
                             </tr>
                         </thead>
                         <tbody id="pklRekapBody" class="divide-y divide-slate-100">
-                            <tr><td colspan="12" class="p-8 text-center text-slate-400">Klik Refresh untuk memuat data</td></tr>
+                            <tr><td colspan="13" class="p-8 text-center text-slate-400">Klik Refresh untuk memuat data</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -2428,6 +2429,7 @@ window.MathJax = {
     let globalRekapData = [];
     let aksesGuruDataGlobal = []; // <--- TAMBAHKAN INI
     let pklDataCache = null;
+    let pklKeseluruhanCache = null;
     let pklEditTarget = null;
     let pklSubmitPending = false;
 
@@ -4551,6 +4553,7 @@ function closeModalDetailKelas() {
               resetFormPkl();
             }
             pklDataCache = null;
+            pklKeseluruhanCache = null;
             Swal.fire({
               icon: 'success',
               title: 'Riwayat dihapus',
@@ -4731,6 +4734,7 @@ function closeModalDetailKelas() {
             if (res && res.status === 'success') {
               resetFormPkl();
               pklDataCache = null;
+            pklKeseluruhanCache = null;
               Swal.fire({
                 icon: 'success',
                 title: isEditing ? 'Nilai diperbarui' : 'Nilai tersimpan',
@@ -6887,21 +6891,57 @@ function switchPklSub(name) {
     if (target) target.classList.remove('hidden');
     var aktif = document.getElementById('pklSub' + cap2);
     if (aktif) aktif.className = 'px-4 py-2 rounded-lg text-sm font-bold bg-emerald-600 text-white transition';
-    if (name !== 'input' && !pklDataCache) loadRekapPkl();
+    if (name === 'perPenguji' && !pklDataCache) loadRekapPkl();
+    if (name === 'rekap' && !pklKeseluruhanCache) loadRekapPklKeseluruhan();
 }
 
 function loadRekapPkl() {
-    Swal.fire({ title: 'Memuat data...', allowOutsideClick: false, didOpen: function () { Swal.showLoading(); } });
+    Swal.fire({ title: 'Memuat riwayat penguji...', allowOutsideClick: false, didOpen: function () { Swal.showLoading(); } });
     google.script.run
         .withSuccessHandler(function (res) {
             Swal.close();
-            if (!res) { Swal.fire('Info', 'Tidak ada data', 'info'); return; }
+            if (!res || !Array.isArray(res.perPenguji)) {
+                Swal.fire('Gagal memuat riwayat', 'Format data riwayat penilaian tidak sesuai.', 'error');
+                return;
+            }
             pklDataCache = res;
             renderPklPerPenguji();
+        })
+        .withFailureHandler(function (e) { Swal.close(); Swal.fire('Error', e && e.message ? e.message : 'Riwayat penguji gagal dimuat.', 'error'); })
+        .getRekapNilaiPkl(getCurrentUser());
+}
+
+function loadRekapPklKeseluruhan(force) {
+    if (!force && pklKeseluruhanCache) {
+        renderPklRekap();
+        return;
+    }
+    var body = document.getElementById('pklRekapBody');
+    if (body) body.innerHTML = '<tr><td colspan="13" class="p-8 text-center text-slate-400">Memuat rekap semua penguji...</td></tr>';
+    Swal.fire({ title: 'Memuat rekap semua penguji...', allowOutsideClick: false, didOpen: function () { Swal.showLoading(); } });
+    google.script.run
+        .withSuccessHandler(function (res) {
+            Swal.close();
+            if (!res || !Array.isArray(res.rekap) || !Array.isArray(res.perPenguji)) {
+                pklKeseluruhanCache = null;
+                if (body) body.innerHTML = '<tr><td colspan="13" class="p-8 text-center text-amber-700">Format rekap belum sesuai. Perbarui versi Apps Script.</td></tr>';
+                return;
+            }
+            pklKeseluruhanCache = res;
             renderPklRekap();
         })
-        .withFailureHandler(function (e) { Swal.close(); Swal.fire('Error', e.message, 'error'); })
-        .getRekapNilaiPkl(getCurrentUser());
+        .withFailureHandler(function (e) {
+            Swal.close();
+            if (body) body.innerHTML = '<tr><td colspan="13" class="p-8 text-center text-rose-600">' +
+                pklEscapeText(e && e.message ? e.message : 'Rekap semua penguji gagal dimuat.') + '</td></tr>';
+        })
+        .getRekapNilaiPklKeseluruhan();
+}
+
+function pklEscapeText(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
 }
 
 function predikatBadge(p) {
@@ -6912,7 +6952,7 @@ function predikatBadge(p) {
         'D': 'bg-red-100 text-red-700'
     };
     var cls = map[p] || 'bg-slate-100 text-slate-600';
-    return '<span class="px-2 py-1 rounded-lg text-xs font-bold ' + cls + '">' + (p || '-') + '</span>';
+    return '<span class="px-2 py-1 rounded-lg text-xs font-bold ' + cls + '">' + pklEscapeText(p || '-') + '</span>';
 }
 
 function renderPklPerPenguji() {
@@ -6979,25 +7019,35 @@ function renderPklPerPenguji() {
 function renderPklRekap() {
     var tbody = document.getElementById('pklRekapBody');
     if (!tbody) return;
-    if (!pklDataCache || !pklDataCache.rekap || !pklDataCache.rekap.length) {
-        tbody.innerHTML = '<tr><td colspan="12" class="p-8 text-center text-slate-400"> Belum ada data rekap</td></tr>';
+    var dataset = pklKeseluruhanCache;
+    if (!dataset || !Array.isArray(dataset.rekap) || !dataset.rekap.length) {
+        tbody.innerHTML = '<tr><td colspan="13" class="p-8 text-center text-slate-400">Belum ada data rekap PKL dari penguji.</td></tr>';
         return;
     }
     var html = '';
-    for (var i = 0; i < pklDataCache.rekap.length; i++) {
-        var r = pklDataCache.rekap[i];
-        html += '<tr class="hover:bg-emerald-50/40 transition cursor-pointer" data-nis="' + r.nis + '">' +
+    for (var i = 0; i < dataset.rekap.length; i++) {
+        var r = dataset.rekap[i];
+        var detail = r.detailPenguji || {};
+        var examinerNames = Object.keys(detail).map(function (role) {
+            var entry = detail[role] || {};
+            return '<span class="block text-xs text-slate-600">' +
+                pklEscapeText(role) + ': <strong class="font-semibold text-slate-800">' +
+                pklEscapeText(entry.nama || 'Nama tidak tersedia') + '</strong></span>';
+        }).join('');
+        var nis = pklEscapeText(r.nis);
+        html += '<tr class="hover:bg-emerald-50/40 transition cursor-pointer" data-nis="' + nis + '">' +
             '<td class="px-3 py-2 text-xs text-slate-500">' + (i + 1) + '</td>' +
-            '<td class="px-3 py-2 text-xs font-mono font-bold">' + r.nis + '</td>' +
-            '<td class="px-3 py-2 text-sm font-bold text-slate-800">' + r.nama + '</td>' +
-            '<td class="px-3 py-2 text-xs text-slate-500">' + r.kelas + '</td>' +
-            '<td class="px-3 py-2 text-center"><span class="px-2 py-1 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold">' + r.jumlahPenguji + ' penguji</span></td>' +
-            '<td class="px-3 py-2 text-center text-xs font-bold">' + r.sistematika + '</td>' +
-            '<td class="px-3 py-2 text-center text-xs font-bold">' + r.isi + '</td>' +
-            '<td class="px-3 py-2 text-center text-xs font-bold">' + r.pemahaman + '</td>' +
-            '<td class="px-3 py-2 text-center text-xs font-bold">' + r.presentasi + '</td>' +
-            '<td class="px-3 py-2 text-center text-xs font-bold">' + r.tanyaJawab + '</td>' +
-            '<td class="px-3 py-2 text-center text-sm font-black text-emerald-700">' + r.total + '</td>' +
+            '<td class="px-3 py-2 text-xs font-mono font-bold">' + nis + '</td>' +
+            '<td class="px-3 py-2 text-sm font-bold text-slate-800">' + pklEscapeText(r.nama) + '</td>' +
+            '<td class="px-3 py-2 text-xs text-slate-500">' + pklEscapeText(r.kelas) + '</td>' +
+            '<td class="px-3 py-2 text-center"><span class="px-2 py-1 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold">' + Number(r.jumlahPenguji || 0) + ' penguji</span></td>' +
+            '<td class="px-3 py-2 min-w-[180px]">' + (examinerNames || '<span class="text-xs text-slate-400">Belum ada nama penguji</span>') + '</td>' +
+            '<td class="px-3 py-2 text-center text-xs font-bold">' + Number(r.sistematika || 0) + '</td>' +
+            '<td class="px-3 py-2 text-center text-xs font-bold">' + Number(r.isi || 0) + '</td>' +
+            '<td class="px-3 py-2 text-center text-xs font-bold">' + Number(r.pemahaman || 0) + '</td>' +
+            '<td class="px-3 py-2 text-center text-xs font-bold">' + Number(r.presentasi || 0) + '</td>' +
+            '<td class="px-3 py-2 text-center text-xs font-bold">' + Number(r.tanyaJawab || 0) + '</td>' +
+            '<td class="px-3 py-2 text-center text-sm font-black text-emerald-700">' + Number(r.total || 0) + '</td>' +
             '<td class="px-3 py-2 text-center">' + predikatBadge(r.predikat) + '</td>' +
             '</tr>';
     }
@@ -7005,34 +7055,36 @@ function renderPklRekap() {
 }
 
 function showPklDetail(nis) {
-    if (!pklDataCache || !pklDataCache.rekap) return;
+    if (!pklKeseluruhanCache || !Array.isArray(pklKeseluruhanCache.rekap)) return;
     var siswa = null;
-    for (var i = 0; i < pklDataCache.rekap.length; i++) {
-        if (pklDataCache.rekap[i].nis === nis) { siswa = pklDataCache.rekap[i]; break; }
+    for (var i = 0; i < pklKeseluruhanCache.rekap.length; i++) {
+        if (String(pklKeseluruhanCache.rekap[i].nis) === String(nis)) {
+            siswa = pklKeseluruhanCache.rekap[i];
+            break;
+        }
     }
     if (!siswa) return;
     var detail = siswa.detailPenguji || {};
     var rows = '';
-    for (var peran in detail) {
-        if (!Object.prototype.hasOwnProperty.call(detail, peran)) continue;
-        var p = detail[peran];
+    Object.keys(detail).forEach(function (peran) {
+        var p = detail[peran] || {};
         rows += '<tr>' +
-            '<td class="border px-2 py-1.5 text-xs font-bold">' + peran + '</td>' +
-            '<td class="border px-2 py-1.5 text-xs text-slate-500">' + p.nama + '</td>' +
-            '<td class="border px-2 py-1.5 text-center text-xs">' + p.sistematika + '</td>' +
-            '<td class="border px-2 py-1.5 text-center text-xs">' + p.isi + '</td>' +
-            '<td class="border px-2 py-1.5 text-center text-xs">' + p.pemahaman + '</td>' +
-            '<td class="border px-2 py-1.5 text-center text-xs">' + p.presentasi + '</td>' +
-            '<td class="border px-2 py-1.5 text-center text-xs">' + p.tanyaJawab + '</td>' +
-            '<td class="border px-2 py-1.5 text-center text-xs font-bold">' + p.total + '</td>' +
+            '<td class="border px-2 py-1.5 text-xs font-bold">' + pklEscapeText(peran) + '</td>' +
+            '<td class="border px-2 py-1.5 text-xs text-slate-500">' + pklEscapeText(p.nama || '-') + '</td>' +
+            '<td class="border px-2 py-1.5 text-center text-xs">' + Number(p.sistematika || 0) + '</td>' +
+            '<td class="border px-2 py-1.5 text-center text-xs">' + Number(p.isi || 0) + '</td>' +
+            '<td class="border px-2 py-1.5 text-center text-xs">' + Number(p.pemahaman || 0) + '</td>' +
+            '<td class="border px-2 py-1.5 text-center text-xs">' + Number(p.presentasi || 0) + '</td>' +
+            '<td class="border px-2 py-1.5 text-center text-xs">' + Number(p.tanyaJawab || 0) + '</td>' +
+            '<td class="border px-2 py-1.5 text-center text-xs font-bold">' + Number(p.total || 0) + '</td>' +
             '<td class="border px-2 py-1.5 text-center">' + predikatBadge(p.predikat) + '</td>' +
             '</tr>';
-    }
+    });
     Swal.fire({
-        title: '📋 Detail Nilai: ' + siswa.nama,
+        title: 'Detail Nilai: ' + pklEscapeText(siswa.nama),
         html: '<div style="text-align:left; font-size:12px;">' +
-            '<p class="mb-2"><b>NIS:</b> ' + siswa.nis + ' | <b>Kelas:</b> ' + siswa.kelas + ' ' + siswa.jurusan + '</p>' +
-            '<p class="mb-3"><b>Tempat PKL:</b> ' + siswa.tempat + ' | <b>Waktu:</b> ' + siswa.waktu + '</p>' +
+            '<p class="mb-2"><b>NIS:</b> ' + pklEscapeText(siswa.nis) + ' | <b>Kelas:</b> ' + pklEscapeText(siswa.kelas) + ' ' + pklEscapeText(siswa.jurusan) + '</p>' +
+            '<p class="mb-3"><b>Tempat PKL:</b> ' + pklEscapeText(siswa.tempat) + ' | <b>Waktu:</b> ' + pklEscapeText(siswa.waktu) + '</p>' +
             '<table class="w-full border-collapse" style="font-size:11px;">' +
             '<thead><tr class="bg-slate-100">' +
             '<th class="border px-2 py-1 text-left">Peran</th><th class="border px-2 py-1 text-left">Penguji</th>' +
@@ -7042,7 +7094,7 @@ function showPklDetail(nis) {
             '<th class="border px-2 py-1 text-center">Predikat</th></tr></thead><tbody>' + rows + '</tbody>' +
             '<tfoot><tr class="bg-emerald-50 font-bold">' +
             '<td colspan="7" class="border px-2 py-1.5 text-right">RATA-RATA KESELURUHAN</td>' +
-            '<td class="border px-2 py-1.5 text-center text-emerald-700">' + siswa.total + '</td>' +
+            '<td class="border px-2 py-1.5 text-center text-emerald-700">' + Number(siswa.total || 0) + '</td>' +
             '<td class="border px-2 py-1.5 text-center">' + predikatBadge(siswa.predikat) + '</td>' +
             '</tr></tfoot></table></div>',
         width: 720,
@@ -7448,16 +7500,37 @@ function resetFormPkl() {
             catch (e) { var w = window.open('', '_blank'); if (w) { w.document.open(); w.document.write(html); w.document.close(); setTimeout(function () { w.focus(); w.print(); }, 350); } else Swal.fire('Info', 'Izinkan pop-up untuk mencetak.', 'info'); }
         }, 450);
     }
-    function siapkan(cb) {
+    function siapkan(cb, includeAll) {
+        var useAll = includeAll === true;
         var ambilData = function () {
-            var ada = (typeof pklDataCache !== 'undefined') && pklDataCache && (pklDataCache.rekap || []).length;
-            if (ada) { cb(pklDataCache); return; }
-            google.script.run.withSuccessHandler(function (res) {
+            var cached = useAll ? pklKeseluruhanCache : pklDataCache;
+            if (cached) {
+                if (!(cached.rekap || []).length) {
+                    Swal.close();
+                    Swal.fire('Info', 'Belum ada data penilaian PKL.', 'info');
+                    return;
+                }
                 Swal.close();
-                if (!res || !(res.rekap || []).length) { Swal.fire('Info', 'Belum ada data penilaian PKL.', 'info'); return; }
-                try { pklDataCache = res; } catch (e) { window.pklDataCache = res; }
-                cb(res);
-            }).withFailureHandler(function (e) { Swal.close(); Swal.fire('Error', e.message, 'error'); }).getRekapNilaiPkl(getCurrentUser());
+                cb(cached);
+                return;
+            }
+            var runner = google.script.run
+                .withSuccessHandler(function (res) {
+                    Swal.close();
+                    if (!res || !Array.isArray(res.rekap) || !res.rekap.length) {
+                        Swal.fire('Info', 'Belum ada data penilaian PKL.', 'info');
+                        return;
+                    }
+                    if (useAll) pklKeseluruhanCache = res;
+                    else pklDataCache = res;
+                    cb(res);
+                })
+                .withFailureHandler(function (e) {
+                    Swal.close();
+                    Swal.fire('Error', e && e.message ? e.message : 'Data nilai PKL gagal dimuat.', 'error');
+                });
+            if (useAll) runner.getRekapNilaiPklKeseluruhan();
+            else runner.getRekapNilaiPkl(getCurrentUser());
         };
         Swal.fire({ title: 'Menyiapkan dokumen...', allowOutsideClick: false, didOpen: function () { Swal.showLoading(); } });
         if (IDENT) { ambilData(); return; }
@@ -7499,7 +7572,7 @@ function resetFormPkl() {
             ttd += boxKepsek() + '</div>';
             kirim(doc('Lembar Nilai Sidang PKL', 'NIS ' + r.nis + ' — ' + r.nama + ' · ' + r.kelas + ' ' + r.jurusan,
                 id + tabel + legend(mx) + '<div class="catatan" style="text-align:right">' + esc((IDENT && IDENT.kota) || '................') + ', ' + tglPanjang() + '</div>' + ttd, false, 's' + String(nis).replace(/\W/g, '')));
-        });
+        }, true);
     };
 
     window.cetakPklSemua = function () {
@@ -7530,7 +7603,7 @@ function resetFormPkl() {
             var ttd = '<div class="ttd"><div class="box">Ketua Panitia Penilaian PKL<div style="height:76px"></div><div class="nama">(............................)</div><div style="font-size:10.5px">&nbsp;</div></div>' + boxKepsek() + '</div>';
             kirim(doc('Rekapitulasi Nilai Sidang PKL', 'Seluruh siswa · Tahun Pelajaran ' + ta() + ' · ' + tglPanjang(), ring + tabel + legend(mx) +
                 '<div class="catatan" style="text-align:right">' + esc((IDENT && IDENT.kota) || '................') + ', ' + tglPanjang() + '</div>' + ttd, true, 'all'));
-        });
+        }, true);
     };
 
     window.cetakPklPerPenguji = function () {
@@ -7553,7 +7626,7 @@ function resetFormPkl() {
             ttd += boxKepsek() + '</div>';
             kirim(doc('Daftar Penilaian Sidang PKL', (filter === 'SEMUA' ? 'Semua Penguji' : filter) + ' — ' + Object.keys(np).join(', '),
                 tabel + legend(mx) + '<div class="catatan" style="text-align:right">' + esc((IDENT && IDENT.kota) || '................') + ', ' + tglPanjang() + '</div>' + ttd, true, 'per'));
-        });
+        }, false);
     };
 
     function pasangTombol() {
@@ -7592,7 +7665,7 @@ function resetFormPkl() {
                 if (tr.getAttribute('data-pkl-cetak')) return;
                 tr.setAttribute('data-pkl-cetak', '1');
                 if (tr.cells.length === 1 && tr.cells[0].colSpan > 1) {
-                    tr.cells[0].colSpan = id === 'pklPerPengujiBody' ? 14 : 13;
+                    tr.cells[0].colSpan = 14;
                     return;
                 }
                 if (tr.cells.length < 12) return;
