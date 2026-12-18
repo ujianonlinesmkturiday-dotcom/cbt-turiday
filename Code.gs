@@ -2542,9 +2542,7 @@ function _cbtBangunRekapNilaiGuru_(usernameGuru, archived, tahunFilter, jenisFil
       const hasEssay = !!(essay && essay.n);
       const nilaiEsai = hasEssay ? Math.round(essay.sum / essay.n) : 0;
       const nilaiPG = groups[key] && groups[key].bestPG >= 0 ? groups[key].bestPG : 0;
-      const nilaiAkhir = hasEssay
-        ? (groups[key] ? Math.round(0.5 * nilaiPG + 0.5 * nilaiEsai) : nilaiEsai)
-        : nilaiPG;
+      const nilaiAkhir = hasEssay ? Math.round(0.5 * nilaiPG + 0.5 * nilaiEsai) : nilaiPG;
       result.push({
         waktu:g.waktu || '-',
         nis:g.nis,
