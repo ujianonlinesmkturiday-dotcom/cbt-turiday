@@ -4278,17 +4278,28 @@ function submitNilaiPkl(form) {
   if (['Penguji 1', 'Penguji 2', 'Penguji 3'].indexOf(peran) === -1) {
     return { status: 'error', message: 'Peran penguji tidak valid.' };
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal) || isNaN(new Date(tanggal + 'T00:00:00').getTime())) {
+  const dateParts = tanggal.split('-').map(Number);
+  const parsedDate = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal) ||
+      parsedDate.getFullYear() !== dateParts[0] ||
+      parsedDate.getMonth() !== dateParts[1] - 1 ||
+      parsedDate.getDate() !== dateParts[2]) {
     return { status: 'error', message: 'Tanggal sidang tidak valid.' };
   }
   if (!checkIsPengujiPkl(username)) {
     return { status: 'error', message: 'Akun ini tidak terdaftar sebagai penguji PKL aktif.' };
   }
 
+  const namaSiswa = String(form.nama_siswa || '').trim();
+  const kelasSiswa = String(form.kelas || '').trim();
   const siswaList = getSiswaKelas12(program);
-  const siswa = siswaList.find(function (item) { return String(item.nis || '').trim() === nis; });
+  const siswa = siswaList.find(function (item) {
+    return String(item.nis || '').trim() === nis &&
+      String(item.nama || '').trim() === namaSiswa &&
+      String(item.kelas || '').trim() === kelasSiswa;
+  });
   if (!siswa) {
-    return { status: 'error', message: 'Siswa tidak ditemukan pada daftar peserta PKL program yang dipilih.' };
+    return { status: 'error', message: 'Identitas siswa tidak cocok dengan daftar peserta PKL program yang dipilih.' };
   }
 
   const nilaiForm = form.nilai && typeof form.nilai === 'object' ? form.nilai : {};
