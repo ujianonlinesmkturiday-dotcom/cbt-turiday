@@ -4267,12 +4267,16 @@ function submitNilaiPkl(form) {
   }
 
   const nis = String(form.nis || '').trim();
+  const namaSiswa = String(form.nama_siswa || '').trim();
   const program = String(form.program || '').trim();
+  const kelasSiswa = String(form.kelas || '').trim();
+  const tempatPkl = String(form.tempat_pkl || '').trim();
+  const waktuPkl = String(form.waktu_pkl || '').trim();
   const tanggal = String(form.tanggal || '').trim();
   const peran = String(form.peran_penguji || '').trim();
   const username = String(form.username_penguji || '').trim();
   const namaPenguji = String(form.nama_penguji || '').trim();
-  if (!nis || !program || !tanggal || !peran || !username || !namaPenguji) {
+  if (!nis || !namaSiswa || !program || !kelasSiswa || !tanggal || !peran || !username || !namaPenguji) {
     return { status: 'error', message: 'Lengkapi identitas siswa, penguji, peran, dan tanggal sidang.' };
   }
   if (['Penguji 1', 'Penguji 2', 'Penguji 3'].indexOf(peran) === -1) {
@@ -4286,22 +4290,6 @@ function submitNilaiPkl(form) {
       parsedDate.getDate() !== dateParts[2]) {
     return { status: 'error', message: 'Tanggal sidang tidak valid.' };
   }
-  if (!checkIsPengujiPkl(username)) {
-    return { status: 'error', message: 'Akun ini tidak terdaftar sebagai penguji PKL aktif.' };
-  }
-
-  const namaSiswa = String(form.nama_siswa || '').trim();
-  const kelasSiswa = String(form.kelas || '').trim();
-  const siswaList = getSiswaKelas12(program);
-  const siswa = siswaList.find(function (item) {
-    return String(item.nis || '').trim() === nis &&
-      String(item.nama || '').trim() === namaSiswa &&
-      String(item.kelas || '').trim() === kelasSiswa;
-  });
-  if (!siswa) {
-    return { status: 'error', message: 'Identitas siswa tidak cocok dengan daftar peserta PKL program yang dipilih.' };
-  }
-
   const nilaiForm = form.nilai && typeof form.nilai === 'object' ? form.nilai : {};
   const skor = {};
   let total = 0;
@@ -4348,12 +4336,12 @@ function submitNilaiPkl(form) {
 
     sheet.appendRow([
       new Date(),
-      siswa.nis,
-      siswa.nama,
-      siswa.jurusan,
-      siswa.kelas,
-      siswa.tempat_pkl,
-      siswa.waktu_pkl,
+      nis,
+      namaSiswa,
+      program,
+      kelasSiswa,
+      tempatPkl,
+      waktuPkl,
       tanggal,
       peran,
       namaPenguji,
@@ -9345,12 +9333,18 @@ function doPost(e) {
     if (role === 'guru' && functionName === 'submitNilaiPkl' && args[0] && typeof args[0] === 'object') {      const form = args[0];
       const nisPkl = String(form.nis || '').trim();
       const listSiswa = getSiswaKelas12(String(form.program || ''));
-      const siswaValid = listSiswa.some(function (s) {
+      const siswaValid = listSiswa.find(function (s) {
         return String(s.nis || '').trim() === nisPkl &&
           String(s.kelas || '').trim() === String(form.kelas || '').trim() &&
           String(s.nama || '').trim() === String(form.nama_siswa || '').trim();
       });
       if (!siswaValid) return _jsonApiResponse_({ ok: false, code: 'FORBIDDEN', message: 'Siswa PKL tidak sesuai dengan daftar siswa yang sah.' });
+      form.nis = String(siswaValid.nis || '').trim();
+      form.nama_siswa = String(siswaValid.nama || '').trim();
+      form.program = String(siswaValid.jurusan || '').trim();
+      form.kelas = String(siswaValid.kelas || '').trim();
+      form.tempat_pkl = String(siswaValid.tempat_pkl || '').trim();
+      form.waktu_pkl = String(siswaValid.waktu_pkl || '').trim();
       const nilai = form.nilai || {};
       const batasNilai = { sistematika: 20, isi: 25, pemahaman: 20, presentasi: 15, tanya_jawab: 20 };
       const nilaiAngka = Object.keys(batasNilai);
