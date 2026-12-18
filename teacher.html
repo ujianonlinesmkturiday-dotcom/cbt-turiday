@@ -7119,6 +7119,7 @@ window.loadSiswaPkl = function (afterLoad) {
     var select = document.getElementById('pklNamaSiswa');
     var status = document.getElementById('pklStudentStatus');
     var program = programEl ? programEl.value : '';
+    var requestId = ++pklSiswaLoadSeq;
     if (!select) {
         if (typeof afterLoad === 'function') afterLoad([]);
         return;
@@ -7134,7 +7135,6 @@ window.loadSiswaPkl = function (afterLoad) {
         return;
     }
 
-    var requestId = ++pklSiswaLoadSeq;
     select.disabled = true;
     if (search) search.disabled = true;
     if (status) status.textContent = 'Memuat daftar siswa...';
