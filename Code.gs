@@ -2526,21 +2526,38 @@ function _cbtBangunRekapNilaiGuru_(usernameGuru, archived, tahunFilter, jenisFil
         const ta = String(row[5] || '').trim() || meta.tahunAjaran;
         if (!jenis || !_cbtCocokFilterTahunAjaran_(ta, tahunFilter || 'SEMUA') || !_cbtCocokFilterJenisUjian_(jenis, jenisFilter || 'SEMUA')) continue;
         const key = _cbtBuatKunciNilaiUjian_(nis, mapel, jenis, ta);
-        if (!essayGroups[key]) essayGroups[key] = { sum:0, n:0 };
+        if (!essayGroups[key]) essayGroups[key] = { nis:nis, mapel:mapel, jenis:jenis, tahunAjaran:ta, sum:0, n:0 };
         essayGroups[key].sum += nilai;
         essayGroups[key].n++;
       }
     }
     const result = [];
-    Object.keys(groups).forEach(function(key) {
-      const g = groups[key];
+    const resultKeys = Object.create(null);
+    Object.keys(groups).forEach(function(key) { resultKeys[key] = true; });
+    Object.keys(essayGroups).forEach(function(key) { resultKeys[key] = true; });
+    Object.keys(resultKeys).forEach(function(key) {
+      const g = groups[key] || essayGroups[key];
       const info = studentMap[g.nis] || { nama:g.nis, kelas:'-' };
       const essay = essayGroups[key];
       const hasEssay = !!(essay && essay.n);
       const nilaiEsai = hasEssay ? Math.round(essay.sum / essay.n) : 0;
-      const nilaiPG = g.bestPG < 0 ? 0 : g.bestPG;
-      const nilaiAkhir = hasEssay ? Math.round(0.5 * nilaiPG + 0.5 * nilaiEsai) : nilaiPG;
-      result.push({ waktu:g.waktu || '-', nis:g.nis, nama:info.nama, kelas:info.kelas, mapel:g.mapel, jenisUjian:g.jenis, tahunAjaran:g.tahunAjaran || '-', nilaiPG:nilaiPG, nilaiEsai:nilaiEsai, nilaiAkhir:nilaiAkhir, jumlahPercobaan:g.attempts });
+      const nilaiPG = groups[key] && groups[key].bestPG >= 0 ? groups[key].bestPG : 0;
+      const nilaiAkhir = hasEssay
+        ? (groups[key] ? Math.round(0.5 * nilaiPG + 0.5 * nilaiEsai) : nilaiEsai)
+        : nilaiPG;
+      result.push({
+        waktu:g.waktu || '-',
+        nis:g.nis,
+        nama:info.nama,
+        kelas:info.kelas,
+        mapel:g.mapel,
+        jenisUjian:g.jenis,
+        tahunAjaran:g.tahunAjaran || '-',
+        nilaiPG:nilaiPG,
+        nilaiEsai:nilaiEsai,
+        nilaiAkhir:nilaiAkhir,
+        jumlahPercobaan:g.attempts || 0
+      });
     });
     result.sort((a,b) => String(a.nama || '').localeCompare(String(b.nama || '')) || String(a.jenisUjian).localeCompare(String(b.jenisUjian)) || String(a.tahunAjaran).localeCompare(String(b.tahunAjaran)));
     return result;
