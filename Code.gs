@@ -966,19 +966,7 @@ function getArsipSoal(usernameGuru, tahunAjaran, jenis) {
       if (tahunAjaran !== 'SEMUA' && ta !== tahunAjaran) continue;
       if (!_cbtCocokFilterJenisUjian_(jenisSoal, jenis)) continue;
 
-      // Filter akses guru
-      let bolehLihat = false;
-      for (let rule of aksesRules) {
-        if (rule.mapel !== mapel) continue;
-        if (rule.kelas && kelas && !_cbtClassMatches_(kelas, rule.kelas)) continue;
-        if (rule.jurusan === 'Semua' || rule.jurusan === '') {
-          bolehLihat = true; break;
-        }
-        if (jurusan === rule.jurusan || jurusan.split(',').map(function (v) { return v.trim(); }).indexOf(rule.jurusan) !== -1) {
-          bolehLihat = true; break;
-        }
-      }
-      if (!bolehLihat) continue;
+      if (!_cbtGuruPunyaAksesArsip_(aksesRules, mapel, kelas, jurusan)) continue;
 
       // Parse opsi
       let opsiArray = [];
@@ -1082,7 +1070,7 @@ function getArsipKoreksi(usernameGuru, tahunAjaran, jenis) {
       const effectivelyArchived = packageStatus ? packageStatus === 'ARSIP' : rowStatus === 'ARSIP';
       if (!effectivelyArchived) continue;
       if (!_cbtCocokFilterTahunAjaran_(ctx.tahunAjaran, tahunAjaran || 'SEMUA') || !_cbtCocokFilterJenisUjian_(ctx.jenis, jenis || 'SEMUA')) continue;
-      const canSee = rules.some(rule => rule.mapel === mapel && (!rule.kelas || _cbtClassMatches_(info.kelas, rule.kelas)) && (!rule.jurusan || rule.jurusan.toLowerCase() === 'semua' || String(info.kelas || '').toUpperCase().includes(rule.jurusan.toUpperCase())));
+      const canSee = _cbtGuruPunyaAksesArsip_(rules, mapel, info.kelas, '');
       if (!canSee) continue;
       let answerMap = {};
       try { answerMap = JSON.parse(String(row[2] || '{}')); } catch (e) { continue; }
@@ -1091,7 +1079,7 @@ function getArsipKoreksi(usernameGuru, tahunAjaran, jenis) {
         if (soal.jenis !== ctx.jenis || soal.tahunAjaran !== ctx.tahunAjaran) return;
         if (soal.kelas && !_cbtClassMatches_(info.kelas, soal.kelas)) return;
         if (soal.jurusan && soal.jurusan.toLowerCase() !== 'semua' && !soal.jurusan.split(',').map(v => v.trim()).some(j => j && String(info.kelas || '').toUpperCase().includes(j.toUpperCase()))) return;
-        const allowed = rules.some(rule => rule.mapel === soal.mapel && (!rule.kelas || _cbtClassMatches_(info.kelas, rule.kelas)) && (!rule.jurusan || rule.jurusan.toLowerCase() === 'semua' || String(info.kelas || '').toUpperCase().includes(rule.jurusan.toUpperCase())));
+        const allowed = _cbtGuruPunyaAksesArsip_(rules, soal.mapel, info.kelas, soal.jurusan);
         if (!allowed) return;
         const jawaban = answerMap[soal.id] || '';
         const gambarJawaban = answerMap[soal.id + '_file'] || '';
@@ -2481,8 +2469,7 @@ function _cbtBangunRekapNilaiGuru_(usernameGuru, archived, tahunFilter, jenisFil
     const rules = accessRows.slice(1).filter(r => String(r[0] || '').trim() === String(usernameGuru || '').trim()).map(r => ({ mapel:String(r[1] || '').trim(), kelas:String(r[2] || '').trim(), jurusan:String(r[3] || '').trim() })).filter(r => r.mapel);
     if (!rules.length) return [];
     function hasAccess(mapel, kelas) {
-      const cls = String(kelas || '').trim();
-      return rules.some(rule => rule.mapel === String(mapel || '').trim() && (!rule.kelas || _cbtClassMatches_(cls, rule.kelas)) && (!rule.jurusan || rule.jurusan.toLowerCase() === 'semua' || cls.toUpperCase().includes(rule.jurusan.toUpperCase())));
+      return _cbtGuruPunyaAksesArsip_(rules, mapel, kelas, '');
     }
     const students = sheetSiswa ? sheetSiswa.getDataRange().getValues() : [];
     const studentMap = Object.create(null);
@@ -9115,6 +9102,36 @@ function _cbtClassMatches_(actualClass, allowedClass) {
   const allowed = String(allowedClass || '').trim().toUpperCase();
   if (!actual || !allowed) return !allowed;
   return actual === allowed || actual.startsWith(allowed + ' ') || actual.startsWith(allowed + '-') || actual.startsWith(allowed + '/');
+}
+
+function _cbtGuruPunyaAksesArsip_(rules, mapel, kelas, jurusan) {
+  const normalize = value => String(value == null ? '' : value)
+    .replace(/\u00a0/g, ' ')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toUpperCase();
+  const tokens = value => normalize(value).split(/[;,]/).map(v => v.trim()).filter(Boolean);
+  const mapelKey = normalize(mapel);
+  const kelasKey = normalize(kelas);
+  const jurusanKeys = tokens(jurusan);
+  if (!mapelKey) return false;
+
+  return (Array.isArray(rules) ? rules : []).some(rule => {
+    if (normalize(rule.mapel) !== mapelKey) return false;
+
+    const ruleKelas = normalize(rule.kelas);
+    if (ruleKelas && !['SEMUA', 'ALL', '*'].includes(ruleKelas) &&
+        (!kelasKey || !_cbtClassMatches_(kelas, rule.kelas))) return false;
+
+    const allowedJurusan = tokens(rule.jurusan);
+    if (!allowedJurusan.length || allowedJurusan.some(v => ['SEMUA', 'ALL', '*'].includes(v))) return true;
+    if (jurusanKeys.some(v => ['SEMUA', 'ALL', '*'].includes(v))) return true;
+
+    return allowedJurusan.some(jurusanAllowed =>
+      jurusanKeys.includes(jurusanAllowed) ||
+      (kelasKey && (' ' + kelasKey + ' ').includes(' ' + jurusanAllowed + ' '))
+    );
+  });
 }
 
 function _getCbtDisplayName_(username, sheetName) {
