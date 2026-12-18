@@ -9144,7 +9144,7 @@ function _cbtGuruPunyaAksesArsip_(rules, mapel, kelas, jurusan) {
 
     return allowedJurusan.some(jurusanAllowed =>
       jurusanKeys.includes(jurusanAllowed) ||
-      (kelasKey && (' ' + kelasKey + ' ').includes(' ' + jurusanAllowed + ' '))
+      kelasKey.includes(jurusanAllowed)
     );
   });
 }
