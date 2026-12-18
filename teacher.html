@@ -1794,10 +1794,22 @@ window.MathJax = {
                                 <option value="TPM">TPM</option>
                             </select>
                         </div>
-                        <div>
-                            <label for="pklCariSiswa" class="block text-[10px] font-semibold text-slate-500 mb-1">Cari Siswa</label>
-                            <input type="search" id="pklCariSiswa" oninput="filterSiswaPkl()" autocomplete="off" placeholder="Ketik nama, NIS, atau kelas..." disabled class="w-full mb-2 px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm disabled:bg-slate-100">
-                            <select id="pklNamaSiswa" onchange="pklOnSiswaChange()" disabled class="w-full px-2 py-2 bg-white border border-slate-300 rounded-lg text-sm disabled:bg-slate-100">
+                        <div class="relative min-w-0" id="pklStudentPicker">
+                            <label for="pklStudentToggle" class="block text-[10px] font-semibold text-slate-500 mb-1">Nama Siswa</label>
+                            <button type="button" id="pklStudentToggle" onclick="togglePklStudentDropdown()" aria-haspopup="listbox" aria-expanded="false" aria-controls="pklStudentOptions" disabled class="flex w-full min-h-[42px] items-center justify-between gap-3 rounded-lg border border-slate-300 bg-white px-3 py-2 text-left text-sm text-slate-700 shadow-sm transition hover:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-200 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400">
+                                <span id="pklStudentSelectedLabel" class="min-w-0 truncate">-- Pilih Siswa --</span>
+                                <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>
+                            </button>
+                            <div id="pklStudentDropdown" class="absolute left-0 right-0 top-full z-40 mt-1 hidden overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+                                <div class="border-b border-slate-100 bg-white p-2">
+                                    <label for="pklCariSiswa" class="mb-1 block text-[10px] font-semibold text-slate-500">Cari nama, NIS, atau kelas</label>
+                                    <input type="search" id="pklCariSiswa" oninput="filterSiswaPkl()" autocomplete="off" placeholder="Ketik untuk mencari siswa..." disabled class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-100 disabled:cursor-not-allowed disabled:bg-slate-100">
+                                </div>
+                                <div id="pklStudentOptions" role="listbox" aria-label="Daftar siswa" class="max-h-56 overflow-y-auto overscroll-contain py-1">
+                                    <p class="px-3 py-3 text-xs text-slate-400">Pilih program untuk memuat daftar siswa.</p>
+                                </div>
+                            </div>
+                            <select id="pklNamaSiswa" onchange="pklOnSiswaChange()" disabled class="hidden" tabindex="-1" aria-hidden="true">
                                 <option value="">-- Pilih Siswa --</option>
                             </select>
                             <p id="pklStudentStatus" class="mt-1 text-[11px] text-slate-400" role="status">Pilih program untuk memuat daftar siswa.</p>
@@ -7119,10 +7131,54 @@ var pklSiswaCache = [];
 var pklSiswaLoadSeq = 0;
 var pklLastSelectedNis = '';
 
+function pklSyncStudentPicker() {
+    var select = document.getElementById('pklNamaSiswa');
+    var toggle = document.getElementById('pklStudentToggle');
+    var label = document.getElementById('pklStudentSelectedLabel');
+    var selected = select && select.selectedOptions ? select.selectedOptions[0] : null;
+    if (label) label.textContent = selected && selected.value ? selected.textContent : '-- Pilih Siswa --';
+    if (toggle) toggle.disabled = !select || !!select.disabled;
+}
+
+window.togglePklStudentDropdown = function (forceOpen) {
+    var dropdown = document.getElementById('pklStudentDropdown');
+    var toggle = document.getElementById('pklStudentToggle');
+    var search = document.getElementById('pklCariSiswa');
+    if (!dropdown || !toggle) return;
+    var open = typeof forceOpen === 'boolean' ? forceOpen : dropdown.classList.contains('hidden');
+    if (open && toggle.disabled) return;
+    dropdown.classList.toggle('hidden', !open);
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open && search && !search.disabled) search.focus();
+};
+
+window.selectPklStudent = function (nis) {
+    var select = document.getElementById('pklNamaSiswa');
+    var search = document.getElementById('pklCariSiswa');
+    if (!select || select.disabled) return;
+    var value = String(nis == null ? '' : nis);
+    select.value = value;
+    if (String(select.value || '') !== value) return;
+    if (search) search.value = '';
+    pklRenderSiswaOptions();
+    pklOnSiswaChange();
+    window.togglePklStudentDropdown(false);
+};
+
+document.addEventListener('click', function (event) {
+    var picker = document.getElementById('pklStudentPicker');
+    if (picker && !picker.contains(event.target)) window.togglePklStudentDropdown(false);
+});
+
+document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') window.togglePklStudentDropdown(false);
+});
+
 function pklRenderSiswaOptions() {
     var select = document.getElementById('pklNamaSiswa');
     var search = document.getElementById('pklCariSiswa');
     var status = document.getElementById('pklStudentStatus');
+    var optionList = document.getElementById('pklStudentOptions');
     if (!select) return;
     var query = String(search ? search.value : '').trim().toLowerCase();
     var selected = String(select.value || '');
@@ -7130,6 +7186,7 @@ function pklRenderSiswaOptions() {
     placeholder.value = '';
     placeholder.textContent = '-- Pilih Siswa --';
     select.replaceChildren(placeholder);
+    if (optionList) optionList.replaceChildren();
 
     var matches = [];
     for (var i = 0; i < pklSiswaCache.length; i++) {
@@ -7145,17 +7202,36 @@ function pklRenderSiswaOptions() {
         option.textContent = String(s.nama || 'Tanpa nama') + ' — ' + String(s.kelas || '-');
         option.setAttribute('data-idx', String(entry.index));
         select.appendChild(option);
+
+        if (optionList) {
+            var item = document.createElement('button');
+            item.type = 'button';
+            item.setAttribute('role', 'option');
+            item.setAttribute('aria-selected', String(String(s.nis || '') === selected));
+            item.className = 'block w-full px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-sky-50 focus:bg-sky-50 focus:outline-none';
+            if (String(s.nis || '') === selected) item.className += ' bg-sky-50 font-semibold text-sky-700';
+            item.textContent = String(s.nama || 'Tanpa nama') + ' — ' + String(s.kelas || '-');
+            item.addEventListener('click', function () { window.selectPklStudent(s.nis); });
+            optionList.appendChild(item);
+        }
     });
     if (matches.some(function (entry) { return String(entry.siswa.nis) === selected; })) {
         select.value = selected;
     } else {
         select.value = '';
     }
+    if (optionList && !matches.length) {
+        var empty = document.createElement('p');
+        empty.className = 'px-3 py-4 text-center text-xs text-slate-400';
+        empty.textContent = query ? 'Siswa tidak ditemukan. Coba kata kunci lain.' : 'Belum ada siswa pada program ini.';
+        optionList.appendChild(empty);
+    }
     if (status) {
         if (!pklSiswaCache.length) status.textContent = 'Tidak ada siswa kelas XII pada program ini.';
         else if (!matches.length) status.textContent = 'Tidak ada siswa yang cocok dengan pencarian.';
         else status.textContent = matches.length + ' dari ' + pklSiswaCache.length + ' siswa ditampilkan.';
     }
+    pklSyncStudentPicker();
 }
 
 window.filterSiswaPkl = function () {
@@ -7189,6 +7265,7 @@ window.loadSiswaPkl = function (afterLoad) {
 
     select.disabled = true;
     if (search) search.disabled = true;
+    pklSyncStudentPicker();
     if (status) status.textContent = 'Memuat daftar siswa...';
     google.script.run
         .withSuccessHandler(function (list) {
@@ -7197,6 +7274,7 @@ window.loadSiswaPkl = function (afterLoad) {
             if (search) { search.value = ''; search.disabled = false; }
             pklRenderSiswaOptions();
             select.disabled = pklSiswaCache.length === 0;
+            pklSyncStudentPicker();
             pklOnSiswaChange();
             if (typeof afterLoad === 'function') afterLoad(pklSiswaCache);
         })
@@ -7206,6 +7284,7 @@ window.loadSiswaPkl = function (afterLoad) {
             if (search) { search.value = ''; search.disabled = true; }
             pklRenderSiswaOptions();
             select.disabled = true;
+            pklSyncStudentPicker();
             if (status) status.textContent = 'Daftar siswa gagal dimuat. Coba pilih program lagi.';
             if (typeof afterLoad === 'function') afterLoad(null);
             Swal.fire('Gagal memuat siswa', err && err.message ? err.message : 'Koneksi ke server bermasalah.', 'error');
@@ -7241,6 +7320,7 @@ function pklOnSiswaChange() {
     set('pklWaktu', siswa ? siswa.waktu_pkl : '');
     var tanggal = document.getElementById('pklTanggal');
     if (tanggal && !tanggal.value) tanggal.value = pklTodayIso();
+    pklSyncStudentPicker();
 }
 
 window.pklScoreNext = function (event, input) {
@@ -7293,10 +7373,12 @@ function hitungTotalPkl(changedInput) {
 }
 
 function setPklEditMode(editing) {
-    ['pklProgram', 'pklPeran', 'pklNamaSiswa', 'pklCariSiswa', 'pklTanggal'].forEach(function (id) {
+    ['pklProgram', 'pklPeran', 'pklNamaSiswa', 'pklCariSiswa', 'pklStudentToggle', 'pklTanggal'].forEach(function (id) {
         var element = document.getElementById(id);
         if (element) element.disabled = !!editing;
     });
+    if (editing) window.togglePklStudentDropdown(false);
+    pklSyncStudentPicker();
     var notice = document.getElementById('pklEditStatus');
     if (notice) notice.classList.toggle('hidden', !editing);
 }
