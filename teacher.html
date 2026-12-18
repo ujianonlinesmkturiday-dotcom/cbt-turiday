@@ -4542,10 +4542,11 @@ function closeModalDetailKelas() {
     function refreshPklHistoryViews() {
       pklDataCache = null;
       pklKeseluruhanCache = null;
-      loadRekapPkl();
       var overallView = document.getElementById('pklSubRekapView');
       if (overallView && !overallView.classList.contains('hidden')) {
         loadRekapPklKeseluruhan(true);
+      } else {
+        loadRekapPkl();
       }
     }
 
