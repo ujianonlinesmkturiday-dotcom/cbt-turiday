@@ -2182,6 +2182,59 @@ body.admin-dashboard #tab-token .token-create-column{container-type:inline-size}
   .cbt-appt-times{border-top:1px solid #e9edf2;border-left:0;padding:14px 15px}
   .cbt-appt-time-grid{max-height:210px}
 }
+
+/* Compact calendar picker: keep the token submit action within a normal viewport. */
+.cbt-appt-head{padding:10px 14px 9px}
+.cbt-appt-mark{width:34px;height:34px;flex-basis:34px;border-radius:10px}
+.cbt-appt-mark svg{width:18px;height:18px}
+.cbt-appt-title-wrap h4,.cbt-appt-times-head h4{font-size:12px}
+.cbt-appt-title-wrap p{font-size:10px;margin-top:2px}
+.cbt-appt-main{grid-template-columns:minmax(0,1fr) minmax(0,.96fr)}
+.cbt-appt-calendar{padding:9px 12px 8px}
+.cbt-appt-times{padding:9px 12px 8px}
+.cbt-appt-monthbar{grid-template-columns:28px 1fr 28px;gap:5px;margin-bottom:7px}
+.cbt-appt-monthbar button{width:27px;height:27px;border-radius:8px;font-size:19px}
+.cbt-appt-monthbar strong{font-size:11px}
+.cbt-appt-weekdays,.cbt-appt-days{gap:2px}
+.cbt-appt-weekdays{margin-bottom:4px}
+.cbt-appt-weekdays span{font-size:8px}
+.cbt-appt-day,.cbt-appt-day-empty{aspect-ratio:auto;height:25px;border-radius:7px;font-size:10px}
+.cbt-appt-day.is-today:after{bottom:2px}
+.cbt-appt-legend{gap:9px;margin:7px 0 0;font-size:8px}
+.cbt-appt-enddate-disclosure{margin-top:8px;padding-top:7px}
+.cbt-appt-enddate-disclosure>summary{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:24px;color:#65788e;font-size:9px;font-weight:800;cursor:pointer;list-style:none}
+.cbt-appt-enddate-disclosure>summary::-webkit-details-marker{display:none}
+.cbt-appt-enddate-disclosure>summary:after{content:"+";display:grid;place-items:center;width:17px;height:17px;border:1px solid #e1e9f2;border-radius:6px;color:#6685a7;font-size:13px}
+.cbt-appt-enddate-disclosure[open]>summary:after{content:"−"}
+.cbt-appt-enddate-disclosure>summary span{margin-left:auto;color:#9aa8b8;font-size:8px;font-weight:600}
+.cbt-appt-enddate-fields{padding-top:6px}
+.cbt-appt-enddate-fields label{margin-bottom:5px;font-size:9px}
+.cbt-appt-enddate-fields input{min-height:32px;padding:5px 8px;font-size:11px}
+.cbt-appt-enddate-fields small{margin-top:3px;font-size:8px}
+.cbt-appt-times-head{margin-bottom:7px}
+.cbt-appt-times-head p{margin-top:3px;font-size:9px}
+.cbt-appt-mode{padding:3px;margin-bottom:6px}
+.cbt-appt-mode button{min-height:27px;font-size:9px}
+.cbt-appt-time-grid{max-height:138px;gap:5px}
+.cbt-appt-time{min-height:28px;padding:4px 6px;font-size:10px;border-radius:7px}
+.cbt-appt-local-note{margin-top:6px;font-size:8px}
+.cbt-appt-confirm{gap:8px;padding:8px 13px}
+.cbt-appt-summary small{font-size:8px}
+.cbt-appt-summary strong{font-size:10px}
+.cbt-appt-confirm button{min-height:32px;padding:7px 11px;font-size:9px}
+.cbt-appt-feedback{font-size:9px}
+#formToken #btnSimpanToken{min-height:38px!important;padding-top:8px!important;padding-bottom:8px!important;margin-top:1px!important}
+@media(max-width:760px){
+ .cbt-appt-main{grid-template-columns:1fr}
+ .cbt-appt-calendar{padding:9px 12px}
+ .cbt-appt-times{border-top:1px solid #e9edf2;border-left:0;padding:9px 12px}
+ .cbt-appt-time-grid{max-height:128px}
+}
+@media(min-width:761px){.cbt-appt-calendar{border-right:1px solid #edf0f4}}
+#modalEditToken>div{display:flex;flex-direction:column;max-height:90vh}
+#modalEditToken>div>.p-6{flex:1 1 auto;min-height:0;overflow-y:auto}
+#modalEditToken>div>.bg-slate-50{flex:0 0 auto}
+#modalEditToken .cbt-appt-time-grid{max-height:120px}
 </style>
 </head>
 <body class="bg-slate-50 admin-dashboard">
@@ -2679,10 +2732,13 @@ body.admin-dashboard #tab-token .token-create-column{container-type:inline-size}
                 <div class="cbt-appt-weekdays" aria-hidden="true"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span></div>
                 <div class="cbt-appt-days" data-cal-days role="group" aria-label="Pilih tanggal"></div>
                 <div class="cbt-appt-legend"><span><i class="is-today"></i>Hari ini</span><span><i class="is-selected"></i>Tanggal dipilih</span></div>
-                <div class="cbt-appt-enddate" id="rowTanggalSelesai">
-                  <label for="tokenTanggalSelesai">Batas akhir jendela <em>Opsional · maks. 7 hari</em></label>
-                  <input type="date" id="tokenTanggalSelesai" lang="en-GB" data-end-date-input><small>Kosongkan untuk jadwal satu hari.</small>
-                </div>
+                <details class="cbt-appt-enddate cbt-appt-enddate-disclosure">
+                  <summary>Atur batas akhir <span>Opsional · maks. 7 hari</span></summary>
+                  <div class="cbt-appt-enddate-fields" id="rowTanggalSelesai">
+                    <label for="tokenTanggalSelesai">Tanggal batas akhir</label>
+                    <input type="date" id="tokenTanggalSelesai" lang="en-GB" data-end-date-input><small>Kosongkan untuk jadwal satu hari.</small>
+                  </div>
+                </details>
               </div>
               <div class="cbt-appt-times">
                 <div class="cbt-appt-times-head"><h4 data-time-instruction>Pilih jam mulai</h4><p data-selected-date>—</p></div>
@@ -3327,10 +3383,13 @@ body.admin-dashboard #tab-token .token-create-column{container-type:inline-size}
                 <div class="cbt-appt-weekdays" aria-hidden="true"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span></div>
                 <div class="cbt-appt-days" data-cal-days role="group" aria-label="Pilih tanggal"></div>
                 <div class="cbt-appt-legend"><span><i class="is-today"></i>Hari ini</span><span><i class="is-selected"></i>Tanggal dipilih</span></div>
-                <div class="cbt-appt-enddate" id="rowEditTanggalSelesai">
-                  <label for="editTanggalSelesai">Batas akhir jendela <em>Opsional · maks. 7 hari</em></label>
-                  <input type="date" id="editTanggalSelesai" lang="en-GB" data-end-date-input><small>Kosongkan untuk jadwal satu hari.</small>
-                </div>
+                <details class="cbt-appt-enddate cbt-appt-enddate-disclosure">
+                  <summary>Atur batas akhir <span>Opsional · maks. 7 hari</span></summary>
+                  <div class="cbt-appt-enddate-fields" id="rowEditTanggalSelesai">
+                    <label for="editTanggalSelesai">Tanggal batas akhir</label>
+                    <input type="date" id="editTanggalSelesai" lang="en-GB" data-end-date-input><small>Kosongkan untuk jadwal satu hari.</small>
+                  </div>
+                </details>
               </div>
               <div class="cbt-appt-times">
                 <div class="cbt-appt-times-head"><h4 data-time-instruction>Pilih jam mulai</h4><p data-selected-date>—</p></div>
@@ -5252,7 +5311,7 @@ const parts=focus.split(':').map(Number),slotIndex=(parts[0]*60+parts[1])/30;
 timesEl.scrollTop=Math.max(0,Math.floor(slotIndex/2)*42-50);
 }
 function render(){sync();calendarRender();timesRender();summaryRender()}
-function setValues(v,o){v=v||{};o=o||{};chosen=parse(v.date)?v.date:today;const d=parse(chosen);month=new Date(d.getFullYear(),d.getMonth(),1,12);start=/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v.start||''))?v.start:'';end=/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v.end||''))?v.end:'';endDate=endDateEl&&parse(v.endDate)&&v.endDate>chosen?v.endDate:'';field=start&&!end?'end':'start';confirmed=o.confirmed===true&&valid();note('');render()}
+function setValues(v,o){v=v||{};o=o||{};chosen=parse(v.date)?v.date:today;const d=parse(chosen);month=new Date(d.getFullYear(),d.getMonth(),1,12);start=/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v.start||''))?v.start:'';end=/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v.end||''))?v.end:'';endDate=endDateEl&&parse(v.endDate)&&v.endDate>chosen?v.endDate:'';const endDetails=endDateEl&&endDateEl.closest('details');if(endDetails)endDetails.open=!!endDate;field=start&&!end?'end':'start';confirmed=o.confirmed===true&&valid();note('');render()}
 function reset(){setValues({date:today,start:'',end:'',endDate:''},{confirmed:false})}
 function pickDate(v){if(!parse(v)||(v<today&&root.dataset.allowPast!=='true'))return;chosen=v;const d=parse(v);month=new Date(d.getFullYear(),d.getMonth(),1,12);if(endDate&&(endDate<=chosen||endDate>plus(chosen,7))){endDate='';if(end&&end<=start)end='';note('Tanggal batas akhir direset karena harus setelah tanggal mulai dan berada dalam rentang maksimal 7 hari.')}else note('');if(field==='end'&&!start)field='start';confirmed=false;render()}
 function pickTime(v){if(timeDisabled(v))return;if(field==='start'){start=v;if(endDay()===chosen&&end&&end<=start)end='';field='end'}else end=v;confirmed=false;note('');render()}
