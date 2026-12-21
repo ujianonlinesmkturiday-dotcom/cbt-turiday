@@ -965,7 +965,56 @@ window.MathJax = {
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
   <link rel="stylesheet" href="/assets/turiday-navigation-menu.css?v=6">
-  </head>
+  <style id="cbt-appointment-picker-styles">
+#remedialGuruPanel .cbt-appt{margin-top:0;border:1px solid #e0eaf5;border-radius:16px;background:#fff;box-shadow:0 6px 22px rgba(35,91,145,.065);overflow:hidden;color:#263b55;grid-column:1/-1}
+#remedialGuruPanel .cbt-appt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px}
+#remedialGuruPanel .cbt-appt-title-wrap{display:flex;align-items:center;gap:10px;min-width:0}
+#remedialGuruPanel .cbt-appt-mark{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid #d7e9fb;border-radius:12px;background:#edf6ff;color:#2877c8}
+#remedialGuruPanel .cbt-appt-mark svg{width:19px;height:19px}
+#remedialGuruPanel .cbt-appt-title-wrap h4,#remedialGuruPanel .cbt-appt-times-head h4{margin:0;color:#203c5d;font-size:12px;font-weight:850}
+#remedialGuruPanel .cbt-appt-title-wrap p{margin:3px 0 0;color:#8195ad;font-size:10px;line-height:1.4}
+#remedialGuruPanel .cbt-appt-24h{padding:6px 9px;border:1px solid #d4e8fc;border-radius:999px;background:#eff7ff;color:#2875bd;font-size:9px;font-weight:850;letter-spacing:.08em}
+#remedialGuruPanel .cbt-appt-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.9fr);border-top:1px solid #edf2f7}
+#remedialGuruPanel .cbt-appt-calendar{min-width:0;padding:14px 16px}
+#remedialGuruPanel .cbt-appt-times{min-width:0;padding:14px 16px;border-left:1px solid #eaf0f6}
+#remedialGuruPanel .cbt-appt-monthbar{display:grid;grid-template-columns:32px 1fr 32px;align-items:center;gap:8px;margin-bottom:12px}
+#remedialGuruPanel .cbt-appt-monthbar strong{text-align:center;color:#28435f;font-size:12px;font-weight:850}
+#remedialGuruPanel .cbt-appt-monthbar button{width:31px;height:31px;border:1px solid #e2ebf4;border-radius:9px;background:#fff;color:#6e849d;font-size:21px;line-height:1}
+#remedialGuruPanel .cbt-appt-weekdays,#remedialGuruPanel .cbt-appt-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+#remedialGuruPanel .cbt-appt-weekdays{margin-bottom:7px}
+#remedialGuruPanel .cbt-appt-weekdays span{text-align:center;color:#8a9bb0;font-size:9px;font-weight:750;text-transform:uppercase}
+#remedialGuruPanel .cbt-appt-day,#remedialGuruPanel .cbt-appt-day-empty{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;border:1px solid transparent;border-radius:9px;background:transparent;color:#38516c;font-size:10px;font-weight:650}
+#remedialGuruPanel .cbt-appt-day.is-today{border-color:#8fc1f0;color:#176fbd}
+#remedialGuruPanel .cbt-appt-day.is-today:after{position:absolute;bottom:3px;width:3px;height:3px;border-radius:50%;background:#2684d5;content:""}
+#remedialGuruPanel .cbt-appt-day.is-selected,#remedialGuruPanel .cbt-appt-day.is-selected:hover{border-color:#1f2937;background:#1f2937;color:#fff}
+#remedialGuruPanel .cbt-appt-day:disabled{color:#c8d0da;cursor:not-allowed}
+#remedialGuruPanel .cbt-appt-legend{display:flex;gap:12px;margin:10px 0 3px;color:#8497ae;font-size:9px}
+#remedialGuruPanel .cbt-appt-legend span{display:flex;align-items:center;gap:5px}
+#remedialGuruPanel .cbt-appt-legend i{width:7px;height:7px;border:1px solid #8fc1f0;border-radius:50%;background:#fff}
+#remedialGuruPanel .cbt-appt-legend i.is-selected{border-color:#1f2937;background:#1f2937}
+#remedialGuruPanel .cbt-appt-legend i.is-today{border-color:#2684d5;background:#2684d5}
+#remedialGuruPanel .cbt-appt-times-head{margin-bottom:11px}
+#remedialGuruPanel .cbt-appt-times-head p{margin:4px 0 0;color:#8799ae;font-size:10px}
+#remedialGuruPanel .cbt-appt-mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:9px;border:1px solid #e9eff6;border-radius:10px;background:#f7faff}
+#remedialGuruPanel .cbt-appt-mode button{min-height:30px;border:0;border-radius:7px;background:transparent;color:#7f92a8;font-size:10px;font-weight:750}
+#remedialGuruPanel .cbt-appt-mode button.is-active{background:#fff;color:#236fb8;box-shadow:0 1px 4px rgba(25,54,89,.12)}
+#remedialGuruPanel .cbt-appt-time-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:225px;overflow:auto;padding:1px 4px 1px 0;overscroll-behavior:contain;scrollbar-width:thin}
+#remedialGuruPanel .cbt-appt-time{min-height:34px;padding:7px 8px;border:1px solid #e5ecf4;border-radius:8px;background:#fff;color:#405a76;font-size:10px;font-variant-numeric:tabular-nums}
+#remedialGuruPanel .cbt-appt-time.is-selected,#remedialGuruPanel .cbt-appt-time.is-selected:hover{border-color:#1f2937;background:#1f2937;color:#fff}
+#remedialGuruPanel .cbt-appt-time:disabled{background:#fafbfd;color:#c4ceda;text-decoration:line-through;cursor:not-allowed}
+#remedialGuruPanel .cbt-appt-local-note{margin:8px 0 0;color:#8fa0b4;font-size:9px}
+#remedialGuruPanel .cbt-appt-confirm{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid #edf2f7;background:#fff}
+#remedialGuruPanel .cbt-appt-summary{display:grid;gap:3px;min-width:0}
+#remedialGuruPanel .cbt-appt-summary small{color:#96a5b6;font-size:9px}
+#remedialGuruPanel .cbt-appt-summary strong{overflow:hidden;color:#2b4460;font-size:10px;font-weight:750;text-overflow:ellipsis;white-space:nowrap}
+#remedialGuruPanel .cbt-appt-confirm button{min-height:35px;padding:8px 12px;border:0;border-radius:9px;background:#1f2937;color:#fff;font-size:10px;font-weight:800}
+#remedialGuruPanel .cbt-appt-confirm button:disabled{background:#d8dee6;color:#8994a1;cursor:not-allowed}
+#remedialGuruPanel .cbt-appt-feedback{margin:0;padding:0 16px;color:#bf584c;font-size:10px}
+#remedialGuruPanel .cbt-appt-feedback:not(:empty){padding-bottom:9px}
+@media(max-width:760px){#remedialGuruPanel .cbt-appt-main{grid-template-columns:1fr}#remedialGuruPanel .cbt-appt-times{border-top:1px solid #eaf0f6;border-left:0}}
+@media(max-width:430px){#remedialGuruPanel .cbt-appt-confirm{align-items:stretch;flex-direction:column}#remedialGuruPanel .cbt-appt-confirm button{width:100%}#remedialGuruPanel .cbt-appt-summary strong{white-space:normal}}
+</style>
+</head>
 <body class="teacher-dashboard text-slate-800 font-sans">
 
   <!-- NAVBAR -->
@@ -1496,15 +1545,21 @@ window.MathJax = {
      </div>
      <div id="srGuruStudentList" class="sr-student-list" role="group" aria-label="Daftar peserta remedial"><div class="sr-student-empty">Pilih mata pelajaran dahulu.</div></div>
     </div>
-    <section class="sr-schedule-picker" aria-label="Jadwal remedial dan token">
-     <div class="sr-schedule-picker-head">
-      <div class="sr-schedule-picker-title"><span aria-hidden="true">▦</span><div>Jadwal Remedial<small>Pilih tanggal kalender dan rentang waktu.</small></div></div>
-      <span class="sr-schedule-badge">24 JAM</span>
-     </div>
-     <label>Tanggal<input id="srGuruCreateDate" type="date" lang="en-GB" required aria-label="Tanggal remedial"></label>
-     <label>Jam mulai<input id="srGuruCreateStart" type="time" lang="en-GB" step="60" required aria-label="Jam mulai format 24 jam"></label>
-     <label>Jam selesai<input id="srGuruCreateEnd" type="time" lang="en-GB" step="60" required aria-label="Jam selesai format 24 jam"></label>
-     <p class="sr-schedule-note">Gunakan format <strong>24 jam (HH:mm)</strong>, misalnya 07:30, 13:15, atau 21:00. Tidak menggunakan AM/PM.</p>
+    <section class="cbt-appt cbt-appt--teacher" id="srGuruAppointmentPicker" data-appointment-picker data-date-target="srGuruCreateDate" data-start-target="srGuruCreateStart" data-end-target="srGuruCreateEnd" aria-label="Pemilih tanggal dan waktu remedial">
+      <div class="cbt-appt-head"><div class="cbt-appt-title-wrap"><span class="cbt-appt-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg></span><div><h4>Atur tanggal dan waktu remedial</h4><p>Pilih tanggal, jam mulai, dan jam selesai.</p></div></div><span class="cbt-appt-24h">24 JAM</span></div>
+      <div class="cbt-appt-main">
+        <div class="cbt-appt-calendar"><div class="cbt-appt-monthbar"><button type="button" data-cal-prev aria-label="Bulan sebelumnya">‹</button><strong data-cal-month>—</strong><button type="button" data-cal-next aria-label="Bulan berikutnya">›</button></div>
+          <div class="cbt-appt-weekdays" aria-hidden="true"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span></div><div class="cbt-appt-days" data-cal-days role="group" aria-label="Pilih tanggal"></div>
+          <div class="cbt-appt-legend"><span><i class="is-today"></i>Hari ini</span><span><i class="is-selected"></i>Tanggal dipilih</span></div>
+        </div>
+        <div class="cbt-appt-times"><div class="cbt-appt-times-head"><h4 data-time-instruction>Pilih jam mulai</h4><p data-selected-date>—</p></div>
+          <div class="cbt-appt-mode" role="group" aria-label="Pilih jenis waktu"><button type="button" data-appointment-field="start" class="is-active">Jam mulai</button><button type="button" data-appointment-field="end">Jam selesai</button></div>
+          <div class="cbt-appt-time-grid" data-time-grid role="group" aria-label="Daftar slot waktu"></div><p class="cbt-appt-local-note">Waktu lokal · interval pilihan 30 menit · format 24 jam.</p>
+        </div>
+      </div>
+      <div class="cbt-appt-confirm"><div class="cbt-appt-summary"><small>Jadwal dipilih</small><strong data-appointment-summary>Pilih tanggal dan jam remedial.</strong></div><button type="button" data-appointment-apply disabled>Konfirmasi jadwal <span aria-hidden="true">✓</span></button></div>
+      <p class="cbt-appt-feedback" data-appointment-feedback role="status" aria-live="polite"></p>
+      <input type="hidden" id="srGuruCreateDate"><input type="hidden" id="srGuruCreateStart"><input type="hidden" id="srGuruCreateEnd">
     </section>
     <div class="sr-create-actions"><button type="submit" id="srGuruCreateSubmit" class="sr-action-btn">Tambah ke jadwal & buat token</button><span id="srGuruCreateStatus" role="status"></span></div>
    </form>
@@ -8304,9 +8359,96 @@ function loadRemedialCreateOptions(mapel){
   remedialRoster=[];selectedRemedialNis.clear();search.disabled=true;selectAll.disabled=true;renderStudentPicker();
  }).getSiswaRemedialGuru('');
 }
+/* Calendar and 24-hour time-slot picker shared by token forms. */
+(function(){
+'use strict';
+function pad(n){return String(n).padStart(2,'0')}
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function parse(v){const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return null;const d=new Date(+m[1],+m[2]-1,+m[3],12);return d.getFullYear()===+m[1]&&d.getMonth()===+m[2]-1&&d.getDate()===+m[3]?d:null}
+function stamp(day,time){const d=parse(day),m=String(time||'').match(/^([01]\d|2[0-3]):([0-5]\d)$/);if(!d||!m)return NaN;d.setHours(+m[1],+m[2],0,0);return d.getTime()}
+function longDate(v){const d=parse(v);return d?new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d):'Pilih tanggal'}
+function plus(v,n){const d=parse(v);if(!d)return'';d.setDate(d.getDate()+n);return iso(d)}
+function init(root){
+if(!root||root.dataset.apptReady==='true')return;
+root.dataset.apptReady='true';
+const dateEl=document.getElementById(root.dataset.dateTarget),startEl=document.getElementById(root.dataset.startTarget),endEl=document.getElementById(root.dataset.endTarget),endDateEl=root.dataset.endDateTarget?document.getElementById(root.dataset.endDateTarget):null;
+const monthEl=root.querySelector('[data-cal-month]'),daysEl=root.querySelector('[data-cal-days]'),timesEl=root.querySelector('[data-time-grid]'),dateLabel=root.querySelector('[data-selected-date]'),summary=root.querySelector('[data-appointment-summary]'),feedback=root.querySelector('[data-appointment-feedback]'),applyBtn=root.querySelector('[data-appointment-apply]'),modeBtns=Array.from(root.querySelectorAll('[data-appointment-field]'));
+if(!dateEl||!startEl||!endEl||!monthEl||!daysEl||!timesEl||!summary||!applyBtn)return;
+const today=iso(new Date());
+let chosen=dateEl.value||today, parsed=parse(chosen)||new Date(),month=new Date(parsed.getFullYear(),parsed.getMonth(),1,12),start=startEl.value||'',end=endEl.value||'',endDate=endDateEl?(endDateEl.value||''):'',field='start',confirmed=false;
+function note(s){if(feedback)feedback.textContent=s||''}
+function endDay(){return endDate||chosen}
+function valid(){const a=stamp(chosen,start),b=stamp(endDay(),end);return Number.isFinite(a)&&Number.isFinite(b)&&b>a&&b-a<=7*86400000}
+function sync(){dateEl.value=chosen;startEl.value=start;endEl.value=end;if(endDateEl){endDateEl.value=endDate;endDateEl.min=plus(chosen,1);endDateEl.max=plus(chosen,7)}}
+function summaryRender(){
+let s=longDate(chosen);
+if(start&&end)s+=' · '+start+'–'+(endDate&&endDate!==chosen?longDate(endDate)+' ':'')+end;
+else if(start)s+=' · Mulai '+start+' · pilih jam selesai';
+else s+=' · Pilih jam mulai dan selesai';
+summary.textContent=s;if(dateLabel)dateLabel.textContent=longDate(chosen);
+applyBtn.disabled=!valid();applyBtn.innerHTML=confirmed?'Jadwal dikonfirmasi <span aria-hidden="true">✓</span>':'Konfirmasi jadwal <span aria-hidden="true">✓</span>';
+root.dataset.apptConfirmed=confirmed&&valid()?'true':'false';
+}
+function calendarRender(){
+monthEl.textContent=new Intl.DateTimeFormat('id-ID',{month:'long',year:'numeric'}).format(month);
+const y=month.getFullYear(),m=month.getMonth(),offset=new Date(y,m,1,12).getDay(),count=new Date(y,m+1,0).getDate(),cells=Math.ceil((offset+count)/7)*7;let html='';
+for(let i=0;i<cells;i++){const n=i-offset+1;if(n<1||n>count){html+='<span class="cbt-appt-day-empty" aria-hidden="true"></span>';continue}
+const v=y+'-'+pad(m+1)+'-'+pad(n),isToday=v===today,selected=v===chosen,past=v<today&&v!==chosen&&root.dataset.allowPast!=='true',cls=['cbt-appt-day',isToday?'is-today':'',selected?'is-selected':''].filter(Boolean).join(' ');
+html+='<button type="button" class="'+cls+'" data-calendar-date="'+v+'"'+(past?' disabled aria-disabled="true"':' aria-pressed="'+(selected?'true':'false')+'"')+' aria-label="'+longDate(v)+'">'+n+'</button>'}
+daysEl.innerHTML=html;
+}
+function timeDisabled(v){
+const t=stamp(chosen,v);if(!Number.isFinite(t))return true;
+if(field==='start'){if(chosen===today&&root.dataset.allowPast!=='true'&&t<Date.now())return true;if(end&&endDay()===chosen&&v>=end)return true}
+else{if(!start)return true;if(endDay()===chosen&&v<=start)return true}
+return false;
+}
+function timesRender(){
+modeBtns.forEach(b=>{const yes=b.dataset.appointmentField===field;b.classList.toggle('is-active',yes);b.setAttribute('aria-pressed',yes?'true':'false')});
+const instruction=root.querySelector('[data-time-instruction]');if(instruction)instruction.textContent=field==='start'?'Pilih jam mulai':'Pilih jam selesai';
+let html='';for(let n=0;n<1440;n+=30){const v=pad(Math.floor(n/60))+':'+pad(n%60),selected=(field==='start'?v===start:v===end),disabled=timeDisabled(v);html+='<button type="button" class="cbt-appt-time'+(selected?' is-selected':'')+'" data-time-value="'+v+'"'+(disabled?' disabled aria-disabled="true"':'')+' aria-pressed="'+(selected?'true':'false')+'">'+v+'</button>'}
+timesEl.innerHTML=html;
+let focus=field==='start'?(start||'08:00'):(end||start||'08:00');
+if(field==='start'&&chosen===today&&root.dataset.allowPast!=='true'&&!start){
+ const now=new Date();let minutes=Math.ceil(now.getMinutes()/30)*30,hour=now.getHours();
+ if(minutes===60){hour++;minutes=0}
+ focus=hour<24?pad(hour)+':'+pad(minutes):'23:30';
+}
+const parts=focus.split(':').map(Number),slotIndex=(parts[0]*60+parts[1])/30;
+timesEl.scrollTop=Math.max(0,Math.floor(slotIndex/2)*42-50);
+}
+function render(){sync();calendarRender();timesRender();summaryRender()}
+function setValues(v,o){v=v||{};o=o||{};chosen=parse(v.date)?v.date:today;const d=parse(chosen);month=new Date(d.getFullYear(),d.getMonth(),1,12);start=/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v.start||''))?v.start:'';end=/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v.end||''))?v.end:'';endDate=endDateEl&&parse(v.endDate)&&v.endDate>chosen?v.endDate:'';field=start&&!end?'end':'start';confirmed=o.confirmed===true&&valid();note('');render()}
+function reset(){setValues({date:today,start:'',end:'',endDate:''},{confirmed:false})}
+function pickDate(v){if(!parse(v)||(v<today&&root.dataset.allowPast!=='true'))return;chosen=v;const d=parse(v);month=new Date(d.getFullYear(),d.getMonth(),1,12);if(endDate&&(endDate<=chosen||endDate>plus(chosen,7))){endDate='';if(end&&end<=start)end='';note('Tanggal batas akhir direset karena harus setelah tanggal mulai dan berada dalam rentang maksimal 7 hari.')}else note('');if(field==='end'&&!start)field='start';confirmed=false;render()}
+function pickTime(v){if(timeDisabled(v))return;if(field==='start'){start=v;if(endDay()===chosen&&end&&end<=start)end='';field='end'}else end=v;confirmed=false;note('');render()}
+root.addEventListener('click',function(e){
+const prev=e.target.closest('[data-cal-prev]'),next=e.target.closest('[data-cal-next]'),day=e.target.closest('[data-calendar-date]'),mode=e.target.closest('[data-appointment-field]'),time=e.target.closest('[data-time-value]'),apply=e.target.closest('[data-appointment-apply]');
+if(prev){month=new Date(month.getFullYear(),month.getMonth()-1,1,12);calendarRender()}
+else if(next){month=new Date(month.getFullYear(),month.getMonth()+1,1,12);calendarRender()}
+else if(day&&!day.disabled)pickDate(day.dataset.calendarDate)
+else if(mode){field=mode.dataset.appointmentField;confirmed=false;timesRender();summaryRender()}
+else if(time&&!time.disabled)pickTime(time.dataset.timeValue)
+else if(apply){if(!valid()){note('Lengkapi tanggal, jam mulai, dan jam selesai terlebih dahulu.');return}confirmed=true;note('Jadwal berhasil dikonfirmasi. Silakan simpan token.');sync();summaryRender()}
+});
+if(endDateEl)endDateEl.addEventListener('change',function(){
+const v=endDateEl.value;if(!v){endDate='';if(end&&end<=start)end='';confirmed=false;note('');render();return}
+if(!parse(v)||v<=chosen||v>plus(chosen,7)){endDate='';endDateEl.value='';confirmed=false;note('Tanggal batas akhir harus setelah tanggal mulai dan maksimal 7 hari.')}
+else{endDate=v;confirmed=false;note('')}
+render()
+});
+root._cbtAppointmentPicker={setValues:setValues,reset:reset,isConfirmed:()=>root.dataset.apptConfirmed==='true'};
+render();
+}
+window.CBTAppointmentPicker={init:init,setValues:(root,v,o)=>root&&root._cbtAppointmentPicker&&root._cbtAppointmentPicker.setValues(v,o),reset:root=>root&&root._cbtAppointmentPicker&&root._cbtAppointmentPicker.reset(),isConfirmed:root=>!!(root&&root._cbtAppointmentPicker&&root._cbtAppointmentPicker.isConfirmed())};
+})();
+
+window.CBTAppointmentPicker.init(document.getElementById("srGuruAppointmentPicker"));
+
 window.srGuruCreateRemedial=function(event){
  event.preventDefault();
  const button=$('srGuruCreateSubmit'),mapel=$('srGuruCreateMapel').value;
+ if(!window.CBTAppointmentPicker.isConfirmed(document.getElementById('srGuruAppointmentPicker')))return Swal.fire('Jadwal belum dikonfirmasi','Pilih tanggal, jam mulai dan jam selesai, lalu tekan Konfirmasi jadwal.','warning');
  const nisList=Array.from(selectedRemedialNis);
  const data={jenis:'REMEDIAL',mapel:mapel,nisList:nisList,tanggal:$('srGuruCreateDate').value,jamMulai:$('srGuruCreateStart').value,jamSelesai:$('srGuruCreateEnd').value,jenisUjian:$('srGuruCreateExamType').value,tahunAjaran:$('srGuruCreateYear').value};
  if(!mapel||!nisList.length)return Swal.fire('Data belum lengkap','Pilih mata pelajaran dan minimal satu siswa.','warning');
@@ -8315,7 +8457,7 @@ window.srGuruCreateRemedial=function(event){
  google.script.run.withSuccessHandler(result=>{
   button.disabled=false;button.textContent='Tambah ke jadwal & buat token';
   if(!result||result.status!=='success'){$('srGuruCreateStatus').textContent='';return Swal.fire('Gagal',result&&result.message||'Jadwal remedial gagal dibuat.','error');}
-  $('srGuruCreateForm').reset();remedialRoster=[];selectedRemedialNis.clear();$('srGuruStudentSearch').value='';$('srGuruStudentSearch').disabled=true;$('srGuruStudentSelectAll').checked=false;$('srGuruStudentSelectAll').indeterminate=false;$('srGuruStudentSelectAll').disabled=true;renderStudentPicker();$('srGuruCreateStatus').textContent='';
+  $('srGuruCreateForm').reset();window.CBTAppointmentPicker.reset(document.getElementById('srGuruAppointmentPicker'));remedialRoster=[];selectedRemedialNis.clear();$('srGuruStudentSearch').value='';$('srGuruStudentSearch').disabled=true;$('srGuruStudentSelectAll').checked=false;$('srGuruStudentSelectAll').indeterminate=false;$('srGuruStudentSelectAll').disabled=true;renderStudentPicker();$('srGuruCreateStatus').textContent='';
   Swal.fire({icon:'success',title:'Remedial dibuat',text:result.jumlahSiswa+' siswa · '+result.jumlahToken+' token kelas. Kode berubah setiap 15 menit.',timer:2400,showConfirmButton:false});
   srGuruLoad();loadRemedialCreateOptions('');
  }).withFailureHandler(error=>{
