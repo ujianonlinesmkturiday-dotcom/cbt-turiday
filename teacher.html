@@ -8407,7 +8407,15 @@ function timesRender(){
 modeBtns.forEach(b=>{const yes=b.dataset.appointmentField===field;b.classList.toggle('is-active',yes);b.setAttribute('aria-pressed',yes?'true':'false')});
 const instruction=root.querySelector('[data-time-instruction]');if(instruction)instruction.textContent=field==='start'?'Pilih jam mulai':'Pilih jam selesai';
 let html='';for(let n=0;n<1440;n+=30){const v=pad(Math.floor(n/60))+':'+pad(n%60),selected=(field==='start'?v===start:v===end),disabled=timeDisabled(v);html+='<button type="button" class="cbt-appt-time'+(selected?' is-selected':'')+'" data-time-value="'+v+'"'+(disabled?' disabled aria-disabled="true"':'')+' aria-pressed="'+(selected?'true':'false')+'">'+v+'</button>'}
-timesEl.innerHTML=html;timesEl.scrollTop=0;
+timesEl.innerHTML=html;
+let focus=field==='start'?(start||'08:00'):(end||start||'08:00');
+if(field==='start'&&chosen===today&&root.dataset.allowPast!=='true'&&!start){
+ const now=new Date();let minutes=Math.ceil(now.getMinutes()/30)*30,hour=now.getHours();
+ if(minutes===60){hour++;minutes=0}
+ focus=hour<24?pad(hour)+':'+pad(minutes):'23:30';
+}
+const parts=focus.split(':').map(Number),slotIndex=(parts[0]*60+parts[1])/30;
+timesEl.scrollTop=Math.max(0,Math.floor(slotIndex/2)*42-50);
 }
 function render(){sync();calendarRender();timesRender();summaryRender()}
 function setValues(v,o){v=v||{};o=o||{};chosen=parse(v.date)?v.date:today;const d=parse(chosen);month=new Date(d.getFullYear(),d.getMonth(),1,12);start=/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v.start||''))?v.start:'';end=/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v.end||''))?v.end:'';endDate=endDateEl&&parse(v.endDate)&&v.endDate>=chosen?v.endDate:'';field=start&&!end?'end':'start';confirmed=o.confirmed===true&&valid();note('');render()}
