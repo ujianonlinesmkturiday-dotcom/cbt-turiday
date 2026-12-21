@@ -2173,6 +2173,15 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
 .cbt-appt-feedback:not(:empty){padding-bottom:10px}
 @media(max-width:760px){.cbt-appt-main{grid-template-columns:1fr}.cbt-appt-calendar{padding:14px 15px}.cbt-appt-times{border-top:1px solid #e9edf2;border-left:0;padding:14px 15px}.cbt-appt-time-grid{max-height:210px}}
 @media(max-width:430px){.cbt-appt-head{padding:14px 13px}.cbt-appt-calendar,.cbt-appt-times{padding-right:12px;padding-left:12px}.cbt-appt-day{border-radius:8px;font-size:10px}.cbt-appt-confirm{align-items:stretch;flex-direction:column;padding:12px}.cbt-appt-confirm button{width:100%}.cbt-appt-summary strong{white-space:normal}.cbt-appt-enddate label{align-items:flex-start;flex-direction:column;gap:2px}}
+
+/* Adapt the split calendar to the actual width of the token-create card. */
+body.admin-dashboard #tab-token .token-create-column{container-type:inline-size}
+@container (max-width: 520px){
+  .cbt-appt-main{grid-template-columns:1fr}
+  .cbt-appt-calendar{padding:14px 15px}
+  .cbt-appt-times{border-top:1px solid #e9edf2;border-left:0;padding:14px 15px}
+  .cbt-appt-time-grid{max-height:210px}
+}
 </style>
 </head>
 <body class="bg-slate-50 admin-dashboard">
