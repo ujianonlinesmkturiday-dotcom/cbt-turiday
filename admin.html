@@ -958,6 +958,109 @@
   #tab-token button:focus-visible, #tab-token select:focus-visible,
   #tab-token input:focus-visible, #tab-token th:focus-visible { outline: 2px solid #06b6d4; outline-offset: 2px; }
   #tab-token mark { background: rgba(6,182,212,.18); color: #0e7490; border-radius: 4px; padding: 0 1px; }
+  
+    /* Calendar + appointment time picker for token scheduling */
+    .token-schedule-picker {
+      margin-top: 1rem;
+      padding: 1rem;
+      border: 1px solid #d7e7fb;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f8fbff 0%, #f7f7ff 100%);
+      box-shadow: 0 5px 18px rgba(43, 105, 177, .06);
+    }
+    .token-schedule-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .token-schedule-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .token-schedule-icon {
+      display: grid;
+      place-items: center;
+      flex: 0 0 38px;
+      width: 38px;
+      height: 38px;
+      border: 1px solid #d3e6ff;
+      border-radius: 12px;
+      background: #eaf4ff;
+      color: #2878d5;
+      font-size: 19px;
+    }
+    .token-schedule-heading strong {
+      display: block;
+      color: #1d3b60;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -.01em;
+    }
+    .token-schedule-heading small {
+      display: block;
+      margin-top: 2px;
+      color: #7890ad;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .token-time-badge {
+      flex: 0 0 auto;
+      padding: 6px 9px;
+      border: 1px solid #cfe5ff;
+      border-radius: 999px;
+      background: #edf6ff;
+      color: #2567b4;
+      font-size: 10px;
+      font-weight: 850;
+      letter-spacing: .08em;
+    }
+    .token-schedule-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .token-schedule-picker .form-group {
+      min-width: 0;
+    }
+    .token-schedule-picker .form-group input[type="date"],
+    .token-schedule-picker .form-group input[type="time"] {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 11px;
+      border: 1px solid #d6e3f2;
+      border-radius: 11px;
+      background: #fff;
+      color: #213d5e;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      color-scheme: light;
+    }
+    .token-schedule-picker .form-group input[type="date"]:focus,
+    .token-schedule-picker .form-group input[type="time"]:focus {
+      border-color: #5a9be5;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
+      outline: none;
+    }
+    .token-schedule-note {
+      margin: 12px 1px 0;
+      color: #758ba6;
+      font-size: 10px;
+      line-height: 1.5;
+    }
+    .token-schedule-note strong {
+      color: #376fae;
+      font-weight: 800;
+    }
+    @media (max-width: 640px) {
+      .token-schedule-picker { padding: 13px; border-radius: 13px; }
+      .token-schedule-grid { grid-template-columns: 1fr; gap: 10px; }
+      .token-schedule-heading small { font-size: 10px; }
+    }
+
   </style>
   
 <style>
@@ -2494,31 +2597,39 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
             </div>
           </div>
 
-          <!-- ROW 4: Waktu Mulai -->
-          <div class="form-grid">
-            <div class="form-group">
-              <label class="text-xs font-bold text-slate-500 uppercase tracking-wide">Tanggal Mulai</label>
-              <input type="date" id="tokenTanggal" required class="input-field">
+          <!-- Calendar + appointment time picker -->
+          <section class="token-schedule-picker" aria-label="Jadwal pembuatan token">
+            <div class="token-schedule-head">
+              <div class="token-schedule-heading">
+                <span class="token-schedule-icon" aria-hidden="true">▦</span>
+                <div>
+                  <strong>Jadwal Ujian</strong>
+                  <small>Pilih tanggal kalender dan atur waktu token aktif.</small>
+                </div>
+              </div>
+              <span class="token-time-badge">24 JAM</span>
             </div>
-            <div class="form-group">
-              <label class="text-xs font-bold text-slate-500 uppercase tracking-wide">Jam Mulai</label>
-              <input type="time" id="tokenJamMulai" required class="input-field">
+            <div class="token-schedule-grid">
+              <div class="form-group">
+                <label class="text-xs font-bold text-slate-500 uppercase tracking-wide">Tanggal Mulai</label>
+                <input type="date" id="tokenTanggal" lang="en-GB" required class="input-field" aria-label="Tanggal mulai token">
+              </div>
+              <div class="form-group">
+                <label class="text-xs font-bold text-slate-500 uppercase tracking-wide">Jam Mulai</label>
+                <input type="time" id="tokenJamMulai" lang="en-GB" step="60" required class="input-field" aria-label="Jam mulai format 24 jam">
+              </div>
+              <div class="form-group">
+                <label class="text-xs font-bold text-slate-500 uppercase tracking-wide">Jam Selesai</label>
+                <input type="time" id="tokenJamSelesai" lang="en-GB" step="60" required class="input-field" aria-label="Jam selesai format 24 jam">
+              </div>
+              <div class="form-group" id="rowTanggalSelesai" style="display: none;">
+                <label class="text-xs font-bold text-purple-600 uppercase tracking-wide">Tanggal Batas Akhir (Maks. 7 Hari)</label>
+                <input type="date" id="tokenTanggalSelesai" lang="en-GB" class="input-field border-purple-200 focus:border-purple-500" aria-label="Tanggal batas akhir jendela token">
+                <p class="text-[10px] text-purple-500 mt-1 leading-tight">Opsional: kosongkan untuk ujian 1 hari. Isi untuk membuka jendela masuk beberapa hari (maks. 7 hari).</p>
+              </div>
             </div>
-          </div>
-
-          <!-- ROW 5: Waktu Selesai -->
-          <div class="form-grid">
-            <div class="form-group">
-              <label class="text-xs font-bold text-slate-500 uppercase tracking-wide">Jam Selesai</label>
-              <input type="time" id="tokenJamSelesai" required class="input-field">
-            </div>
-
-            <div class="form-group" id="rowTanggalSelesai" style="display: none;">
-              <label class="text-xs font-bold text-purple-600 uppercase tracking-wide">Batas Akhir Jendela (Maks 7 Hari)</label>
-              <input type="date" id="tokenTanggalSelesai" class="input-field border-purple-200 focus:border-purple-500">
-              <p class="text-[10px] text-purple-500 mt-1 leading-tight">Opsional: kosongkan untuk ujian 1 hari. Isi untuk membuka jendela masuk beberapa hari (maks 7 hari). Anti-cheat tetap mengikuti Mode (NORMAL = auto-lock).</p>
-            </div>
-          </div>
+            <p class="token-schedule-note">Waktu menggunakan format <strong>24 jam (HH:mm)</strong>, misalnya 07:30, 13:15, atau 21:00. Tidak menggunakan AM/PM.</p>
+          </section>
 
           <!-- TOMBOL -->
           <button type="submit" id="btnSimpanToken" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold py-3 rounded-xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
@@ -3138,29 +3249,37 @@ body.admin-dashboard .modal-compact-elegant { border-radius:18px!important; }
           </div>
         </div>
 
-        <!-- Row 4: Tanggal & Jam Mulai -->
-        <div class="grid grid-cols-2 gap-4">
-          <div class="form-group">
-            <label class="text-xs font-bold text-slate-500 uppercase">Tanggal Mulai</label>
-            <input type="date" id="editTanggal" required class="input-field w-full">
+        <section class="token-schedule-picker token-schedule-picker--modal" aria-label="Jadwal token">
+          <div class="token-schedule-head">
+            <div class="token-schedule-heading">
+              <span class="token-schedule-icon" aria-hidden="true">▦</span>
+              <div>
+                <strong>Jadwal Token</strong>
+                <small>Perbarui tanggal dan waktu aktif token.</small>
+              </div>
+            </div>
+            <span class="token-time-badge">24 JAM</span>
           </div>
-          <div class="form-group">
-            <label class="text-xs font-bold text-slate-500 uppercase">Jam Mulai</label>
-            <input type="time" id="editJamMulai" required class="input-field w-full">
+          <div class="token-schedule-grid">
+            <div class="form-group">
+              <label class="text-xs font-bold text-slate-500 uppercase">Tanggal Mulai</label>
+              <input type="date" id="editTanggal" lang="en-GB" required class="input-field w-full" aria-label="Tanggal mulai token">
+            </div>
+            <div class="form-group">
+              <label class="text-xs font-bold text-slate-500 uppercase">Jam Mulai</label>
+              <input type="time" id="editJamMulai" lang="en-GB" step="60" required class="input-field w-full" aria-label="Jam mulai format 24 jam">
+            </div>
+            <div class="form-group">
+              <label class="text-xs font-bold text-slate-500 uppercase">Jam Selesai</label>
+              <input type="time" id="editJamSelesai" lang="en-GB" step="60" required class="input-field w-full" aria-label="Jam selesai format 24 jam">
+            </div>
+            <div class="form-group" id="rowEditTanggalSelesai" style="display: none;">
+              <label class="text-xs font-bold text-purple-600 uppercase">Tanggal Batas Akhir</label>
+              <input type="date" id="editTanggalSelesai" lang="en-GB" class="input-field w-full border-purple-200" aria-label="Tanggal batas akhir jendela token">
+            </div>
           </div>
-        </div>
-
-        <!-- Row 5: Jam Selesai & Tanggal Selesai (Conditional) -->
-        <div class="grid grid-cols-2 gap-4">
-          <div class="form-group">
-            <label class="text-xs font-bold text-slate-500 uppercase">Jam Selesai</label>
-            <input type="time" id="editJamSelesai" required class="input-field w-full">
-          </div>
-          <div class="form-group" id="rowEditTanggalSelesai" style="display: none;">
-            <label class="text-xs font-bold text-purple-600 uppercase">Batas Akhir</label>
-            <input type="date" id="editTanggalSelesai" class="input-field w-full border-purple-200">
-          </div>
-        </div>
+          <p class="token-schedule-note">Gunakan format <strong>24 jam (HH:mm)</strong>. Contoh 08:00 sampai 14:30.</p>
+        </section>
       </div>
 
       <!-- Footer Modal -->
@@ -5010,6 +5129,39 @@ function toggleJadwalRemoteEdit() {
     row.style.display = ''; // ✅ sama: selalu tampil saat edit token
 }
 
+
+function validateTokenSchedule(data) {
+  const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+  const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+  function toTimestamp(dateValue, timeValue) {
+    if (!datePattern.test(String(dateValue || '')) || !timePattern.test(String(timeValue || ''))) return NaN;
+    const dateParts = String(dateValue).split('-').map(Number);
+    const timeParts = String(timeValue).split(':').map(Number);
+    const stamp = Date.UTC(dateParts[0], dateParts[1] - 1, dateParts[2], timeParts[0], timeParts[1]);
+    const check = new Date(stamp);
+    if (check.getUTCFullYear() !== dateParts[0] ||
+        check.getUTCMonth() !== dateParts[1] - 1 ||
+        check.getUTCDate() !== dateParts[2]) return NaN;
+    return stamp;
+  }
+
+  const start = toTimestamp(data.tanggal, data.jamMulai);
+  const endDate = data.tanggalSelesai || data.tanggal;
+  const end = toTimestamp(endDate, data.jamSelesai);
+
+  if (!Number.isFinite(start) || !Number.isFinite(end)) {
+    return 'Tanggal atau jam tidak valid. Gunakan jam format 24 jam HH:mm.';
+  }
+  if (end <= start) {
+    return 'Jadwal selesai harus setelah jadwal mulai. Periksa tanggal dan jamnya.';
+  }
+  if (end - start > 7 * 24 * 60 * 60 * 1000) {
+    return 'Rentang jadwal token maksimal 7 hari.';
+  }
+  return '';
+}
+
 function simpanToken(event) {
   event.preventDefault();
   const data = {
@@ -5029,6 +5181,12 @@ function simpanToken(event) {
   if (!data.token || !data.mapel || !data.kelas || !data.jurusan || 
       !data.tanggal || !data.jamMulai || !data.jamSelesai) {
     Swal.fire('Error', 'Semua field wajib diisi!', 'error');
+    return;
+  }
+
+  const scheduleError = validateTokenSchedule(data);
+  if (scheduleError) {
+    Swal.fire('Jadwal tidak valid', scheduleError, 'warning');
     return;
   }
 
@@ -5113,6 +5271,17 @@ function saveTokenChanges() {
   const jenis = document.getElementById('editJenis').value;
   console.log('💾 Data yang akan dikirim:', { oldTokenID, mapel, kelas, jurusan, tanggal, jamMulai, jamSelesai });
   if (!mapel) { return Swal.fire('Warning', 'Mapel tidak boleh kosong!', 'warning'); }
+
+  const scheduleError = validateTokenSchedule({
+    tanggal: tanggal,
+    jamMulai: jamMulai,
+    jamSelesai: jamSelesai,
+    tanggalSelesai: document.getElementById('editTanggalSelesai').value || ''
+  });
+  if (scheduleError) {
+    Swal.fire('Jadwal tidak valid', scheduleError, 'warning');
+    return;
+  }
 
   const btnEditToken = document.getElementById('btnSaveTokenEdit');
   setLoadingSwap(btnEditToken, '⏳ Menyimpan...');
