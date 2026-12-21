@@ -1013,6 +1013,33 @@ window.MathJax = {
 #remedialGuruPanel .cbt-appt-feedback:not(:empty){padding-bottom:9px}
 @media(max-width:760px){#remedialGuruPanel .cbt-appt-main{grid-template-columns:1fr}#remedialGuruPanel .cbt-appt-times{border-top:1px solid #eaf0f6;border-left:0}}
 @media(max-width:430px){#remedialGuruPanel .cbt-appt-confirm{align-items:stretch;flex-direction:column}#remedialGuruPanel .cbt-appt-confirm button{width:100%}#remedialGuruPanel .cbt-appt-summary strong{white-space:normal}}
+
+/* Compact remedial schedule picker for a shorter form. */
+#remedialGuruPanel .cbt-appt-head{padding:10px 13px 9px}
+#remedialGuruPanel .cbt-appt-mark{width:32px;height:32px;flex-basis:32px}
+#remedialGuruPanel .cbt-appt-mark svg{width:17px;height:17px}
+#remedialGuruPanel .cbt-appt-main{grid-template-columns:minmax(0,1fr) minmax(0,.96fr)}
+#remedialGuruPanel .cbt-appt-calendar,#remedialGuruPanel .cbt-appt-times{padding:9px 11px}
+#remedialGuruPanel .cbt-appt-monthbar{grid-template-columns:27px 1fr 27px;margin-bottom:7px}
+#remedialGuruPanel .cbt-appt-monthbar button{width:26px;height:26px;font-size:18px}
+#remedialGuruPanel .cbt-appt-weekdays,#remedialGuruPanel .cbt-appt-days{gap:2px}
+#remedialGuruPanel .cbt-appt-weekdays{margin-bottom:4px}
+#remedialGuruPanel .cbt-appt-day,#remedialGuruPanel .cbt-appt-day-empty{height:25px;aspect-ratio:auto;font-size:10px}
+#remedialGuruPanel .cbt-appt-legend{margin:7px 0 0;font-size:8px}
+#remedialGuruPanel .cbt-appt-times-head{margin-bottom:7px}
+#remedialGuruPanel .cbt-appt-times-head p{font-size:9px}
+#remedialGuruPanel .cbt-appt-mode{padding:3px;margin-bottom:6px}
+#remedialGuruPanel .cbt-appt-mode button{min-height:27px;font-size:9px}
+#remedialGuruPanel .cbt-appt-time-grid{max-height:138px;gap:5px}
+#remedialGuruPanel .cbt-appt-time{min-height:28px;padding:4px 6px;font-size:10px}
+#remedialGuruPanel .cbt-appt-local-note{margin-top:6px;font-size:8px}
+#remedialGuruPanel .cbt-appt-confirm{padding:8px 12px;gap:8px}
+#remedialGuruPanel .cbt-appt-confirm button{min-height:32px;padding:7px 10px;font-size:9px}
+@media(max-width:760px){
+ #remedialGuruPanel .cbt-appt-main{grid-template-columns:1fr}
+ #remedialGuruPanel .cbt-appt-times{border-top:1px solid #eaf0f6;border-left:0}
+ #remedialGuruPanel .cbt-appt-time-grid{max-height:128px}
+}
 </style>
 </head>
 <body class="teacher-dashboard text-slate-800 font-sans">
@@ -8418,7 +8445,7 @@ const parts=focus.split(':').map(Number),slotIndex=(parts[0]*60+parts[1])/30;
 timesEl.scrollTop=Math.max(0,Math.floor(slotIndex/2)*42-50);
 }
 function render(){sync();calendarRender();timesRender();summaryRender()}
-function setValues(v,o){v=v||{};o=o||{};chosen=parse(v.date)?v.date:today;const d=parse(chosen);month=new Date(d.getFullYear(),d.getMonth(),1,12);start=/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v.start||''))?v.start:'';end=/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v.end||''))?v.end:'';endDate=endDateEl&&parse(v.endDate)&&v.endDate>chosen?v.endDate:'';field=start&&!end?'end':'start';confirmed=o.confirmed===true&&valid();note('');render()}
+function setValues(v,o){v=v||{};o=o||{};chosen=parse(v.date)?v.date:today;const d=parse(chosen);month=new Date(d.getFullYear(),d.getMonth(),1,12);start=/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v.start||''))?v.start:'';end=/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v.end||''))?v.end:'';endDate=endDateEl&&parse(v.endDate)&&v.endDate>chosen?v.endDate:'';const endDetails=endDateEl&&endDateEl.closest('details');if(endDetails)endDetails.open=!!endDate;field=start&&!end?'end':'start';confirmed=o.confirmed===true&&valid();note('');render()}
 function reset(){setValues({date:today,start:'',end:'',endDate:''},{confirmed:false})}
 function pickDate(v){if(!parse(v)||(v<today&&root.dataset.allowPast!=='true'))return;chosen=v;const d=parse(v);month=new Date(d.getFullYear(),d.getMonth(),1,12);if(endDate&&(endDate<=chosen||endDate>plus(chosen,7))){endDate='';if(end&&end<=start)end='';note('Tanggal batas akhir direset karena harus setelah tanggal mulai dan berada dalam rentang maksimal 7 hari.')}else note('');if(field==='end'&&!start)field='start';confirmed=false;render()}
 function pickTime(v){if(timeDisabled(v))return;if(field==='start'){start=v;if(endDay()===chosen&&end&&end<=start)end='';field='end'}else end=v;confirmed=false;note('');render()}
