@@ -3749,7 +3749,8 @@ function switchTab(tabId, btn) {
 
   if (tabId === 'overview') loadOverviewData();
   else if (tabId === 'monitoring') startMonitoringAutoRefresh();
-  else if (tabId === 'pkl') loadAdminRekapNilaiPkl();
+  // Paksa sinkronisasi setiap kali tab Penilaian PKL dibuka agar data tidak tertahan di cache.
+  else if (tabId === 'pkl') loadAdminRekapNilaiPkl(true);
   else if (tabId === 'akun') loadAkun('guru');
   else if (tabId === 'token') { loadDaftarToken(); loadRiwayatToken(); }
   else if (tabId === 'arsip') loadArsipAdmin();
