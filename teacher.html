@@ -4914,15 +4914,14 @@ function closeModalDetailKelas() {
             finish();
             if (res && res.status === 'success') {
               resetFormPkl();
-              pklDataCache = null;
-            pklKeseluruhanCache = null;
+              refreshPklHistoryViews();
               Swal.fire({
                 icon: 'success',
                 title: isEditing ? 'Nilai diperbarui' : 'Nilai tersimpan',
                 text: res.message || 'Nilai PKL berhasil disimpan.',
                 timer: 1500,
                 showConfirmButton: false
-              }).then(function () { loadRekapPkl(); });
+              });
             } else {
               Swal.fire('Gagal menyimpan', (res && res.message) || 'Nilai PKL belum tersimpan.', 'error');
             }
@@ -7073,7 +7072,8 @@ function switchPklSub(name) {
     var aktif = document.getElementById('pklSub' + cap2);
     if (aktif) aktif.className = 'px-4 py-2 rounded-lg text-sm font-bold bg-emerald-600 text-white transition';
     if (name === 'perPenguji' && !pklDataCache) loadRekapPkl();
-    if (name === 'rekap' && !pklKeseluruhanCache) loadRekapPklKeseluruhan();
+    // Selalu ambil ulang rekap keseluruhan agar penilaian dari penguji lain ikut tampil.
+    if (name === 'rekap') loadRekapPklKeseluruhan(true);
 }
 
 function loadRekapPkl() {
