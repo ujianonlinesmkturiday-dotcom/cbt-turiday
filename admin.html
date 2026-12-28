@@ -1098,7 +1098,7 @@ tbody tr:hover{background:#f6f9ff!important}
 
 /* Header logo sekolah: hanya menampilkan logo yang diunggah Admin */
 .admin-brand-pair{display:flex;align-items:center;flex:0 0 auto}
-.admin-school-logo{width:38px;height:38px;flex:0 0 38px;object-fit:contain;border-radius:11px;background:#fff;border:1px solid #e8edf5;padding:3px}
+.admin-school-logo{width:38px;height:38px;flex:0 0 38px;object-fit:contain;border-radius:0;background:transparent;border:0;padding:0}
 @media(max-width:480px){.admin-school-logo{width:34px;height:34px;flex-basis:34px}}
 
 /* ADMIN OVERVIEW — visual analytics layer */
@@ -2988,7 +2988,8 @@ body.admin-dashboard #tab-token .token-create-column{container-type:inline-size}
 .set-inp{width:100%;padding:10px 12px;border:1px solid #d0d5dd;border-radius:9px;font-size:14px;background:#fbfcfd;color:#101828;outline:none}
 .set-inp:focus{border-color:#0b4ea2;box-shadow:0 0 0 3px rgba(11,78,162,.12);background:#fff}
 .set-drop{border:2px dashed #cbd5e1;border-radius:12px;padding:16px;text-align:center;cursor:pointer;background-color:#f8fafc;background-image:linear-gradient(45deg,#edf1f6 25%,transparent 25%),linear-gradient(-45deg,#edf1f6 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#edf1f6 75%),linear-gradient(-45deg,transparent 75%,#edf1f6 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0;min-height:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px}
-#setPrevLogoWeb,#setPrevKopPkl{background:rgba(255,255,255,.88);border:1px solid #dce3ec;border-radius:8px;padding:8px;box-sizing:content-box}
+#setPrevLogoWeb{background:transparent;border:0;border-radius:0;padding:0;box-sizing:content-box}
+#setPrevKopPkl{background:rgba(255,255,255,.88);border:1px solid #dce3ec;border-radius:8px;padding:8px;box-sizing:content-box}
 .set-drop:hover{border-color:#0b4ea2;background:#f2f7fd}
 
     
@@ -3077,12 +3078,12 @@ body.admin-dashboard #tab-token .token-create-column{container-type:inline-size}
 </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label class="set-lbl">Logo Website (JPG/PNG)</label>
+          <label class="set-lbl">Logo Website (JPG/PNG/WEBP)</label>
           <div class="set-drop" onclick="document.getElementById('setFileLogoWeb').click()">
             <img id="setPrevLogoWeb" alt="Pratinjau logo website" style="max-width:120px;max-height:110px;object-fit:contain;display:none">
-            <span id="setTxtLogoWeb" class="text-sm text-slate-500 font-semibold"> Klik untuk unggah logo website</span>
+            <span id="setTxtLogoWeb" class="text-sm text-slate-500 font-semibold">Klik untuk unggah logo website</span>
           </div>
-          <input id="setFileLogoWeb" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="hidden" onchange="setUploadSettingImage(this,'school_logo')">
+          <input id="setFileLogoWeb" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="hidden" onchange="setUploadSettingImage(this,'school_logo')">
           <button type="button" onclick="setHapusSettingImage('school_logo')" class="mt-2 text-xs font-bold text-red-600 hover:underline">Hapus logo website</button>
         </div>
         <div>
@@ -3095,7 +3096,7 @@ body.admin-dashboard #tab-token .token-create-column{container-type:inline-size}
           <button type="button" onclick="setHapusSettingImage('pkl_kop')" class="mt-2 text-xs font-bold text-red-600 hover:underline">Hapus kop surat PKL</button>
         </div>
       </div>
-      <p class="text-xs text-slate-500">Catatan: logo website dan kop surat PKL disimpan terpisah. Gambar akan dikompres otomatis agar dapat disimpan dengan aman.</p>
+      <p class="text-xs text-slate-500">Logo website mendukung JPG, PNG, dan WEBP transparan. Kop surat PKL mendukung JPG/PNG.</p>
       <div class="flex flex-wrap items-center gap-3 pt-2">
         <button type="button" id="btnSimpanIdentitas" onclick="simpanIdentitasUI()" class="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2.5 rounded-lg text-sm font-bold shadow-sm">Simpan Pengaturan</button>
         <button type="button" onclick="muatIdentitasUI(true)" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 px-4 py-2.5 rounded-lg text-sm font-bold">⟳ Muat Ulang</button>
@@ -6711,10 +6712,23 @@ function setHapusSettingImage(key) {
 function setUploadSettingImage(input, key) {
     var file = input && input.files && input.files[0];
     if (!file) return;
-    if (!['image/jpeg', 'image/png'].includes(String(file.type).toLowerCase())) {
-        Swal.fire('Format tidak sesuai', 'Gunakan file JPG atau PNG saja.', 'warning');
-        input.value = ''; return;
+
+    var type = String(file.type || '').toLowerCase();
+    var name = String(file.name || '');
+    var isPng = type === 'image/png' || /\.png$/i.test(name);
+    var isWebp = type === 'image/webp' || /\.webp$/i.test(name);
+    var isJpeg = type === 'image/jpeg' || type === 'image/jpg' || /\.jpe?g$/i.test(name);
+    var isLogo = key === 'school_logo';
+    var allowed = isLogo ? (isJpeg || isPng || isWebp) : (isJpeg || isPng);
+
+    if (!allowed) {
+        Swal.fire('Format tidak sesuai', isLogo
+            ? 'Gunakan JPG, PNG, atau WEBP untuk logo website.'
+            : 'Gunakan file JPG atau PNG untuk kop surat PKL.', 'warning');
+        input.value = '';
+        return;
     }
+
     var reader = new FileReader();
     reader.onload = function () {
         var img = new Image();
@@ -6724,53 +6738,92 @@ function setUploadSettingImage(input, key) {
             var scale = Math.min(1, maxWidth / img.width, maxHeight / img.height);
             var w = Math.max(1, Math.round(img.width * scale));
             var h = Math.max(1, Math.round(img.height * scale));
-            var canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
             var ctx = canvas.getContext('2d');
-            var isPng = file.type.toLowerCase() === 'image/png';
-            // JPEG memang tidak memiliki transparansi; PNG harus tetap PNG.
-            if (!isPng) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
+            var preserveAlpha = isPng || (isLogo && isWebp);
+
+            if (!preserveAlpha) {
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(0, 0, w, h);
+            }
             ctx.drawImage(img, 0, 0, w, h);
+
+            function encodeCanvas(source, quality) {
+                if (isPng) return source.toDataURL('image/png');
+                var output = source.toDataURL(isWebp ? 'image/webp' : 'image/jpeg', quality);
+                if (isWebp && !/^data:image\/webp;base64,/i.test(output)) {
+                    return source.toDataURL('image/png');
+                }
+                return output;
+            }
+
             var result = '';
             if (isPng) {
-                // Jika PNG terlalu besar, kecilkan resolusinya bertahap tanpa mengubah format.
                 var pngCanvas = canvas;
                 for (var step = 0; step < 9; step++) {
-                    var pngCandidate = pngCanvas.toDataURL('image/png');
-                    if (pngCandidate.length <= 45000) { result = pngCandidate; break; }
+                    var pngCandidate = encodeCanvas(pngCanvas);
+                    if (pngCandidate.length <= 45000) {
+                        result = pngCandidate;
+                        break;
+                    }
                     var nextW = Math.max(96, Math.round(pngCanvas.width * 0.82));
                     var nextH = Math.max(96, Math.round(pngCanvas.height * 0.82));
                     if (nextW === pngCanvas.width && nextH === pngCanvas.height) break;
                     var smaller = document.createElement('canvas');
-                    smaller.width = nextW; smaller.height = nextH;
+                    smaller.width = nextW;
+                    smaller.height = nextH;
                     smaller.getContext('2d').drawImage(pngCanvas, 0, 0, nextW, nextH);
                     pngCanvas = smaller;
                 }
             } else {
-                var qualities = [0.88, 0.78, 0.68, 0.58, 0.48];
+                var qualities = isWebp ? [0.9, 0.82, 0.74, 0.66, 0.58, 0.5] : [0.88, 0.78, 0.68, 0.58, 0.48];
                 for (var i = 0; i < qualities.length; i++) {
-                    var jpg = canvas.toDataURL('image/jpeg', qualities[i]);
-                    if (jpg.length <= 45000) { result = jpg; break; }
+                    var candidate = encodeCanvas(canvas, qualities[i]);
+                    if (candidate.length <= 45000) {
+                        result = candidate;
+                        break;
+                    }
                 }
                 if (!result) {
-                    // Turunkan resolusi bertahap untuk kop JPG yang sangat besar.
-                    for (var factor = 0.85; factor >= 0.35 && !result; factor -= 0.1) {
-                        var cw = Math.max(1, Math.round(w * factor)), ch = Math.max(1, Math.round(h * factor));
-                        var c2 = document.createElement('canvas'); c2.width = cw; c2.height = ch;
-                        var c2x = c2.getContext('2d'); c2x.fillStyle = '#fff'; c2x.fillRect(0, 0, cw, ch); c2x.drawImage(img, 0, 0, cw, ch);
-                        var candidate = c2.toDataURL('image/jpeg', 0.62);
-                        if (candidate.length <= 45000) result = candidate;
+                    for (var factor = 0.9; factor >= 0.3 && !result; factor -= 0.1) {
+                        var cw = Math.max(1, Math.round(w * factor));
+                        var ch = Math.max(1, Math.round(h * factor));
+                        var smallerCanvas = document.createElement('canvas');
+                        smallerCanvas.width = cw;
+                        smallerCanvas.height = ch;
+                        var smallerCtx = smallerCanvas.getContext('2d');
+                        if (!preserveAlpha) {
+                            smallerCtx.fillStyle = '#fff';
+                            smallerCtx.fillRect(0, 0, cw, ch);
+                        }
+                        smallerCtx.drawImage(img, 0, 0, cw, ch);
+                        var resizedCandidate = encodeCanvas(smallerCanvas, isWebp ? 0.68 : 0.62);
+                        if (resizedCandidate.length <= 45000) result = resizedCandidate;
                     }
                 }
             }
-            if (!result) { Swal.fire('Gagal', isPng ? 'Logo PNG tetap terlalu besar setelah diperkecil. Coba gunakan dimensi gambar yang lebih kecil.' : 'Ukuran gambar masih terlalu besar. Silakan gunakan gambar yang lebih sederhana.', 'error'); return; }
+
+            if (!result) {
+                Swal.fire('Gagal', isPng || isWebp
+                    ? 'Gambar transparan masih terlalu besar setelah diperkecil. Coba gunakan dimensi yang lebih kecil.'
+                    : 'Ukuran gambar masih terlalu besar. Silakan gunakan gambar yang lebih sederhana.', 'error');
+                return;
+            }
+
             SETTING_WEB_IMG[key] = result;
             setSettingPreview(key, result);
             Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Gambar siap digunakan', showConfirmButton: false, timer: 1500 });
         };
-        img.onerror = function () { Swal.fire('Gagal', 'File gambar tidak dapat dibaca.', 'error'); };
+        img.onerror = function () {
+            Swal.fire('Gagal', 'File gambar tidak dapat dibaca.', 'error');
+        };
         img.src = reader.result;
     };
-    reader.onerror = function () { Swal.fire('Gagal', 'File tidak dapat dibaca.', 'error'); };
+    reader.onerror = function () {
+        Swal.fire('Gagal', 'File tidak dapat dibaca.', 'error');
+    };
     reader.readAsDataURL(file);
     input.value = '';
 }
