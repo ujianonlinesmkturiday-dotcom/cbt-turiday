@@ -4914,13 +4914,14 @@ function closeModalDetailKelas() {
             finish();
             if (res && res.status === 'success') {
               resetFormPkl();
-              refreshPklHistoryViews();
               Swal.fire({
                 icon: 'success',
                 title: isEditing ? 'Nilai diperbarui' : 'Nilai tersimpan',
                 text: res.message || 'Nilai PKL berhasil disimpan.',
                 timer: 1500,
                 showConfirmButton: false
+              }).then(function () {
+                refreshPklHistoryViews();
               });
             } else {
               Swal.fire('Gagal menyimpan', (res && res.message) || 'Nilai PKL belum tersimpan.', 'error');
