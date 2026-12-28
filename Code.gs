@@ -8758,7 +8758,7 @@ function simpanIdentitasSekolah(o) {
         }
         const put = function (k, v) {
             const s = String(v == null ? '' : v);
-            if (s.length > 49000) throw new Error('Data ' + k + ' terlalu besar. Gunakan gambar JPG/PNG yang lebih kecil.');
+            if (s.length > 49000) throw new Error('Data ' + k + ' terlalu besar. Gunakan gambar yang lebih kecil.');
             if (idx[k]) sh.getRange(idx[k], 2).setValue(s);
             else { sh.appendRow([k, s]); idx[k] = sh.getLastRow(); }
         };
@@ -8781,8 +8781,13 @@ function simpanIdentitasSekolah(o) {
         ['school_logo', 'pkl_kop'].forEach(function (k) {
             if (o[k] !== undefined) {
                 const value = String(o[k] || '');
-                if (value && !/^data:image\/(?:jpeg|png);base64,/i.test(value)) {
-                    throw new Error('Format ' + k + ' harus JPG atau PNG.');
+                const allowedFormat = k === 'school_logo'
+                    ? /^data:image\/(?:jpeg|png|webp);base64,/i
+                    : /^data:image\/(?:jpeg|png);base64,/i;
+                if (value && !allowedFormat.test(value)) {
+                    throw new Error(k === 'school_logo'
+                        ? 'Logo website harus JPG, PNG, atau WEBP.'
+                        : 'Kop surat PKL harus JPG atau PNG.');
                 }
                 put(k, value);
             }
