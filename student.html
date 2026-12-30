@@ -1735,33 +1735,45 @@ window.MathJax = {
       <div class="cbt-student-layout">
         
         <header class="cbt-student-topbar" aria-label="Identitas akun siswa">
-          <div class="cbt-student-topbar-brand">
-            <span class="cbt-student-brand-mark">
-              <img data-school-logo src="" alt="Logo sekolah" data-school-logo-fallback="studentLayoutLogoFallback" style="display:none">
-              <span id="studentLayoutLogoFallback" aria-hidden="true">ST</span>
-            </span>
-            <span class="cbt-student-topbar-brand-copy">
-              <strong data-school-name>SMK Turiday</strong>
-              <small>UJIAN ONLINE</small>
-            </span>
-          </div>
-          <div class="cbt-student-topbar-account">
-            <span class="cbt-student-sidebar-avatar" id="studentProfileInitials">S</span>
-            <span class="cbt-student-sidebar-profile-copy">
-              <strong id="studentProfileName">Siswa</strong>
-              <small>NIS <span id="studentProfileNis">-</span></small>
-            </span>
-            <div class="cbt-student-sidebar-actions" aria-label="Aksi akun siswa">
-              <button type="button" id="studentTopbarNotifButton" class="cbt-student-sidebar-action" onclick="openCbtNotifications()" title="Notifikasi" aria-label="Buka notifikasi">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
-                <span id="cbtSidebarNotifBadge" class="cbt-student-sidebar-badge hidden">0</span>
-              </button>
-              <button type="button" id="studentTopbarLogoutButton" class="cbt-student-sidebar-action is-logout" onclick="logout()" title="Keluar" aria-label="Keluar dari akun">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-6"/></svg>
-              </button>
-            </div>
-          </div>
-        </header>
+  <div class="cbt-student-topbar-brand">
+    <span class="cbt-student-brand-mark">
+      <img data-school-logo src="" alt="Logo sekolah" data-school-logo-fallback="studentLayoutLogoFallback" style="display:none">
+      <span id="studentLayoutLogoFallback" aria-hidden="true">ST</span>
+    </span>
+    <span class="cbt-student-topbar-brand-copy">
+      <strong data-school-name>SMK Turiday</strong>
+      <small>CBT TURIDAY</small>
+    </span>
+  </div>
+  <div class="cbt-student-topbar-account">
+    <span class="cbt-student-sidebar-avatar" id="studentProfileInitials">S</span>
+    <span class="cbt-student-sidebar-profile-copy">
+      <strong id="studentProfileName">Siswa</strong>
+      <small>NIS <span id="studentProfileNis">-</span></small>
+    </span>
+  </div>
+  <div class="cbt-student-topbar-actions" aria-label="Aksi akun siswa">
+    <button type="button" id="studentTopbarNotifButton" class="cbt-student-sidebar-action" onclick="openCbtNotifications()" title="Notifikasi" aria-label="Buka notifikasi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+      <span id="cbtSidebarNotifBadge" class="cbt-student-sidebar-badge hidden">0</span>
+    </button>
+    <button type="button" id="studentTopbarLogoutButton" class="cbt-student-sidebar-action is-logout" onclick="logout()" title="Keluar" aria-label="Keluar dari akun">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-6"/></svg>
+    </button>
+    <details class="cbt-student-mobile-menu">
+      <summary aria-label="Buka menu akun siswa" title="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </summary>
+      <div class="cbt-student-mobile-menu-panel">
+        <div class="cbt-student-mobile-menu-label">Akun siswa</div>
+        <button type="button" onclick="logout()" class="cbt-student-mobile-menu-logout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-6"/></svg>
+          Keluar dari akun
+        </button>
+      </div>
+    </details>
+  </div>
+</header>
 
         <div class="cbt-student-main-column">
           <div class="cbt-student-overview-column">
@@ -1769,7 +1781,38 @@ window.MathJax = {
             <div class="cbt-student-welcome-copy">
               <p class="cbt-student-welcome-kicker">UJIAN ONLINE · SMK TURIDAY</p>
               <h1 id="studentWelcomeTitle">Halo, <span id="welcomeName">Siswa</span>!</h1>
-              <p>Pantau jadwal ulangan dan siapkan token sebelum ujian dimulai.</p>
+              <p>Selamat belajar dan semoga sukses dalam ujian.</p>
+            <span class="cbt-student-welcome-wave" aria-hidden="true">👋</span>
+            <div class="cbt-student-hero-art" aria-hidden="true">
+              <svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="cbtHeroScreen" x1="110" y1="55" x2="235" y2="145" gradientUnits="userSpaceOnUse"><stop stop-color="#EFF6FF"/><stop offset="1" stop-color="#DBEAFE"/></linearGradient>
+                  <linearGradient id="cbtHeroBase" x1="80" y1="145" x2="230" y2="165" gradientUnits="userSpaceOnUse"><stop stop-color="#3B82F6"/><stop offset="1" stop-color="#1E3A8A"/></linearGradient>
+                  <linearGradient id="cbtHeroCap" x1="185" y1="18" x2="285" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#1E40AF"/><stop offset="1" stop-color="#0F274A"/></linearGradient>
+                </defs>
+                <path d="M98 158C80 135 76 112 86 102C98 112 104 134 106 158Z" fill="#93C5FD" fill-opacity=".7"/>
+                <path d="M84 160C62 146 56 128 65 118C78 124 88 142 94 160Z" fill="#818CF8" fill-opacity=".55"/>
+                <path d="M232 158C248 126 266 104 282 102C280 122 266 144 244 158Z" fill="#93C5FD" fill-opacity=".75"/>
+                <path d="M242 160C264 142 282 132 294 136C284 152 266 160 246 160Z" fill="#818CF8" fill-opacity=".6"/>
+                <ellipse cx="168" cy="166" rx="95" ry="9" fill="#1E40AF" fill-opacity=".12"/>
+                <path d="M118 62C118 56.5 122.5 52 128 52H238C243.5 52 248 56.5 248 62L234 146H104L118 62Z" fill="#1E3A8A"/>
+                <path d="M123 66C123 62 126 59 130 59H233C237 59 240 62 240 66L228 139H111L123 66Z" fill="url(#cbtHeroScreen)"/>
+                <g transform="translate(128 72) skewX(-9)">
+                  <rect width="90" height="58" rx="8" fill="#fff" fill-opacity=".95"/>
+                  <g stroke="#1D64D8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11.5 15 1.7 1.7 3.3-3.3M11.5 29l1.7 1.7 3.3-3.3M11.5 43l1.7 1.7 3.3-3.3"/></g>
+                  <g fill="#93C5FD"><rect x="25" y="13" width="52" height="4" rx="2"/><rect x="25" y="27" width="44" height="4" rx="2" opacity=".8"/><rect x="25" y="41" width="50" height="4" rx="2" opacity=".8"/></g>
+                </g>
+                <path d="M76 146H226L218 159C216 161.5 213 163 209 163H84C79 163 75 160 76 155V146Z" fill="url(#cbtHeroBase)"/>
+                <rect x="134" y="148" width="38" height="4" rx="2" fill="#93C5FD" fill-opacity=".7"/>
+                <g transform="translate(230 44) rotate(14)">
+                  <path d="M-24 10C-24 22 24 22 24 10V24C24 32-24 32-24 24V10Z" fill="#0F274A"/>
+                  <path d="M0-16 44 2 0 18-44 2 0-16Z" fill="url(#cbtHeroCap)" stroke="#3B82F6" stroke-opacity=".45"/>
+                  <circle cy="1" r="3" fill="#FDE68A"/>
+                  <path d="m0 1 28 11 4 20" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M29 31h6l1.5 10h-9L29 31Z" fill="#FBBF24"/>
+                </g>
+              </svg>
+            </div>
             </div>
             <div class="cbt-student-date-card">
               <span>Hari ini</span>
@@ -1840,6 +1883,23 @@ window.MathJax = {
                       </button>
                     </div>
                   </div>
+                </div>
+                <div class="cbt-student-token-art" aria-hidden="true">
+                  <svg viewBox="0 0 180 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M40 135C22 118 16 96 24 84C38 92 44 114 48 135Z" fill="#93C5FD" fill-opacity=".55"/>
+                    <path d="M28 135C8 124 2 108 10 98C22 104 30 120 34 135Z" fill="#818CF8" fill-opacity=".45"/>
+                    <ellipse cx="96" cy="138" rx="54" ry="6" fill="#1E40AF" fill-opacity=".1"/>
+                    <g transform="translate(50 14) rotate(6)">
+                      <rect y="10" width="84" height="108" rx="12" fill="#2563EB"/>
+                      <rect x="6" y="16" width="72" height="96" rx="8" fill="#fff"/>
+                      <rect x="24" y="2" width="36" height="16" rx="5" fill="#0F274A"/>
+                      <circle cx="42" cy="9" r="2.5" fill="#93C5FD"/>
+                      <g stroke="#1D64D8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m16.8 34 2.2 2.2 4.2-4.4M16.8 54l2.2 2.2 4.2-4.4M16.8 74l2.2 2.2 4.2-4.4M16.8 94l2.2 2.2 4.2-4.4"/>
+                      </g>
+                      <g fill="#CBD5E1"><rect x="32" y="31" width="36" height="6" rx="3"/><rect x="32" y="51" width="28" height="6" rx="3"/><rect x="32" y="71" width="36" height="6" rx="3"/><rect x="32" y="91" width="28" height="6" rx="3"/></g>
+                    </g>
+                  </svg>
                 </div>
               </section>
               <section class="cbt-student-instruction-panel">
@@ -6349,9 +6409,9 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
 
 <style id="cbt-final-ui-import">@import url("/assets/ui-refresh-legacy.css?v=1");</style>
   <link rel="stylesheet" href="/assets/minimalist-navy-theme.css?v=2">
-  <link rel="stylesheet" href="/assets/student-dashboard-layout.css?v=6">
+  <link rel="stylesheet" href="/assets/student-dashboard-layout.css?v=7">
   <script src="/assets/minimalist-motion.js"></script>
-  <script src="/assets/student-dashboard-layout.js?v=2"></script>
+  <script src="/assets/student-dashboard-layout.js?v=3"></script>
   <script src="/assets/turiday-navigation-menu.js?v=1"></script>
 </body>
 </html>
