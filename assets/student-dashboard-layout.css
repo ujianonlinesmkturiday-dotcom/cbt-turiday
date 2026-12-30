@@ -2062,3 +2062,373 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+
+/* Responsive student dashboard refresh — desktop, tablet and mobile. */
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 100vh !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+html:has(body.student-dashboard #stateBelumMulai.active) {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) > main.main-content {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) #stateBelumMulai.active {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout {
+  display: block !important;
+  width: min(100%, 1500px) !important;
+  max-width: 1500px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 auto !important;
+  padding: 24px clamp(14px, 3vw, 38px) 44px !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+.cbt-student-sidebar { display: none !important; }
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-main-column {
+  display: flex !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  flex-direction: column !important;
+  gap: 18px !important;
+  grid-column: auto !important;
+  margin: 0 !important;
+  padding: 0 0 34px !important;
+  overflow: visible !important;
+}
+
+/* School identity and student account actions replace the old sidebar. */
+.cbt-student-topbar {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 0 0 18px;
+  padding: 12px 17px;
+  border: 1px solid #e2eaf5;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(30, 55, 95, .045);
+  box-sizing: border-box;
+}
+.cbt-student-topbar-brand,
+.cbt-student-topbar-account {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 11px;
+}
+.cbt-student-topbar-brand-copy { display: block; min-width: 0; }
+.cbt-student-topbar-brand-copy strong,
+.cbt-student-topbar-brand-copy small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cbt-student-topbar-brand-copy strong {
+  color: #172b4d;
+  font-size: 13px;
+  font-weight: 850;
+  letter-spacing: -.02em;
+}
+.cbt-student-topbar-brand-copy small {
+  margin-top: 3px;
+  color: #6b7d98;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .11em;
+}
+.cbt-student-topbar-account { flex: 0 1 auto; }
+.cbt-student-topbar-account .cbt-student-sidebar-profile-copy { max-width: min(34vw, 240px); }
+.cbt-student-topbar-account .cbt-student-sidebar-profile-copy strong {
+  color: #172b4d;
+  font-size: 12px;
+}
+.cbt-student-topbar-account .cbt-student-sidebar-profile-copy small {
+  color: #667892;
+  font-size: 10px;
+}
+.cbt-student-topbar .cbt-student-sidebar-avatar {
+  width: 40px;
+  height: 40px;
+  flex-basis: 40px;
+  border-radius: 13px;
+  font-size: 12px;
+}
+.cbt-student-topbar .cbt-student-sidebar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 6px;
+}
+.cbt-student-topbar .cbt-student-sidebar-action {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 13px;
+}
+.cbt-student-topbar .cbt-student-sidebar-action svg { width: 19px; height: 19px; }
+
+/* Clear page hierarchy: welcome, summary, token, then the schedule. */
+.cbt-student-welcome-panel,
+.cbt-student-summary,
+.cbt-student-content-grid {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+.cbt-student-welcome-panel {
+  min-height: 132px;
+  border-radius: 18px;
+}
+.cbt-student-summary {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+.cbt-student-summary-card {
+  min-height: 86px;
+  padding: 14px 16px;
+  border-radius: 15px;
+}
+.cbt-student-summary-card p { font-size: 11px; }
+.cbt-student-summary-card strong { font-size: 24px; }
+.cbt-student-content-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 18px !important;
+}
+.cbt-student-access-column {
+  display: grid !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  grid-template-columns: minmax(0, 1.45fr) minmax(245px, .78fr) !important;
+  align-items: stretch !important;
+  gap: 16px !important;
+  order: 0 !important;
+}
+.cbt-student-access-panel {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 100% !important;
+  order: 0 !important;
+  padding: 20px !important;
+}
+.cbt-student-access-panel .token-entry-card { height: 100%; }
+.cbt-student-instruction-panel {
+  display: flex !important;
+  min-width: 0 !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding: 20px !important;
+  order: 1 !important;
+}
+.cbt-student-schedule-panel {
+  width: 100% !important;
+  min-width: 0 !important;
+  order: 1 !important;
+  padding: 20px !important;
+}
+.cbt-student-panel-heading { align-items: flex-end; flex-wrap: wrap; }
+.cbt-student-search { min-width: min(100%, 250px); max-width: 320px; }
+.cbt-student-filters {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  overflow: visible !important;
+}
+.cbt-student-schedule-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+}
+.cbt-student-schedule-card {
+  min-height: 184px;
+  padding: 15px;
+  border-radius: 15px;
+}
+.cbt-student-subject-copy h3 { font-size: 13px; }
+.cbt-student-subject-copy p,
+.cbt-student-card-details span,
+.cbt-student-card-room,
+.cbt-student-card-footer small { font-size: 10px; }
+.cbt-student-card-details strong { font-size: 11px; }
+.cbt-student-layout button:focus-visible,
+.cbt-student-layout a:focus-visible,
+.cbt-student-layout input:focus-visible,
+.cbt-student-topbar button:focus-visible {
+  outline: 3px solid #76a9ff;
+  outline-offset: 3px;
+}
+@media (min-width: 1280px) {
+  .cbt-student-schedule-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 980px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout {
+    padding: 18px 18px 34px !important;
+  }
+  .cbt-student-access-column {
+    grid-template-columns: minmax(0, 1.2fr) minmax(220px, .8fr) !important;
+  }
+}
+@media (max-width: 780px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout {
+    padding: 14px 14px 30px !important;
+  }
+  .cbt-student-topbar {
+    min-height: 0;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+  .cbt-student-topbar-account { width: 100%; flex: 1 1 100%; }
+  .cbt-student-topbar-account .cbt-student-sidebar-profile-copy { max-width: none; }
+  .cbt-student-topbar .cbt-student-sidebar-actions { margin-left: auto; }
+  .cbt-student-access-column { grid-template-columns: minmax(0, 1fr) !important; }
+  .cbt-student-access-panel,
+  .cbt-student-schedule-panel { padding: 16px !important; }
+  .cbt-student-schedule-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 620px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout {
+    padding: 11px 11px 24px !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-main-column {
+    gap: 13px !important;
+    padding-bottom: 26px !important;
+  }
+  .cbt-student-topbar {
+    margin-bottom: 13px;
+    border-radius: 15px;
+    padding: 11px 12px;
+  }
+  .cbt-student-topbar-brand-copy strong { font-size: 12px; }
+  .cbt-student-topbar-account { gap: 9px; }
+  .cbt-student-topbar .cbt-student-sidebar-avatar {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+  .cbt-student-topbar .cbt-student-sidebar-action {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+  }
+  .cbt-student-welcome-panel {
+    min-height: 0;
+    padding: 18px 17px;
+    border-radius: 15px;
+  }
+  .cbt-student-welcome-panel h1 { font-size: clamp(21px, 6vw, 26px); }
+  .cbt-student-summary { gap: 8px !important; }
+  .cbt-student-summary-card {
+    min-height: 76px;
+    gap: 8px;
+    padding: 10px 9px;
+    border-radius: 12px;
+  }
+  .cbt-student-summary-icon {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+  }
+  .cbt-student-summary-card p { font-size: 9px; line-height: 1.3; }
+  .cbt-student-summary-card strong { font-size: 20px; }
+  .cbt-student-access-panel,
+  .cbt-student-schedule-panel,
+  .cbt-student-instruction-panel {
+    padding: 14px !important;
+    border-radius: 14px;
+  }
+  .cbt-student-panel-heading {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .cbt-student-search { width: 100%; max-width: none; min-width: 0; }
+  .cbt-student-filters { gap: 7px !important; }
+  .cbt-student-filter {
+    min-height: 38px;
+    padding-inline: 11px;
+    font-size: 10px;
+  }
+  .cbt-student-mobile-filter { display: none !important; }
+  .cbt-student-schedule-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+  .cbt-student-schedule-card { min-height: 0; padding: 13px; }
+  .cbt-student-pagination {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cbt-student-pagination-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .cbt-student-page-button { min-height: 44px; }
+}
+@media (max-width: 380px) {
+  .cbt-student-topbar-account .cbt-student-sidebar-profile-copy strong {
+    max-width: 128px;
+    font-size: 11px;
+  }
+  .cbt-student-summary-icon { display: none; }
+  .cbt-student-summary-card p { font-size: 8px; min-height: 22px; }
+  .cbt-student-summary-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cbt-student-topbar *,
+  .cbt-student-content-grid *,
+  .cbt-student-welcome-panel * {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
