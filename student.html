@@ -1749,7 +1749,7 @@ window.MathJax = {
             <article class="cbt-student-summary-card"><span class="cbt-student-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><div><p>Periksa Jadwal</p><strong>Pastikan tanggal dan jam ujian</strong></div></article>
             <article class="cbt-student-summary-card"><span class="cbt-student-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h2M7 14h10"/></svg></span><div><p>Token Ujian</p><strong>Siapkan kode 6 digit dari pengawas</strong></div></article>
             <article class="cbt-student-summary-card"><span class="cbt-student-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2.8 19h18.4L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg></span><div><p>Butuh Bantuan?</p><strong>Hubungi pengawas jika terkendala</strong></div></article>
-          </section></section>
+          </section>
 
           <div class="cbt-student-content-grid">
             <section id="studentScheduleSection" class="cbt-student-schedule-panel" aria-labelledby="studentScheduleTitle">
@@ -1831,7 +1831,7 @@ window.MathJax = {
                 <strong>Sebelum memulai</strong>
                 <p>Periksa mata pelajaran, tanggal, dan jam ujian. Minta token terbaru kepada pengawas ketika ujian sudah dibuka.</p>
               </section>
-            </aside>
+            </div>
           </div>
         </div>
       </div>
@@ -6375,6 +6375,24 @@ body.student-dashboard .cbt-student-main-column{display:grid;gap:20px;min-width:
  .student-mobile-nav a{min-width:0;min-height:51px;flex-direction:column;gap:4px;padding:5px 3px;border-radius:13px;font-size:9px}.student-mobile-nav a svg{width:18px;height:18px}#studentOverview,#studentScheduleSection,#studentAccessCard{scroll-margin-top:82px}
 }
 @media(max-width:370px){.student-brand-copy strong{max-width:108px}.student-topbar-account{max-width:91px}.student-topbar-account strong{max-width:86px}.student-topbar-inner{gap:7px;padding-left:9px;padding-right:9px}}
+</style>
+<style id="student-no-sidebar-layout-overrides">
+body.student-dashboard>main.main-content:has(#stateBelumMulai.active){width:100%!important;max-width:none!important;margin:0 auto!important;padding:24px 26px 48px!important;overflow:visible!important}
+.cbt-student-layout{display:block!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;padding:0!important}
+.cbt-student-schedule-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:680px){
+ body.student-dashboard>main.main-content:has(#stateBelumMulai.active){padding:14px 12px calc(104px + env(safe-area-inset-bottom))!important}
+ .cbt-student-filter{display:none!important}.cbt-student-mobile-filter{display:flex!important}
+ .cbt-student-schedule-grid{grid-template-columns:minmax(0,1fr)!important}
+ .cbt-student-pagination{align-items:flex-start}.cbt-student-pagination-controls{width:100%;justify-content:space-between}
+ .student-brand-copy strong{max-width:118px}.student-topbar-account{max-width:100px;padding-left:8px}.student-topbar-account strong{max-width:92px}
+}
+@media(max-width:380px){
+ .student-topbar-inner{gap:6px;padding-left:8px;padding-right:8px}
+ .student-brand-copy strong{max-width:92px}.student-brand-copy small{letter-spacing:.08em}
+ .student-topbar-account{max-width:84px;padding-left:7px}.student-topbar-account strong{max-width:76px;font-size:9px}
+ .student-topbar-actions{gap:4px}.cbt-icon-button,.student-logout-button{min-width:33px;width:33px;height:34px}
+}
 </style>
 <script id="student-dashboard-navigation-behavior">
 (function(){
