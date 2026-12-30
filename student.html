@@ -6480,5 +6480,54 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active)>main.m
   }
 }
 </style>
+<script id="student-mobile-nav-dock">
+/* Keep the student mobile navigation attached to the viewport, not the scrolling content column. */
+(function () {
+  'use strict';
+
+  function initStudentMobileNavDock() {
+    var nav = document.querySelector('.student-inline-nav');
+    if (!nav || nav.dataset.mobileDockReady === 'true') return;
+
+    var originalParent = nav.parentNode;
+    if (!originalParent) return;
+
+    var anchor = document.createComment('student-inline-nav-original-position');
+    originalParent.insertBefore(anchor, nav);
+    nav.dataset.mobileDockReady = 'true';
+
+    var media = window.matchMedia('(max-width: 767px)');
+
+    function syncDockPosition() {
+      var shouldFloat = media.matches &&
+        document.body.classList.contains('student-dashboard');
+
+      if (shouldFloat) {
+        if (nav.parentNode !== document.body) document.body.appendChild(nav);
+        nav.setAttribute('data-floating-mobile-nav', 'true');
+      } else {
+        nav.removeAttribute('data-floating-mobile-nav');
+        if (anchor.parentNode && nav.parentNode !== anchor.parentNode) {
+          anchor.parentNode.insertBefore(nav, anchor.nextSibling);
+        }
+      }
+    }
+
+    syncDockPosition();
+    if (typeof media.addEventListener === 'function') {
+      media.addEventListener('change', syncDockPosition);
+    } else if (typeof media.addListener === 'function') {
+      media.addListener(syncDockPosition);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initStudentMobileNavDock, { once: true });
+  } else {
+    initStudentMobileNavDock();
+  }
+})();
+</script>
+
 </body>
 </html>
