@@ -2677,8 +2677,8 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-s
   top: 8px !important;
   z-index: 90 !important;
   display: grid !important;
-  grid-template-columns: minmax(0, 1fr) auto !important;
-  grid-template-areas: "brand account" !important;
+  grid-template-columns: minmax(0, 1fr) auto auto !important;
+  grid-template-areas: "brand account actions" !important;
   align-items: center !important;
   gap: 18px !important;
   width: 100% !important;
