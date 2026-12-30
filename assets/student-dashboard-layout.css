@@ -2571,3 +2571,16 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-s
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+/* Keep summary labels readable on compact desktop widths. */
+@media (min-width: 1024px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-summary-card p {
+    font-size: 10px !important;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+}
