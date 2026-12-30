@@ -2584,3 +2584,1115 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-s
     gap: 8px !important;
   }
 }
+
+
+/* ==========================================================================
+   DASHBOARD SISWA — VISUAL REFERENCE ALIGNMENT
+   Rebuilds the dashboard flow to match the supplied desktop/mobile reference.
+   This layer only changes presentation; schedule, token and account handlers
+   remain owned by the existing dashboard scripts.
+   ========================================================================== */
+
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 100vh !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(204, 230, 255, .8), transparent 38%),
+    radial-gradient(circle at 100% 12%, rgba(221, 219, 255, .72), transparent 36%),
+    #f4f8ff !important;
+}
+
+html:has(body.student-dashboard #stateBelumMulai.active) {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) > header.header-modern {
+  display: none !important;
+}
+
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) > main.main-content {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) #stateBelumMulai.active {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout {
+  display: block !important;
+  width: min(100%, 1220px) !important;
+  max-width: 1220px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 auto !important;
+  padding: 18px clamp(12px, 2.2vw, 26px) max(36px, env(safe-area-inset-bottom)) !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+
+body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-main-column {
+  display: flex !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  margin: 0 !important;
+  padding: 0 0 12px !important;
+  overflow: visible !important;
+}
+
+.cbt-student-sidebar { display: none !important; }
+
+.cbt-student-topbar {
+  position: sticky !important;
+  top: 8px !important;
+  z-index: 90 !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-areas: "brand account" !important;
+  align-items: center !important;
+  gap: 18px !important;
+  width: 100% !important;
+  min-height: 72px !important;
+  margin: 0 0 16px !important;
+  padding: 11px 18px !important;
+  border: 1px solid #e2eaf5 !important;
+  border-radius: 17px !important;
+  background: rgba(255,255,255,.94) !important;
+  box-shadow: 0 8px 24px rgba(32, 73, 132, .075) !important;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-sizing: border-box !important;
+}
+
+.cbt-student-topbar-brand {
+  grid-area: brand !important;
+  display: flex !important;
+  min-width: 0 !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.cbt-student-brand-mark {
+  display: grid !important;
+  width: 44px !important;
+  height: 44px !important;
+  flex: 0 0 44px !important;
+  place-items: center !important;
+  overflow: hidden !important;
+  border-radius: 13px !important;
+  background: #eff6ff !important;
+}
+
+.cbt-student-brand-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cbt-student-topbar-brand-copy {
+  display: block !important;
+  min-width: 0 !important;
+}
+
+.cbt-student-topbar-brand-copy strong,
+.cbt-student-topbar-brand-copy small {
+  display: block !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.cbt-student-topbar-brand-copy strong {
+  color: #102c54 !important;
+  font-size: 16px !important;
+  font-weight: 850 !important;
+  letter-spacing: -.035em !important;
+}
+
+.cbt-student-topbar-brand-copy small {
+  margin-top: 3px !important;
+  color: #557092 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: .02em !important;
+}
+
+.cbt-student-topbar-account {
+  grid-area: account !important;
+  display: flex !important;
+  min-width: 0 !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 5px 12px 5px 6px !important;
+  border: 1px solid #e4ecf8 !important;
+  border-radius: 999px !important;
+  background: #f7faff !important;
+}
+
+.cbt-student-topbar-account .cbt-student-sidebar-avatar {
+  display: grid !important;
+  width: 38px !important;
+  height: 38px !important;
+  flex: 0 0 38px !important;
+  place-items: center !important;
+  border: 1px solid #d7e6fa !important;
+  border-radius: 50% !important;
+  background: #e5f1ff !important;
+  color: #1767c8 !important;
+  font-size: 13px !important;
+  font-weight: 850 !important;
+}
+
+.cbt-student-sidebar-profile-copy {
+  display: block !important;
+  min-width: 0 !important;
+  max-width: 190px !important;
+}
+
+.cbt-student-sidebar-profile-copy strong,
+.cbt-student-sidebar-profile-copy small {
+  display: block !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.cbt-student-sidebar-profile-copy strong {
+  color: #18345b !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+}
+
+.cbt-student-sidebar-profile-copy small {
+  margin-top: 2px !important;
+  color: #6b7e98 !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+}
+
+.cbt-student-topbar-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.cbt-student-topbar-actions .cbt-student-sidebar-action {
+  position: relative !important;
+  display: inline-grid !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  place-items: center !important;
+  border: 1px solid #e0e9f6 !important;
+  border-radius: 13px !important;
+  background: #fff !important;
+  color: #173f78 !important;
+}
+
+.cbt-student-topbar-actions .cbt-student-sidebar-action svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+.cbt-student-topbar-actions .cbt-student-sidebar-action:hover {
+  border-color: #bdd4f3 !important;
+  background: #f4f8ff !important;
+}
+
+.cbt-student-topbar-actions .cbt-student-sidebar-badge {
+  position: absolute !important;
+  top: -4px !important;
+  right: -4px !important;
+  display: grid !important;
+  min-width: 18px !important;
+  height: 18px !important;
+  place-items: center !important;
+  padding: 0 4px !important;
+  border: 2px solid #fff !important;
+  border-radius: 999px !important;
+  background: #e34855 !important;
+  color: #fff !important;
+  font-size: 9px !important;
+  font-weight: 850 !important;
+}
+
+.cbt-student-mobile-menu { display: none !important; }
+
+.cbt-student-welcome-panel {
+  position: relative !important;
+  display: flex !important;
+  min-height: 148px !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 18px !important;
+  overflow: hidden !important;
+  padding: 24px 34px !important;
+  border: 1px solid #d3e7fb !important;
+  border-radius: 18px !important;
+  background:
+    radial-gradient(ellipse at 85% 20%, rgba(255,255,255,.42), transparent 28%),
+    linear-gradient(108deg, #d7edff 0%, #e7f4ff 48%, #e5eaff 76%, #e9e5ff 100%) !important;
+  box-shadow: 0 7px 20px rgba(40, 102, 199, .07) !important;
+}
+
+.cbt-student-welcome-panel::before {
+  position: absolute;
+  inset: auto -4% -45% -4%;
+  height: 95%;
+  border-radius: 48% 52% 0 0 / 28% 36% 0 0;
+  background: rgba(255,255,255,.34);
+  content: "";
+  pointer-events: none;
+  transform: rotate(-4deg);
+}
+
+.cbt-student-welcome-copy {
+  position: relative !important;
+  z-index: 2 !important;
+  min-width: 0 !important;
+  max-width: 680px !important;
+}
+
+.cbt-student-welcome-kicker { display: none !important; }
+
+.cbt-student-welcome-panel h1 {
+  color: #102d55 !important;
+  font-size: clamp(24px, 2.5vw, 32px) !important;
+  font-weight: 850 !important;
+  letter-spacing: -.04em !important;
+  line-height: 1.18 !important;
+}
+
+.cbt-student-welcome-panel p:not(.cbt-student-welcome-kicker) {
+  margin-top: 7px !important;
+  color: #2e4d72 !important;
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+}
+
+.cbt-student-welcome-wave {
+  display: inline-block;
+  margin-left: 5px;
+  font-size: 1.05em;
+  vertical-align: -1px;
+}
+
+.cbt-student-date-card { display: none !important; }
+
+.cbt-student-hero-art {
+  position: relative !important;
+  z-index: 1 !important;
+  display: block !important;
+  width: min(245px, 30%) !important;
+  height: 136px !important;
+  flex: 0 0 min(245px, 30%) !important;
+}
+
+.cbt-student-hero-art svg {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: visible !important;
+}
+
+.cbt-student-summary {
+  display: grid !important;
+  width: 100% !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  margin: 0 !important;
+}
+
+.cbt-student-summary-card {
+  display: flex !important;
+  min-width: 0 !important;
+  min-height: 88px !important;
+  align-items: center !important;
+  gap: 13px !important;
+  padding: 14px 17px !important;
+  border: 1px solid #e4ebf6 !important;
+  border-radius: 16px !important;
+  background: rgba(255,255,255,.96) !important;
+  box-shadow: 0 4px 16px rgba(30,64,175,.045) !important;
+}
+
+.cbt-student-summary-icon {
+  display: grid !important;
+  width: 46px !important;
+  height: 46px !important;
+  flex: 0 0 46px !important;
+  place-items: center !important;
+  border-radius: 50% !important;
+  background: linear-gradient(135deg, #2e95e8, #246bd0) !important;
+  color: #fff !important;
+}
+
+.cbt-student-summary-card:nth-child(2) .cbt-student-summary-icon {
+  background: linear-gradient(135deg, #9d86f2, #725ce0) !important;
+}
+
+.cbt-student-summary-card:nth-child(3) .cbt-student-summary-icon {
+  background: linear-gradient(135deg, #31c99a, #13a879) !important;
+}
+
+.cbt-student-summary-icon svg {
+  width: 21px !important;
+  height: 21px !important;
+  stroke: #fff !important;
+  stroke-width: 2.1 !important;
+}
+
+.cbt-student-summary-card p {
+  margin: 0 !important;
+  color: #253f63 !important;
+  font-size: 12px !important;
+  font-weight: 750 !important;
+  line-height: 1.3 !important;
+}
+
+.cbt-student-summary-card strong {
+  display: inline-block !important;
+  margin-top: 2px !important;
+  color: #102d55 !important;
+  font-size: 25px !important;
+  font-weight: 850 !important;
+  line-height: 1 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.cbt-student-content-grid {
+  display: flex !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 16px !important;
+  margin: 0 !important;
+}
+
+.cbt-student-access-column {
+  display: flex !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  margin: 0 !important;
+}
+
+.cbt-student-instruction-panel { display: none !important; }
+
+.cbt-student-access-panel {
+  position: relative !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  padding: 19px 22px !important;
+  border: 1px solid #dce9f9 !important;
+  border-radius: 17px !important;
+  background: linear-gradient(100deg, #fff 0%, #f5f8ff 66%, #eceeff 100%) !important;
+  box-shadow: 0 5px 17px rgba(30,64,175,.05) !important;
+}
+
+.cbt-student-token-art {
+  position: absolute !important;
+  right: 10px !important;
+  bottom: -7px !important;
+  z-index: 0 !important;
+  display: block !important;
+  width: 155px !important;
+  height: 136px !important;
+  opacity: .96 !important;
+  pointer-events: none !important;
+}
+
+.cbt-student-token-art svg {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.cbt-student-access-panel .token-entry-card {
+  position: relative !important;
+  z-index: 1 !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 155px 0 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-align: left !important;
+}
+
+.cbt-student-access-panel .token-card-heading {
+  margin: 0 0 12px !important;
+  text-align: left !important;
+}
+
+.cbt-student-access-panel .token-card-heading h2 {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin: 0 !important;
+  color: #102d55 !important;
+  font-size: 19px !important;
+  font-weight: 850 !important;
+  letter-spacing: -.03em !important;
+}
+
+.cbt-student-access-panel .token-card-heading h2::before {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border-radius: 10px;
+  background: #e6f1ff;
+  color: #1d64d8;
+  content: "✓";
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.cbt-student-access-panel .token-card-heading p {
+  margin: 5px 0 0 !important;
+  color: #526985 !important;
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+}
+
+.cbt-student-access-panel .token-entry-form {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 210px !important;
+  grid-template-areas:
+    "label label"
+    "code start"
+    "status status"
+    "note note"
+    "back back";
+  align-items: center !important;
+  column-gap: 13px !important;
+  row-gap: 7px !important;
+  text-align: left !important;
+}
+
+.cbt-student-access-panel .student-exam-code-label {
+  grid-area: label;
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0,0,0,0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.cbt-student-access-panel .student-exam-code-entry { grid-area: code; width: 100% !important; }
+.cbt-student-access-panel .student-exam-code-cells {
+  display: grid !important;
+  width: 100% !important;
+  max-width: 380px !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  margin: 0 !important;
+}
+
+.cbt-student-access-panel .student-exam-code-digit {
+  height: 52px !important;
+  border: 1.5px solid #a9c9ef !important;
+  border-radius: 11px !important;
+  background: #fff !important;
+  color: #153b68 !important;
+  font-size: 20px !important;
+  box-shadow: none !important;
+}
+
+.cbt-student-access-panel .student-exam-start-button {
+  grid-area: start;
+  display: inline-flex !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 52px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, #1688df, #0867c8) !important;
+  color: #fff !important;
+  font-size: 13px !important;
+  font-weight: 850 !important;
+  letter-spacing: .04em !important;
+  box-shadow: 0 6px 17px rgba(16,105,195,.2) !important;
+}
+
+.cbt-student-access-panel .student-exam-code-status {
+  grid-area: status;
+  min-height: 15px !important;
+  margin: 1px 0 0 !important;
+  color: #6a7d96 !important;
+  font-size: 10px !important;
+}
+
+.cbt-student-access-panel .token-entry-note {
+  grid-area: note;
+  margin: 0 !important;
+  color: #72839a !important;
+  font-size: 10px !important;
+}
+
+.cbt-student-access-panel .token-entry-back-wrap {
+  grid-area: back;
+  margin-top: 2px !important;
+}
+
+.cbt-student-access-panel .token-entry-back-wrap button {
+  min-height: 30px !important;
+  font-size: 10px !important;
+}
+
+.cbt-student-schedule-panel {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 19px 20px !important;
+  border: 1px solid #e3ebf7 !important;
+  border-radius: 17px !important;
+  background: rgba(255,255,255,.97) !important;
+  box-shadow: 0 5px 18px rgba(30,64,175,.045) !important;
+}
+
+.cbt-student-panel-heading {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  margin: 0 0 12px !important;
+}
+
+.cbt-student-panel-heading h2 {
+  color: #102d55 !important;
+  font-size: 18px !important;
+  font-weight: 850 !important;
+}
+
+.cbt-student-panel-heading p {
+  margin-top: 3px !important;
+  color: #5b6f8a !important;
+  font-size: 11px !important;
+}
+
+.cbt-student-search {
+  width: min(220px, 100%) !important;
+  min-height: 38px !important;
+  border-radius: 11px !important;
+  background: #fbfdff !important;
+}
+
+.cbt-student-filters {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin: 0 0 13px !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.cbt-student-filter {
+  min-height: 32px !important;
+  padding: 6px 10px !important;
+  border: 1px solid #e2eaf5 !important;
+  border-radius: 999px !important;
+  background: #fff !important;
+  color: #5a6f8d !important;
+  font-size: 10px !important;
+}
+
+.cbt-student-filter.active {
+  border-color: #bcd5f5 !important;
+  background: #edf5ff !important;
+  color: #1f65bf !important;
+}
+
+.cbt-student-schedule-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+.cbt-student-schedule-card {
+  display: flex !important;
+  min-width: 0 !important;
+  min-height: 110px !important;
+  flex-direction: column !important;
+  padding: 12px !important;
+  border: 1px solid #e6edf7 !important;
+  border-radius: 14px !important;
+  background: #fcfdff !important;
+  box-shadow: 0 3px 10px rgba(28,58,103,.025) !important;
+}
+
+.cbt-student-schedule-card-top {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+
+.cbt-student-subject { gap: 10px !important; }
+
+.cbt-student-subject-icon {
+  display: grid !important;
+  width: 42px !important;
+  height: 42px !important;
+  flex: 0 0 42px !important;
+  place-items: center !important;
+  border-radius: 12px !important;
+  background: #e8f2ff !important;
+  color: #1f83df !important;
+}
+
+.cbt-student-subject-icon[data-subject-icon="book"],
+.cbt-student-subject-icon[data-subject-icon="globe"],
+.cbt-student-subject-icon[data-subject-icon="history"] {
+  background: #f0eaff !important;
+  color: #7855db !important;
+}
+
+.cbt-student-subject-icon[data-subject-icon="flask"] {
+  background: #dcfbf6 !important;
+  color: #0faeaa !important;
+}
+
+.cbt-student-subject-icon[data-subject-icon="tools"],
+.cbt-student-subject-icon[data-subject-icon="laptop"] {
+  background: #efeaff !important;
+  color: #7c5be7 !important;
+}
+
+.cbt-student-subject-icon[data-subject-icon="scales"],
+.cbt-student-subject-icon[data-subject-icon="sports"] {
+  background: #e2f8ed !important;
+  color: #13a878 !important;
+}
+
+.cbt-student-subject-icon svg {
+  width: 23px !important;
+  height: 23px !important;
+}
+
+.cbt-student-subject-icon svg path {
+  stroke: currentColor !important;
+  stroke-width: 1.8 !important;
+}
+
+.cbt-student-subject-copy h3 {
+  color: #102d55 !important;
+  font-size: 13px !important;
+  font-weight: 850 !important;
+}
+
+.cbt-student-subject-copy p { display: none !important; }
+
+.cbt-student-status {
+  max-width: 145px !important;
+  padding: 5px 9px !important;
+  border-radius: 999px !important;
+  background: #eaf3ff !important;
+  color: #2168c1 !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+}
+
+.cbt-student-status.is-live {
+  background: #ddf7ed !important;
+  color: #0f8660 !important;
+}
+
+.cbt-student-status.is-done {
+  background: #f1f4f8 !important;
+  color: #5b6980 !important;
+}
+
+.cbt-student-card-details {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 10px 15px !important;
+  margin: 9px 0 0 52px !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+.cbt-student-card-details > div {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  min-width: 0 !important;
+}
+
+.cbt-student-card-details span {
+  display: none !important;
+}
+
+.cbt-student-card-details strong {
+  display: inline !important;
+  margin: 0 !important;
+  color: #5a6f89 !important;
+  font-size: 10px !important;
+  font-weight: 650 !important;
+  line-height: 1.4 !important;
+}
+
+.cbt-student-card-room { display: none !important; }
+
+.cbt-student-card-footer {
+  display: flex !important;
+  min-height: 24px !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 6px !important;
+  margin: 2px 0 0 !important;
+}
+
+.cbt-student-card-footer small { display: none !important; }
+
+.cbt-student-card-action {
+  min-height: 24px !important;
+  padding: 4px 8px !important;
+  border: 1px solid #dce9f8 !important;
+  border-radius: 999px !important;
+  background: #fff !important;
+  color: #2168c1 !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+}
+
+.cbt-student-card-action:disabled { display: none !important; }
+
+.cbt-student-schedule-empty {
+  min-height: 110px !important;
+  padding: 28px 14px !important;
+  border: 1px dashed #d6e3f4 !important;
+  border-radius: 14px !important;
+  background: #f8fbff !important;
+  color: #5d7089 !important;
+  text-align: center !important;
+  font-size: 12px !important;
+}
+
+.cbt-student-pagination {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  margin-top: 13px !important;
+  padding-top: 12px !important;
+  border-top: 1px solid #edf2f8 !important;
+}
+
+.cbt-student-layout button:focus-visible,
+.cbt-student-layout a:focus-visible,
+.cbt-student-layout input:focus-visible,
+.cbt-student-topbar button:focus-visible,
+.cbt-student-mobile-menu summary:focus-visible {
+  outline: 3px solid #78aef2 !important;
+  outline-offset: 3px !important;
+}
+
+@media (min-width: 1024px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-main-column {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .cbt-student-overview-column { display: flex !important; flex-direction: column !important; gap: 14px !important; }
+  .cbt-student-schedule-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+@media (min-width: 621px) and (max-width: 1023px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 16px 16px 34px !important;
+  }
+  .cbt-student-welcome-panel { min-height: 132px !important; padding: 20px 22px !important; }
+  .cbt-student-hero-art { width: 200px !important; flex-basis: 200px !important; height: 120px !important; }
+  .cbt-student-access-panel .token-entry-card { padding-right: 135px !important; }
+  .cbt-student-token-art { width: 132px !important; height: 118px !important; }
+  .cbt-student-schedule-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+@media (max-width: 780px) {
+  .cbt-student-topbar {
+    gap: 10px !important;
+    padding: 10px 12px !important;
+  }
+  .cbt-student-topbar-account .cbt-student-sidebar-profile-copy { max-width: 100% !important; }
+  .cbt-student-topbar-brand-copy strong { font-size: 14px !important; }
+  .cbt-student-topbar-brand-copy small { font-size: 10px !important; }
+}
+
+@media (max-width: 620px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 10px 10px 28px !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-main-column {
+    gap: 13px !important;
+  }
+
+  .cbt-student-topbar {
+    top: 6px !important;
+    grid-template-columns: minmax(0,1fr) 38px auto !important;
+    grid-template-rows: auto auto !important;
+    grid-template-areas:
+      "brand brand actions"
+      "avatar copy copy" !important;
+    gap: 9px 7px !important;
+    min-height: 0 !important;
+    margin-bottom: 13px !important;
+    padding: 10px 11px !important;
+    border-radius: 15px !important;
+  }
+
+  .cbt-student-topbar-account { display: contents !important; }
+
+  .cbt-student-topbar-account .cbt-student-sidebar-avatar {
+    grid-area: avatar !important;
+    width: 36px !important;
+    height: 36px !important;
+    flex-basis: 36px !important;
+  }
+
+  .cbt-student-topbar-account .cbt-student-sidebar-profile-copy {
+    grid-area: copy !important;
+    align-self: center !important;
+    max-width: none !important;
+  }
+
+  .cbt-student-topbar-actions {
+    grid-area: actions !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+  }
+
+  .cbt-student-topbar-actions .cbt-student-sidebar-action {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    border-radius: 11px !important;
+  }
+
+  #studentTopbarLogoutButton { display: none !important; }
+  .cbt-student-mobile-menu { display: block !important; position: relative !important; }
+  .cbt-student-mobile-menu summary {
+    display: grid !important;
+    width: 40px !important;
+    height: 40px !important;
+    place-items: center !important;
+    list-style: none !important;
+    cursor: pointer !important;
+    border: 1px solid #e0e9f6 !important;
+    border-radius: 11px !important;
+    background: #f7faff !important;
+    color: #173f78 !important;
+  }
+  .cbt-student-mobile-menu summary::-webkit-details-marker { display: none !important; }
+  .cbt-student-mobile-menu summary svg { width: 21px; height: 21px; }
+  .cbt-student-mobile-menu-panel {
+    position: absolute !important;
+    top: calc(100% + 9px) !important;
+    right: 0 !important;
+    z-index: 120 !important;
+    width: 190px !important;
+    padding: 10px !important;
+    border: 1px solid #e1eaf6 !important;
+    border-radius: 14px !important;
+    background: #fff !important;
+    box-shadow: 0 14px 36px rgba(25,55,100,.16) !important;
+  }
+  .cbt-student-mobile-menu-label {
+    padding: 4px 7px 8px;
+    color: #7b8da5;
+    font-size: 10px;
+    font-weight: 800;
+  }
+  .cbt-student-mobile-menu-logout {
+    display: flex !important;
+    width: 100% !important;
+    min-height: 42px !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 8px !important;
+    border: 0 !important;
+    border-radius: 10px !important;
+    background: #fff5f5 !important;
+    color: #c03939 !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    text-align: left !important;
+  }
+  .cbt-student-mobile-menu-logout svg { width: 17px; height: 17px; }
+
+  .cbt-student-welcome-panel {
+    min-height: 116px !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 16px 14px !important;
+    border-radius: 15px !important;
+  }
+  .cbt-student-welcome-copy { max-width: 66% !important; }
+  .cbt-student-welcome-panel h1 { font-size: clamp(20px, 5.6vw, 25px) !important; }
+  .cbt-student-welcome-panel p:not(.cbt-student-welcome-kicker) { font-size: 11px !important; }
+  .cbt-student-hero-art {
+    width: 36% !important;
+    height: 95px !important;
+    flex: 0 0 36% !important;
+  }
+
+  .cbt-student-summary { gap: 7px !important; }
+  .cbt-student-summary-card {
+    min-height: 112px !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    padding: 8px 5px !important;
+    border-radius: 13px !important;
+    text-align: center !important;
+  }
+  .cbt-student-summary-icon { width: 32px !important; height: 32px !important; flex-basis: 32px !important; }
+  .cbt-student-summary-icon svg { width: 17px !important; height: 17px !important; }
+  .cbt-student-summary-card p { min-height: 25px; font-size: 9px !important; line-height: 1.25 !important; }
+  .cbt-student-summary-card strong { font-size: 20px !important; }
+
+  .cbt-student-access-panel {
+    padding: 15px 13px !important;
+    border-radius: 14px !important;
+  }
+  .cbt-student-token-art { display: none !important; }
+  .cbt-student-access-panel .token-entry-card { padding-right: 0 !important; }
+  .cbt-student-access-panel .token-card-heading { margin-bottom: 11px !important; }
+  .cbt-student-access-panel .token-card-heading h2 { font-size: 17px !important; }
+  .cbt-student-access-panel .token-card-heading p { font-size: 11px !important; }
+  .cbt-student-access-panel .token-entry-form {
+    grid-template-columns: minmax(0,1fr) !important;
+    grid-template-areas:
+      "label"
+      "code"
+      "start"
+      "status"
+      "note"
+      "back" !important;
+    row-gap: 9px !important;
+  }
+  .cbt-student-access-panel .student-exam-code-cells {
+    max-width: none !important;
+    gap: 6px !important;
+  }
+  .cbt-student-access-panel .student-exam-code-digit {
+    height: 47px !important;
+    border-radius: 10px !important;
+    font-size: 18px !important;
+  }
+  .cbt-student-access-panel .student-exam-start-button {
+    min-height: 46px !important;
+    border-radius: 11px !important;
+  }
+  .cbt-student-access-panel .token-entry-back-wrap { display: none !important; }
+
+  .cbt-student-schedule-panel {
+    padding: 14px 12px !important;
+    border-radius: 14px !important;
+  }
+  .cbt-student-panel-heading {
+    align-items: stretch !important;
+    flex-direction: column !important;
+    gap: 9px !important;
+    margin-bottom: 10px !important;
+  }
+  .cbt-student-panel-heading h2 { font-size: 16px !important; }
+  .cbt-student-panel-heading p { font-size: 10px !important; }
+  .cbt-student-search { width: 100% !important; }
+  .cbt-student-filters { margin-bottom: 10px !important; }
+  .cbt-student-mobile-filter {
+    width: 100% !important;
+    min-height: 42px !important;
+    border-radius: 10px !important;
+  }
+  .cbt-student-schedule-grid { grid-template-columns: minmax(0,1fr) !important; gap: 8px !important; }
+  .cbt-student-schedule-card {
+    min-height: 0 !important;
+    padding: 10px !important;
+    border-radius: 12px !important;
+  }
+  .cbt-student-subject-icon { width: 38px !important; height: 38px !important; flex-basis: 38px !important; }
+  .cbt-student-subject-icon svg { width: 21px !important; height: 21px !important; }
+  .cbt-student-subject-copy h3 { font-size: 12px !important; }
+  .cbt-student-status { max-width: 120px !important; font-size: 9px !important; }
+  .cbt-student-card-details { margin-left: 48px !important; gap: 4px 10px !important; }
+  .cbt-student-card-details strong { font-size: 9px !important; }
+  .cbt-student-pagination { flex-direction: column !important; align-items: stretch !important; }
+}
+
+@media (max-width: 380px) {
+  .cbt-student-brand-mark { width: 38px !important; height: 38px !important; flex-basis: 38px !important; }
+  .cbt-student-topbar-brand-copy strong { font-size: 12px !important; }
+  .cbt-student-topbar-brand-copy small { font-size: 9px !important; }
+  .cbt-student-welcome-copy { max-width: 69% !important; }
+  .cbt-student-welcome-panel h1 { font-size: 19px !important; }
+  .cbt-student-summary-card p { font-size: 8.5px !important; }
+  .cbt-student-summary-card strong { font-size: 19px !important; }
+  .cbt-student-card-details { margin-left: 0 !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cbt-student-topbar,
+  .cbt-student-topbar *,
+  .cbt-student-main-column *,
+  .cbt-student-mobile-menu-panel {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
