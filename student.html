@@ -1741,15 +1741,15 @@ window.MathJax = {
           </div>
           <p class="cbt-student-sidebar-label">MENU SISWA</p>
           <nav class="cbt-student-sidebar-nav" aria-label="Menu dashboard siswa">
-            <a href="#studentOverview" data-student-nav="studentOverview" class="active" aria-current="page">
+            <a href="#studentOverview" class="active" aria-current="page">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
               Ringkasan
             </a>
-            <a href="#studentScheduleSection" data-student-nav="studentScheduleSection">
+            <a href="#studentScheduleSection">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3m-3 3h6"/></svg>
               Jadwal Ulangan
             </a>
-            <a href="#studentAccessCard" data-student-nav="studentAccessCard">
+            <a href="#studentAccessCard">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h2M7 14h10"/></svg>
               Akses Ujian
             </a>
@@ -1778,11 +1778,6 @@ window.MathJax = {
 
         <div class="cbt-student-main-column">
 
-          <nav class="student-inline-nav" aria-label="Navigasi dashboard siswa">
-            <a href="#studentOverview" data-student-nav="studentOverview" class="active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Ringkasan</span></a>
-            <a href="#studentScheduleSection" data-student-nav="studentScheduleSection"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3m-3 3h6"/></svg><span>Jadwal Ulangan</span></a>
-            <a href="#studentAccessCard" data-student-nav="studentAccessCard"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h2M7 14h10"/></svg><span>Akses Ujian</span></a>
-          </nav>
           <section id="studentOverview" class="cbt-student-welcome-panel" aria-labelledby="studentWelcomeTitle">
             <div class="cbt-student-welcome-copy">
               <p class="cbt-student-welcome-kicker">UJIAN ONLINE · SMK TURIDAY</p>
@@ -6376,11 +6371,6 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) #state
 body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout{display:block!important;width:100%!important;max-width:1260px!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0 auto!important;padding:0!important;overflow:visible!important}
 body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-sidebar{display:none!important}
 body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-main-column{display:block!important;grid-column:auto!important;width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:0 0 20px!important}
-.student-inline-nav{display:flex;align-items:center;gap:6px;width:max-content;max-width:100%;margin:0 0 16px;padding:6px;overflow-x:auto;border:1px solid #e0e9f5;border-radius:13px;background:#fff;box-shadow:0 3px 12px rgba(30,65,110,.04)}
-.student-inline-nav a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:39px;padding:0 15px;border:1px solid transparent;border-radius:9px;background:transparent;color:#61748e;text-decoration:none;font-size:12px;font-weight:750;white-space:nowrap}
-.student-inline-nav a svg{width:17px;height:17px;flex:0 0 17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.student-inline-nav a.active,.student-inline-nav a:hover{border-color:#d6e6fb;background:#edf5ff;color:#245fae}
-.student-inline-nav a:focus-visible{outline:2px solid #3479d1;outline-offset:2px}
 .cbt-student-welcome-panel{min-height:150px!important;margin:0 0 15px!important;padding:24px 27px!important;border:1px solid #d5e8fb!important;border-radius:18px!important;background:linear-gradient(112deg,#e3f3ff,#edf6ff 58%,#f0f1ff)!important;color:#183e6b!important;box-shadow:0 7px 22px rgba(46,105,170,.07)!important}
 .cbt-student-welcome-panel h1{color:#173e6d!important;font-size:clamp(25px,3vw,34px)!important}
 .cbt-student-welcome-panel p:not(.cbt-student-welcome-kicker){color:#587594!important;font-size:12px!important}.cbt-student-welcome-kicker{color:#3978b8!important}
@@ -6399,8 +6389,6 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-s
 @media(max-width:620px){
 body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active)>header.header-modern{min-height:56px!important;padding:7px 0!important}
 body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active)>main.main-content{padding:12px 12px 26px!important}
-.student-inline-nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%!important;gap:4px!important;margin-bottom:12px!important;padding:5px!important;border-radius:12px!important}
-.student-inline-nav a{min-width:0!important;min-height:43px!important;flex-direction:column!important;gap:3px!important;padding:5px 2px!important;font-size:9px!important}.student-inline-nav a svg{width:17px!important;height:17px!important}
 .cbt-student-welcome-panel{min-height:0!important;flex-direction:column!important;align-items:flex-start!important;gap:11px!important;padding:17px 15px!important;border-radius:15px!important}.cbt-student-welcome-panel h1{font-size:24px!important}
 .cbt-student-date-card{width:100%!important;max-width:none!important;padding:8px 10px!important}
 .cbt-student-summary{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin-bottom:12px!important}
@@ -6413,53 +6401,12 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active)>main.m
 .cbt-student-pagination{flex-direction:column!important;align-items:stretch!important}.cbt-student-pagination-controls{width:100%!important;justify-content:space-between!important}
 .student-exam-code-cells{gap:5px!important}.student-exam-code-digit{height:44px!important;font-size:18px!important}
 }
-@media(max-width:360px){.student-inline-nav a{font-size:8px!important}.cbt-student-summary-card{align-items:flex-start!important}}
-@media(prefers-reduced-motion:reduce){.student-inline-nav *,.cbt-student-welcome-panel,.cbt-student-schedule-card{transition:none!important;animation:none!important}}
+@media(max-width:360px){.cbt-student-summary-card{align-items:flex-start!important}}
+@media(prefers-reduced-motion:reduce){}
 
 /* MOBILE DASHBOARD: floating bottom navigation + token panel before schedule. */
 @media screen and (max-width:767px) {
-  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) > main.main-content {
-    padding-bottom:calc(112px + env(safe-area-inset-bottom))!important;
-  }
-  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .student-inline-nav {
-    position:fixed!important;
-    top:auto!important;
-    right:auto!important;
-    bottom:calc(max(10px, env(safe-area-inset-bottom)) + 4px)!important;
-    left:50%!important;
-    z-index:10050!important;
-    display:grid!important;
-    grid-template-columns:repeat(3,minmax(0,1fr))!important;
-    width:calc(100vw - 28px)!important;
-    max-width:430px!important;
-    margin:0!important;
-    padding:7px!important;
-    transform:translateX(-50%)!important;
-    border:1px solid rgba(210,226,246,.92)!important;
-    border-radius:18px!important;
-    background:rgba(255,255,255,.94)!important;
-    box-shadow:0 12px 34px rgba(34,75,130,.18),0 3px 9px rgba(34,75,130,.06)!important;
-    backdrop-filter:blur(18px)!important;
-    -webkit-backdrop-filter:blur(18px)!important;
-  }
-  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .student-inline-nav a {
-    display:flex!important;
-    min-width:0!important;
-    min-height:48px!important;
-    flex-direction:column!important;
-    align-items:center!important;
-    justify-content:center!important;
-    gap:3px!important;
-    padding:4px 2px!important;
-    border-radius:12px!important;
-    font-size:9px!important;
-    line-height:1.2!important;
-  }
-  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .student-inline-nav a svg {
-    width:17px!important;
-    height:17px!important;
-  }
-  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-content-grid {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-content-grid {
     display:flex!important;
     flex-direction:column!important;
     align-items:stretch!important;
@@ -6474,60 +6421,7 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active)>main.m
     order:1!important;
     width:100%!important;
   }
-  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) #studentAccessCard,
-  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) #studentScheduleSection {
-    scroll-margin-top:76px!important;
   }
-}
 </style>
-<script id="student-mobile-nav-dock">
-/* Keep the student mobile navigation attached to the viewport, not the scrolling content column. */
-(function () {
-  'use strict';
-
-  function initStudentMobileNavDock() {
-    var nav = document.querySelector('.student-inline-nav');
-    if (!nav || nav.dataset.mobileDockReady === 'true') return;
-
-    var originalParent = nav.parentNode;
-    if (!originalParent) return;
-
-    var anchor = document.createComment('student-inline-nav-original-position');
-    originalParent.insertBefore(anchor, nav);
-    nav.dataset.mobileDockReady = 'true';
-
-    var media = window.matchMedia('(max-width: 767px)');
-
-    function syncDockPosition() {
-      var shouldFloat = media.matches &&
-        document.body.classList.contains('student-dashboard');
-
-      if (shouldFloat) {
-        if (nav.parentNode !== document.body) document.body.appendChild(nav);
-        nav.setAttribute('data-floating-mobile-nav', 'true');
-      } else {
-        nav.removeAttribute('data-floating-mobile-nav');
-        if (anchor.parentNode && nav.parentNode !== anchor.parentNode) {
-          anchor.parentNode.insertBefore(nav, anchor.nextSibling);
-        }
-      }
-    }
-
-    syncDockPosition();
-    if (typeof media.addEventListener === 'function') {
-      media.addEventListener('change', syncDockPosition);
-    } else if (typeof media.addListener === 'function') {
-      media.addListener(syncDockPosition);
-    }
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initStudentMobileNavDock, { once: true });
-  } else {
-    initStudentMobileNavDock();
-  }
-})();
-</script>
-
 </body>
 </html>
