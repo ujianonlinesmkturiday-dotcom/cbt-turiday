@@ -1733,50 +1733,35 @@ window.MathJax = {
          ============================================ -->
     <div id="stateBelumMulai" class="state-container active">
       <div class="cbt-student-layout">
-        <aside class="cbt-student-sidebar" aria-label="Navigasi siswa">
-          <div class="cbt-student-sidebar-brand">
+        
+        <header class="cbt-student-topbar" aria-label="Identitas akun siswa">
+          <div class="cbt-student-topbar-brand">
             <span class="cbt-student-brand-mark">
               <img data-school-logo src="" alt="Logo sekolah" data-school-logo-fallback="studentLayoutLogoFallback" style="display:none">
               <span id="studentLayoutLogoFallback" aria-hidden="true">ST</span>
             </span>
-            <span><strong data-school-name>SMK Turiday</strong><small>RUANG SISWA</small></span>
+            <span class="cbt-student-topbar-brand-copy">
+              <strong data-school-name>SMK Turiday</strong>
+              <small>UJIAN ONLINE</small>
+            </span>
           </div>
-          <p class="cbt-student-sidebar-label">MENU SISWA</p>
-          <nav class="cbt-student-sidebar-nav" aria-label="Menu dashboard siswa">
-            <a href="#studentOverview" data-student-nav="studentOverview" class="active" aria-current="page">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-              Ringkasan
-            </a>
-            <a href="#studentScheduleSection" data-student-nav="studentScheduleSection">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3m-3 3h6"/></svg>
-              Jadwal Ulangan
-            </a>
-            <a href="#studentAccessCard" data-student-nav="studentAccessCard">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h2M7 14h10"/></svg>
-              Akses Ujian
-            </a>
-          </nav>
-          <div class="cbt-student-sidebar-help">
-            <strong>Butuh bantuan?</strong>
-            <p>Hubungi pengawas jika token belum diterima atau kamu mengalami kendala.</p>
-          </div>
-          <div class="cbt-student-sidebar-profile">
+          <div class="cbt-student-topbar-account">
             <span class="cbt-student-sidebar-avatar" id="studentProfileInitials">S</span>
             <span class="cbt-student-sidebar-profile-copy">
               <strong id="studentProfileName">Siswa</strong>
               <small>NIS <span id="studentProfileNis">-</span></small>
             </span>
             <div class="cbt-student-sidebar-actions" aria-label="Aksi akun siswa">
-              <button type="button" id="studentSidebarNotifButton" class="cbt-student-sidebar-action" onclick="openCbtNotifications()" title="Notifikasi" aria-label="Notifikasi">
+              <button type="button" id="studentTopbarNotifButton" class="cbt-student-sidebar-action" onclick="openCbtNotifications()" title="Notifikasi" aria-label="Buka notifikasi">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
                 <span id="cbtSidebarNotifBadge" class="cbt-student-sidebar-badge hidden">0</span>
               </button>
-              <button type="button" id="studentSidebarLogoutButton" class="cbt-student-sidebar-action is-logout" onclick="logout()" title="Keluar" aria-label="Keluar dari akun">
+              <button type="button" id="studentTopbarLogoutButton" class="cbt-student-sidebar-action is-logout" onclick="logout()" title="Keluar" aria-label="Keluar dari akun">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-6"/></svg>
               </button>
             </div>
           </div>
-        </aside>
+        </header>
 
         <div class="cbt-student-main-column">
           <section id="studentOverview" class="cbt-student-welcome-panel" aria-labelledby="studentWelcomeTitle">
@@ -1813,40 +1798,6 @@ window.MathJax = {
           </section>
 
           <div class="cbt-student-content-grid">
-            <section id="studentScheduleSection" class="cbt-student-schedule-panel" aria-labelledby="studentScheduleTitle">
-              <div class="cbt-student-panel-heading">
-                <div>
-                  <h2 id="studentScheduleTitle">Jadwal Ulangan</h2>
-                  <p>Jadwal ujian sesuai kelas dan jurusanmu.</p>
-                </div>
-                <label class="cbt-student-search" for="studentScheduleSearch">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
-                  <input id="studentScheduleSearch" type="search" placeholder="Cari mata pelajaran" autocomplete="off">
-                </label>
-              </div>
-              <div class="cbt-student-filters" role="group" aria-label="Filter jadwal ujian">
-                <button type="button" class="cbt-student-filter active" data-student-filter="SEMUA" aria-pressed="true">Semua <span data-filter-count>0</span></button>
-                <button type="button" class="cbt-student-filter" data-student-filter="AKAN_DATANG" aria-pressed="false">Akan Datang <span data-filter-count>0</span></button>
-                <button type="button" class="cbt-student-filter" data-student-filter="BERLANGSUNG" aria-pressed="false">Berlangsung <span data-filter-count>0</span></button>
-                <button type="button" class="cbt-student-filter" data-student-filter="SELESAI" aria-pressed="false">Selesai <span data-filter-count>0</span></button>
-                <label class="cbt-student-mobile-filter" for="studentScheduleStatusSelect">
-                  <span>Status ujian</span>
-                  <span class="cbt-student-mobile-filter-control">
-                    <select id="studentScheduleStatusSelect" aria-label="Pilih status jadwal ujian">
-                      <option value="SEMUA" data-filter-select-option="SEMUA">Semua jadwal (0)</option>
-                      <option value="AKAN_DATANG" data-filter-select-option="AKAN_DATANG">Akan datang (0)</option>
-                      <option value="BERLANGSUNG" data-filter-select-option="BERLANGSUNG">Sedang berlangsung (0)</option>
-                      <option value="SELESAI" data-filter-select-option="SELESAI">Selesai (0)</option>
-                    </select>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                  </span>
-                </label>
-              </div>
-              <div id="siswaScheduleList" aria-live="polite" aria-busy="true">
-                <div class="cbt-student-schedule-empty">Memuat jadwal ujian...</div>
-              </div>
-            </section>
-
             <aside class="cbt-student-access-column">
               <section id="studentAccessCard" class="cbt-student-access-panel" aria-labelledby="tokenEntryTitle">
                 <div class="token-entry-card token-entry-compact">
@@ -1893,6 +1844,40 @@ window.MathJax = {
                 <p>Periksa mata pelajaran, tanggal, dan jam ujian. Minta token terbaru kepada pengawas ketika ujian sudah dibuka.</p>
               </section>
             </aside>
+
+            <section id="studentScheduleSection" class="cbt-student-schedule-panel" aria-labelledby="studentScheduleTitle">
+              <div class="cbt-student-panel-heading">
+                <div>
+                  <h2 id="studentScheduleTitle">Jadwal Ulangan</h2>
+                  <p>Jadwal ujian sesuai kelas dan jurusanmu.</p>
+                </div>
+                <label class="cbt-student-search" for="studentScheduleSearch">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+                  <input id="studentScheduleSearch" type="search" placeholder="Cari mata pelajaran" autocomplete="off">
+                </label>
+              </div>
+              <div class="cbt-student-filters" role="group" aria-label="Filter jadwal ujian">
+                <button type="button" class="cbt-student-filter active" data-student-filter="SEMUA" aria-pressed="true">Semua <span data-filter-count>0</span></button>
+                <button type="button" class="cbt-student-filter" data-student-filter="AKAN_DATANG" aria-pressed="false">Akan Datang <span data-filter-count>0</span></button>
+                <button type="button" class="cbt-student-filter" data-student-filter="BERLANGSUNG" aria-pressed="false">Berlangsung <span data-filter-count>0</span></button>
+                <button type="button" class="cbt-student-filter" data-student-filter="SELESAI" aria-pressed="false">Selesai <span data-filter-count>0</span></button>
+                <label class="cbt-student-mobile-filter" for="studentScheduleStatusSelect">
+                  <span>Status ujian</span>
+                  <span class="cbt-student-mobile-filter-control">
+                    <select id="studentScheduleStatusSelect" aria-label="Pilih status jadwal ujian">
+                      <option value="SEMUA" data-filter-select-option="SEMUA">Semua jadwal (0)</option>
+                      <option value="AKAN_DATANG" data-filter-select-option="AKAN_DATANG">Akan datang (0)</option>
+                      <option value="BERLANGSUNG" data-filter-select-option="BERLANGSUNG">Sedang berlangsung (0)</option>
+                      <option value="SELESAI" data-filter-select-option="SELESAI">Selesai (0)</option>
+                    </select>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  </span>
+                </label>
+              </div>
+              <div id="siswaScheduleList" aria-live="polite" aria-busy="true">
+                <div class="cbt-student-schedule-empty">Memuat jadwal ujian...</div>
+              </div>
+            </section>
           </div>
         </div>
       </div>
@@ -6361,7 +6346,7 @@ body.force-landscape #stateSedangUjian .lg\:col-span-2 {background:transparent!i
 
 <style id="cbt-final-ui-import">@import url("/assets/ui-refresh-legacy.css?v=1");</style>
   <link rel="stylesheet" href="/assets/minimalist-navy-theme.css?v=2">
-  <link rel="stylesheet" href="/assets/student-dashboard-layout.css?v=4">
+  <link rel="stylesheet" href="/assets/student-dashboard-layout.css?v=5">
   <script src="/assets/minimalist-motion.js"></script>
   <script src="/assets/student-dashboard-layout.js?v=2"></script>
   <script src="/assets/turiday-navigation-menu.js?v=1"></script>
