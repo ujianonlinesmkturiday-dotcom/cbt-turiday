@@ -6415,6 +6415,70 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active)>main.m
 }
 @media(max-width:360px){.student-inline-nav a{font-size:8px!important}.cbt-student-summary-card{align-items:flex-start!important}}
 @media(prefers-reduced-motion:reduce){.student-inline-nav *,.cbt-student-welcome-panel,.cbt-student-schedule-card{transition:none!important;animation:none!important}}
+
+/* MOBILE DASHBOARD: floating bottom navigation + token panel before schedule. */
+@media screen and (max-width:767px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) > main.main-content {
+    padding-bottom:calc(112px + env(safe-area-inset-bottom))!important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .student-inline-nav {
+    position:fixed!important;
+    top:auto!important;
+    right:auto!important;
+    bottom:calc(max(10px, env(safe-area-inset-bottom)) + 4px)!important;
+    left:50%!important;
+    z-index:10050!important;
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    width:calc(100vw - 28px)!important;
+    max-width:430px!important;
+    margin:0!important;
+    padding:7px!important;
+    transform:translateX(-50%)!important;
+    border:1px solid rgba(210,226,246,.92)!important;
+    border-radius:18px!important;
+    background:rgba(255,255,255,.94)!important;
+    box-shadow:0 12px 34px rgba(34,75,130,.18),0 3px 9px rgba(34,75,130,.06)!important;
+    backdrop-filter:blur(18px)!important;
+    -webkit-backdrop-filter:blur(18px)!important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .student-inline-nav a {
+    display:flex!important;
+    min-width:0!important;
+    min-height:48px!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:3px!important;
+    padding:4px 2px!important;
+    border-radius:12px!important;
+    font-size:9px!important;
+    line-height:1.2!important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .student-inline-nav a svg {
+    width:17px!important;
+    height:17px!important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-content-grid {
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:12px!important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-content-grid > .cbt-student-access-column {
+    order:-1!important;
+    width:100%!important;
+    min-width:0!important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-content-grid > #studentScheduleSection {
+    order:1!important;
+    width:100%!important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) #studentAccessCard,
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) #studentScheduleSection {
+    scroll-margin-top:76px!important;
+  }
+}
 </style>
 </body>
 </html>
