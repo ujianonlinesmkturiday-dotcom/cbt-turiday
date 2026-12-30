@@ -2432,3 +2432,155 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-s
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Three-zone student dashboard composition: overview / access token / schedule. */
+.cbt-student-topbar {
+  position: sticky !important;
+  top: 10px !important;
+  z-index: 90 !important;
+  background: rgba(255, 255, 255, .94) !important;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+@media (min-width: 1024px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-main-column {
+    display: grid !important;
+    grid-template-columns: minmax(220px, .72fr) minmax(245px, .84fr) minmax(350px, 1.2fr) !important;
+    grid-template-areas: "overview access schedule";
+    align-items: start !important;
+    gap: 18px !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-overview-column {
+    grid-area: overview;
+    display: flex !important;
+    min-width: 0;
+    flex-direction: column !important;
+    gap: 14px !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-content-grid {
+    display: contents !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-access-column {
+    grid-area: access;
+    display: flex !important;
+    min-width: 0 !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-access-panel,
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-instruction-panel,
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-schedule-panel {
+    min-width: 0 !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-schedule-panel {
+    grid-area: schedule;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-summary-card {
+    min-width: 0;
+    padding: 11px 8px !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-summary-card p {
+    font-size: 9px !important;
+    line-height: 1.35;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-summary-card strong {
+    font-size: 21px !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-schedule-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+@media (min-width: 621px) and (max-width: 1023px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-main-column {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.12fr) minmax(280px, .88fr) !important;
+    grid-template-areas:
+      "overview access"
+      "schedule schedule";
+    align-items: start !important;
+    gap: 18px !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-overview-column {
+    grid-area: overview;
+    display: flex !important;
+    min-width: 0;
+    flex-direction: column !important;
+    gap: 14px !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-content-grid {
+    display: contents !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-access-column {
+    grid-area: access;
+    display: flex !important;
+    min-width: 0 !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-schedule-panel {
+    grid-area: schedule;
+    min-width: 0 !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-schedule-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 620px) {
+  .cbt-student-topbar {
+    top: 6px !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-main-column {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-areas:
+      "overview"
+      "access"
+      "schedule";
+    align-items: stretch !important;
+    gap: 13px !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-overview-column {
+    grid-area: overview;
+    display: flex !important;
+    min-width: 0;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-content-grid {
+    display: contents !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-access-column {
+    grid-area: access;
+    display: flex !important;
+    min-width: 0 !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-schedule-panel {
+    grid-area: schedule;
+    min-width: 0 !important;
+  }
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-schedule-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* Keep summary labels readable on compact desktop widths. */
+@media (min-width: 1024px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-summary-card p {
+    font-size: 10px !important;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+}
