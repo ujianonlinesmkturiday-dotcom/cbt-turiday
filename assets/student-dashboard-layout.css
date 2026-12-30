@@ -3696,3 +3696,8 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-s
     transition-duration: .01ms !important;
   }
 }
+
+
+.cbt-student-topbar-actions .cbt-student-sidebar-badge.hidden {
+  display: none !important;
+}
