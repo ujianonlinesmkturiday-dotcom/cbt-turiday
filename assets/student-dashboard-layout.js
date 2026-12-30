@@ -44,14 +44,16 @@
   }
 
   function makeSubjectIcon(subject) {
+    const iconKey = subjectIconKey(subject);
     const wrapper = makeNode('span', 'cbt-student-subject-icon');
+    wrapper.dataset.subjectIcon = iconKey;
     wrapper.setAttribute('aria-hidden', 'true');
     const svg = document.createElementNS(SVG_NS, 'svg');
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('focusable', 'false');
     svg.setAttribute('class', 'cbt-student-subject-svg');
     const path = document.createElementNS(SVG_NS, 'path');
-    path.setAttribute('d', SUBJECT_ICON_PATHS[subjectIconKey(subject)]);
+    path.setAttribute('d', SUBJECT_ICON_PATHS[iconKey]);
     svg.appendChild(path);
     wrapper.appendChild(svg);
     return wrapper;
