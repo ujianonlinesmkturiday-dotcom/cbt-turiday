@@ -3701,3 +3701,155 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-s
 .cbt-student-topbar-actions .cbt-student-sidebar-badge.hidden {
   display: none !important;
 }
+
+
+/* Desktop layout correction: stretch overview, keep hero art beside copy,
+   and force schedule cards into two balanced columns. */
+@media (min-width: 1024px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-main-column {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 16px !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-overview-column {
+    display: flex !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    align-self: stretch !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-welcome-panel,
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-summary {
+    display: flex !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    align-self: stretch !important;
+    flex: 0 0 auto !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-welcome-panel {
+    height: 148px !important;
+    min-height: 148px !important;
+    align-items: center !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    padding: 20px 30px !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-welcome-copy {
+    min-width: 0 !important;
+    max-width: none !important;
+    flex: 1 1 auto !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-hero-art {
+    display: block !important;
+    width: 245px !important;
+    height: 136px !important;
+    max-width: none !important;
+    flex: 0 0 245px !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-summary {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+    margin: 0 !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-schedule-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-schedule-card {
+    min-width: 0 !important;
+    min-height: 116px !important;
+  }
+}
+
+/* Keep the tablet and mobile layouts untouched by the desktop-only correction. */
+
+
+
+/* Desktop token card density: keep the form compact and aligned to the reference. */
+@media (min-width: 1024px) {
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-access-panel {
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 18px 22px !important;
+    align-self: stretch !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-access-panel .token-entry-card {
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 155px 0 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    text-align: left !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-access-panel .token-card-heading {
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 0 10px !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-access-panel .token-card-heading h2 {
+    min-height: 34px !important;
+    margin: 0 !important;
+    line-height: 1.2 !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-access-panel .token-card-heading p {
+    margin: 4px 0 0 !important;
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-access-panel .token-entry-form {
+    grid-template-columns: minmax(0, 1fr) 210px !important;
+    grid-template-areas:
+      "code start"
+      "status status"
+      "note note" !important;
+    align-items: center !important;
+    column-gap: 13px !important;
+    row-gap: 6px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-access-panel .student-exam-code-label {
+    position: absolute !important;
+    grid-area: auto !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-access-panel .token-entry-back-wrap {
+    display: none !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-access-panel .aksesBanner:empty {
+    display: none !important;
+    margin: 0 !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-token-art {
+    right: 10px !important;
+    bottom: -7px !important;
+    width: 145px !important;
+    height: 126px !important;
+  }
+}
