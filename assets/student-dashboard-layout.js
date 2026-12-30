@@ -435,24 +435,6 @@
       });
     }
 
-    document.querySelectorAll('[data-student-nav]').forEach(function (link) {
-      link.addEventListener('click', function (event) {
-        const target = byId(link.dataset.studentNav);
-        if (!target) return;
-        event.preventDefault();
-        document.querySelectorAll('[data-student-nav]').forEach(function (item) {
-          const active = item === link;
-          item.classList.toggle('active', active);
-          if (active) item.setAttribute('aria-current', 'page');
-          else item.removeAttribute('aria-current');
-        });
-        target.scrollIntoView({
-          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-          block: 'start'
-        });
-      });
-    });
-
     loadSchedule();
   }
 
