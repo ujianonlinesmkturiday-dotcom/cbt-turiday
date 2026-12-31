@@ -656,7 +656,8 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
 .pgw-agenda-heading h3{margin:0;color:#243650;font-size:14px;font-weight:800;letter-spacing:-.2px}
 .pgw-agenda-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-top:5px}
 .pgw-agenda-meta span{color:#8290a5;font-size:10px;font-weight:600;line-height:1.45}
-.pgw-agenda-meta #infoRuangPengawas{color:#16815e}
+.pgw-agenda-meta #infoRuangPengawas{color:#8290a5}
+.pgw-agenda-meta #infoRuangPengawas.has-duty{color:#16815e}
 .pgw-agenda-list{
   display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));
   gap:8px;margin-top:14px
@@ -2285,6 +2286,7 @@ function kunciSiswaPgw(nis) {
               ? 'Ruang: ' + Array.from(new Set(tugasHariIni.map(function(item) { return String(item.ruang || '').trim(); }).filter(Boolean))).join(', ')
               : 'Tidak ada tugas hari ini';
             infoEl.className = 'pgw-agenda-info';
+            infoEl.classList.toggle('has-duty', tugasHariIni.length > 0);
           }
 
           // Pengingat hanya muncul jika memang ada tugas hari ini.
@@ -2320,28 +2322,9 @@ function kunciSiswaPgw(nis) {
       loadRuangDropdown();
       refreshMonitor();
       setInterval(refreshMonitor, 15000);
-      loadInfoRuangPengawas();
       loadJadwalPengawas(); 
       startHeartbeatPengawas(); // ✅ TAMBAHKAN BARIS INI
     });
-
-  function loadInfoRuangPengawas() {
-  const username = currentPgwUser || sessionStorage.getItem('cbt_user') || '';
-  if (!username) return;
-  
-  google.script.run.withSuccessHandler(function(ruangList) {
-    const el = document.getElementById('infoRuangPengawas');
-    if (el) {
-      if (ruangList && ruangList.length > 0) {
-        el.innerHTML = '📍 Ruang: ' + ruangList.join(', ');
-        el.className = 'text-xs text-emerald-600 font-bold mt-1';
-      } else {
-        el.innerHTML = '📍 Tidak ada jadwal pengawas hari ini';
-        el.className = 'text-xs text-red-500 font-bold mt-1';
-      }
-    }
-  }).getRuangPengawasHariIni(username);
-}
 
   function loadRuangDropdown() {
       // ✅ AMBIL USERNAME DARI SESSION
