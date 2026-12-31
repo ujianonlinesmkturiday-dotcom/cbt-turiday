@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <link rel="stylesheet" href="/assets/cbt-ux-states.css?v=20261217-icons">
@@ -638,23 +638,53 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
 @media(max-width:640px){.invigilator-top-menu{display:flex;padding-top:10px}.invigilator-top-link{flex:0 0 auto;font-size:14px;padding:8px 16px}}
 
 
-/* Agenda pengawas ditampilkan khusus pada Overview */
-#pengawasOverviewPanel #jadwalPengawasBanner{
-  border:1px solid #e6ebf4!important;border-radius:17px!important;
-  background:linear-gradient(120deg,rgba(255,255,255,.99),rgba(246,249,255,.98))!important;
-  box-shadow:0 8px 26px rgba(35,59,105,.065)!important;
+/* Agenda pengawas — ringkas, ringan, dan konsisten di desktop/mobile. */
+#pengawasOverviewPanel #jadwalPengawasBanner.pgw-agenda-card{
+  padding:16px 18px!important;
+  border:1px solid #e7edf6!important;
+  border-radius:15px!important;
+  background:#fff!important;
+  box-shadow:0 3px 14px rgba(35,59,105,.045)!important;
 }
-#pengawasOverviewPanel #jadwalListContainer>span{
-  display:flex!important;align-items:center!important;justify-content:flex-start!important;
-  min-height:58px;padding:12px 14px!important;border:1px solid #e2eaf6!important;
-  border-radius:12px!important;background:#fff!important;color:#40536f!important;
-  font-size:12px!important;line-height:1.5;box-shadow:0 2px 8px rgba(35,59,105,.035);
+.pgw-agenda-head{display:flex;align-items:center;gap:12px;min-width:0}
+.pgw-agenda-icon{
+  display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;
+  border-radius:11px;background:#eff5ff;color:#3478e8;
 }
-#pengawasOverviewPanel #jadwalListContainer>span.bg-emerald-50{
-  background:#effaf5!important;border-color:#bfe8d2!important;color:#08764b!important;
+.pgw-agenda-icon svg{width:19px;height:19px}
+.pgw-agenda-heading{min-width:0}
+.pgw-agenda-heading h3{margin:0;color:#243650;font-size:14px;font-weight:800;letter-spacing:-.2px}
+.pgw-agenda-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-top:5px}
+.pgw-agenda-meta span{color:#8290a5;font-size:10px;font-weight:600;line-height:1.45}
+.pgw-agenda-meta #infoRuangPengawas{color:#8290a5}
+.pgw-agenda-meta #infoRuangPengawas.has-duty{color:#16815e}
+.pgw-agenda-list{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));
+  gap:8px;margin-top:14px
 }
-#pengawasOverviewPanel #jadwalListContainer>span span{
-  margin-left:auto!important;white-space:nowrap;
+.pgw-agenda-item{
+  display:flex;min-width:0;min-height:62px;align-items:center;gap:11px;
+  padding:9px 11px;border:1px solid #edf1f7;border-radius:11px;background:#fbfcff;
+}
+.pgw-agenda-item.is-today{border-color:#cfe9dc;background:#f6fbf8}
+.pgw-agenda-date{
+  display:flex;width:39px;flex:0 0 39px;flex-direction:column;align-items:center;
+  justify-content:center;border-right:1px solid #e7edf5;padding-right:9px;
+}
+.pgw-agenda-date strong{color:#2c5eaa;font-size:17px;font-weight:850;line-height:1.05}
+.pgw-agenda-date small{margin-top:3px;color:#8995a8;font-size:9px;font-weight:700}
+.pgw-agenda-copy{min-width:0;flex:1}
+.pgw-agenda-copy strong{display:block;color:#43536d;font-size:10px;font-weight:750}
+.pgw-agenda-copy span{display:block;overflow:hidden;margin-top:3px;color:#66758d;font-size:11px;font-weight:650;text-overflow:ellipsis;white-space:nowrap}
+.pgw-agenda-tag{
+  flex:0 0 auto;padding:4px 7px;border-radius:7px;background:#e9f7ef;
+  color:#14805a;font-size:9px;font-weight:800;
+}
+@media(max-width:640px){
+  #pengawasOverviewPanel #jadwalPengawasBanner.pgw-agenda-card{padding:13px!important;margin-bottom:14px!important}
+  .pgw-agenda-list{grid-template-columns:minmax(0,1fr);gap:7px;margin-top:11px}
+  .pgw-agenda-item{min-height:58px;padding:8px 10px}
+  .pgw-agenda-heading h3{font-size:13px}
 }
 
 /* Sapaan Pengawas mengikuti format satu baris dashboard Admin */
@@ -771,21 +801,23 @@ body.invigilator-dashboard button:focus-visible,body.invigilator-dashboard a:foc
   <main id="monitoring-top" class="max-w-7xl mx-auto p-4 sm:p-6">
     <section id="pengawasOverviewPanel" role="tabpanel" aria-labelledby="pengawasTabOverview">
     
-    <!-- ✅ BANNER JADWAL TUGAS PENGAWAS -->
-    <section id="jadwalPengawasBanner" class="monitor-card p-5 sm:p-6 mb-6 hidden" aria-labelledby="jadwalPengawasTitle">
-      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-        <div class="flex items-start gap-3">
-          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-xl">📅</div>
-          <div>
-            <p class="text-[10px] font-extrabold uppercase tracking-[.16em] text-blue-600">Agenda Pengawasan</p>
-            <h3 id="jadwalPengawasTitle" class="mt-1 text-lg font-extrabold text-slate-800">Jadwal Tugas Pengawas</h3>
-            <p class="mt-1 text-xs text-slate-500" id="jadwalTanggalHariIni">Memuat tanggal...</p>
-            <p class="mt-1 text-xs font-bold text-emerald-700" id="infoRuangPengawas">Ruang tugas akan ditampilkan di sini</p>
+    <!-- Agenda pengawas: ringkas, hanya jadwal hari ini dan mendatang. -->
+    <section id="jadwalPengawasBanner" class="monitor-card pgw-agenda-card mb-5 hidden" aria-labelledby="jadwalPengawasTitle">
+      <div class="pgw-agenda-head">
+        <div class="pgw-agenda-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3.5" y="5" width="17" height="16" rx="2.5"></rect><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17"></path>
+          </svg>
+        </div>
+        <div class="pgw-agenda-heading">
+          <h3 id="jadwalPengawasTitle">Jadwal Pengawas</h3>
+          <div class="pgw-agenda-meta">
+            <span id="jadwalTanggalHariIni">Memuat tanggal...</span>
+            <span id="infoRuangPengawas">Ruang tugas akan ditampilkan di sini</span>
           </div>
         </div>
-        <span class="inline-flex items-center self-start rounded-full bg-blue-50 px-3 py-1.5 text-[11px] font-bold text-blue-700">Jadwal Anda</span>
       </div>
-      <div id="jadwalListContainer" class="mt-4 cbt-table-wrap"></div>
+      <div id="jadwalListContainer" class="pgw-agenda-list" aria-live="polite"></div>
     </section>
 
     <!-- STATISTIK CARD (NEW!) -->
@@ -2155,69 +2187,129 @@ function kunciSiswaPgw(nis) {
         }
       });
     }
-    // ==================== PEMBERITAHUAN JADWAL TUGAS PENGAWAS ====================
+    // ==================== JADWAL TUGAS PENGAWAS ====================
+    let jadwalPengawasRefreshTimer = null;
+
+    function parseTanggalJadwalPengawas(value) {
+      const match = String(value || '').trim().match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+      if (!match) return null;
+      const day = Number(match[1]);
+      const month = Number(match[2]);
+      const year = Number(match[3]);
+      const date = new Date(year, month - 1, day);
+      if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+      date.setHours(0, 0, 0, 0);
+      return date;
+    }
+
+    function escapeJadwalPengawasHtml(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, function(char) {
+        return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char];
+      });
+    }
+
+    function jadwalkanPenyegaranJadwalPengawas() {
+      if (jadwalPengawasRefreshTimer) clearTimeout(jadwalPengawasRefreshTimer);
+      const nextDay = new Date();
+      nextDay.setHours(24, 0, 2, 0);
+      jadwalPengawasRefreshTimer = setTimeout(loadJadwalPengawas, Math.max(1000, nextDay.getTime() - Date.now()));
+    }
+
     function loadJadwalPengawas() {
       const username = currentPgwUser || sessionStorage.getItem('cbt_user') || '';
       if (!username) return;
       google.script.run
         .withSuccessHandler(function(res) {
           if (!res || res.status !== 'success') return;
-          const jadwal = res.jadwal || [];
-          const hariIniStr = res.hariIni || '';
-          const tugasHariIni = jadwal.filter(j => j.isHariIni);
 
-          // 1) Render banner chip jadwal
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const jadwal = (Array.isArray(res.jadwal) ? res.jadwal : [])
+            .map(function(item) {
+              return Object.assign({}, item, {_tanggalDate: parseTanggalJadwalPengawas(item && item.tanggal)});
+            })
+            .filter(function(item) {
+              return item._tanggalDate && item._tanggalDate.getTime() >= today.getTime();
+            })
+            .sort(function(a, b) {
+              return a._tanggalDate.getTime() - b._tanggalDate.getTime();
+            });
+          const tugasHariIni = jadwal.filter(function(item) {
+            return item._tanggalDate.getTime() === today.getTime();
+          });
+          const hariIniStr = res.hariIni || today.toLocaleDateString('id-ID', {weekday:'long', day:'2-digit', month:'long', year:'numeric'});
+
           const banner = document.getElementById('jadwalPengawasBanner');
           const listEl = document.getElementById('jadwalListContainer');
-          const tglEl  = document.getElementById('jadwalTanggalHariIni');
+          const tglEl = document.getElementById('jadwalTanggalHariIni');
+          const infoEl = document.getElementById('infoRuangPengawas');
+
           if (banner && listEl) {
             if (jadwal.length === 0) {
               banner.classList.add('hidden');
+              listEl.innerHTML = '';
             } else {
               banner.classList.remove('hidden');
-              if (tglEl) tglEl.innerText = 'Hari ini: ' + hariIniStr;
-              listEl.innerHTML = '<table class="cbt-table"><thead><tr><th>Hari &amp; Tanggal</th><th>Ruang Tugas</th><th>Status</th></tr></thead><tbody>' + jadwal.map(j => {
-                const statusBadge = j.isHariIni
-                  ? '<span class="cbt-badge cbt-badge-success">Bertugas Hari Ini</span>'
-                  : '<span class="cbt-badge cbt-badge-navy">Terjadwal</span>';
-                return '<tr>' +
-                  '<td class="font-semibold text-slate-800">' + j.hari + ', ' + j.tanggal + '</td>' +
-                  '<td class="font-semibold text-blue-700">' + j.ruang + '</td>' +
-                  '<td>' + statusBadge + '</td>' +
-                  '</tr>';
-              }).join('') + '</tbody></table>';
+              if (tglEl) tglEl.textContent = 'Hari ini · ' + hariIniStr;
+
+              const agendaMap = new Map();
+              jadwal.forEach(function(item) {
+                const key = item._tanggalDate.getTime();
+                if (!agendaMap.has(key)) {
+                  agendaMap.set(key, {
+                    date: item._tanggalDate,
+                    hari: item.hari || item._tanggalDate.toLocaleDateString('id-ID', {weekday:'long'}),
+                    ruang: []
+                  });
+                }
+                const group = agendaMap.get(key);
+                const ruang = String(item.ruang || '').trim();
+                if (ruang && !group.ruang.includes(ruang)) group.ruang.push(ruang);
+              });
+
+              listEl.innerHTML = Array.from(agendaMap.values()).map(function(item) {
+                const isToday = item.date.getTime() === today.getTime();
+                const dayNumber = String(item.date.getDate()).padStart(2, '0');
+                const monthYear = item.date.toLocaleDateString('id-ID', {month:'short', year:'numeric'});
+                const roomText = item.ruang.map(escapeJadwalPengawasHtml).join(' · ');
+                return '<article class="pgw-agenda-item' + (isToday ? ' is-today' : '') + '">' +
+                  '<div class="pgw-agenda-date"><strong>' + dayNumber + '</strong><small>' + escapeJadwalPengawasHtml(monthYear) + '</small></div>' +
+                  '<div class="pgw-agenda-copy"><strong>' + escapeJadwalPengawasHtml(item.hari) + '</strong><span title="' + roomText + '">' + (roomText || 'Ruang belum ditentukan') + '</span></div>' +
+                  (isToday ? '<span class="pgw-agenda-tag">Hari ini</span>' : '') +
+                  '</article>';
+              }).join('');
             }
           }
 
-          // 2) Update baris info di kartu profil (tanggal + ruang)
-          const infoEl = document.getElementById('infoRuangPengawas');
           if (infoEl) {
-            if (tugasHariIni.length > 0) {
-              infoEl.innerHTML = '📍 ' + hariIniStr + ' • Ruang: ' + tugasHariIni.map(j => j.ruang).join(', ');
-              infoEl.className = 'text-xs text-emerald-600 font-bold mt-1';
-            } else {
-              infoEl.innerHTML = '📍 Tidak ada jadwal tugas hari ini (' + hariIniStr + ')';
-              infoEl.className = 'text-xs text-red-500 font-bold mt-1';
-            }
+            infoEl.textContent = tugasHariIni.length
+              ? 'Ruang: ' + Array.from(new Set(tugasHariIni.map(function(item) { return String(item.ruang || '').trim(); }).filter(Boolean))).join(', ')
+              : 'Tidak ada tugas hari ini';
+            infoEl.className = 'pgw-agenda-info';
+            infoEl.classList.toggle('has-duty', tugasHariIni.length > 0);
           }
 
-          // 3) Popup pemberitahuan — SEKALI per sesi login
+          // Pengingat hanya muncul jika memang ada tugas hari ini.
           if (tugasHariIni.length > 0 && !sessionStorage.getItem('cbt_pgw_notif_jadwal')) {
             sessionStorage.setItem('cbt_pgw_notif_jadwal', '1');
+            const daftarRuangHariIni = Array.from(new Set(tugasHariIni.map(function(item) { return String(item.ruang || '').trim(); }).filter(Boolean)));
             Swal.fire({
               icon: 'info',
-              title: '📅 Jadwal Tugas Hari Ini',
+              title: 'Jadwal Tugas Hari Ini',
               html:
                 '<div style="text-align:left;font-size:14px;line-height:1.7">' +
-                '<p>Hari/Tanggal: <b>' + hariIniStr + '</b></p>' +
-                '<p>Ruang diawasi: <b>' + tugasHariIni.map(j => j.ruang).join(', ') + '</b></p>' +
+                '<p>Hari/Tanggal: <b>' + escapeJadwalPengawasHtml(hariIniStr) + '</b></p>' +
+                '<p>Ruang diawasi: <b>' + escapeJadwalPengawasHtml(daftarRuangHariIni.join(', ')) + '</b></p>' +
                 '</div>',
               confirmButtonText: 'Siap Bertugas!',
-              confirmButtonColor: '#10b981',
+              confirmButtonColor: '#2864d7',
               timer: 10000,
               timerProgressBar: true
             });
           }
+
+          // Jika halaman tetap terbuka melewati tengah malam, jadwal kemarin otomatis disaring ulang.
+          jadwalkanPenyegaranJadwalPengawas();
         })
         .withFailureHandler(function(err) {
           console.error('Gagal load jadwal pengawas:', err);
@@ -2230,28 +2322,9 @@ function kunciSiswaPgw(nis) {
       loadRuangDropdown();
       refreshMonitor();
       setInterval(refreshMonitor, 15000);
-      loadInfoRuangPengawas();
       loadJadwalPengawas(); 
       startHeartbeatPengawas(); // ✅ TAMBAHKAN BARIS INI
     });
-
-  function loadInfoRuangPengawas() {
-  const username = currentPgwUser || sessionStorage.getItem('cbt_user') || '';
-  if (!username) return;
-  
-  google.script.run.withSuccessHandler(function(ruangList) {
-    const el = document.getElementById('infoRuangPengawas');
-    if (el) {
-      if (ruangList && ruangList.length > 0) {
-        el.innerHTML = '📍 Ruang: ' + ruangList.join(', ');
-        el.className = 'text-xs text-emerald-600 font-bold mt-1';
-      } else {
-        el.innerHTML = '📍 Tidak ada jadwal pengawas hari ini';
-        el.className = 'text-xs text-red-500 font-bold mt-1';
-      }
-    }
-  }).getRuangPengawasHariIni(username);
-}
 
   function loadRuangDropdown() {
       // ✅ AMBIL USERNAME DARI SESSION
