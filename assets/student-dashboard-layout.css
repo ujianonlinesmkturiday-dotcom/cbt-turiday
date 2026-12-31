@@ -3898,3 +3898,13 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-s
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
+
+
+/* Match the comfortable 80% browser-zoom composition at desktop 100%.
+   Applying zoom to the root preserves natural reflow and the wide canvas,
+   while tablet and mobile remain at their normal scale. */
+@media (min-width: 1024px) {
+  html:has(body.student-dashboard #stateBelumMulai.active) {
+    zoom: .8 !important;
+  }
+}
