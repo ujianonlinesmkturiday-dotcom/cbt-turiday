@@ -3853,3 +3853,48 @@ body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-s
     height: 126px !important;
   }
 }
+
+
+/* True full-width desktop canvas: use the available viewport width rather than
+   the previous 1220px centered cap. Tablet and phone breakpoints stay intact. */
+@media (min-width: 1024px) {
+  html:has(body.student-dashboard #stateBelumMulai.active),
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) {
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-layout {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 18px clamp(20px, 2.4vw, 44px) max(36px, env(safe-area-inset-bottom)) !important;
+    box-sizing: border-box !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-main-column {
+    display: flex !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    align-items: stretch !important;
+    flex-direction: column !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-topbar,
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-overview-column,
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-content-grid,
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-access-column,
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-schedule-panel {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+  }
+
+  body.student-dashboard:not(.force-landscape):has(#stateBelumMulai.active) .cbt-student-schedule-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
